@@ -1803,7 +1803,8 @@ def build_product_feeds_v3399(products):
             parts.append('Seçenekler: ' + ', '.join(opts) + '.')
         if catalog_personalizable(p):
             parts.append('Kişiye özel üretilir; isim/metin sipariş sırasında alınır.')
-        parts.append('Kuşadası atölyemizde 3D baskı ile üretilir, 1–3 iş gününde kargoya verilir. Türkiye geneli kargo.')
+        # 2026-12-08: wording changed so Meta re-sends every item to the WhatsApp catalog (24 of 42 never synced).
+        parts.append('Kuşadası atölyemizde 3D baskı ile üretilir, 1–3 iş gününde kargoya verilir. Türkiye geneli kargo; siparişinizi WhatsApp üzerinden de verebilirsiniz.')
         gallery = gallery_paths(p)
         rows.append({
             'id': p['slug'],
