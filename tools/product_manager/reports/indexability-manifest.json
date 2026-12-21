@@ -1,6 +1,6 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.104",
+  "asset_version": "3.3.105",
   "generated_at": "2026-12-22",
   "summary": {
     "physical_html_pages": 87,
@@ -27,7 +27,7 @@
       "route": "/gizlilik/",
       "url": "https://3d.bgstudio.com.tr/gizlilik/",
       "canonical": "https://3d.bgstudio.com.tr/gizlilik/",
-      "robots": "index,follow,max-image-preview:large",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -37,7 +37,7 @@
       "route": "/hakkimizda/",
       "url": "https://3d.bgstudio.com.tr/hakkimizda/",
       "canonical": "https://3d.bgstudio.com.tr/hakkimizda/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -47,7 +47,7 @@
       "route": "/iletisim/",
       "url": "https://3d.bgstudio.com.tr/iletisim/",
       "canonical": "https://3d.bgstudio.com.tr/iletisim/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -67,7 +67,7 @@
       "route": "/kisiye-ozel-urun-kosullari/",
       "url": "https://3d.bgstudio.com.tr/kisiye-ozel-urun-kosullari/",
       "canonical": "https://3d.bgstudio.com.tr/kisiye-ozel-urun-kosullari/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -77,7 +77,7 @@
       "route": "/kurumsal/",
       "url": "https://3d.bgstudio.com.tr/kurumsal/",
       "canonical": "https://3d.bgstudio.com.tr/kurumsal/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -97,7 +97,7 @@
       "route": "/kvkk/",
       "url": "https://3d.bgstudio.com.tr/kvkk/",
       "canonical": "https://3d.bgstudio.com.tr/kvkk/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -117,7 +117,7 @@
       "route": "/mimari-maket-3d-baski/",
       "url": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/",
       "canonical": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -127,7 +127,7 @@
       "route": "/nfc-qr/feedback/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -137,7 +137,7 @@
       "route": "/nfc-qr/hizli-baglanti/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/hizli-baglanti/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/hizli-baglanti/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -157,7 +157,7 @@
       "route": "/nfc-qr/premium-plus/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/premium-plus/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/premium-plus/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -167,7 +167,7 @@
       "route": "/nfc-qr/restoran/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/restoran/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/restoran/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -197,7 +197,7 @@
       "route": "/projeler/circolo-kusadasi/",
       "url": "https://3d.bgstudio.com.tr/projeler/circolo-kusadasi/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/circolo-kusadasi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -207,7 +207,7 @@
       "route": "/projeler/",
       "url": "https://3d.bgstudio.com.tr/projeler/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -217,7 +217,7 @@
       "route": "/projeler/istavrit-restaurant/",
       "url": "https://3d.bgstudio.com.tr/projeler/istavrit-restaurant/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/istavrit-restaurant/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -227,7 +227,7 @@
       "route": "/projeler/kabalci-hukuk-burosu/",
       "url": "https://3d.bgstudio.com.tr/projeler/kabalci-hukuk-burosu/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/kabalci-hukuk-burosu/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -237,7 +237,7 @@
       "route": "/projeler/koala-petshop/",
       "url": "https://3d.bgstudio.com.tr/projeler/koala-petshop/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/koala-petshop/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -247,7 +247,7 @@
       "route": "/projeler/kusadasi-asansor/",
       "url": "https://3d.bgstudio.com.tr/projeler/kusadasi-asansor/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/kusadasi-asansor/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -257,7 +257,7 @@
       "route": "/projeler/luckyland-kusadasi/",
       "url": "https://3d.bgstudio.com.tr/projeler/luckyland-kusadasi/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/luckyland-kusadasi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -267,7 +267,7 @@
       "route": "/projeler/naz-balik-restaurant/",
       "url": "https://3d.bgstudio.com.tr/projeler/naz-balik-restaurant/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/naz-balik-restaurant/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -277,7 +277,7 @@
       "route": "/projeler/planet-yucca/",
       "url": "https://3d.bgstudio.com.tr/projeler/planet-yucca/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/planet-yucca/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -287,7 +287,7 @@
       "route": "/projeler/prototip-bot-sisirme-pompasi-ara-parcasi/",
       "url": "https://3d.bgstudio.com.tr/projeler/prototip-bot-sisirme-pompasi-ara-parcasi/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/prototip-bot-sisirme-pompasi-ara-parcasi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -297,7 +297,7 @@
       "route": "/projeler/prototip-burc-temali-dekoratif-tablo-uretimi/",
       "url": "https://3d.bgstudio.com.tr/projeler/prototip-burc-temali-dekoratif-tablo-uretimi/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/prototip-burc-temali-dekoratif-tablo-uretimi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -307,7 +307,7 @@
       "route": "/projeler/prototip-cfmoto-450-sr-mars-butonu/",
       "url": "https://3d.bgstudio.com.tr/projeler/prototip-cfmoto-450-sr-mars-butonu/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/prototip-cfmoto-450-sr-mars-butonu/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -317,7 +317,7 @@
       "route": "/projeler/prototip-cikolata-selalesi-spiral-aksami/",
       "url": "https://3d.bgstudio.com.tr/projeler/prototip-cikolata-selalesi-spiral-aksami/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/prototip-cikolata-selalesi-spiral-aksami/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -327,7 +327,7 @@
       "route": "/projeler/prototip-el-testeresi-bicak-kilavuz-parcasi/",
       "url": "https://3d.bgstudio.com.tr/projeler/prototip-el-testeresi-bicak-kilavuz-parcasi/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/prototip-el-testeresi-bicak-kilavuz-parcasi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -337,7 +337,7 @@
       "route": "/projeler/prototip-finnsauna-izmir/",
       "url": "https://3d.bgstudio.com.tr/projeler/prototip-finnsauna-izmir/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/prototip-finnsauna-izmir/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -347,7 +347,7 @@
       "route": "/projeler/qnb-bank/",
       "url": "https://3d.bgstudio.com.tr/projeler/qnb-bank/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/qnb-bank/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -357,7 +357,7 @@
       "route": "/projeler/yenipazar-pidecisi/",
       "url": "https://3d.bgstudio.com.tr/projeler/yenipazar-pidecisi/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/yenipazar-pidecisi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -367,7 +367,7 @@
       "route": "/projeler/yusuf-sef/",
       "url": "https://3d.bgstudio.com.tr/projeler/yusuf-sef/",
       "canonical": "https://3d.bgstudio.com.tr/projeler/yusuf-sef/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -377,7 +377,7 @@
       "route": "/prototip-parca/",
       "url": "https://3d.bgstudio.com.tr/prototip-parca/",
       "canonical": "https://3d.bgstudio.com.tr/prototip-parca/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -387,7 +387,7 @@
       "route": "/rehber/3d-baski-fiyati-ne-belirler/",
       "url": "https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/",
       "canonical": "https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -397,7 +397,7 @@
       "route": "/rehber/3d-baski-icin-dosya-hazirlama/",
       "url": "https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/",
       "canonical": "https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -407,7 +407,7 @@
       "route": "/rehber/",
       "url": "https://3d.bgstudio.com.tr/rehber/",
       "canonical": "https://3d.bgstudio.com.tr/rehber/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -417,7 +417,7 @@
       "route": "/rehber/pla-mi-petg-mi/",
       "url": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
       "canonical": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -427,7 +427,7 @@
       "route": "/siparis-bilgilendirme/",
       "url": "https://3d.bgstudio.com.tr/siparis-bilgilendirme/",
       "canonical": "https://3d.bgstudio.com.tr/siparis-bilgilendirme/",
-      "robots": "index,follow,max-image-preview:large",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -437,7 +437,7 @@
       "route": "/teklif/",
       "url": "https://3d.bgstudio.com.tr/teklif/",
       "canonical": "https://3d.bgstudio.com.tr/teklif/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
@@ -447,7 +447,7 @@
       "route": "/teslimat-iade/",
       "url": "https://3d.bgstudio.com.tr/teslimat-iade/",
       "canonical": "https://3d.bgstudio.com.tr/teslimat-iade/",
-      "robots": "index,follow",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"

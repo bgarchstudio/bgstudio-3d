@@ -16,6 +16,54 @@
 - [Ürün kataloğu](https://3d.bgstudio.com.tr/urunler/): Fiyatlı hazır ürünler
 - [Projeler](https://3d.bgstudio.com.tr/projeler/): İşletme projeleri ve prototip örnekleri
 
+<!-- urunler:start -->
+## Ürünler ve fiyatlar
+
+Fiyatlar standart seçeneğe aittir; renk, adet ve kişiselleştirme ürün sayfasında seçilir. Sipariş ürün sayfasındaki WhatsApp butonuyla ya da Shopier mağazasından verilir.
+
+- [Araç Koku Difüzörü](https://3d.bgstudio.com.tr/urunler/arac-koku-difuzoru/): 249 TL
+- [Çerçeveli Dalga Masa Lambası](https://3d.bgstudio.com.tr/urunler/cerceveli-dalga-lamba/): 899 TL
+- [Dekoratif Kuş Obje](https://3d.bgstudio.com.tr/urunler/dekoratif-kus-obje/): 349 TL
+- [Dekoratif Lale](https://3d.bgstudio.com.tr/urunler/dekoratif-lale/): 299 TL
+- [Dekoratif Mirket Obje](https://3d.bgstudio.com.tr/urunler/dekoratif-mirket-obje/): 229 TL
+- [Dekoratif Mumluk](https://3d.bgstudio.com.tr/urunler/dekoratif-mumluk/): 349 TL
+- [Dekoratif Tavşan Obje](https://3d.bgstudio.com.tr/urunler/dekoratif-tavsan-obje/): 229 TL
+- [Yüzen Havuz İçecek Tutucu](https://3d.bgstudio.com.tr/urunler/havuz-icecek-tutucu/): 599 TL
+- [Heykel Masa Lambası](https://3d.bgstudio.com.tr/urunler/heykel-bust-masa-lambasi/): 3.499 TL
+- [Kask Askılığı](https://3d.bgstudio.com.tr/urunler/kask-askiligi/): 549 TL
+- [Renkli Masa Lambası](https://3d.bgstudio.com.tr/urunler/renkli-masa-lambasi/): 799 TL
+- [Spiral Masa Lambası](https://3d.bgstudio.com.tr/urunler/spiral-masa-lambasi/): 1.099 TL
+- [Kişiye Özel Mıknatıslı Açacak](https://3d.bgstudio.com.tr/urunler/kisiye-ozel-miknatisli-acacak/): 299 TL, kişiye özel
+- [Kişiye Özel Gaming Stand](https://3d.bgstudio.com.tr/urunler/kisiye-ozel-gaming-stand/): 949 TL, kişiye özel
+- [Iron Man Eli Masa Lambası](https://3d.bgstudio.com.tr/urunler/iron-man-eli-masa-lambasi/): 1.499 TL
+- [Futbol Takımı Logolu Anahtarlık](https://3d.bgstudio.com.tr/urunler/futbol-takimi-logolu-anahtarlik/): 99 TL
+- [Batman Katmanlı Yüz Dekor](https://3d.bgstudio.com.tr/urunler/batman-katmanli-yuz-dekor/): 2.399 TL
+- [Masa Altı Bardak Tutucu](https://3d.bgstudio.com.tr/urunler/masa-alti-bardak-tutucu/): 599 TL
+- [Flexi Köpekbalığı Anahtarlık](https://3d.bgstudio.com.tr/urunler/flexi-kopekbaligi-anahtarlik/): 149 TL
+- [Masaüstü Telefon Tutucu Stand](https://3d.bgstudio.com.tr/urunler/masaustu-telefon-tutucu-stand/): 449 TL
+- [Diş Macunu Tüp Sıkacağı](https://3d.bgstudio.com.tr/urunler/dis-macunu-tup-sikacagi/): 249 TL
+- [Çok Bölmeli Masaüstü Organizer](https://3d.bgstudio.com.tr/urunler/cok-bolmeli-masaustu-organizer/): 799 TL
+- [Drenajlı Lavabo Düzenleyici](https://3d.bgstudio.com.tr/urunler/drenajli-lavabo-duzenleyici/): 399 TL
+- [İplerle Asılı İnsan Figürü Dekor](https://3d.bgstudio.com.tr/urunler/iplerle-asili-insan-figuru-dekor/): 1.499 TL
+- [Hayvanınızın İsmine Özel Mama Küreği](https://3d.bgstudio.com.tr/urunler/hayvaninizin-ismine-ozel-mama-kuregi/): 349 TL
+- [Kişiye Özel Plaka Anahtarlık](https://3d.bgstudio.com.tr/urunler/kisiye-ozel-plaka-anahtarlik/): 199 TL, kişiye özel
+- [3 Bölmeli Kumanda Düzenleyici](https://3d.bgstudio.com.tr/urunler/3-bolmeli-kumanda-duzenleyici/): 649 TL
+- [Xiaomi Smart Band 8 Pro / 9 Pro Şarj Standı](https://3d.bgstudio.com.tr/urunler/xiaomi-smart-band-8-pro-9-pro-sarj-standi/): 349 TL
+- [Makyaj Pamuğu & Pamuklu Çubuk Organizer](https://3d.bgstudio.com.tr/urunler/makyaj-pamugu-pamuklu-cubuk-organizer/): 399 TL
+- [Kedili Kitap Ayracı](https://3d.bgstudio.com.tr/urunler/kedili-kitap-ayraci/): 149 TL
+- [Sonsuzluk Küpü Fidget Oyuncak](https://3d.bgstudio.com.tr/urunler/sonsuzluk-kupu-fidget-oyuncak/): 249 TL
+- [Kaktüs Kulaklık & Saat Standı](https://3d.bgstudio.com.tr/urunler/kaktus-kulaklik-saat-standi/): 1.499 TL
+- [Takı & Aksesuar Tepsisi](https://3d.bgstudio.com.tr/urunler/taki-aksesuar-tepsisi/): 249 TL'den başlayan
+- [Araç Güneşlik Gözlük Tutucu](https://3d.bgstudio.com.tr/urunler/arac-guneslik-gozluk-tutucu/): 249 TL
+- [3'lü Diş Fırçası & Diş Macunu Standı](https://3d.bgstudio.com.tr/urunler/3-lu-dis-fircasi-dis-macunu-standi/): 349 TL
+- [Kemal Atatürk İmzalı Anahtarlık](https://3d.bgstudio.com.tr/urunler/kemal-ataturk-imzali-anahtarlik/): 199 TL
+- [Kişiye Özel Telefon Standı Anahtarlık](https://3d.bgstudio.com.tr/urunler/kisiye-ozel-telefon-standi-anahtarlik/): 249 TL, kişiye özel
+- [Doldurulabilir Ice Roller • Buzlu Yüz Masaj Aparatı](https://3d.bgstudio.com.tr/urunler/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati/): 349 TL
+- [3 Bölmeli Günlük İlaç Kutusu](https://3d.bgstudio.com.tr/urunler/3-bolmeli-gunluk-ilac-kutusu/): 249 TL
+- [Çizgili Dekor Tepsi Seti](https://3d.bgstudio.com.tr/urunler/cizgili-dekor-tepsi-seti/): 1.099 TL
+- [Kitsune Kurt Maske – Boyanabilir Beyaz](https://3d.bgstudio.com.tr/urunler/kitsune-kurt-maske-boyanabilir/): 2.499 TL
+<!-- urunler:end -->
+
 ## Rehber
 
 - [3D baskı rehberi](https://3d.bgstudio.com.tr/rehber/): Teklif öncesi en çok sorulan sorular

@@ -1733,6 +1733,42 @@ def offer_policies_v3384(p):
     return {'hasMerchantReturnPolicy': policy, 'shippingDetails': shipping}
 
 
+def write_llms_products_v33105(products):
+    """V3.3.105: keep the product/price list in llms.txt in step with the site (same source as
+    page, Product JSON-LD and Merchant feed). Only the block between the markers is rewritten."""
+    path = ROOT / 'llms.txt'
+    if not path.exists():
+        return {'written': False}
+    start, end = '<!-- urunler:start -->', '<!-- urunler:end -->'
+    rows = []
+    for p in products:
+        if not p.get('active', True):
+            continue
+        info = sale_price_info(p)
+        if info:
+            price = f"{format_try(info['sale'])} (indirimli, normal fiyat {format_try(info['base'])})"
+        else:
+            price = format_try(p.get('price_value'))
+            if not price:
+                tiers = [format_try(t.get('price_value')) for t in (p.get('pricing_tiers') or []) if isinstance(t, dict)]
+                tiers = [t for t in tiers if t]
+                price = (tiers[0] + "'den başlayan") if tiers else ''
+        if not price:
+            continue
+        note = ', kişiye özel' if catalog_personalizable(p) else ''
+        rows.append(f"- [{p.get('name')}]({BASE_URL}/urunler/{p['slug']}/): {price}{note}")
+    block = '\n'.join([start, '## Ürünler ve fiyatlar', '',
+        'Fiyatlar standart seçeneğe aittir; renk, adet ve kişiselleştirme ürün sayfasında seçilir. Sipariş ürün sayfasındaki WhatsApp butonuyla ya da Shopier mağazasından verilir.', '',
+        *rows, end])
+    text = path.read_text(encoding='utf-8')
+    if start in text and end in text:
+        text = text[:text.index(start)] + block + text[text.index(end) + len(end):]
+    else:
+        text = text.replace('## Rehber', block + '\n\n## Rehber', 1)
+    path.write_text(text, encoding='utf-8')
+    return {'written': True, 'products': len(rows)}
+
+
 def build_product_feeds_v3399(products):
     """V3.3.99: product feeds for Google Merchant Center and Meta Commerce (WhatsApp catalog).
 
@@ -2454,7 +2490,8 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.104'
+SITE_ASSET_VERSION = '3.3.105'
+ROBOTS_INDEX_V33105 = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 # Teklif formu dosyaları → Google Drive (tools/upload-drive/Code.gs). Boşsa dosyalar WhatsApp'a elle eklenir.
 QUOTE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwbwO4J-8bgKS0BUb4fgK-E6WWRrgOx-m2X_sDB9IneFV9boqyyeLVhSruJ-ab6NOTD/exec'
 
@@ -4609,7 +4646,7 @@ STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-
 <div class="stl-studio-copy"><p class="eyebrow">STL STÜDYO</p><h2 id="stl-studio-title">Dosyanı bırak, modelini hemen gör.</h2><p>STL, 3MF ya da OBJ dosyanı yükle; ölçüsünü, tahmini malzeme miktarını ve baskı süresini anında hesaplayalım. Dosyan cihazından çıkmaz, inceleme tamamen tarayıcında yapılır.</p>
 <ul class="stl-studio-points"><li>Parmakla ya da fareyle döndür, yakınlaştır</li><li>PLA veya PETG için tahmini gram</li><li>Bilgiler hazır, tek dokunuşla WhatsApp teklifi</li></ul></div>
 <div class="stl-studio-stage">
-<div class="stl-drop" data-stl-drop role="button" tabindex="0" aria-label="STL veya 3MF dosyası seç veya buraya bırak"><input type="file" accept=".stl,.3mf,.obj" data-stl-input hidden><span class="stl-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><strong>STL, 3MF veya OBJ dosyanı buraya bırak</strong><small>ya da dokunup seç · en fazla 60 MB</small></div>
+<div class="stl-drop" data-stl-drop role="button" tabindex="0" aria-label="STL, 3MF veya OBJ dosyanı buraya bırak ya da dokunup seç"><input type="file" accept=".stl,.3mf,.obj" data-stl-input hidden><span class="stl-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><strong>STL, 3MF veya OBJ dosyanı buraya bırak</strong><small>ya da dokunup seç · en fazla 60 MB</small></div>
 <div class="stl-viewer" data-stl-viewer aria-label="3D model önizlemesi"></div>
 <p class="stl-status" data-stl-status role="status" aria-live="polite"></p>
 </div>
@@ -5255,6 +5292,13 @@ def sync_canonical_integrity_v3321():
             else:
                 updated = updated.replace('</head>', '<meta name="robots" content="noindex,follow"></head>', 1)
 
+        # V3.3.105: every indexable page allows large image previews and full snippets
+        # (AI Overviews / AI Mode can only cite pages whose snippet may be shown).
+        else:
+            updated = re.sub(
+                r'<meta\b(?=[^>]*\bname=["\']robots["\'])(?=[^>]*\bcontent=["\']index,\s*follow(?:,max-image-preview:large)?["\'])[^>]*>',
+                f'<meta name="robots" content="{ROBOTS_INDEX_V33105}">', updated, count=1, flags=re.I)
+
         if html_path == ROOT/'teklif'/'index.html':
             quote_ok = expected == BASE_URL + '/teklif/'
 
@@ -5308,6 +5352,7 @@ def _page_fingerprint_v3399(text):
     """Hash of what a visitor/crawler gets, minus build noise (asset ?v= tokens, the
     asset version string, whitespace), so a rebuild alone never bumps lastmod."""
     t = re.sub(r'\?v=[^"\'&\s)<>]+', '', text)
+    t = t.replace(',max-image-preview:large,max-snippet:-1,max-video-preview:-1', '')
     t = t.replace(SITE_ASSET_VERSION, '')
     t = re.sub(r'\s+', ' ', t)
     import hashlib
@@ -5388,12 +5433,22 @@ def build_canonical_sitemap_v3321():
 
     urls = sorted(canonical_to_page, key=lambda u: (u != BASE_URL+'/', u))
     lastmods = _sitemap_lastmods_v3399({u: canonical_to_page[u] for u in urls})
-    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for url in urls:
         priority = _sitemap_priority_v3321(url)
+        image_xml = ''
+        # V3.3.105: main image of product and project pages (the same og:image the page declares).
+        path = url[len(BASE_URL):]
+        if re.match(r'^/(urunler|projeler)/[^/]+/$', path):
+            try:
+                og = _meta_content_v3321((ROOT / canonical_to_page[url]).read_text(encoding='utf-8'), 'property', 'og:image')
+            except Exception:
+                og = ''
+            if og.startswith(BASE_URL + '/'):
+                image_xml = f'<image:image><image:loc>{esc(og)}</image:loc></image:image>'
         lines.append(
             f'  <url><loc>{url}</loc><lastmod>{lastmods[url]}</lastmod>'
-            f'<changefreq>monthly</changefreq><priority>{priority}</priority></url>'
+            f'<changefreq>monthly</changefreq><priority>{priority}</priority>{image_xml}</url>'
         )
     lines.append('</urlset>')
     (ROOT/'sitemap.xml').write_text('\n'.join(lines) + '\n', encoding='utf-8')
@@ -6173,6 +6228,7 @@ def build_site(nfc_family_theme_overrides=None):
     site_content_state = read_site_content_v3175()
     sitemap_sync = build_canonical_sitemap_v3321()
     product_feeds = build_product_feeds_v3399(products)
+    llms_products = write_llms_products_v33105(products)
     indexability_sync = build_indexability_manifest_v3322()
     asset_sync = sync_site_asset_versions()
     shell_verify = verify_v3164_public_shell()
