@@ -16,6 +16,13 @@
 - [Ürün kataloğu](https://3d.bgstudio.com.tr/urunler/): Fiyatlı hazır ürünler
 - [Projeler](https://3d.bgstudio.com.tr/projeler/): İşletme projeleri ve prototip örnekleri
 
+## Rehber
+
+- [3D baskı rehberi](https://3d.bgstudio.com.tr/rehber/): Teklif öncesi en çok sorulan sorular
+- [3D baskı fiyatı neye göre belirlenir?](https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/): Gram, süre, malzeme, adet ve modelleme
+- [PLA mı PETG mi?](https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/): Isı, güneş, darbe ve kullanım yerine göre malzeme seçimi
+- [3D baskı için dosya hazırlama](https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/): STL, 3MF, OBJ, ölçü, duvar kalınlığı ve tolerans
+
 ## İletişim ve koşullar
 
 - [Teklif al](https://3d.bgstudio.com.tr/teklif/): Teklif formu ve STL/3MF dosya önizleme

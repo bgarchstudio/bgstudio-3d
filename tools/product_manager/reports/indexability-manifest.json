@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.103",
-  "generated_at": "2026-12-08",
+  "asset_version": "3.3.104",
+  "generated_at": "2026-12-22",
   "summary": {
-    "physical_html_pages": 83,
-    "canonical_indexable_pages": 80,
+    "physical_html_pages": 87,
+    "canonical_indexable_pages": 84,
     "noindex_pages": 3,
-    "index_html_aliases": 82,
-    "sitemap_urls": 80,
+    "index_html_aliases": 86,
+    "sitemap_urls": 84,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -377,6 +377,46 @@
       "route": "/prototip-parca/",
       "url": "https://3d.bgstudio.com.tr/prototip-parca/",
       "canonical": "https://3d.bgstudio.com.tr/prototip-parca/",
+      "robots": "index,follow",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "rehber/3d-baski-fiyati-ne-belirler/index.html",
+      "route": "/rehber/3d-baski-fiyati-ne-belirler/",
+      "url": "https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/",
+      "robots": "index,follow",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "rehber/3d-baski-icin-dosya-hazirlama/index.html",
+      "route": "/rehber/3d-baski-icin-dosya-hazirlama/",
+      "url": "https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/",
+      "robots": "index,follow",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "rehber/index.html",
+      "route": "/rehber/",
+      "url": "https://3d.bgstudio.com.tr/rehber/",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/",
+      "robots": "index,follow",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "rehber/pla-mi-petg-mi/index.html",
+      "route": "/rehber/pla-mi-petg-mi/",
+      "url": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
       "robots": "index,follow",
       "indexable": true,
       "in_sitemap": true,
@@ -1058,6 +1098,30 @@
       "url": "https://3d.bgstudio.com.tr/prototip-parca/index.html",
       "canonical": "https://3d.bgstudio.com.tr/prototip-parca/",
       "source_file": "prototip-parca/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/",
+      "source_file": "rehber/3d-baski-fiyati-ne-belirler/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/",
+      "source_file": "rehber/3d-baski-icin-dosya-hazirlama/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/rehber/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/",
+      "source_file": "rehber/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
+      "source_file": "rehber/pla-mi-petg-mi/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {

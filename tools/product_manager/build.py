@@ -16,6 +16,7 @@ COLORS_DATA = ROOT / 'data' / 'colors.json'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from storage import ensure_initialized, get_collection, set_collection, export_to_repo
 import content_v3396 as C3396
+import rehber_v33104 as R33104
 import reviews_v3397 as R3397
 ensure_initialized()
 BASE_URL = 'https://3d.bgstudio.com.tr'
@@ -2453,7 +2454,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.103'
+SITE_ASSET_VERSION = '3.3.104'
 # Teklif formu dosyaları → Google Drive (tools/upload-drive/Code.gs). Boşsa dosyalar WhatsApp'a elle eklenir.
 QUOTE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwbwO4J-8bgKS0BUb4fgK-E6WWRrgOx-m2X_sDB9IneFV9boqyyeLVhSruJ-ab6NOTD/exec'
 
@@ -2545,6 +2546,7 @@ def render_site_header(prefix='', active_key=''):
         + rich_item(f'{prefix}prototip-parca/','Prototip & Parça','Kırılan, kaybolan ya da bulunamayan parçayı üretiriz.',child_active('prototype'))
         + rich_item(f'{prefix}mimari-maket-3d-baski/','Mimari Maket','Kütle, cephe ve vaziyet maketleri.',child_active('maket'))
         + rich_item(f'{prefix}kusadasi-3d-baski/','Kuşadası 3D Baskı','Kuşadası ve Aydın için yerel 3D baskı hizmeti.',child_active('local-production'))
+         + rich_item(f'{prefix}rehber/','3D Baskı Rehberi','Fiyat, malzeme ve dosya hazırlama.',child_active('rehber'))
         + '</div></div>'
         f'<div class="{group_class("corporate", "nfc")}">'
         '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-business">İşletmeler</button>'
@@ -4148,9 +4150,17 @@ def _service_schema_v3319(name, service_type, path, description):
         'description': description,
         'url': f'{BASE_URL}{path}',
         'provider': {'@id': BASE_URL + '/#organization'},
+        # v3.3.104: services cover the Aegean region (Google Business Profile service areas).
         'areaServed': [
             {'@type': 'City', 'name': 'Kuşadası'},
+            {'@type': 'City', 'name': 'Söke'},
+            {'@type': 'City', 'name': 'Didim'},
+            {'@type': 'City', 'name': 'Selçuk'},
             {'@type': 'AdministrativeArea', 'name': 'Aydın'},
+            {'@type': 'AdministrativeArea', 'name': 'İzmir'},
+            {'@type': 'City', 'name': 'Bodrum'},
+            {'@type': 'AdministrativeArea', 'name': 'Muğla'},
+            {'@type': 'AdministrativeArea', 'name': 'Denizli'},
             {'@type': 'Country', 'name': 'Türkiye'},
         ],
     }
@@ -4403,6 +4413,101 @@ def render_maket_page_v3373():
         '/mimari-maket-3d-baski/', body, 'maket')
 
 
+# ============================================================
+# v3.3.104 — 3D baskı rehberi (/rehber/ + three guides)
+# ============================================================
+TR_MONTHS_V33104 = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık']
+
+
+def _tr_date_v33104(iso):
+    y, m, d = iso.split('-')
+    return f'{int(d)} {TR_MONTHS_V33104[int(m)-1]} {y}'
+
+
+def _jsonld_v33104(data, key):
+    return f'<script type="application/ld+json" data-schema="{key}">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
+
+
+def render_rehber_article_v33104(guide):
+    url = BASE_URL + '/rehber/' + guide['slug'] + '/'
+    sections = ''.join(
+        f'<section class="rehber-section"><h2>{esc(h)}</h2>{html}</section>' for h, html in guide['sections']
+    )
+    faq = ''.join(f'<div class="rehber-faq-item"><h3>{esc(q)}</h3><p>{esc(a)}</p></div>' for q, a in guide['faq'])
+    related = ''.join(f'<a href="{esc(href)}">{esc(label)}</a>' for href, label in guide['related'])
+    others = ''.join(
+        f'<li><a href="../{g["slug"]}/"><strong>{esc(g["h1"])}</strong><span>{esc(g["card"])}</span></a></li>'
+        for g in R33104.GUIDES if g['slug'] != guide['slug']
+    )
+    date_txt = _tr_date_v33104(R33104.PUBLISHED)
+    body = (
+        '<article class="rehber-article">'
+        '<header class="rehber-hero"><div class="shell rehber-hero-inner">'
+        '<nav class="rehber-crumb" aria-label="Sayfa yolu"><a href="../../">Ana sayfa</a><span aria-hidden="true">/</span><a href="../">3D baskı rehberi</a></nav>'
+        f'<h1>{esc(guide["h1"])}</h1><p class="lead">{esc(guide["lead"])}</p>'
+        f'<p class="rehber-meta"><span>Yazan: <a href="../../hakkimizda/">Mimar Berkant Gökbel</a></span><span>Güncelleme: <time datetime="{R33104.PUBLISHED}">{date_txt}</time></span><span>Okuma: {esc(guide["read"])}</span></p>'
+        '</div></header>'
+        '<div class="shell rehber-layout"><div class="rehber-body">'
+        + sections +
+        f'<section class="rehber-section rehber-faq"><h2>Sık sorulanlar</h2>{faq}</section>'
+        '<aside class="rehber-cta"><div><h2>Parçanızı birlikte netleştirelim</h2><p>Dosyanızı, fotoğrafınızı veya ölçülerinizi gönderin; malzeme, süre ve fiyatı size özel çıkaralım.</p></div>'
+        '<div class="rehber-cta-actions"><a class="primary-cta" href="../../teklif/">Teklif al</a><a class="secondary-cta" href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20rehberinizi%20okudum%2C%20bir%20par%C3%A7a%20i%C3%A7in%20bilgi%20almak%20istiyorum." rel="noopener" target="_blank">WhatsApp\'tan yaz</a></div></aside>'
+        f'<nav class="rehber-related" aria-label="İlgili sayfalar"><h2>İlgili sayfalar</h2><div>{related}</div></nav>'
+        f'<section class="rehber-more"><h2>Diğer rehberler</h2><ul>{others}</ul></section>'
+        '</div></div></article>'
+    )
+    article = {
+        '@context': 'https://schema.org', '@type': 'Article',
+        'headline': guide['h1'], 'description': guide['description'],
+        'inLanguage': 'tr-TR', 'url': url, 'mainEntityOfPage': url,
+        'datePublished': R33104.PUBLISHED, 'dateModified': R33104.PUBLISHED,
+        'image': BASE_URL + '/assets/brand/og-bgstudio3d-share-v2.jpg',
+        'author': {'@type': 'Person', '@id': 'https://bgstudio.com.tr/#berkant-gokbel', 'name': 'Berkant Gökbel', 'jobTitle': 'Mimar', 'url': BASE_URL + '/hakkimizda/'},
+        'publisher': {'@id': BASE_URL + '/#organization'},
+        'isPartOf': {'@type': 'CollectionPage', '@id': BASE_URL + '/rehber/', 'name': '3D baskı rehberi'},
+    }
+    body += _faq_schema_v3319(guide['faq']) + _jsonld_v33104(article, 'article')
+    return _editorial_page_shell(guide['title'], guide['description'], '/rehber/' + guide['slug'] + '/', body, 'rehber', prefix='../../')
+
+
+def render_rehber_hub_v33104():
+    hub = R33104.HUB
+    cards = ''.join(
+        f'<li><a href="{g["slug"]}/"><span class="rehber-card-read">{esc(g["read"])} okuma</span><h2>{esc(g["h1"])}</h2><p>{esc(g["card"])}</p><span class="rehber-card-go">Rehberi oku</span></a></li>'
+        for g in R33104.GUIDES
+    )
+    body = (
+        '<div class="rehber-hub"><header class="rehber-hero"><div class="shell rehber-hero-inner">'
+        '<nav class="rehber-crumb" aria-label="Sayfa yolu"><a href="../">Ana sayfa</a></nav>'
+        f'<h1>{esc(hub["h1"])}</h1><p class="lead">{esc(hub["lead"])}</p></div></header>'
+        f'<div class="shell rehber-hub-list"><ul class="rehber-cards">{cards}</ul>'
+        '<aside class="rehber-cta"><div><h2>Sorunuz rehberde yok mu?</h2><p>Parçanızı anlatın, hangi malzeme ve yöntemle üretileceğini birlikte belirleyelim.</p></div>'
+        '<div class="rehber-cta-actions"><a class="primary-cta" href="../teklif/">Teklif al</a><a class="secondary-cta" href="../ozel-uretim/">Özel üretim</a></div></aside>'
+        '</div></div>'
+    )
+    collection = {
+        '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': BASE_URL + '/rehber/',
+        'name': '3D baskı rehberi', 'url': BASE_URL + '/rehber/', 'inLanguage': 'tr-TR', 'description': hub['description'],
+        'isPartOf': {'@id': BASE_URL + '/#website'},
+        'mainEntity': {'@type': 'ItemList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': i, 'url': BASE_URL + '/rehber/' + g['slug'] + '/', 'name': g['h1']}
+            for i, g in enumerate(R33104.GUIDES, 1)
+        ]},
+    }
+    body += _jsonld_v33104(collection, 'collection')
+    return _editorial_page_shell(hub['title'], hub['description'], '/rehber/', body, 'rehber', prefix='../')
+
+
+def write_rehber_pages_v33104():
+    (ROOT / 'rehber').mkdir(parents=True, exist_ok=True)
+    (ROOT / 'rehber/index.html').write_text(render_rehber_hub_v33104(), encoding='utf-8')
+    for g in R33104.GUIDES:
+        d = ROOT / 'rehber' / g['slug']
+        d.mkdir(parents=True, exist_ok=True)
+        (d / 'index.html').write_text(render_rehber_article_v33104(g), encoding='utf-8')
+    return 1 + len(R33104.GUIDES)
+
+
 def render_about_page_v3169():
     page_copy = read_site_content_v3175()['about']
     body=f'''<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p><div class="hero-actions"><a class="primary-cta" href="{esc(page_copy["primary_url"])}">{esc(page_copy["primary_label"])}</a><a class="secondary-cta" href="{esc(page_copy["secondary_url"])}">{esc(page_copy["secondary_label"])}</a></div></div><div class="v3169-brand-panel"><span>TASARIM</span><span>3D ÜRETİM</span><span>PROTOTİP</span><span>İŞLETME SİSTEMLERİ</span></div></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">YAKLAŞIM</p><h2>Önce kullanım. Sonra biçim.</h2></div><p>Ürünün nasıl görüneceği kadar nerede, kim tarafından ve hangi üretim koşullarında kullanılacağı da tasarım kararının parçasıdır.</p></div><div class="v3169-about-grid"><article><span>01</span><h3>BG Studio nedir?</h3><p>Fiziksel ürün ve işletme çözümlerini tasarım, 3D üretim ve dijital sistemlerle bir araya getiren bağımsız üretim markası.</p></article><article><span>02</span><h3>Tasarım yaklaşımı</h3><p>Gereksiz form yerine işlev, temiz detay, üretilebilirlik ve marka bütünlüğüne odaklanırız.</p></article><article><span>03</span><h3>Üretim süreci</h3><p>Model, baskı hazırlığı, üretim, kontrol, paketleme ve teslim adımlarını tek akışta yürütürüz.</p></article><article><span>04</span><h3>Atölye mantığı</h3><p>Tek seferlik özel işten tekrar üretilecek kurumsal parçaya kadar ölçeklenebilen çalışma biçimi.</p></article></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">ÜRETİM HATTI</p><h2>Modelden teslimata.</h2></div></div><div class="v3169-process"><article><span>01</span><h3>Model</h3><p>Ürün veya parçanın dijital modeli hazırlanır ya da mevcut dosya kontrol edilir.</p></article><article><span>02</span><h3>Baskı hazırlığı</h3><p>Yön, destek, malzeme, renk ve üretim parametreleri belirlenir.</p></article><article><span>03</span><h3>Üretim</h3><p>3D yazıcıda üretim alınır ve parça kontrol edilir.</p></article><article><span>04</span><h3>Paketleme & teslim</h3><p>Kuşadası elden teslim veya Türkiye geneli kargoyla gönderilir.</p></article></div></section>{C3396.about_extra()}<section class="v3169-architecture arch-showcase-v3353" aria-labelledby="arch-showcase-title"><div class="shell arch-showcase-grid"><div class="arch-copy"><p class="eyebrow">DİĞER İŞ KOLU</p><h2 id="arch-showcase-title">BG Studio Architecture</h2><p>Mimarlık, 3D görselleştirme ve proje çalışmalarımız ayrı marka kolunda devam eder.</p><a class="arch-link" href="https://bgstudio.com.tr" rel="noopener" target="_blank"><span class="arch-link-domain">bgstudio.com.tr</span><span class="arch-link-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sr-only"> Architecture sitesine geç</span></a></div><div class="arch-browser"><span class="arch-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>bgstudio.com.tr</span></span><span class="arch-browser-view"><iframe data-arch-frame src="https://bgstudio.com.tr" title="BG Studio Architecture giriş sayfası önizlemesi" loading="lazy" tabindex="-1" scrolling="no"></iframe></span><a class="arch-browser-hit" href="https://bgstudio.com.tr" rel="noopener" target="_blank" aria-label="BG Studio Architecture sitesini yeni sekmede aç"></a></div></div></section>'''
@@ -4618,11 +4723,21 @@ def _bg_entity_schema_v3317():
             'addressRegion': 'Aydın',
             'addressCountry': 'TR',
         },
+        # v3.3.104: Aegean service area, matching the Google Business Profile service areas.
         'areaServed': [
             {'@type': 'City', 'name': 'Kuşadası'},
+            {'@type': 'City', 'name': 'Söke'},
+            {'@type': 'City', 'name': 'Didim'},
+            {'@type': 'City', 'name': 'Selçuk'},
             {'@type': 'AdministrativeArea', 'name': 'Aydın'},
+            {'@type': 'AdministrativeArea', 'name': 'İzmir'},
+            {'@type': 'City', 'name': 'Bodrum'},
+            {'@type': 'AdministrativeArea', 'name': 'Muğla'},
+            {'@type': 'AdministrativeArea', 'name': 'Denizli'},
             {'@type': 'Country', 'name': 'Türkiye'},
         ],
+        'knowsAbout': ['3D baskı', 'FDM 3D baskı', 'PLA', 'PETG', 'Kişiye özel üretim', 'Prototip üretimi',
+                       'Yedek parça üretimi', 'Mimari maket', 'NFC ve QR işletme çözümleri'],
         # V3.3.36: tie the site entity to its Google Business Profile. The profile
         # is a service-area listing (no public street address, map pin is the
         # Aydın region centre), so no geo/address beyond the city is added.
@@ -5014,7 +5129,7 @@ def sync_seo_accessibility_performance_v3171():
         if is_home:
             updated=updated.replace('</head>',_schema_script(_bg_website_schema_v3317(),'website')+'</head>',1)
         if route != '/' and 'data-schema="breadcrumb"' not in updated:
-            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
+            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
             parts=[part for part in route.strip('/').split('/') if part]
             items=[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'}]
             current=''
@@ -5160,6 +5275,7 @@ def _sitemap_priority_v3321(url):
         '/kurumsal/': .90,
         '/prototip-parca/': .90,
         '/mimari-maket-3d-baski/': .90,
+        '/rehber/': .80,
         '/ozel-uretim/': .90,
         '/urunler/': .90,
         '/nfc-qr/feedback/': .90,
@@ -5170,6 +5286,8 @@ def _sitemap_priority_v3321(url):
     }
     if path in exact:
         return exact[path]
+    if path.startswith('/rehber/'):
+        return .78
     if path.startswith('/projeler/'):
         return .72
     if path.startswith('/urunler/'):
@@ -6016,6 +6134,7 @@ def build_site(nfc_family_theme_overrides=None):
     maket_path = ROOT / 'mimari-maket-3d-baski/index.html'
     maket_path.parent.mkdir(parents=True, exist_ok=True)
     maket_path.write_text(render_maket_page_v3373(), encoding='utf-8')
+    write_rehber_pages_v33104()
 
     about_path = ROOT / 'hakkimizda/index.html'
     about_path.parent.mkdir(parents=True, exist_ok=True)
