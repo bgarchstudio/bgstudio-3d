@@ -37,6 +37,10 @@ jobs:
                    favicon.ico bgstudio3d.ico apple-touch-icon.png .nojekyll; do
             if [ -e "$f" ]; then cp "$f" _site/; fi
           done
+          # IndexNow key file (Bing, Yandex). The key is not a secret.
+          for f in [0-9a-f]*.txt; do
+            if [ -f "$f" ] && [ "$(cat "$f")" = "${f%.txt}" ]; then cp "$f" _site/; fi
+          done
           cp -r assets _site/
           # Product feeds for Google Merchant Center and Meta/WhatsApp catalog.
           cp -r feeds _site/
