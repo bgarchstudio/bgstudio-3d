@@ -1752,7 +1752,9 @@ def write_llms_products_v33105(products):
             if not price:
                 tiers = [format_try(t.get('price_value')) for t in (p.get('pricing_tiers') or []) if isinstance(t, dict)]
                 tiers = [t for t in tiers if t]
-                price = (tiers[0] + "'den başlayan") if tiers else ''
+                m = re.search(r'[\d.,]+', str(p.get('price_text') or ''))
+                first = tiers[0] if tiers else (format_try(m.group(0)) if m else '')
+                price = (first + "'den başlayan") if first else ''
         if not price:
             continue
         note = ', kişiye özel' if catalog_personalizable(p) else ''
