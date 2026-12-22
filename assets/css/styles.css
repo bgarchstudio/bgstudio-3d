@@ -6109,7 +6109,7 @@ h1,h2,.maket-start-copy h2{line-height:1.08!important}
 @media (prefers-reduced-motion:no-preference){
   .pline-stage[data-step="3"] .pline-grow{animation:plineGrow 7s linear infinite}
   .pline-stage[data-step="3"] .pline-head{animation:plineHead 7s linear infinite}
-  .pline-dest circle{animation:plinePulse 1.8s ease-in-out infinite}
+  .pline-stage[data-step="4"] .pline-dest circle{animation:plinePulse 1.8s ease-in-out infinite}
 }
 @keyframes plineGrow{0%{transform:scaleY(.02)}85%,100%{transform:scaleY(1)}}
 @keyframes plineHead{0%{transform:translateY(298px)}85%,100%{transform:translateY(90px)}}

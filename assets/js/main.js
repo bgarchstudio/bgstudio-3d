@@ -2830,7 +2830,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     const r = km > 200 ? Math.round(km / 100) * 100 : km > 20 ? Math.round(km / 5) * 5 : Math.round(km);
     if (scaleEl && r !== lastKm) { lastKm = r; scaleEl.textContent = `≈ ${r.toLocaleString('tr-TR')} km`; }
     if (beacon) {
-      const W = svg.clientWidth, H = svg.clientHeight;
+      const W = svgSize[0], H = svgSize[1];
       const s = Math.max(W / vb[2], H / vb[3]);
       const x = (KUS[0] - vb[0]) * s - (vb[2] * s - W) / 2;
       const y = (KUS[1] - vb[1]) * s - (vb[3] * s - H) / 2;
@@ -2846,8 +2846,12 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
   const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
   let last = '';
+  /* v3.3.106 — SVG boyutu kaydırmada okunmaz (viewBox yazıldıktan sonra okumak her karede zorunlu yerleşim yapıyordu) */
+  const svgSize = [svg.clientWidth, svg.clientHeight];
+  if ('ResizeObserver' in window) new ResizeObserver(() => { svgSize[0] = svg.clientWidth; svgSize[1] = svg.clientHeight; req(); }).observe(svg);
   const render = () => {
     raf = 0;
+    placeSticky();
     const r = section.getBoundingClientRect();
     const total = Math.max(1, r.height - window.innerHeight);
     const p = Math.min(1, Math.max(0, -r.top / total));
@@ -2859,7 +2863,6 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     else { vb = views.kus; level = 3; label = 'Kuşadası'; }
     setVB(vb);
     hud(vb, p);
-    placeSticky();
     const key = level + label + (p >= 0.9);
     if (key !== last) {
       last = key;
@@ -2916,7 +2919,9 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   const headerTop = () => {
     const h = document.querySelector('.site-header');
     const b = h ? Math.max(0, h.getBoundingClientRect().bottom) : 0;
-    stickTop = Math.round(b + (isMLive() ? 8 : 16));
+    const next = Math.round(b + (isMLive() ? 8 : 16));
+    if (next === stickTop && sec.style.getPropertyValue('--pline-top')) return;
+    stickTop = next;
     sec.style.setProperty('--pline-top', `${stickTop}px`);
   };
   const mProgress = () => {

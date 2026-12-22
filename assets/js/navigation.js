@@ -119,16 +119,21 @@
       if (event.key === 'Escape') closeAllGroups();
     });
 
+    let headerScrolled = null;
+    let headerRaf = 0;
     const syncHeaderState = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 12);
+      headerRaf = 0;
+      const scrolled = window.scrollY > 12;
+      if (scrolled !== headerScrolled) { headerScrolled = scrolled; header.classList.toggle('is-scrolled', scrolled); }
     };
+    const requestHeaderState = () => { if (!headerRaf) headerRaf = requestAnimationFrame(syncHeaderState); };
     // Measure on the next frame: reading scrollY/rects synchronously at startup
     // forced a layout while styles were still dirty (PageSpeed "forced reflow").
     requestAnimationFrame(() => {
       syncHeaderState();
       syncDesktopSubmenuOffsets();
     });
-    window.addEventListener('scroll', syncHeaderState, { passive: true });
+    window.addEventListener('scroll', requestHeaderState, { passive: true });
     window.addEventListener('resize', syncDesktopSubmenuOffsets, { passive: true });
     window.addEventListener('load', syncDesktopSubmenuOffsets, { once: true });
 
