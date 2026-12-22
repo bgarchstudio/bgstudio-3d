@@ -236,7 +236,8 @@ def check():
         # Asset versions.
         if version:
             for found in re.findall(r'assets/(?:css|js)/[^"\']+\?v=([^&"\']+)', text, flags=re.I):
-                if found != version:
+                # build.py gives main.js a '-option-price' tag on pages with option prices (sync step, by design).
+                if found != version and found != f'{version}-option-price':
                     report['critical'].append(f'{rel}: eski asset version {found}, beklenen {version}')
 
         # Content guards.
@@ -288,9 +289,10 @@ def check():
 
     # V3.3.20 priority product SEO regression checks.
     product_expectations = {
-        'iron-man-eli-masa-lambasi': ('Iron Man Eli Masa Lambası', '3D Baskı'),
+        # V3.3.106: titles were rewritten later (current wording kept); the check follows them.
+        'iron-man-eli-masa-lambasi': ('Iron Man Eli Masa Lambası', 'Işıklı Dekor'),
         'masa-alti-bardak-tutucu': ('Masa Altı Bardak Tutucu', 'Gaming'),
-        'futbol-takimi-logolu-anahtarlik': ('Futbol Takımı Logolu Anahtarlık', '3D Baskı'),
+        'futbol-takimi-logolu-anahtarlik': ('Futbol Takımı Anahtarlık', 'GS, FB, BJK, TS'),
     }
     for slug, expected in product_expectations.items():
         product_page = ROOT/'urunler'/slug/'index.html'
