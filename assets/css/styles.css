@@ -6430,3 +6430,8 @@ html body .nfc-package-configurator .nfc-config-total [data-package-breakdown][d
 @media (max-width:900px){.rehber-cards{grid-template-columns:1fr}}
 @media (max-width:640px){.rehber-factors li{padding:16px 16px 16px 56px}.rehber-factors li::before{left:14px;top:16px}.rehber-cta-actions{width:100%}.rehber-cta-actions a{flex:1 1 auto;justify-content:center}}
 @media (prefers-reduced-motion:reduce){.rehber-cards a,.rehber-more a{transition:none}}
+
+/* V3.3.107 copy guard: outside text fields, no selection, long-press menu or image drag (public pages only; the admin panel does not load this file). */
+html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,select,[contenteditable]:not([contenteditable=false]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}

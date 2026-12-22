@@ -1,4 +1,16 @@
 /* BG Studio 3D navigation v3.1.88 */
+/* V3.3.107 copy-guard: outside text fields, right-click, copy, cut, select and drag are blocked. */
+(() => {
+  const d = document;
+  const FIELD = 'input,textarea,select,[contenteditable]:not([contenteditable=false])';
+  const inField = (t) => !!(t && t.closest && t.closest(FIELD));
+  d.addEventListener('contextmenu', (e) => { if (!inField(e.target)) e.preventDefault(); }, true);
+  ['copy', 'cut', 'selectstart', 'dragstart'].forEach((type) => {
+    d.addEventListener(type, (e) => {
+      if (!inField(e.target) && !inField(d.activeElement)) e.preventDefault();
+    }, true);
+  });
+})();
 (() => {
   const INIT_VERSION = '3.1.88';
   const init = () => {
