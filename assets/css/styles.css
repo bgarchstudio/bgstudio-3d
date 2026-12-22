@@ -174,7 +174,7 @@ button{font-family:inherit}
 .product-card[aria-hidden="true"]{display:none}
 .catalog-count[role="status"]{min-width:130px}
 .site-header{isolation:isolate}
-@media(max-width:1040px){body.nav-open{overflow:hidden}.main-nav.open{max-height:calc(100vh - 96px);overflow:auto;overscroll-behavior:contain}.main-nav{z-index:2}.main-nav:before{content:"";position:fixed;inset:82px 0 0;z-index:-1;background:rgba(38,27,18,.16);backdrop-filter:blur(2px);pointer-events:none}.main-nav:not(.open):before{display:none}}
+@media(max-width:1040px){body.nav-open{overflow:hidden}.main-nav.open{max-height:calc(100vh - 96px);max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain}.main-nav{z-index:2}.main-nav:before{content:"";position:fixed;inset:82px 0 0;z-index:-1;background:rgba(38,27,18,.16);backdrop-filter:blur(2px);pointer-events:none}.main-nav:not(.open):before{display:none}}
 @media(max-width:680px){.main-nav:before{inset:70px 0 0}.floating-actions{padding-bottom:env(safe-area-inset-bottom)}.footer-links{gap:14px 18px}.footer p{line-height:1.7}.catalog-search input{font-size:16px}.order-field select,.order-field input,.quote-form input,.quote-form select,.quote-form textarea{font-size:16px}}
 @media(prefers-contrast:more){:root{--line:rgba(45,31,20,.32)}.main-nav a,.footer-links a,.product-card p,.detail-section p{color:var(--ink)}}
 
@@ -6435,3 +6435,9 @@ html body .nfc-package-configurator .nfc-config-total [data-package-breakdown][d
 html,body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]:not([contenteditable=false]){-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
+
+/* V3.3.108: off-screen endless animations are paused (class set by main.js). */
+.is-anim-paused,.is-anim-paused::before,.is-anim-paused::after,.is-anim-paused *,.is-anim-paused *::before,.is-anim-paused *::after{animation-play-state:paused!important}
+
+/* V3.3.108: pinned map card always fits the screen (short phones, landscape). Height cap set by main.js only when needed. */
+.home-gplace-v3350.is-drone-scroll .gplace-map-v3350{max-height:var(--gplace-map-max,none)}

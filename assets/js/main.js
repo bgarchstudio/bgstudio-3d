@@ -2814,6 +2814,42 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   const stickyEl = section.querySelector('.gplace-card-v3350');
   const phoneMq = window.matchMedia('(max-width:760px)');
   let lastTop = '';
+  /* v3.3.108 — kart ekrana sığmıyorsa harita kısalır; harita 190px altına inecekse bölüm sabitlenmeyen
+     normal düzene döner ve son görünümü (Kuşadası) gösterir. Ölçü 100svh'den alınır (adres çubuğu açılıp
+     kapanınca değişmez); yalnız genişlik ya da svh değişince yeniden ölçülür. */
+  const mapBox = section.querySelector('.gplace-map-v3350');
+  const svhProbe = document.createElement('div');
+  svhProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(svhProbe);
+  let staticMode = false;
+  let fitKey = '';
+  const fitCard = () => {
+    if (!stickyEl || !mapBox) return;
+    const svh = svhProbe.offsetHeight;
+    const key = `${window.innerWidth}x${svh}x${lastTop}`;
+    if (key === fitKey) return;
+    fitKey = key;
+    staticMode = false;
+    section.classList.add('is-drone-scroll');
+    stickyEl.style.removeProperty('--gplace-map-max');
+    const top = parseFloat(getComputedStyle(stickyEl).top) || 0;
+    const avail = svh - top - 8;
+    const over = stickyEl.offsetHeight - avail;
+    if (over > 0) {
+      const target = Math.floor(mapBox.offsetHeight - over);
+      if (target >= 190) stickyEl.style.setProperty('--gplace-map-max', `${target}px`);
+      /* iki sütunlu düzende yüksekliği metin belirleyebilir: kısaltma yetmediyse sabitleme kalkar */
+      if (target < 190 || stickyEl.offsetHeight > avail) {
+        stickyEl.style.removeProperty('--gplace-map-max');
+        staticMode = true;
+        section.classList.remove('is-drone-scroll');
+      }
+    }
+    req();
+  };
+  let fitRaf = 0;
+  const reqFit = () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitCard(); }); };
+  window.addEventListener('resize', reqFit, { passive: true });
   const placeSticky = () => {
     if (!stickyEl) return;
     let top = '';
@@ -2822,7 +2858,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
       const b = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
       top = `${Math.round(b + 12)}px`;
     }
-    if (top !== lastTop) { lastTop = top; stickyEl.style.setProperty('top', top, top ? 'important' : ''); }
+    if (top !== lastTop) { lastTop = top; stickyEl.style.setProperty('top', top, top ? 'important' : ''); reqFit(); }
   };
   const hud = (vb, p) => {
     if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
@@ -2854,7 +2890,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     placeSticky();
     const r = section.getBoundingClientRect();
     const total = Math.max(1, r.height - window.innerHeight);
-    const p = Math.min(1, Math.max(0, -r.top / total));
+    const p = staticMode ? 1 : Math.min(1, Math.max(0, -r.top / total));
     let vb, level, label;
     if (p < 0.12) { vb = views.tr; level = 1; label = 'Türkiye'; }
     else if (p < 0.46) { vb = lerpView(views.tr, views.ege, ease(seg(p, 0.12, 0.46))); level = p < 0.32 ? 1 : 2; label = 'Ege Bölgesi'; }
@@ -2877,6 +2913,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   window.addEventListener('scroll', req, { passive: true });
   window.addEventListener('resize', req, { passive: true });
   render();
+  reqFit();
 })();
 
 /* v3.3.90 — Üretim hattı ("Nasıl ilerliyoruz"): masaüstünde bölüm sabitlenir ve kaydırma
@@ -2995,4 +3032,20 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   el.classList.add('is-anim');
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { el.classList.add('is-in'); io.disconnect(); } }), { threshold: 0.25 });
   io.observe(el);
+})();
+
+/* V3.3.108: endless animations pause while their block is off-screen (no work for what nobody sees). */
+(() => {
+  if (!('IntersectionObserver' in window)) return;
+  const SEL = [
+    '.home-bento-primary-v3196', '.home-bento-digital-v3196', '.home-bento-local-v3196',
+    '.gplace-map-v3350', '.home-testimonial-marquee-track-v3199', '.home-client-marquee-track-v3199r1',
+    '.pline-stage', '.print-story-v3363', '.stl-drop-icon', '.model3d-btn-icon'
+  ].join(',');
+  const els = document.querySelectorAll(SEL);
+  if (!els.length) return;
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((e) => e.target.classList.toggle('is-anim-paused', !e.isIntersecting));
+  }, { rootMargin: '120px 0px' });
+  els.forEach((el) => io.observe(el));
 })();
