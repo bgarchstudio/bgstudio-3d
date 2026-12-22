@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from storage import ensure_initialized, get_collection, set_collection, export_to_repo
 import content_v3396 as C3396
 import rehber_v33104 as R33104
+import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
 ensure_initialized()
 BASE_URL = 'https://3d.bgstudio.com.tr'
@@ -2492,7 +2493,13 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.108'
+SITE_ASSET_VERSION = '3.3.109'
+# V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
+# Allowed hosts = what the site really loads: Google Fonts, Analytics (after consent), three.js from
+# jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
+# 'unsafe-inline' stays for the async-CSS onload handlers and inline style attributes.
+CSP_V33109 = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob:; connect-src 'self' blob: data: https://ai.bgstudio.com.tr https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://bgstudio.com.tr; worker-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
+REFERRER_V33109 = 'strict-origin-when-cross-origin'
 ROBOTS_INDEX_V33105 = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 # Teklif formu dosyaları → Google Drive (tools/upload-drive/Code.gs). Boşsa dosyalar WhatsApp'a elle eklenir.
 QUOTE_UPLOAD_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwbwO4J-8bgKS0BUb4fgK-E6WWRrgOx-m2X_sDB9IneFV9boqyyeLVhSruJ-ab6NOTD/exec'
@@ -2533,7 +2540,7 @@ def _nav_active_key(html_path):
     rel = html_path.relative_to(ROOT).as_posix().lower()
     if rel == 'urunler/index.html' or rel.startswith('urunler/'):
         return 'products'
-    if rel.startswith('ozel-uretim/'):
+    if rel.startswith('ozel-uretim/') or rel.startswith('kisiye-ozel-3d-figur/'):
         return 'custom-production'
     if rel.startswith('prototip-parca/'):
         return 'prototype'
@@ -2950,12 +2957,23 @@ def sync_bg_assistant_widget():
 
 
 
-CRITICAL_CSS_V3183 = ':root{--paper:#ffffff;--paper-2:#f4f3f1;--ink:#2d1f14;--ink-soft:#6d5b4b;--brown:#8a4e0e;--line:rgba(72,46,25,.15);--border:var(--line);--accent:var(--brown);--text-secondary:var(--ink-soft);--dark:#16120f}*{box-sizing:border-box}html{background:#fff;scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}a{color:inherit}img{display:block;width:100%;height:auto}.shell{width:min(1360px,calc(100% - 48px));margin-inline:auto}.site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}.nav-shell{height:82px;display:flex;align-items:center;justify-content:space-between;gap:28px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:max-content}.brand-monogram{display:inline-block;width:38px;height:38px;flex:0 0 38px;font-size:0;background:url("/assets/brand/bgstudio3d-monogram.webp") center/contain no-repeat}.brand-text{display:grid;line-height:1}.brand-text strong{font-size:.95rem;letter-spacing:.24em;font-weight:600}.brand-text small{font-size:.63rem;letter-spacing:.35em;margin-top:5px;color:var(--ink-soft)}.main-nav{display:flex;align-items:center;gap:15px}.main-nav a,.nav-group-toggle{text-decoration:none;font-size:.82rem;font-weight:600;color:#514235}.nav-group{position:relative;display:flex;align-items:center}.nav-group-toggle{border:0;background:transparent;min-height:44px;padding:0 9px}.nav-submenu{display:grid;opacity:0;visibility:hidden;pointer-events:none}.nav-whatsapp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff!important;text-decoration:none}.menu-toggle{display:none;width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:50%;position:relative}.menu-toggle span{position:absolute;left:12px;right:12px;height:1px;background:var(--ink)}.menu-toggle span:first-child{top:16px}.menu-toggle span:last-child{top:25px}.primary-cta,.secondary-cta,.ghost-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;text-decoration:none;font-size:.82rem;font-weight:700}.primary-cta{background:var(--ink);color:#fff}.secondary-cta{border:1px solid var(--line);background:rgba(255,255,255,.36)}.home-v3163{overflow:clip}.home-v3163 .eyebrow{margin:0 0 14px;color:var(--accent);font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.home-v3163 h1,.home-v3163 h2,.home-v3163 h3{font-family:Georgia,serif;font-weight:500}.home-hero-v3163{position:relative;padding-top:clamp(54px,6vw,92px);padding-bottom:clamp(74px,8vw,128px)}.home-hero-grid-v3163{display:grid;grid-template-columns:minmax(0,.82fr) minmax(520px,1.18fr);gap:clamp(38px,6vw,92px);align-items:center}.home-hero-copy-v3163{position:relative;z-index:2;max-width:680px}.home-hero-copy-v3163 h1{font-size:clamp(4.6rem,8.2vw,9.1rem);line-height:.84;letter-spacing:-.06em;margin:0 0 28px;max-width:8.4ch}.home-hero-lead{margin:0;max-width:620px;color:var(--text-secondary);font-size:clamp(1.06rem,1.35vw,1.28rem);line-height:1.68}.home-hero-actions-v3163{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}.home-hero-proof{display:flex;gap:9px;flex-wrap:wrap;margin-top:30px}.home-hero-proof span{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.26);font-size:.66rem;font-weight:700}.home-hero-stage-v3163{position:relative;min-height:clamp(560px,62vw,780px);border-radius:clamp(26px,3vw,42px);overflow:hidden;background:linear-gradient(145deg,#15110e,#201711 62%,#2b1c11);border:1px solid rgba(255,255,255,.06)}.home-hero-visual{position:absolute;margin:0;overflow:hidden;background:#17120f}.home-hero-visual-main{left:7%;top:9%;width:64%;height:78%;border-radius:28px;z-index:2}.home-hero-visual-side-one{right:5%;top:8%;width:28%;height:33%;border-radius:22px;z-index:3}.home-hero-visual-side-two{right:5%;bottom:13%;width:31%;height:35%;border-radius:22px;z-index:3}.home-hero-picture,.home-hero-picture img{width:100%;height:100%;display:block}.home-hero-picture img{object-fit:cover}.home-hero-visual figcaption{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 16px;background:linear-gradient(transparent,rgba(17,13,10,.84));color:#fff;display:grid;gap:3px}.home-hero-stage-label{position:absolute;left:7%;bottom:4%;z-index:4;color:#fff}.page-hero{padding:clamp(64px,8vw,112px) 0}.page-hero h1{font-family:Georgia,serif;font-size:clamp(3.2rem,7vw,7rem);line-height:.9;margin:0}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:999;background:#fff;padding:10px}@media(max-width:1040px){.nav-shell{height:72px}.menu-toggle{display:block}.main-nav{position:absolute;left:24px;right:24px;top:calc(100% + 8px);display:none;flex-direction:column;align-items:stretch;gap:5px;padding:12px;border-radius:22px;background:#fff;border:1px solid var(--border);max-height:calc(100dvh - 100px);overflow:auto}.main-nav.open{display:flex}.main-nav>a,.nav-link,.nav-group-toggle{width:100%;min-height:48px;justify-content:space-between;padding:0 14px}.nav-group{display:grid}.nav-group.is-open>.nav-submenu{display:grid}.nav-submenu{position:static;padding-left:10px}.nav-actions{display:grid}.nav-whatsapp{width:100%;min-height:50px}.home-hero-grid-v3163{grid-template-columns:1fr}.home-hero-stage-v3163{min-height:680px}}@media(max-width:760px){.shell{width:min(100% - 24px,1360px)}.nav-shell{height:68px}.brand-monogram{width:34px;height:34px;flex-basis:34px}.home-hero-v3163{padding-top:32px;padding-bottom:58px}.home-hero-grid-v3163{gap:24px}.home-hero-copy-v3163 h1{font-size:clamp(3.55rem,18vw,5.6rem);line-height:.88;margin-bottom:20px}.home-hero-lead{font-size:.96rem}.home-hero-proof{gap:6px;margin-top:20px}.home-hero-proof span{font-size:.58rem}.home-hero-stage-v3163{min-height:390px;border-radius:24px}.home-hero-visual-main{left:4%;top:5%;width:92%;height:88%;border-radius:20px}.home-hero-visual-desktop-extra{display:none!important}.home-hero-stage-label{left:6%;bottom:3%}.home-hero-actions-v3163{display:grid;grid-template-columns:1fr}.home-hero-actions-v3163 a{width:100%}}'
+CRITICAL_CSS_V3183 = ':root{--paper:#ffffff;--paper-2:#f4f3f1;--ink:#2d1f14;--ink-soft:#6d5b4b;--brown:#8a4e0e;--line:rgba(72,46,25,.15);--border:var(--line);--accent:var(--brown);--text-secondary:var(--ink-soft);--dark:#16120f}*{box-sizing:border-box}html{background:#fff;scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}a{color:inherit}img{display:block;width:100%;height:auto}.shell{width:min(1360px,calc(100% - 48px));margin-inline:auto}.site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}.nav-shell{height:82px;display:flex;align-items:center;justify-content:space-between;gap:28px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:max-content}.brand-monogram{display:inline-block;width:38px;height:38px;flex:0 0 38px;font-size:0;background:url("/assets/brand/bgstudio3d-monogram.webp") center/contain no-repeat}.brand-text{display:grid;line-height:1}.brand-text strong{font-size:.95rem;letter-spacing:.24em;font-weight:600}.brand-text small{font-size:.63rem;letter-spacing:.35em;margin-top:5px;color:var(--ink-soft)}.main-nav{display:flex;align-items:center;gap:15px}.main-nav a,.nav-group-toggle{text-decoration:none;font-size:.82rem;font-weight:600;color:#514235}.nav-group{position:relative;display:flex;align-items:center}.nav-group-toggle{border:0;background:transparent;min-height:44px;padding:0 9px}.nav-submenu{display:grid;opacity:0;visibility:hidden;pointer-events:none}.nav-whatsapp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff!important;text-decoration:none}.menu-toggle{display:none;width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:50%;position:relative}.menu-toggle span{position:absolute;left:12px;right:12px;height:1px;background:var(--ink)}.menu-toggle span:first-child{top:16px}.menu-toggle span:last-child{top:25px}.primary-cta,.secondary-cta,.ghost-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;text-decoration:none;font-size:.82rem;font-weight:700}.primary-cta{background:var(--ink);color:#fff}.secondary-cta{border:1px solid var(--line);background:rgba(255,255,255,.36)}.home-v3163{overflow:clip}.home-v3163 .eyebrow{margin:0 0 14px;color:var(--accent);font-size:.7rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.home-v3163 h1,.home-v3163 h2,.home-v3163 h3{font-family:Georgia,serif;font-weight:500}.home-hero-v3163{position:relative;padding-top:clamp(54px,6vw,92px);padding-bottom:clamp(74px,8vw,128px)}.home-hero-grid-v3163{display:grid;grid-template-columns:minmax(0,.82fr) minmax(520px,1.18fr);gap:clamp(38px,6vw,92px);align-items:center}.home-hero-copy-v3163{position:relative;z-index:2;max-width:680px}.home-hero-copy-v3163 h1{font-size:clamp(4.6rem,8.2vw,9.1rem);line-height:.84;letter-spacing:-.06em;margin:0 0 28px;max-width:8.4ch}.home-hero-lead{margin:0;max-width:620px;color:var(--text-secondary);font-size:clamp(1.06rem,1.35vw,1.28rem);line-height:1.68}.home-hero-actions-v3163{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}.home-hero-proof{display:flex;gap:9px;flex-wrap:wrap;margin-top:30px}.home-hero-proof span{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.26);font-size:.66rem;font-weight:700}.home-hero-stage-v3163{position:relative;min-height:clamp(560px,62vw,780px);border-radius:clamp(26px,3vw,42px);overflow:hidden;background:linear-gradient(145deg,#15110e,#201711 62%,#2b1c11);border:1px solid rgba(255,255,255,.06)}.home-hero-visual{position:absolute;margin:0;overflow:hidden;background:#17120f}.home-hero-visual-main{left:7%;top:9%;width:64%;height:78%;border-radius:28px;z-index:2}.home-hero-visual-side-one{right:5%;top:8%;width:28%;height:33%;border-radius:22px;z-index:3}.home-hero-visual-side-two{right:5%;bottom:13%;width:31%;height:35%;border-radius:22px;z-index:3}.home-hero-picture,.home-hero-picture img{width:100%;height:100%;display:block}.home-hero-picture img{object-fit:cover}.home-hero-visual figcaption{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 16px;background:linear-gradient(transparent,rgba(17,13,10,.84));color:#fff;display:grid;gap:3px}.home-hero-stage-label{position:absolute;left:7%;bottom:4%;z-index:4;color:#fff}.page-hero{padding:clamp(64px,8vw,112px) 0}.page-hero h1{font-family:Georgia,serif;font-size:clamp(3.2rem,7vw,7rem);line-height:.9;margin:0}.announcement-marquee{display:block;max-height:37px;overflow:hidden}.announcement-marquee[data-ann-ssr]{display:block;height:37px;background:#14110f;border-bottom:1px solid rgba(255,255,255,.08)}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:999;background:#fff;padding:10px}@media(max-width:1040px){.nav-shell{height:72px}.menu-toggle{display:block}.main-nav{position:absolute;left:24px;right:24px;top:calc(100% + 8px);display:none;flex-direction:column;align-items:stretch;gap:5px;padding:12px;border-radius:22px;background:#fff;border:1px solid var(--border);max-height:calc(100dvh - 100px);overflow:auto}.main-nav.open{display:flex}.main-nav>a,.nav-link,.nav-group-toggle{width:100%;min-height:48px;justify-content:space-between;padding:0 14px}.nav-group{display:grid}.nav-group.is-open>.nav-submenu{display:grid}.nav-submenu{position:static;padding-left:10px}.nav-actions{display:grid}.nav-whatsapp{width:100%;min-height:50px}.home-hero-grid-v3163{grid-template-columns:1fr}.home-hero-stage-v3163{min-height:680px}}@media(max-width:760px){.shell{width:min(100% - 24px,1360px)}.nav-shell{height:68px}.brand-monogram{width:34px;height:34px;flex-basis:34px}.home-hero-v3163{padding-top:32px;padding-bottom:58px}.home-hero-grid-v3163{gap:24px}.home-hero-copy-v3163 h1{font-size:clamp(3.55rem,18vw,5.6rem);line-height:.88;margin-bottom:20px}.home-hero-lead{font-size:.96rem}.home-hero-proof{gap:6px;margin-top:20px}.home-hero-proof span{font-size:.58rem}.home-hero-stage-v3163{min-height:390px;border-radius:24px}.home-hero-visual-main{left:4%;top:5%;width:92%;height:88%;border-radius:20px}.home-hero-visual-desktop-extra{display:none!important}.home-hero-stage-label{left:6%;bottom:3%}.home-hero-actions-v3163{display:grid;grid-template-columns:1fr}.home-hero-actions-v3163 a{width:100%}}'
 
 def sync_site_asset_versions():
     """Bump shared assets and install the separate navigation module on every public page."""
     changed = 0
     scanned = 0
+    # V3.3.109: empty, correctly coloured row for the announcement bar (filled by main.js).
+    announcement_placeholder = ''
+    try:
+        bar = load_site_settings().get('announcement_bar') or {}
+        messages = [m for m in (bar.get('messages') or []) if isinstance(m, dict) and m.get('enabled') is not False and str(m.get('text') or '').strip()]
+        if bar.get('enabled') is not False and messages:
+            bg = str((bar.get('colors') or {}).get('bg') or '')
+            style = f' style="background:{bg}"' if re.fullmatch(r'#[0-9a-fA-F]{6}', bg) else ''
+            announcement_placeholder = f'<div class="announcement-marquee" data-ann-ssr aria-hidden="true"{style}></div>'
+    except Exception:
+        announcement_placeholder = ''
     for html_path in ROOT.rglob('*.html'):
         if 'tools' in html_path.relative_to(ROOT).parts:
             continue
@@ -3054,9 +3072,13 @@ def sync_site_asset_versions():
                       f'<!-- BGSTUDIO:ASYNC_FONTS_V3183_END -->')
 
         target_css = f'{prefix}assets/css/styles.min.css?v={SITE_ASSET_VERSION}'
+        # V3.3.109: the stylesheet blocks first paint only on desktop (>1040 px), where
+        # the critical snapshot does not cover the desktop menu and page heroes and the
+        # late stylesheet moved the page (CLS up to 0.5). On phones it stays async: the
+        # critical CSS covers the mobile header and the first paint stays early.
         async_css = (f'<!-- BGSTUDIO:ASYNC_CSS_V3183_START -->'
                      f'<link rel="preload" as="style" href="{target_css}">'
-                     f'<link rel="stylesheet" href="{target_css}" media="print" onload="this.media=\'all\'">'
+                     f'<link rel="stylesheet" href="{target_css}" media="(min-width: 1041px)" onload="this.media=\'all\'">'
                      f'<noscript><link rel="stylesheet" href="{target_css}"></noscript>'
                      f'<!-- BGSTUDIO:ASYNC_CSS_V3183_END -->')
         home_blocking_css = (f'<link rel="preload" as="style" href="{target_css}">'
@@ -3073,6 +3095,19 @@ def sync_site_asset_versions():
             updated = updated.replace('</head>', async_font + home_blocking_css + '</head>', 1)
         else:
             updated = updated.replace('</head>', async_font + async_css + f'<style data-critical-v3183>{CRITICAL_CSS_V3183}</style></head>', 1)
+
+        # V3.3.109: reserve the announcement bar's row in the HTML. main.js mounted it
+        # after load and pushed every page down by 37 px (CLS 0.044 on phones).
+        updated = re.sub(r'<div class="announcement-marquee" data-ann-ssr[^>]*></div>', '', updated)
+        if announcement_placeholder:
+            updated = updated.replace('<div class="shell nav-shell">', announcement_placeholder + '<div class="shell nav-shell">', 1)
+
+        # V3.3.109: Content-Security-Policy + referrer policy right after <meta charset>.
+        updated = re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>|<meta name="referrer"[^>]*>', '', updated)
+        security_meta = f'<meta http-equiv="Content-Security-Policy" content="{CSP_V33109}"><meta name="referrer" content="{REFERRER_V33109}">'
+        updated, n_charset = re.subn(r'(<meta charset="utf-8"\s*/?>)', lambda m: m.group(1) + security_meta, updated, count=1, flags=re.I)
+        if not n_charset:
+            updated = updated.replace('<head>', '<head>' + security_meta, 1)
 
         build_meta = f'<meta name="bgstudio-build" content="{SITE_ASSET_VERSION}"/>'
         if 'name="bgstudio-build"' in updated:
@@ -4229,6 +4264,7 @@ def _faq_schema_v3319(items):
 def _service_pathways_v3319(current):
     rows = [
         ('custom', 'Kişiye Özel Üretim', 'Fotoğraf, ölçü, fikir veya kişiselleştirme üzerinden üretim.', '../ozel-uretim/'),
+        ('figure', 'Fotoğraftan 3D Figür', 'Fotoğraftan kişiye özel figür ve biblo üretimi.', '../kisiye-ozel-3d-figur/'),
         ('prototype', 'Prototip & Parça', 'Yedek parça, teknik uyum ve işlev odaklı 3D parça üretimi.', '../prototip-parca/'),
         ('corporate', 'Kurumsal Üretim', 'Markalı, adetli ve işletmeye özel fiziksel üretim.', '../kurumsal/'),
         ('local', 'Kuşadası 3D Baskı', 'Kuşadası ve Aydın için yerel 3D baskı hizmeti.', '../kusadasi-3d-baski/'),
@@ -4451,6 +4487,92 @@ def render_maket_page_v3373():
         'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyanızdan kütle, cephe, vaziyet ve iç mekân maketleri. Mimar kurucu, Kuşadası merkezli, Ege geneline teslim.',
         '/mimari-maket-3d-baski/', body, 'maket')
 
+
+
+# ============================================================
+# v3.3.109 — service pages with measured search demand (figür, Google yorum standı)
+# Copy lives in hizmet_v33109.py; no price/size/lead time until the owner gives one.
+# ============================================================
+def _cards_v33109(items, numbered=True):
+    return ''.join(
+        f'<article><span>{i:02d}</span><h3>{esc(t)}</h3><p>{esc(p)}</p></article>' if numbered
+        else f'<article><h3>{esc(t)}</h3><p>{esc(p)}</p></article>'
+        for i, (t, p) in enumerate(items, 1))
+
+
+def _faq_block_v33109(title, faq):
+    return ('<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">SIK SORULANLAR</p>'
+            f'<h2>{esc(title)}</h2></div></div><div class="faq">'
+            + ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in faq)
+            + '</div></section>')
+
+
+def render_figure_page_v33109():
+    d = H33109.FIGURE
+    wa = 'https://wa.me/905302466903?text=' + __import__('urllib.parse').parse.quote('Merhaba BG Studio 3D, fotoğraftan kişiye özel figür yaptırmak istiyorum.')
+    tips = ''.join(f'<li>{esc(t)}</li>' for t in d['photo_tips'])
+    body = (
+        _service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc'])
+        + _faq_schema_v3319(d['faq'])
+        + f'<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(d["eyebrow"])}</p><h1>{esc(d["h1"])}</h1>'
+        f'<p class="lead">{esc(d["lead"])}</p><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=ozel">Fotoğrafı gönder, teklif al ↗</a>'
+        f'<a class="secondary-cta" href="{esc(wa)}" rel="noopener" target="_blank">WhatsApp’tan yaz</a></div></div>'
+        '<div class="v3169-tech-flow"><span>FOTOĞRAF</span><i>↓</i><span>3D MODEL</span><i>↓</i><span>BASKI</span><i>↓</i><span>FİGÜR</span></div></div></section>'
+        '<section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">SÜREÇ</p><h2>Fotoğraftan figüre dört adım.</h2></div>'
+        '<p>Doğrudan baskıya geçmeyiz; önce fotoğrafların yeterli olup olmadığına ve figürün baskıya uygunluğuna bakarız.</p></div>'
+        f'<div class="v3169-process">{_cards_v33109(d["steps"])}</div></section>'
+        '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">FOTOĞRAF</p><h2>Hangi fotoğraflar işe yarar?</h2></div>'
+        '<p>Figürün benzerliği büyük ölçüde fotoğrafa bağlıdır. İlk mesajda şunları göndermeniz işi hızlandırır:</p></div>'
+        f'<ul class="rehber-check">{tips}</ul></section>'
+        '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">MALZEME VE GÖRÜNÜM</p><h2>Baskıdan önce bilmeniz gerekenler.</h2></div>'
+        '<p>Malzeme farkını <a href="../rehber/pla-mi-petg-mi/">PLA mı PETG mi?</a> rehberinde ayrıntılı anlattık.</p></div>'
+        f'<div class="v3169-process trio-v33109">{_cards_v33109(d["material"])}</div></section>'
+        + _faq_block_v33109('Kişiye özel figür hakkında.', d['faq'])
+        + '<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">BAŞLAMAK İÇİN</p><h2>Fotoğrafı ve boyutu gönderin.</h2>'
+        '<p>Figür için en az bir net fotoğraf ve istediğiniz yaklaşık yüksekliği yazın; fiyatı ve süreyi buna göre netleştirelim.</p></div>'
+        '<a class="primary-cta" href="../teklif/?tur=ozel">Teklif talebi gönder ↗</a></div></section>'
+        + _service_pathways_v3319('figure')
+    )
+    return _editorial_page_shell(d['title'], d['description'], d['path'], body, 'custom-production')
+
+
+def render_review_stand_page_v33109():
+    d = H33109.REVIEW_STAND
+    compare = ''.join(
+        f'<article><span>{i:02d}</span><h3>{esc(t)}</h3><p>{esc(p)}</p>'
+        + (f'<a class="text-cta" href="{esc(href)}">İncele ↗</a>' if href else '<a class="text-cta" href="../../teklif/?tur=nfc">Teklif al ↗</a>')
+        + '</article>'
+        for i, (t, p, href) in enumerate(d['compare'], 1))
+    body = (
+        _service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc'])
+        + _faq_schema_v3319(d['faq'])
+        + '<section class="nfc-sub-hero"><div class="shell nfc-sub-hero-grid"><div><nav class="nfc-breadcrumb"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>'
+        f'<p class="eyebrow">{esc(d["eyebrow"])}</p><h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>'
+        '<div class="hero-actions"><a class="primary-cta" href="../../teklif/?tur=nfc">Teklif Al ↗</a><a class="secondary-cta" href="#karsilastir">Diğer standlarla karşılaştır ↓</a></div></div>'
+        '<div class="v3169-tech-flow"><span>DOKUN</span><i>↓</i><span>GOOGLE YORUM EKRANI</span><i>↓</i><span>YORUM</span></div></div></section>'
+        '<section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">NASIL ÇALIŞIR?</p><h2>Uygulama yok, kayıt yok.</h2></div>'
+        '<p>Müşteri işletmenizin adını Google’da aramak zorunda kalmaz; stand onu doğrudan yorum yazma ekranına götürür.</p></div>'
+        f'<div class="v3169-process trio-v33109">{_cards_v33109(d["how"])}</div></section>'
+        '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">NEREYE KONUR?</p><h2>Müşterinin işi bittiği yerde.</h2></div></div>'
+        f'<div class="v3169-process trio-v33109">{_cards_v33109(d["where"])}</div></section>'
+        '<section class="section-pad-sm shell" id="karsilastir"><div class="split-title"><div><p class="eyebrow">KARŞILAŞTIR</p><h2>Yalnızca yorum mu, daha fazlası mı?</h2></div>'
+        '<p>Google yorum standı tek bir işe odaklanır. Birden fazla bağlantı ya da müşteri memnuniyeti akışı istiyorsanız diğer standlarımıza bakın.</p></div>'
+        f'<div class="v3169-process trio-v33109">{compare}</div></section>'
+        + _faq_block_v33109('Google yorum standı hakkında.', d['faq'])
+        + '<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TEKLİF</p><h2>İşletmenizin adını ve stand adedini yazın.</h2>'
+        '<p>Google işletme profilinizin adı, kaç stand istediğiniz ve logonuz varsa logonuz, teklifi hızlandırır.</p></div>'
+        '<a class="primary-cta" href="../../teklif/?tur=nfc">Teklif talebi gönder ↗</a></div></section>'
+    )
+    return _nfc_v3167_page(d['title'], d['description'], 'google-yorum-standi', body)
+
+
+def write_service_pages_v33109():
+    for render, rel in ((render_figure_page_v33109, 'kisiye-ozel-3d-figur'),
+                        (render_review_stand_page_v33109, 'nfc-qr/google-yorum-standi')):
+        path = ROOT / rel / 'index.html'
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(render(), encoding='utf-8')
+    return 2
 
 # ============================================================
 # v3.3.104 — 3D baskı rehberi (/rehber/ + three guides)
@@ -5168,7 +5290,7 @@ def sync_seo_accessibility_performance_v3171():
         if is_home:
             updated=updated.replace('</head>',_schema_script(_bg_website_schema_v3317(),'website')+'</head>',1)
         if route != '/' and 'data-schema="breadcrumb"' not in updated:
-            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
+            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
             parts=[part for part in route.strip('/').split('/') if part]
             items=[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'}]
             current=''
@@ -5215,10 +5337,17 @@ def sync_seo_accessibility_performance_v3171():
     # V3.3.105: search and AI *search* bots stay open (Googlebot, Bingbot, YandexBot, OAI-SearchBot,
     # ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Applebot use the * group).
     # Model *training* bots are closed at the owner's request. Advisory only: robots.txt cannot stop a scraper.
-    training_bots_v33105 = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended',
+    # V3.3.109: Google-Extended opened at the owner's request (23.12.2026) so Gemini / Google AI
+    # answers may cite the site; the other training bots stay closed. Search bots are also named
+    # explicitly (same rules as *), so a bot that only reads its own group still sees the allow.
+    training_bots_v33105 = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Applebot-Extended',
                             'CCBot', 'Bytespider', 'meta-externalagent', 'cohere-ai', 'Diffbot']
+    search_bots_v33109 = ['Googlebot', 'Bingbot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot',
+                          'Perplexity-User', 'Claude-SearchBot', 'Claude-User', 'Google-Extended']
+    private_rules_v33109 = 'Allow: /\nDisallow: /tools/\nDisallow: /data/\nDisallow: /cloudflare/\nDisallow: /launcher/\n\n'
     robots=('# Arama ve yapay zeka arama botlari: acik\n'
-            'User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\nDisallow: /tools/\nDisallow: /data/\nDisallow: /cloudflare/\nDisallow: /launcher/\n\n'
+            'User-agent: *\nContent-Signal: search=yes,ai-train=no\n' + private_rules_v33109
+            + ''.join(f'User-agent: {b}\n' for b in search_bots_v33109) + private_rules_v33109 +
             '# Yalnizca model egitimi botlari: kapali\n'
             + ''.join(f'User-agent: {b}\n' for b in training_bots_v33105) + 'Disallow: /\n\n'
             'Sitemap: '+BASE_URL+'/sitemap.xml\n')
@@ -5330,6 +5459,8 @@ def _sitemap_priority_v3321(url):
         '/kurumsal/': .90,
         '/prototip-parca/': .90,
         '/mimari-maket-3d-baski/': .90,
+        '/kisiye-ozel-3d-figur/': .88,
+        '/nfc-qr/google-yorum-standi/': .88,
         '/rehber/': .80,
         '/ozel-uretim/': .90,
         '/urunler/': .90,
@@ -6201,6 +6332,7 @@ def build_site(nfc_family_theme_overrides=None):
     maket_path.parent.mkdir(parents=True, exist_ok=True)
     maket_path.write_text(render_maket_page_v3373(), encoding='utf-8')
     write_rehber_pages_v33104()
+    write_service_pages_v33109()
 
     about_path = ROOT / 'hakkimizda/index.html'
     about_path.parent.mkdir(parents=True, exist_ok=True)

@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.108",
-  "generated_at": "2026-12-22",
+  "asset_version": "3.3.109",
+  "generated_at": "2026-12-23",
   "summary": {
-    "physical_html_pages": 87,
-    "canonical_indexable_pages": 84,
+    "physical_html_pages": 89,
+    "canonical_indexable_pages": 86,
     "noindex_pages": 3,
-    "index_html_aliases": 86,
-    "sitemap_urls": 84,
+    "index_html_aliases": 88,
+    "sitemap_urls": 86,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -57,6 +57,16 @@
       "route": "/",
       "url": "https://3d.bgstudio.com.tr/",
       "canonical": "https://3d.bgstudio.com.tr/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "kisiye-ozel-3d-figur/index.html",
+      "route": "/kisiye-ozel-3d-figur/",
+      "url": "https://3d.bgstudio.com.tr/kisiye-ozel-3d-figur/",
+      "canonical": "https://3d.bgstudio.com.tr/kisiye-ozel-3d-figur/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -127,6 +137,16 @@
       "route": "/nfc-qr/feedback/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "nfc-qr/google-yorum-standi/index.html",
+      "route": "/nfc-qr/google-yorum-standi/",
+      "url": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/",
+      "canonical": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -909,6 +929,12 @@
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
+      "url": "https://3d.bgstudio.com.tr/kisiye-ozel-3d-figur/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/kisiye-ozel-3d-figur/",
+      "source_file": "kisiye-ozel-3d-figur/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
       "url": "https://3d.bgstudio.com.tr/kisiye-ozel-urun-kosullari/index.html",
       "canonical": "https://3d.bgstudio.com.tr/kisiye-ozel-urun-kosullari/",
       "source_file": "kisiye-ozel-urun-kosullari/index.html",
@@ -948,6 +974,12 @@
       "url": "https://3d.bgstudio.com.tr/nfc-qr/feedback/index.html",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
       "source_file": "nfc-qr/feedback/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/",
+      "source_file": "nfc-qr/google-yorum-standi/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {

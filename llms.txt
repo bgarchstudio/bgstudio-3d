@@ -6,10 +6,12 @@
 
 - [Kuşadası 3D baskı](https://3d.bgstudio.com.tr/kusadasi-3d-baski/): Yerel 3D baskı hizmeti ve özel üretim
 - [Kişiye özel üretim](https://3d.bgstudio.com.tr/ozel-uretim/): Fotoğraf, ölçü, eskiz veya mevcut parçadan üretim
+- [Fotoğraftan kişiye özel 3D figür](https://3d.bgstudio.com.tr/kisiye-ozel-3d-figur/): Fotoğraftan figür ve biblo; fiyat teklifle
 - [Prototip ve parça](https://3d.bgstudio.com.tr/prototip-parca/): Prototip, yedek parça ve teknik 3D baskı üretimi
 - [Mimari maket 3D baskı](https://3d.bgstudio.com.tr/mimari-maket-3d-baski/): Mimar kurucu tarafından maket üretimi
 - [Kurumsal üretim](https://3d.bgstudio.com.tr/kurumsal/): Logolu promosyon, masaüstü ürün ve toplu üretim
 - [NFC + QR işletme sistemleri](https://3d.bgstudio.com.tr/nfc-qr/): Restoran menü standı, Google yorum ve hızlı bağlantı standları
+- [Google yorum standı](https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/): Tek başına satılan NFC Google yorum standı, QR isteğe bağlı
 
 ## Ürünler ve işler
 

@@ -312,14 +312,16 @@ const loadAnnouncementBarConfig = async () => {
 const mountAnnouncementBar = async () => {
   const header = document.querySelector('.site-header');
   const navShell = header?.querySelector('.nav-shell');
-  if (!header || !navShell || header.querySelector('.announcement-marquee')) return;
+  // V3.3.109: the build reserves the bar's row (data-ann-ssr) so the page does not jump.
+  const reserved = header?.querySelector('.announcement-marquee[data-ann-ssr]');
+  if (!header || !navShell || header.querySelector('.announcement-marquee:not([data-ann-ssr])')) return;
 
   const config = await loadAnnouncementBarConfig();
-  if (config?.enabled === false) return;
+  if (config?.enabled === false) { reserved?.remove(); return; }
   const messages = (Array.isArray(config?.messages) ? config.messages : [])
     .filter(item => item && item.enabled !== false && String(item.text || '').trim())
     .slice(0, 30);
-  if (!messages.length) return;
+  if (!messages.length) { reserved?.remove(); return; }
 
   const separator = '✦';
   const direction = ['rtl', 'ltr'].includes(String(config?.direction || '').toLowerCase()) ? String(config.direction).toLowerCase() : 'rtl';
@@ -367,7 +369,8 @@ const mountAnnouncementBar = async () => {
       </div>
     </div>`;
 
-  header.insertBefore(bar, navShell);
+  if (reserved) reserved.replaceWith(bar);
+  else header.insertBefore(bar, navShell);
 
   const viewport = bar.querySelector('.announcement-marquee-viewport');
   const primary = bar.querySelector('[data-marquee-primary]');
@@ -842,7 +845,8 @@ const backToTop = document.querySelector('.back-to-top');
 if (backToTop) {
   const updateTopButton = () => backToTop.classList.toggle('show', window.scrollY > 650);
   window.addEventListener('scroll', updateTopButton, { passive: true });
-  updateTopButton();
+  // V3.3.109: first check in the next frame; calling it here forced a full layout during load.
+  requestAnimationFrame(updateTopButton);
   backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 }
 
@@ -1887,7 +1891,8 @@ const normalizeDisplayAmpersands = (root = document) => {
     });
   });
 };
-normalizeDisplayAmpersands();
+// V3.3.109: run after first paint; getComputedStyle here forced a layout during load.
+requestAnimationFrame(() => normalizeDisplayAmpersands());
 const displayAmpObserver = new MutationObserver((mutations) => mutations.forEach((m) => {
   if (m.type === 'characterData') normalizeDisplayAmpersands(m.target.parentElement);
   m.addedNodes?.forEach((node) => { if (node.nodeType === 1) normalizeDisplayAmpersands(node); });

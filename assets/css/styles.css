@@ -6441,3 +6441,10 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 
 /* V3.3.108: pinned map card always fits the screen (short phones, landscape). Height cap set by main.js only when needed. */
 .home-gplace-v3350.is-drone-scroll .gplace-map-v3350{max-height:var(--gplace-map-max,none)}
+
+
+/* V3.3.109: announcement bar row reserved in HTML (filled by main.js), so the page does not jump on load. */
+.announcement-marquee[data-ann-ssr]{display:block;height:37px;background:var(--espresso,#14110f);border-bottom:1px solid rgba(255,255,255,.08)}
+/* V3.3.109: three-item rows on the figure and Google review stand pages (no orphan card). */
+.v3169-process.trio-v33109{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1050px){.v3169-process.trio-v33109{grid-template-columns:1fr}}

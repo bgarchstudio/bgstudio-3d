@@ -8,3 +8,12 @@ tools/product_manager/__pycache__/
 
 # Wrangler local cache
 .wrangler/
+
+# V3.3.109: local tool folders and secret files never go to the public repo
+.claude/
+.env
+.env.*
+.dev.vars
+*.pem
+*.key
+*.bak

@@ -34,6 +34,9 @@ function doPost(e) {
     const bytes = Utilities.base64Decode(String(body.data || ''));
     if (!bytes.length) return reply_({ error: 'Dosya boş.' });
     if (bytes.length > MAX_BYTES) return reply_({ error: 'Dosya 15 MB sınırını aşıyor.' });
+    // V3.3.109: kötüye kullanım sınırı. 10 dakikada en çok 40, yaklaşık 6 saatte en çok 300 dosya (CacheService en çok 6 saat saklar) kabul edilir.
+    // Gerçek teklif trafiği bunun çok altındadır; sınır aşılırsa kullanıcı WhatsApp'a yönlendirilir.
+    if (!underRateLimit_()) return reply_({ error: 'Şu an çok fazla yükleme var. Lütfen dosyanızı WhatsApp üzerinden gönderin.' });
 
     const ref = String(body.ref || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'TALEP';
     const customer = String(body.customer || '').replace(/[\\/:*?"<>|]+/g, ' ')
@@ -87,4 +90,24 @@ function escape_(s) {
 
 function reply_(data) {
   return ContentService.createTextOutput(JSON.stringify(data)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// V3.3.109: CacheService sayaçlarıyla basit hız sınırı (kişisel veri tutmaz).
+function underRateLimit_() {
+  const cache = CacheService.getScriptCache();
+  const now = new Date();
+  const slot = 'rl10_' + Math.floor(now.getTime() / 600000);
+  const day = 'rlday_' + Utilities.formatDate(now, 'Europe/Istanbul', 'yyyyMMdd');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const a = Number(cache.get(slot) || 0), b = Number(cache.get(day) || 0);
+    if (a >= 40 || b >= 300) return false;
+    cache.put(slot, String(a + 1), 700);
+    cache.put(day, String(b + 1), 21600);
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
 }

@@ -7,11 +7,25 @@ Disallow: /data/
 Disallow: /cloudflare/
 Disallow: /launcher/
 
+User-agent: Googlebot
+User-agent: Bingbot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: Google-Extended
+Allow: /
+Disallow: /tools/
+Disallow: /data/
+Disallow: /cloudflare/
+Disallow: /launcher/
+
 # Yalnizca model egitimi botlari: kapali
 User-agent: GPTBot
 User-agent: ClaudeBot
 User-agent: anthropic-ai
-User-agent: Google-Extended
 User-agent: Applebot-Extended
 User-agent: CCBot
 User-agent: Bytespider
