@@ -5212,7 +5212,16 @@ def sync_seo_accessibility_performance_v3171():
             heading_warnings.append({'page':html_path.relative_to(ROOT).as_posix(),'h1':h1_count})
         if updated != text:
             html_path.write_text(updated,encoding='utf-8'); changed += 1
-    robots=('User-agent: *\nAllow: /\nDisallow: /tools/\nDisallow: /data/\nDisallow: /cloudflare/\nDisallow: /launcher/\nSitemap: '+BASE_URL+'/sitemap.xml\n')
+    # V3.3.105: search and AI *search* bots stay open (Googlebot, Bingbot, YandexBot, OAI-SearchBot,
+    # ChatGPT-User, Claude-SearchBot, Claude-User, PerplexityBot, Applebot use the * group).
+    # Model *training* bots are closed at the owner's request. Advisory only: robots.txt cannot stop a scraper.
+    training_bots_v33105 = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'Applebot-Extended',
+                            'CCBot', 'Bytespider', 'meta-externalagent', 'cohere-ai', 'Diffbot']
+    robots=('# Arama ve yapay zeka arama botlari: acik\n'
+            'User-agent: *\nContent-Signal: search=yes,ai-train=no\nAllow: /\nDisallow: /tools/\nDisallow: /data/\nDisallow: /cloudflare/\nDisallow: /launcher/\n\n'
+            '# Yalnizca model egitimi botlari: kapali\n'
+            + ''.join(f'User-agent: {b}\n' for b in training_bots_v33105) + 'Disallow: /\n\n'
+            'Sitemap: '+BASE_URL+'/sitemap.xml\n')
     (ROOT/'robots.txt').write_text(robots,encoding='utf-8')
     return {'scanned':scanned,'changed':changed,'heading_warnings':heading_warnings[:20]}
 
