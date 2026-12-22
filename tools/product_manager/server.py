@@ -2760,13 +2760,14 @@ def run():
     # Always regenerate public pages from the persistent AppData collections
     # before opening the manager. This prevents a correct panel record set from
     # coexisting with a stale nfc-qr/index.html from an earlier build.
+    # v3.3.109 — veri hazırlığı hemen yapılır; ~40 sn süren site build'i panel açıldıktan sonra
+    # arka planda çalışır (schedule_build: tek kilit, panelden gelen build'lerle çakışmaz,
+    # durumu /api/status "build" alanında görünür). Panel verisi AppData'dan okunduğu için beklemeye gerek yok.
     try:
         ensure_initialized()
         export_to_repo()
-        result = build_site()
-        print(f"Site başlangıçta senkronlandı: {result.get('nfc_references', 0)} NFC, {result.get('corporate_references', 0)} kurumsal referans.")
     except Exception as exc:
-        print('Başlangıç site senkronu uyarısı:', exc)
+        print('Başlangıç veri hazırlığı uyarısı:', exc)
     server = None
     port = None
     for p in range(8765, 8780):
@@ -2789,6 +2790,8 @@ def run():
     print('Medya:', st['media'])
     print('Kapatmak için paneldeki "Paneli kapat" butonunu kullan.\n')
     threading.Timer(0.8, lambda: webbrowser.open(url)).start()
+    schedule_build()
+    print('Site arka planda senkronlanıyor (yaklaşık 40 sn); panel bu sırada kullanılabilir.')
     try:
         server.serve_forever()
     except KeyboardInterrupt:
