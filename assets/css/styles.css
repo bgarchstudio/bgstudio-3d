@@ -6509,3 +6509,7 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 }
 .cat-scroll-btn.is-next{box-shadow:-24px 0 18px 6px rgba(255,255,255,.96),10px 0 0 6px #fff}
 .cat-scroll-btn.is-prev{box-shadow:24px 0 18px 6px rgba(255,255,255,.96),-10px 0 0 6px #fff}
+/* v3.3.112 ürün detayı: masaüstünde görsel sütunu, sağdaki bilgiler kayarken yanında kalır (boş sol sütun yerine). */
+@media(min-width:1041px) and (min-height:760px){
+  .product-detail-grid>.product-gallery{position:sticky;top:calc(var(--header-h,120px) + 20px);align-self:start}
+}
