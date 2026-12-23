@@ -154,8 +154,23 @@
     'nfc','qr','restoran','masa','stand','feedback','duo','trio','google yorum','dijital menü','dijital menu',
     'ürün','urun','lamba','stand','anahtarlık','anahtarlik','tutucu','kask','dekor',
     'özel üretim','ozel uretim','prototip','parça','parca','kurumsal','toptan','logolu',
-    'mimarlık','mimarlik','architecture','kargo','teslim','berkant','bg studio'
+    'mimarlık','mimarlik','architecture','kargo','teslim','berkant','bg studio',
+    'figür','figur','biblo','maket','yorum standı','yorum standi','petg','malzeme','stl','3mf','dosya','iade'
   ];
+
+  // V3.3.110: topics that have their own page. Checked before the broader NFC / custom / architecture rules,
+  // so "Google yorum standı", "fotoğraftan figür" or "mimari maket" get the page that answers them.
+  const topicWords = {
+    figure: ['figür','figur','biblo','fotoğraftan','fotograftan','heykelcik'],
+    reviewStand: ['yorum standı','yorum standi','google yorum stand','yorum stand'],
+    model: ['maket','vaziyet','jüri','juri'],
+    material: ['petg','pla mı','pla mi','pla ile','pla nedir','pla veya','hangi malzeme','malzeme','reçine','recine','naylon','abs '],
+    file: ['stl','3mf','obj dosya','dosya hazırla','dosya hazirla','dosyam','dosya gönder','dosya gonder','stl stüdyo','stl studyo'],
+    priceHow: ['fiyat nasıl','fiyat nasil','neye göre','neye gore','fiyatı ne belirler','fiyati ne belirler','gram'],
+    returns: ['iade','değişim','degisim','hasarlı','hasarli','kırık geldi','kirik geldi'],
+    delivery: ['kargo','teslim','elden','söke','soke','didim','selçuk','selcuk','gönderim','gonderim']
+  };
+  const topicOf = query => Object.keys(topicWords).find(key => hasAny(query, topicWords[key])) || '';
 
   const effectiveQuery = (query, history = []) => {
     const clean = String(query || '').trim();
@@ -230,6 +245,15 @@
       ];
     }
 
+    const topic = topicOf(query) || (isNfcIntent(query) || productMatches(query).length ? '' : topicOf(effective));
+    if (topic === 'figure') return [makeAction('Fotoğraftan 3D figür', links.figure), makeAction('Teklif oluştur', `${links.quote}?tur=ozel`)];
+    if (topic === 'reviewStand') return [makeAction('Google yorum standı', links.review_stand), makeAction('NFC teklifi al', `${links.quote}?tur=nfc`)];
+    if (topic === 'model') return [makeAction('Mimari maket', links.model), makeAction('Teklif oluştur', links.quote)];
+    if (topic === 'material') return [makeAction('PLA mı PETG mi?', links.guide_material)];
+    if (topic === 'file') return [makeAction('Dosya hazırlama', links.guide_file), makeAction('Dosya yükle (STL Stüdyo)', links.quote)];
+    if (topic === 'priceHow') return [makeAction('Fiyatı ne belirler?', links.guide_price), makeAction('Teklif al', links.quote)];
+    if (topic === 'returns' || topic === 'delivery') return [makeAction('Teslimat / İade', links.delivery), makeAction('WhatsApp', links.whatsapp)];
+
     if (currentIntent === 'nfc' || isNfcIntent(effective)) {
       const actions = [makeAction('NFC + QR sistemleri', links.nfc)];
       if (asksTransaction) actions.push(makeAction('NFC teklifi al', `${links.quote}?tur=nfc`));
@@ -262,7 +286,7 @@
     }
 
     if (currentIntent === 'delivery' || hasAny(effective, ['kargo','teslim','elden','kuşadası','kusadasi'])) {
-      return [makeAction('İletişim', links.contact)];
+      return [makeAction('Teslimat / İade', links.delivery || links.contact), makeAction('WhatsApp', links.whatsapp)];
     }
 
     if (currentIntent === 'product' || hasAny(effective, ['ürün','urun','bul','arıyorum','ariyorum','öner','oner','lamba','stand','anahtarlık','anahtarlik','tutucu','kask','dekor'])) {
@@ -316,8 +340,34 @@
     if (hasAny(query, ['3d baskı nedir','3d baski nedir','3d yazıcı','3d yazici','fdm nedir'])) {
       return { text: data.services?.['3d_printing_general'] || '3D baskı, dijital bir modeli katman katman fiziksel parçaya dönüştüren üretim yöntemidir. FDM baskıda katman dokusu doğal olarak görülebilir.', actions: [makeAction('Ürünler', links.products), makeAction('Özel üretim', links.custom)] };
     }
-    if (hasAny(query, ['pla petg','petg pla','pla nedir','petg nedir','malzeme fark'])) {
-      return { text: 'PLA genelde kolay baskı ve iyi yüzey kalitesiyle öne çıkar. PETG ise kullanım senaryosuna göre daha yüksek dayanım ve neme karşı avantaj sağlayabilir. Belirli ürün için ürün kaydındaki malzemeyi esas alırım.', actions: [makeAction('Ürünleri incele', links.products)] };
+    const svc = data.services || {};
+    const topic = topicOf(query);
+    if (topic === 'figure') {
+      return { text: 'Fotoğraftan kişiye özel 3D figür yapıyoruz: fotoğrafı gönderiyorsun, figürü modelleyip PLA ile basıyoruz. Fiyat, renk ve süre figürün boyutuna ve ayrıntısına göre teklifte netleşir. En iyi sonuç için yüzün net göründüğü, önden ve yandan çekilmiş fotoğraflar gönder.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'reviewStand') {
+      return { text: 'NFC Google yorum standında müşteri telefonunu dokundurur ve işletmenin Google yorum ekranı açılır; uygulama gerekmez. İstersen QR kod da eklenir, böylece NFC olmayan telefonlar kamerayla aynı ekrana ulaşır. Stand işletmeye özel üretildiği için fiyat teklifle verilir.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'model') {
+      return { text: 'STL, 3MF veya OBJ dosyandan kütle, cephe, vaziyet ve iç mekân maketi basıyoruz. Süre ve fiyat maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra netleşir; jüri veya sunum tarihin varsa ona göre planlarız.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'material' && hasAny(query, ['reçine','recine','naylon','abs ','metal','resin'])) {
+      return { text: 'Hayır, üretimi yalnızca PLA ve PETG ile yapıyoruz. Isı, güneş veya darbe dayanımı gereken işlerde PETG, dekoratif ve detaylı işlerde PLA öneriyoruz.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'material') {
+      return { text: 'Üretimi yalnızca PLA ve PETG ile yapıyoruz. PLA dekoratif ürünlerde daha keskin detay ve temiz yüzey verir; PETG ısı, güneş, nem ve darbe dayanımı gereken işlerde, örneğin araç içi parçalarda daha uygundur.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'file') {
+      return { text: 'STL, 3MF veya OBJ gönderebilirsin; elinde varsa 3MF tercih et. Ölçüler milimetre ve model kapalı olmalı. Dosyan yoksa fotoğraf, ölçü veya eskizle de başlayabiliriz. Teklif sayfasındaki STL Stüdyo yaklaşık gram ve baskı süresini gösterir.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'priceHow') {
+      return { text: 'Özel işlerde fiyatı malzeme miktarı, baskı süresi, PLA veya PETG seçimi, adet ve varsa modelleme belirler; adet arttıkça birim fiyat düşer. Kesin fiyatı dosyana veya talebine bakarak veriyoruz.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'delivery') {
+      return { text: 'Kuşadası içinde elden teslim yapıyoruz; Söke, Didim, Selçuk ve Türkiye geneline kargoyla gönderiyoruz. Kargo ücreti teslimatta alıcı tarafından ödenir. Hazır ürünler genellikle 1–3 iş gününde üretilip kargoya verilir.', actions: contextualActions(query, '', history) };
+    }
+    if (topic === 'returns') {
+      return { text: svc && data.delivery?.returns ? data.delivery.returns : 'İade koşulları Teslimat / İade sayfasında. Kişiye özel üretilen ürünler iade kapsamında değildir.', actions: contextualActions(query, '', history) };
     }
     if (isNfcIntent(effective)) {
       const currentFolded = fold(query);
@@ -371,7 +421,7 @@
       return { text: data.services?.corporate || 'Kurumsal tarafta markalı ve işletmeye özel seri üretimler planlanabilir.', actions: [makeAction('Kurumsal üretim', links.corporate), makeAction('Sahadan projeler', links.projects)] };
     }
     if (hasAny(query, ['kargo','teslim','kuşadası','kusadasi','elden'])) {
-      return { text: `${data.delivery?.local || 'Kuşadası elden teslim'} seçeneği bulunur. Gönderime uygun ürünlerde ${data.delivery?.shipping || 'Türkiye geneli kargo'} yapılır.`, actions: [makeAction('İletişim', links.contact)] };
+      return { text: 'Kuşadası içinde elden teslim yapıyoruz; Söke, Didim, Selçuk ve Türkiye geneline kargoyla gönderiyoruz. Kargo ücreti teslimatta alıcı tarafından ödenir. Hazır ürünler genellikle 1–3 iş gününde üretilip kargoya verilir.', actions: contextualActions(query, 'delivery', history) };
     }
     if (hasAny(query, ['mimarlık','mimarlik','architecture','render','mimari'])) {
       return { text: 'Mimarlık ve mimari görselleştirme tarafı BG Studio Architecture altında ilerliyor.', actions: [makeAction('BG Studio Architecture', links.architecture)] };
