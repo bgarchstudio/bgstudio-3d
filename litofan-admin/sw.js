@@ -1,6 +1,6 @@
 /* BG Studio 3D — litofan sipariş uygulaması: yalnız bildirim. Sayfa açılışlarına karışmaz ("fetch" dinleyicisi yok).
    Bildirimin içi boş gelir; siparişler cihazdaki anahtarla burada okunur. */
-import { servis, cleanOrders, statusIn } from '../assets/js/litofan-ortak.js';
+import { servis, cleanOrders, statusIn, randomCode } from '../assets/js/litofan-ortak.js';
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -14,7 +14,7 @@ async function haber() {
   try {
     const kutu = await caches.open('litofan-ayar'), anahtar = await (await kutu.match('/anahtar'))?.text();
     dene = await kutu.delete('/dene');
-    if (dene) { title = 'Deneme'; body = 'Bildirimler çalışıyor.'; }
+    if (dene) { body = `Deneme, LT-${randomCode(4)}`; }   // gerçek sipariş bildirimiyle aynı görünür
     else {
       const d = await sure(servis({ is: 'siparisler', anahtar }), 12000), yeni = cleanOrders(d.siparisler).filter(s => statusIn(d.durumlar || {}, s) === 'yeni');
       if (yeni.length) { body = `${yeni.length > 1 ? 'Son gelen: ' : ''}${yeni[0].ad}, ${yeni[0].kod}`; }
