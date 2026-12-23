@@ -9,7 +9,7 @@ let anahtar = await (await kutu.match('/anahtar'))?.text() || '', liste = [], se
 let vapid = '', acik = null, kurOlay = null, sira = 0;
 const say = t => { $('durum').textContent = t; };
 const NEDEN = { yetki: 'anahtar geçersiz ya da süresi dolmuş, stüdyoda “Telefona kur”a basıp yeni kareyi okut', yok: 'dosya silinmiş ya da taşınmış' };
-const neden = e => NEDEN[e.message] || (e.name === 'TypeError' ? 'internet yok ya da Google’a ulaşılamadı' : e.name === 'TimeoutError' ? 'Google yanıt vermedi' : e.message);
+const neden = e => NEDEN[e.message] || (/external_request|UrlFetchApp/.test(e.message) ? 'Google projesinde dış bağlantı izni verilmemiş' : e.name === 'TypeError' ? 'internet yok ya da Google’a ulaşılamadı' : e.name === 'TimeoutError' ? 'Google yanıt vermedi' : e.message);
 const sor = g => servis({ ...g, anahtar });
 
 async function baglan(k) {                                   // servis onaylamadan kaydedilmez; uymayan anahtar eskisinin yerine geçemez
