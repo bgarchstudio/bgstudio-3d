@@ -6646,6 +6646,12 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .yqr-card[data-layout="mini"] .yqr-card-name,.yqr-card[data-layout="mini"] .yqr-card-ask,.yqr-card[data-layout="mini"] .yqr-stars{display:none}
 .yqr-card[data-layout="mini"] .yqr-qr{width:190px;height:190px}
 .yqr-card[data-layout="mini"] .yqr-card-foot{margin-top:6px}
+/* 10x10 önizleme: ad, QR ve alt yazı arasında boşluk kalır; uzun adda QR küçülür, kart kare kalır (baskı ölçüleri ayrı) */
+@media screen{.yqr-card[data-layout="square"]{grid-template-rows:auto minmax(0,1fr) auto;row-gap:12px;padding:22px 20px 16px}
+.yqr-card[data-layout="square"] .yqr-card-name{font-size:1.15rem}
+.yqr-card[data-layout="square"] .yqr-qr{width:auto;height:100%;max-height:148px;aspect-ratio:1}
+.yqr-card[data-layout="square"] .yqr-qr-empty{width:100%;height:100%;padding:12px}
+.yqr-card[data-layout="square"] .yqr-card-foot{margin:0}}
 @media(max-width:380px){.yqr-size-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body:has([data-review-qr]) *{visibility:hidden!important}body:has([data-review-qr]) .yqr-card,body:has([data-review-qr]) .yqr-card *{visibility:visible!important}body:has([data-review-qr]) .yqr-card{position:fixed;top:0;left:0;margin:0;width:var(--yqr-pw,105mm);height:var(--yqr-ph,148mm);max-width:none;aspect-ratio:auto;box-shadow:none;border-radius:0;border:0;box-sizing:border-box;padding:calc(var(--yqr-pf,10pt) * 1.4);font-size:var(--yqr-pf,10pt);print-color-adjust:exact;-webkit-print-color-adjust:exact}body:has([data-review-qr]) .yqr-card.is-cut{border:.3mm dashed #999}body:has([data-review-qr]) .yqr-card .yqr-qr{width:var(--yqr-pq,60mm)!important;height:var(--yqr-pq,60mm)!important}body:has([data-review-qr]) .yqr-card-name{font-size:1.9em}body:has([data-review-qr]) .yqr-card-ask{font-size:1em}body:has([data-review-qr]) .yqr-card-foot{font-size:.85em;color:#555}body:has([data-review-qr]) .yqr-stars svg{width:1.4em;height:1.4em}}
 
