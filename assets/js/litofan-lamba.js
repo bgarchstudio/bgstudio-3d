@@ -14,7 +14,7 @@ import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 export const P = 100, BORDER = 4, T_MIN = 0.8, T_MAX = 3.0;
 export const GRID = 141;                       // müşteri bağlantısındaki ağ (0.7 mm)
 export const FINE = 251;                       // stüdyo önizlemesindeki ağ (0.4 mm)
-const BASE_H = 18, KIT_DEPTH = 8.6, KIT_H = 8, CAP_H = 9, SLOT_D = 4, POCKET = 1.2, TOP_DEPTH = 3.2;
+const BASE_H = 18, KIT_DEPTH = 8.2, KIT_H = 7.95, CAP_H = 9, SLOT_D = 4, POCKET = 1.2, TOP_DEPTH = 3.2;
 const SLOT_C = P / 2 + 1.8, HALF = P / 2 + 8, POST = 11;
 const POST_H = P - 2 * SLOT_D + POCKET, CAP_Y = BASE_H + POST_H - POCKET;
 const KIT_TOP = BASE_H - KIT_DEPTH + KIT_H, TOP_Y = CAP_Y + CAP_H - TOP_DEPTH;
