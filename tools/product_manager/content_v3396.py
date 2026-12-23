@@ -208,7 +208,7 @@ LEGAL_PAGES = {
     ]),
     'teslimat-iade': ('Teslimat / İade', 'Ürünler sipariş üzerine 1–3 iş gününde üretilir, Türkiye geneline kargolanır. Teslim, 14 gün iade, kişiye özel ürün ve hasarlı ürün kuralları.', [
         ('Üretim süresi', 'Ürünler sipariş onayından sonra 1–3 iş günü içinde PLA veya PETG malzemeden üretilir, ardından kargoya verilir. Toplu ve kurumsal siparişlerde süre sipariş öncesinde ayrıca paylaşılır.'),
-        ('Kargo', 'Türkiye geneline kargo ile gönderilir; kargoya verilen ürün genellikle 1 hafta içinde teslim edilir. Kargo ücreti teslimat sırasında alıcı tarafından ödenir. Uygun siparişlerde Kuşadası’nda elden teslim seçeneği vardır.'),
+        ('Kargo', 'Türkiye geneline kargo ile gönderilir; kargoya verilen ürün genellikle 1 hafta içinde teslim edilir. Kargo ücreti teslimat sırasında alıcı tarafından ödenir; tutar kargo firmasına göre değişir. Uygun siparişlerde Kuşadası’nda elden teslim seçeneği vardır.'),
         ('Teslim alırken', 'Paketi kargo görevlisinin yanında kontrol edin. Pakette ezilme, yırtılma veya ıslanma varsa görevliye hasar tespit tutanağı tutturun; bu tutanak hasarlı ürün sürecini hızlandırır.'),
         ('Hasarlı veya hatalı ürün', 'Kargo kaynaklı hasar veya üretim hatası olursa paketin ve ürünün fotoğraflarıyla WhatsApp (0530 246 69 03) ya da bgstudio.3dtr@gmail.com üzerinden bize ulaşın; değişim ya da iade yapıyoruz.'),
         ('14 gün içinde iade', 'Kişiselleştirilmemiş ürünlerde, ürünü teslim aldığınız günden itibaren 14 gün içinde gerekçe göstermeden iade talebinde bulunabilirsiniz. Ürünün olağan incelemenin ötesinde kullanılmamış ve hasarsız olması gerekir. İade gönderiminin kargo ücreti alıcıya aittir.'),
