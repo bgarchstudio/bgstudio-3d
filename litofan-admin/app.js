@@ -9,17 +9,16 @@ let anahtar = await (await kutu.match('/anahtar'))?.text() || '', liste = [], se
 let vapid = '', acik = null, kurOlay = null, sira = 0, alindi = false;
 const say = t => { $('durum').textContent = $('giris-durum').textContent = t; };      // giriş ve liste ekranından yalnızca biri görünür
 const isik = d => { $('giris').dataset.isik = d; };
-const NEDEN = { yetki: 'anahtar geçersiz ya da süresi dolmuş, stüdyoda “Telefona kur”a basıp yeni kareyi okut', yok: 'dosya silinmiş ya da taşınmış' };
+const NEDEN = { yetki: 'karenin süresi dolmuş, bilgisayarda “Telefona kur”a yeniden basıp çıkan kareyi okut', yok: 'dosya silinmiş ya da taşınmış' };
 const neden = e => NEDEN[e.message] || (/external_request|UrlFetchApp/.test(e.message) ? 'Google projesinde dış bağlantı izni verilmemiş' : e.name === 'TypeError' ? 'internet yok ya da Google’a ulaşılamadı' : e.name === 'TimeoutError' ? 'Google yanıt vermedi' : e.message);
 const sor = g => servis({ ...g, anahtar });
 
 async function baglan(k) {                                   // servis onaylamadan kaydedilmez; uymayan anahtar eskisinin yerine geçemez
-  const aday = k.trim(); say('Telefon bağlanıyor…'); isik('isiniyor'); $('bagla').disabled = true;
-  try { await servis({ is: 'siparisler', anahtar: aday }); anahtar = aday; await kutu.put('/anahtar', new Response(aday)); $('anahtar').value = '';
+  const aday = k.trim(); say('Telefon bağlanıyor…'); isik('isiniyor');
+  try { await servis({ is: 'siparisler', anahtar: aday }); anahtar = aday; await kutu.put('/anahtar', new Response(aday)); navigator.storage?.persist?.().catch(() => {});   // yer açılırken silinmesin
     if (!$('giris').hidden) { isik('yandi'); say('Telefon bağlandı.'); await new Promise(r => setTimeout(r, 1100)); say(''); }   // lamba yanar, sonra liste açılır
     ekran(); return true;
-  } catch (e) { isik(''); if (!anahtar) $('anahtar').value = aday; say(`Telefon bağlanamadı: ${neden(e)}.`); return false; }
-  finally { $('bagla').disabled = false; }
+  } catch (e) { isik(''); say(`Telefon bağlanamadı: ${neden(e)}.`); return false; }
 }
 const gelen = new URLSearchParams(location.hash.slice(1)).get('k');
 if (gelen) history.replaceState(null, '', location.pathname);   // anahtar adres çubuğunda kalmasın
@@ -122,12 +121,48 @@ $('dene').addEventListener('click', async () => {
 // ---------- kurulum ----------
 function ekran() {
   const iosTarayici = ios && !kurulu;
-  $('giris').hidden = Boolean(anahtar); $('bas').hidden = !anahtar; if (ios && kurulu) $('elle').open = true; $('ios').hidden = !(anahtar && iosTarayici); $('kur').hidden = !(anahtar && kurOlay && !kurulu);
+  $('giris').hidden = Boolean(anahtar); $('bas').hidden = !anahtar; $('ios').hidden = !(anahtar && iosTarayici); $('kur').hidden = !(anahtar && kurOlay && !kurulu);
   if (!anahtar) { isik(''); alindi = false; liste = []; ciz(); $('izin').hidden = $('dene-k').hidden = true; }
 }
-$('bagla').addEventListener('click', async () => { const k = $('anahtar').value; if (!k.trim()) { say('Önce kurulum anahtarını yapıştır.'); $('anahtar').focus(); return; } if (await baglan(k)) yenile(); });
-$('anahtar').addEventListener('keydown', e => { if (e.key === 'Enter') $('bagla').click(); });
-$('kopyala').addEventListener('click', async () => { try { await navigator.clipboard.writeText(anahtar); $('kopyala').textContent = 'Kopyalandı'; } catch { say('Kopyalanamadı, yeniden dene.'); } });
+// Kare uygulamanın içinden okutulur. Telefonun kendi okuyucusu yoksa (iPhone) jsQR yüklenir. Görüntü telefondan çıkmaz.
+const KARE = /^https:\/\/3d\.bgstudio\.com\.tr\/litofan-admin\/#k=([0-9a-f]{32})$/;
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+async function okuyucu() {
+  if ((await self.BarcodeDetector?.getSupportedFormats?.().catch(() => []))?.includes('qr_code')) {
+    const d = new BarcodeDetector({ formats: ['qr_code'] }); let calisir = true;
+    const yedek = async v => (await jsqrOku())(v);
+    return async v => { if (calisir) try { return (await d.detect(v))[0]?.rawValue; } catch { calisir = false; } return yedek(v); };
+  }
+  return jsqrOku();
+}
+let jsqr;
+async function jsqrOku() {
+  await import('./jsqr.min.js'); const cv = jsqr ||= document.createElement('canvas'), t = cv.getContext('2d', { willReadFrequently: true });
+  return v => { const o = Math.min(1, 800 / Math.max(v.videoWidth, v.videoHeight)); cv.width = v.videoWidth * o; cv.height = v.videoHeight * o; if (!cv.width) return ''; t.drawImage(v, 0, 0, cv.width, cv.height);
+    return self.jsQR(t.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' })?.data; };
+}
+async function tara() {
+  const d = $('tara'), v = $('tara-v'), yaz = t => { if ($('tara-p').textContent !== t) $('tara-p').textContent = t; };
+  let akis = null, acikMi = true; const birak = () => { acikMi = false; akis?.getTracks().forEach(t => t.stop()); v.srcObject = null; };
+  d.classList.remove('buldu'); d.classList.add('kapali'); yaz('Kamera açılıyor…'); say(''); d.showModal(); d.addEventListener('close', birak, { once: true });
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) throw new Error('kamera yok');
+    akis = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 1280 } } });
+    if (!acikMi) return birak(); v.srcObject = akis; await v.play(); const oku = await okuyucu();
+    d.classList.remove('kapali'); yaz('Bilgisayardaki kareyi çerçevenin içine getir.');
+    while (acikMi) {
+      const m = await oku(v); if (!acikMi) return; const k = KARE.exec(m || '')?.[1];
+      if (k) { d.classList.add('buldu'); navigator.vibrate?.(40); await bekle(250); d.close(); if (await baglan(k)) yenile(); return; }
+      if (m) yaz('Bu başka bir kare. Litofan Stüdyo’da “Telefona kur”a basınca çıkanı okut.');
+      await bekle(140);
+    }
+  } catch (e) {
+    if (!acikMi) return; birak(); d.classList.add('kapali');
+    yaz(e.name === 'NotAllowedError' ? 'Kamera izni kapalı. Telefonunun ayarlarından bu uygulamaya kamera izni ver ya da kareyi telefonunun kendi kamerasıyla okut.' : 'Kamera açılamadı. Kareyi telefonunun kendi kamerasıyla da okutabilirsin.');
+  }
+}
+$('okut').addEventListener('click', tara); $('tara-kapat').addEventListener('click', () => $('tara').close());
+addEventListener('visibilitychange', () => { if (document.hidden && $('tara-v').srcObject) $('tara').close(); });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurOlay = e; ekran(); });
 $('kur-d').addEventListener('click', async () => { kurOlay.prompt(); await kurOlay.userChoice; kurOlay = null; ekran(); });
 if (gelen && gelen !== anahtar && !await baglan(gelen)) { /* uyarı ekranda, önceki bağlantı duruyor */ } else yenile();

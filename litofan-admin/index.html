@@ -23,36 +23,30 @@ main{max-width:560px;margin:0 auto;padding:calc(24px + env(safe-area-inset-top))
 h1,h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;margin:0;text-wrap:balance}
 h1{font-size:2.15rem;line-height:1.1;letter-spacing:-.02em}h2{font-size:1.35rem;line-height:1.2;letter-spacing:-.01em}
 p{margin:0;color:var(--muted);overflow-wrap:anywhere;text-wrap:pretty}
-button,a,input{font:inherit;color:inherit}
-button,summary,a.btn{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+button,a{font:inherit;color:inherit}
+button,a.btn{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
 .btn{min-height:52px;border:0;border-radius:999px;padding:0 22px;background:rgba(236,234,230,.09);font-weight:600;line-height:1.2;display:inline-flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;transition:transform .12s ease-out}
 .btn:active{transform:scale(.97)}
 .btn.main{background:var(--ivory);color:#14110f}
 .btn.small{min-height:44px;padding:0 18px;font-size:.94rem}
 .btn:disabled{opacity:.55}
-label{font-weight:600}
-input{min-height:52px;width:100%;border-radius:16px;border:1px solid rgba(236,234,230,.2);background:rgba(255,244,230,.05);padding:0 16px}
 
 /* giriş: lamba sönük bekler, telefon bağlanınca yanar */
 .giris{display:grid;gap:22px;margin:calc(-24px - env(safe-area-inset-top)) -18px 0;padding-bottom:12px}
 .giris>:not(.lamba){margin-left:24px;margin-right:24px}
-.lamba{position:relative;height:min(100vw,46svh,460px);overflow:hidden;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
+.lamba{position:relative;height:min(100vw,40svh,440px);overflow:hidden;-webkit-mask:linear-gradient(#000 62%,transparent);mask:linear-gradient(#000 62%,transparent)}
 .lamba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 72%}
 .lamba img+img{opacity:0;transition:opacity .5s ease}
 [data-isik=isiniyor] .lamba img+img{opacity:.22}
 [data-isik=yandi] .lamba img+img{opacity:1;transition-duration:.35s}
-.giris:is([data-isik=isiniyor],[data-isik=yandi]) :is(ol,details){visibility:hidden}
+.giris:is([data-isik=isiniyor],[data-isik=yandi]) :is(ol,.btn){visibility:hidden}
 .giris-bas{display:grid;gap:10px;margin-top:-14px}
 .giris-bas p{font-size:1.06rem}
 .giris ol{list-style:none;counter-reset:a;margin:0;padding:0;display:grid}
 .giris li{counter-increment:a;display:grid;grid-template-columns:34px minmax(0,1fr);align-items:baseline;padding:13px 0;border-top:1px solid var(--line)}
 .giris li::before{content:counter(a);font-family:"Playfair Display",Georgia,serif;font-size:1.35rem;line-height:1;color:var(--glow)}
-.giris details{border-top:1px solid var(--line)}
-.giris summary{min-height:52px;display:flex;align-items:center;justify-content:space-between;list-style:none;font-weight:600}
-.giris summary::-webkit-details-marker{display:none}
-.giris summary::after,.katla::after,.row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--out)}
-.giris [open] summary::after,.katla[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,-2px)}
-.elle{display:grid;gap:12px;padding:4px 0 8px}
+.katla::after,.row::after{content:"";flex:none;width:9px;height:9px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-2px,-2px);transition:transform .2s var(--out)}
+.katla[aria-expanded=true]::after{transform:rotate(-135deg) translate(-2px,-2px)}
 #giris-durum{color:var(--ivory);font-weight:600}
 #giris-durum:empty,#durum:empty,.giris:not([hidden])~#durum{display:none}
 
@@ -103,9 +97,18 @@ dialog[open]::backdrop{opacity:1}
 .photos p{grid-column:1/-1;align-self:center;text-align:center}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:10px}
 .sheet>p:last-child{font-size:.94rem;text-align:center}
+/* kamera */
+.tara{margin:0;width:100%;height:100dvh;max-height:none;border-radius:0;overflow:hidden;background:#000}
+.tara video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cerceve{position:absolute;left:50%;top:50%;width:min(68vw,46dvh);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:28px;box-shadow:0 0 0 100vmax rgba(10,7,5,.62),inset 0 0 0 3px rgba(236,234,230,.9);transition:box-shadow .2s ease}
+.tara.buldu .cerceve{box-shadow:0 0 0 100vmax rgba(10,7,5,.62),inset 0 0 0 5px var(--glow)}
+.tara.kapali .cerceve{display:none}
+.tara-ust{position:absolute;inset:calc(28px + env(safe-area-inset-top)) 24px auto;display:grid;gap:8px;text-align:center}
+.tara-ust p{color:var(--ivory)}
+.tara .btn{position:absolute;left:24px;right:24px;bottom:calc(28px + env(safe-area-inset-bottom));background:rgba(33,27,23,.92)}
 :focus-visible{outline:2px solid var(--glow);outline-offset:2px}.row:focus-visible{outline-offset:-3px;border-radius:26px}
 @media(hover:hover) and (pointer:fine){.row:hover{background:rgba(236,234,230,.04)}.btn:hover:not(:disabled){background:rgba(236,234,230,.15)}.btn.main:hover:not(:disabled){background:#fff}}
-@media(prefers-reduced-motion:reduce){dialog,dialog[open]{transform:none;transition:none}.btn,.giris summary::after,.katla::after{transition:none}.yenile[aria-busy=true] svg{animation:none;opacity:.5}}
+@media(prefers-reduced-motion:reduce){dialog,dialog[open]{transform:none;transition:none}.btn,.katla::after{transition:none}.yenile[aria-busy=true] svg{animation:none;opacity:.5}}
 </style>
 </head>
 <body>
@@ -114,16 +117,14 @@ dialog[open]::backdrop{opacity:1}
 <div class="lamba" aria-hidden="true"><img src="lamba-kapali.webp" width="1000" height="1000" alt=""><img src="lamba-acik.webp" width="1000" height="1000" alt=""></div>
 <div class="giris-bas"><h1 id="giris-b">Litofan siparişleri</h1><p>Telefonunu stüdyoya bağla, yeni sipariş gelince haberin olsun.</p></div>
 <p id="giris-durum" role="status" aria-live="polite"></p>
-<ol><li>Bilgisayarında Litofan Stüdyo’yu aç.</li><li>“Telefona kur” düğmesine bas.</li><li>Çıkan kareyi telefon kamerasıyla okut.</li></ol>
-<details id="elle"><summary>Anahtarı elle yapıştır</summary><div class="elle"><label for="anahtar">Kurulum anahtarı</label><input id="anahtar" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go">
-<button type="button" class="btn main" id="bagla">Bağla</button></div></details>
+<ol><li>Bilgisayarında Litofan Stüdyo’yu aç.</li><li>“Telefona kur” düğmesine bas.</li><li>Çıkan kareyi buradan okut.</li></ol>
+<button type="button" class="btn main" id="okut">Kareyi okut</button>
 </section>
 
 <header class="bas" id="bas" hidden><div><h1>Siparişler</h1><p id="ozet"></p></div><button type="button" class="btn yenile" id="yenile" aria-label="Siparişleri yenile"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.8 4.6M20 5v6h-6"/></svg></button></header>
 
 <section class="card" id="ios" hidden aria-labelledby="ios-b"><h2 id="ios-b">Ana ekrana ekle</h2>
-<p>iPhone bildirimi yalnızca ana ekrandaki uygulamaya gönderir. Önce anahtarı kopyala. Sonra Safari’de Paylaş’a, ardından “Ana Ekrana Ekle”ye dokun. Uygulamayı ana ekrandan açıp anahtarı yapıştır.</p>
-<button type="button" class="btn main" id="kopyala">Anahtarı kopyala</button></section>
+<p>iPhone bildirimi yalnızca ana ekrandaki uygulamaya gönderir. Safari’de Paylaş’a, ardından “Ana Ekrana Ekle”ye dokun. Uygulamayı ana ekrandan açıp bilgisayardaki kareyi bir kez daha okut.</p></section>
 
 <section class="card" id="kur" hidden aria-labelledby="kur-b"><h2 id="kur-b">Uygulama olarak kur</h2><p>Ana ekranına eklenir, bekleyen sipariş sayısı simgesinde görünür.</p><button type="button" class="btn main" id="kur-d">Kur</button></section>
 
@@ -145,6 +146,8 @@ dialog[open]::backdrop{opacity:1}
 <button type="button" class="btn" id="d-bitir"></button>
 <p>Baskı dosyalarını bilgisayardaki stüdyodan indir.</p>
 </div></dialog>
-<script type="module" src="app.js"></script>
+<dialog id="tara" class="tara" aria-labelledby="tara-b"><video id="tara-v" muted playsinline aria-hidden="true"></video><div class="cerceve" aria-hidden="true"></div>
+<div class="tara-ust"><h2 id="tara-b">Kareyi okut</h2><p id="tara-p" role="status" aria-live="polite"></p></div><button type="button" class="btn" id="tara-kapat">Vazgeç</button></dialog>
+<script type="module" src="app.js?v=20261224b"></script>
 </body>
 </html>
