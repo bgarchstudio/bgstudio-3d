@@ -57,7 +57,7 @@ def body_html(esc, prefix, version, endpoint):
     parts = ''.join(f'<ol data-model="{m}"{"" if m == 5 else " hidden"}>' + ''.join(
         f'<li><button type="button"{"" if i else current}><b>{esc(a)}</b><span>{esc(b)}</span></button></li>' for i, (a, b) in enumerate(items)) + '</ol>'
         for m, items in PARTS.items())
-    urls = [f'{prefix}assets/js/litofan-lamba.js', cdn + 'build/three.module.js'] + [cdn + 'examples/jsm/' + m for m in (
+    urls = [f'{prefix}assets/js/litofan-lamba.js', f'{prefix}assets/js/litofan-ortak.js', cdn + 'build/three.module.js'] + [cdn + 'examples/jsm/' + m for m in (
         'controls/OrbitControls.js', 'geometries/RoundedBoxGeometry.js', 'lights/RectAreaLightUniformsLib.js',
         'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
         'postprocessing/OutputPass.js')]

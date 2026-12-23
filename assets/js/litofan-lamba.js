@@ -10,6 +10,8 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
+export * from './litofan-ortak.js';
+
 // ---------- ölçüler (mm) ----------
 export const P = 100, BORDER = 4, T_MIN = 0.8, T_MAX = 3.0;
 export const GRID = 141;                       // müşteri bağlantısındaki ağ (0.7 mm)
@@ -141,32 +143,6 @@ export function luminance(face, px) {
   return out;
 }
 
-// ---------- telefon numarası ----------
-// Nasıl yazılırsa yazılsın WhatsApp'ın istediği hâle döner: 05302466903, 5302466903, +90 (0530) 246 69 03, 0090…,
-// wa.me bağlantısı -> 905302466903. Yabancı numara + ya da 00 ile yazılır. Eksik ya da fazla haneliyse '' döner.
-export function numara(yazi) {
-  let s = String(yazi || '').trim();
-  const bag = /(?:wa\.me\/|whatsapp\.com\/send\/?\?(?:[^#]*&)?phone=)(?:\+|%2B)?([\d\s-]+)/i.exec(s);
-  if (bag) s = '+' + bag[1];
-  else if (/[a-zçğıöşü]/i.test(s)) return '';
-  let r = s.replace(/\D/g, '');
-  const ulke = s.startsWith('+') || r.startsWith('00');
-  r = r.replace(/^00/, '');
-  const tr = (x) => { const y = x.replace(/^0+/, ''); return /^[2-5]\d{9}$/.test(y) || /^850\d{7}$/.test(y) ? '90' + y : ''; };
-  if (r.startsWith('90') && r.length >= 12) return tr(r.slice(2));
-  if (/^5\d{9}$/.test(r)) return '90' + r; // cep numarası, ülke kodu unutulmuş (+530... yazılsa da)
-  if (ulke && !/^0/.test(r)) return r.length >= 8 && r.length <= 15 ? r : '';
-  return tr(r) || (/^[1-9]\d{10,14}$/.test(r) ? r : '');
-}
-/* ekranda okunacak hâli: 0530 246 69 03, yabancıysa +44... Tanınmayan yazı olduğu gibi kalır */
-export function numaraYaz(yazi) {
-  const n = numara(yazi);
-  if (!n) return String(yazi || '').trim();
-  return n.startsWith('90') && n.length === 12 ? '0' + n.slice(2, 5) + ' ' + n.slice(5, 8) + ' ' + n.slice(8, 10) + ' ' + n.slice(10) : '+' + n;
-}
-export const waLinki = (tel, metin) => (numara(tel) ? 'https://wa.me/' + numara(tel) + (metin ? '?text=' + encodeURIComponent(metin) : '') : '');
-export const NUMARA_HATA = 'Bu numara eksik ya da fazla haneli. 0532 123 45 67 gibi yaz; yabancı numaranın başına + koy.';
-
 // ---------- tasarım dosyası ----------
 // Müşterinin kareleri yan yana tek JPG: 4 ya da 5 kare. Ad, telefon ve sipariş kodu dosya adındadır;
 // stüdyo bu dosyayı bırakınca modeli, kareleri, adı, telefonu ve kodu kendisi doldurur.
@@ -175,11 +151,6 @@ export const sheetName = (name, code, tel) => `litofan · ${name}${tel ? ` · ${
 export function parseSheetName(file) {
   const m = /^litofan[\s_·-]+(.+?)(?:[\s_·-]+(\d{8,15}))?[\s_·-]+(LT-[2-9A-HJKMNP-Z]{4})/i.exec(file);
   return m ? { name: m[1].replace(/_/g, ' '), tel: m[2] || '', code: m[3].toUpperCase() } : null;
-}
-/* Sipariş servisi adı ve telefonu tek yazı olarak döndürür: "Ayşe Örnek · 905…" */
-export function splitCustomer(ad) {
-  const m = /^(.+) · (\d{8,15})$/.exec(ad);
-  return m ? { ad: m[1], tel: m[2] } : { ad, tel: '' };
 }
 export async function makeSheet(faces) {
   const cv = document.createElement('canvas'); cv.width = SHEET * faces.length; cv.height = SHEET;
@@ -227,25 +198,6 @@ export async function decodeShare(hash) {
   }
   return { name: decodeURIComponent(name), code: decodeURIComponent(code), grids };
 }
-
-// ---------- kısa bağlantı kaydı (modeller/litofan-kup-lamba/baglanti-servisi) ----------
-const KAYIT_URL = 'https://script.google.com/macros/s/AKfycbwfV3VQY5eWTzFwWs3Ts6Wkt0yK1d2RGCzlKxUYnk5PpZVr0wZZrxdbAIout_adyiGn/exec';
-const kayitUrl = () => (location.hostname === 'localhost' && new URLSearchParams(location.search).get('kayit')) || KAYIT_URL;
-export const servisVar = () => Boolean(kayitUrl());
-const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
-export const randomCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n * 4)).filter(b => b < 248), b => ABC[b % 31]).slice(0, n).join('');
-export const isShareId = s => /^[2-9A-HJKMNP-Z]{10}$/.test(s);
-async function call(url, init) {
-  if (!servisVar()) throw new Error('Google servisi henüz kurulmadı');
-  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(40000) });
-  const d = await r.json();
-  if (d.error) throw new Error(d.error);
-  return d;
-}
-// text/plain: tarayıcı ön istek (preflight) göndermesin, Apps Script onu yanıtlamaz
-export const servis = govde => call(kayitUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(govde) });
-export const saveShare = (k, veri, anahtar) => servis({ k, veri, anahtar });
-export const loadShare = async k => (await call(`${kayitUrl()}?k=${k}`)).veri;
 
 // ---------- 3B sahne ----------
 /* Ürün çekimi düzeni: ceviz masa, arkada bulanık oda, yandan gün ışığı.

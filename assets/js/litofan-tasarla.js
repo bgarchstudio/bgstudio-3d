@@ -1,7 +1,7 @@
 /* BG Studio 3D — /litofan-lamba/ müşteri tasarım sayfası (v3.3.116)
    Fotoğraflar tarayıcıda işlenir. "Gönder" denince kareler tek JPG olarak teklif formuyla aynı
    özel Drive klasörüne yüklenir ve WhatsApp mesajı hazırlanır. O JPG Litofan Stüdyo'ya bırakılınca sipariş açılır. */
-import { FINE, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode, numara, numaraYaz, NUMARA_HATA } from './litofan-lamba.js';
+import { FINE, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode, numara, numaraYaz, NUMARA_HATA, servis } from './litofan-lamba.js';
 
 const root = document.querySelector('[data-litofan]');
 const $ = id => document.getElementById('ltf-' + id);
@@ -202,6 +202,7 @@ async function upload(blob, name, tel) {
   });
   const d = await res.json();
   if (d.error || !d.folder) throw new Error(d.error || 'yanıt boş');
+  servis({ is: 'yeni' }, true).catch(() => {});             // BG Studio'nun telefonuna "yeni sipariş" bildirimi; olmazsa gönderim etkilenmez
   return d.folder;
 }
 function save(blob, name, tel) {

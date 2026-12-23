@@ -2639,7 +2639,7 @@ def sync_site_header_navigation():
     missing_header = []
     for html_path in ROOT.rglob('*.html'):
         rel_parts = html_path.relative_to(ROOT).parts
-        if {'tools', 'lamba'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, noindex
+        if {'tools', 'lamba', 'litofan-admin'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, litofan-admin: sipariş uygulaması; ikisi de noindex
             continue
         scanned += 1
         try:
@@ -2952,7 +2952,7 @@ def sync_bg_assistant_widget():
         flags=re.I
     )
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             source = html_path.read_text(encoding='utf-8')
@@ -3005,7 +3005,7 @@ def sync_site_asset_versions():
     except Exception:
         announcement_placeholder = ''
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         scanned += 1
         try:
@@ -3585,7 +3585,7 @@ def verify_v3164_public_shell(include_home=True, include_catalog=True):
     checked = 0
     for html_path in ROOT.rglob('*.html'):
         rel_parts = html_path.relative_to(ROOT).parts
-        if {'tools', 'lamba'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, noindex
+        if {'tools', 'lamba', 'litofan-admin'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, litofan-admin: sipariş uygulaması; ikisi de noindex
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -4781,7 +4781,7 @@ def sync_global_footer():
     pattern = re.compile(r'<footer\b[^>]*class="[^"]*\bfooter\b[^"]*"[^>]*>.*?</footer>', flags=re.I | re.S)
     scanned = changed = 0
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5215,7 +5215,7 @@ def audit_v3312_launch_readiness():
     forbidden = ('Garson Çağır', 'Hesap İste')
 
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5307,7 +5307,7 @@ def sync_seo_accessibility_performance_v3171():
     heading_warnings=[]
     image_dimension_cache={}
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try: text=html_path.read_text(encoding='utf-8')
         except Exception: continue
@@ -5452,7 +5452,7 @@ def sync_canonical_integrity_v3321():
     scanned = changed = 0
     quote_ok = False
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5604,7 +5604,7 @@ def build_canonical_sitemap_v3321():
     invalid_canonicals = []
 
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5688,7 +5688,7 @@ def build_indexability_manifest_v3322():
 
     for html_path in sorted(ROOT.rglob('*.html')):
         rel_parts = html_path.relative_to(ROOT).parts
-        if {'tools', 'lamba'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, noindex
+        if {'tools', 'lamba', 'litofan-admin'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, litofan-admin: sipariş uygulaması; ikisi de noindex
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5801,7 +5801,7 @@ def build_indexability_manifest_v3322():
 def audit_v3171_public_pages():
     result={'pages':0,'missing_title':[],'missing_description':[],'missing_canonical':[],'missing_main':[],'missing_alt':[]}
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts): continue
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts): continue
         try: text=html_path.read_text(encoding='utf-8')
         except Exception: continue
         rel=html_path.relative_to(ROOT).as_posix(); result['pages'] += 1
@@ -6173,7 +6173,7 @@ def _page_og_image_v3326(html_path, text):
 def sync_audit_fixes_v3326():
     scanned = changed = 0
     for html_path in ROOT.rglob('*.html'):
-        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
+        if {'tools', 'lamba', 'litofan-admin'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
