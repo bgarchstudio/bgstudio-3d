@@ -42,14 +42,20 @@ def body_html(esc, prefix, version, endpoint):
     faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
                   for i, (q, a) in enumerate(FAQ))
     img = f'{prefix}assets/images/litofan/'
+    cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/'
+    urls = [f'{prefix}assets/js/litofan-lamba.js', cdn + 'build/three.module.js'] + [cdn + 'examples/jsm/' + m for m in (
+        'controls/OrbitControls.js', 'geometries/RoundedBoxGeometry.js', 'lights/RectAreaLightUniformsLib.js',
+        'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
+        'postprocessing/OutputPass.js')]
+    preload = ''.join(f'<link rel="modulepreload" href="{u}">' for u in urls)
     return f'''<div class="ltf">
 <section class="ltf-intro shell">
 <h1>Fotoğraflı litofan lambanı tasarla</h1>
 <p class="lead">Fotoğraflarını yükle, lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını bize gönder; fiyatı ve teslim süresini WhatsApp’tan yazalım.</p>
 </section>
 <section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
-<div class="ltf-view"><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
-<p class="ltf-loading" id="ltf-loading" role="status">Lamba hazırlanıyor…</p>
+<div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
+<p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>
 <div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}Işık açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}Işık kapalı</button></div></div>
 <form class="ltf-panel" id="ltf-form" action="#" novalidate>
@@ -79,4 +85,5 @@ def body_html(esc, prefix, version, endpoint):
 <div><h2>Sık sorulanlar</h2><div class="ltf-faq">{faq}</div></div></section>
 </div>
 <script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}}}</script>
+{preload}
 <script type="module" src="{prefix}assets/js/litofan-tasarla.js?v={version}"></script>'''

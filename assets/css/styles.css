@@ -6659,7 +6659,11 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-intro .lead{margin:0 0 6px;font-size:1.06rem;line-height:1.6;color:var(--ink-soft);max-width:56ch}
 .ltf-stage{position:relative;height:clamp(620px,calc(100svh - 120px),900px);scroll-margin-top:120px;background:#14110f;color:var(--l-ink);color-scheme:dark;overflow:clip}
 .ltf-view{position:absolute;inset:0;overflow:hidden}
-.ltf-view canvas{display:block;width:100%;height:100%;cursor:grab}
+.ltf-view{container-type:size}
+.ltf-view canvas{position:relative;display:block;width:100%;height:100%;cursor:grab;opacity:0;transition:opacity .5s ease-out}
+.ltf-stage.is-ready .ltf-view canvas{opacity:1}
+/* Hazır fotoğraf 3B kamerayla aynı ölçüde durur (774 px kadraj yüksekliği, 810 px kadraj genişliği) */
+.ltf-poster img{position:absolute;left:calc(50cqw + 206px);top:calc(50cqh - 32px);height:min((100cqh - 64px)*1.8605,(100cqw - 412px)*1.7778);width:auto;max-width:none;aspect-ratio:2808/1440;transform:translate(-50%,-50%);pointer-events:none}
 .ltf-view canvas:active{cursor:grabbing}
 .ltf-panel,.ltf-led,.ltf-chip{background:rgba(24,20,17,.78);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,244,230,.1),0 24px 60px -18px rgba(0,0,0,.6)}
 .ltf-loading{position:absolute;left:calc(50% + 206px);top:50%;transform:translate(-50%,-50%);margin:0;padding:10px 18px;border-radius:999px;background:rgba(20,17,15,.85);font-size:.92rem;max-width:min(360px,80%);text-align:center}
@@ -6736,6 +6740,7 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-stage{height:auto}
 .ltf-view{position:relative;height:min(58svh,520px)}
 .ltf-loading{left:50%}
+.ltf-poster img{left:50%;top:calc(50cqh - 33px);aspect-ratio:1;height:min((100cqh - 66px)*1.9934,100cqw*1.9048)}
 .ltf-led{left:12px;bottom:34px;transform:none}
 .ltf-led button{padding:0 14px}
 .ltf-chip{top:12px;right:12px}

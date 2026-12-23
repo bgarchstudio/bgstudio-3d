@@ -19,13 +19,14 @@ const say = (text, bad = false) => { if (text) $('status').textContent = text; e
 // ---------- lamba ----------
 const wide = matchMedia('(min-width: 901px)');
 let lamp = null;
+const slow = setTimeout(() => { $('loading').hidden = false; }, 5000);        // yavaş bağlantıda neden dönmediğini söyle
 try {
   lamp = createLamp($('canvas'), {
     room: root.dataset.room, wood: root.dataset.wood, embedded: true,
     inset: () => wide.matches ? { left: 412, bottom: 64 } : { bottom: 66 },
   });
 } catch (err) {
-  console.warn('[Litofan]', err);
+  console.warn('[Litofan]', err); clearTimeout(slow); $('loading').hidden = false;
   $('loading').textContent = 'Bu cihazda 3B önizleme açılamadı. Fotoğraflarını yine de yerleştirip gönderebilirsin.';
 }
 function paint(i) {
@@ -37,7 +38,10 @@ const paintAll = () => { for (let i = 0; i < 5; i++) paint(i); };
 const open = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('acilmadi')); im.src = src; });
 if (lamp) {
   Promise.all([lamp.ready, ...root.dataset.samples.split(' ').map((s, i) => open(s).then(img => { samples[i] = { img, ...fresh() }; }, () => {}))])
-    .then(() => { paintAll(); $('loading').hidden = true; });
+    .then(() => {
+      paintAll(); clearTimeout(slow); $('loading').hidden = true;
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));   // hazır fotoğrafın üstüne ilk tam kare gelir
+    });
 }
 function light(on) {
   lamp?.setLed(on);

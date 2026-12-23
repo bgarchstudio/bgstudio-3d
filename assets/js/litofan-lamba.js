@@ -350,7 +350,7 @@ export function createLamp(canvas, { room, wood, intro = false, embedded = false
   }
 
   // --- ışık durumu: level 0 (kapalı) → 1 (açık) ---
-  let level = 0, target = intro ? 0 : 1;
+  let level = embedded && !intro ? 1 : 0, target = intro ? 0 : 1;
   const mix = (a, b) => a + (b - a) * level;
   function apply() {
     key.intensity = mix(2.6, 0.04); rim.intensity = mix(0.7, 0.12);
@@ -405,7 +405,7 @@ export function createLamp(canvas, { room, wood, intro = false, embedded = false
     const turn = Math.atan2(Math.sin(theta - sph.theta), Math.cos(theta - sph.theta));
     fly = { theta: sph.theta + turn, phi }; touch();
   }
-  let last = performance.now();
+  let last = performance.now(), loaded = false;
   renderer.setAnimationLoop(now => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (level !== target) {
@@ -423,7 +423,7 @@ export function createLamp(canvas, { room, wood, intro = false, embedded = false
       touch();
     }
     controls.update();
-    if (dirty <= 0) return;
+    if (!loaded || dirty <= 0) return;                    // dokular gelmeden yarım sahne çizilmez
     dirty--; composer.render();
     if (onFace && !fly) {
       sph.setFromVector3(camera.position.clone().sub(CENTER));
@@ -433,6 +433,6 @@ export function createLamp(canvas, { room, wood, intro = false, embedded = false
   });
   apply();
   let chosen = false;                                     // kullanıcı düğmeye bastıysa açılış ışığı karışmaz
-  const ready = Promise.all(waits).then(() => { touch(); if (intro) setTimeout(() => { if (!chosen) setLed(true); }, 1100); });
+  const ready = Promise.all(waits).then(() => { loaded = true; touch(); if (intro) setTimeout(() => { if (!chosen) setLed(true); }, 1100); });
   return { setHeights, setLed: on => { chosen = true; setLed(on); }, setTop, focus, resize, ready };
 }
