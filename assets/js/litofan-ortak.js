@@ -5,10 +5,13 @@
 // Nasıl yazılırsa yazılsın WhatsApp'ın istediği hâle döner: 05302466903, 5302466903, +90 (0530) 246 69 03, 0090…,
 // wa.me bağlantısı -> 905302466903. Yabancı numara + ya da 00 ile yazılır. Eksik ya da fazla haneliyse '' döner.
 export function numara(yazi) {
-  let s = String(yazi || '').trim();
+  let s = String(yazi || '').normalize('NFKC').replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15).trim();   // Arapça rakam -> 0-9
   const bag = /(?:wa\.me\/|whatsapp\.com\/send\/?\?(?:[^#]*&)?phone=)(?:\+|%2B)?([\d\s-]+)/i.exec(s);
   if (bag) s = '+' + bag[1];
-  else if (/[a-zçğıöşü]/i.test(s)) return '';
+  else if (/\p{L}/u.test(s)) {            // "Tel: 0530…", "Ayşe 0530…": yalnızca eksiksiz cep numarası kalıyorsa kabul
+    const n = /[/@]/.test(s) ? '' : numara(s.replace(/\p{L}+[.:]?/gu, ' '));
+    return /^905\d{9}$/.test(n) ? n : '';
+  }
   let r = s.replace(/\D/g, '');
   const ulke = s.startsWith('+') || r.startsWith('00');
   r = r.replace(/^00/, '');

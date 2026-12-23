@@ -42,16 +42,25 @@ FAQ = [
      'Kadraj ve yerleşim aynı olur. Ton ve parlaklık, ekranına ve filamente göre biraz değişebilir.'),
 ]
 
+# Ölçü çizgileri görseldeki lambanın köşelerine göre 3B sahneden hesaplandı; olcu.webp değişirse yeniden hesaplanmalı
+DIM_PATH = 'M35.16 90.51L38.59 94.13M81.88 75.23L86.11 77.95M37.9 93.41L85.26 77.41M11.6 66.6L6.14 67.92M33.76 90.3L27.28 92.41M7.23 67.66L28.58 91.99M81.98 74.61L86.72 73.07M85.01 11.46L90.07 10.84M85.77 73.38L89.06 10.96'
+DIM_LABELS = ('<span style="left:61.6%;top:85.4%">116 mm</span><span style="left:17.9%;top:79.8%">116 mm</span><span style="left:87.4%;top:42.2%">119 mm</span>')
+
 _BULB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg>'
 _SUN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>'
 
 
 def body_html(esc, prefix, version, endpoint):
-    steps = ''.join(f'<li><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for a, b in STEPS)
-    specs = ''.join(f'<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>' for a, b in SPECS)
+    specs = ''.join(f'<div><dt><span>{esc(a)}</span></dt><dd>{esc(b)}</dd></div>' for a, b in SPECS)
     faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
                   for i, (q, a) in enumerate(FAQ))
     img = f'{prefix}assets/images/litofan/'
+    kucuk = ''.join(f'<img src="{img}ornek-{i}.webp" width="80" height="80" alt="" loading="lazy" decoding="async">' for i in range(1, 6))
+    figures = (                                             # adımların görselleri: kadraj, giden mesaj, yanan lamba
+        f'<div class="ltf-fig is-crop" aria-hidden="true"><img src="{img}ornek-3.webp" width="768" height="768" alt="" loading="lazy" decoding="async"><i></i><div class="ltf-strip">{kucuk}</div></div>',
+        f'<div class="ltf-fig is-chat" aria-hidden="true"><div class="ltf-msg"><div class="ltf-strip">{kucuk}</div><p>5 fotoğraflı lamba<br>Tasarım kodu: LT-7K4M</p></div><p class="ltf-msg is-us">Tasarımın ulaştı. Fiyatı ve teslim süresini buradan yazacağız.</p></div>',
+        f'<div class="ltf-fig" aria-hidden="true"><img src="{img}yakin.webp" width="1100" height="915" alt="" loading="lazy" decoding="async"></div>')
+    steps = ''.join(f'<li>{fig}<h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for (a, b), fig in zip(STEPS, figures))
     cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/'
     current = ' aria-current="step"'
     parts = ''.join(f'<ol data-model="{m}"{"" if m == 5 else " hidden"}>' + ''.join(
@@ -104,9 +113,11 @@ def body_html(esc, prefix, version, endpoint):
 <button type="button" class="ltf-build-play" data-play>Montajı oynat</button></div></div>
 </section>
 <section class="ltf-how shell" aria-labelledby="ltf-how-title"><h2 id="ltf-how-title">Tasarımdan lambaya</h2><ol>{steps}</ol></section>
-<section class="ltf-info shell"><div><h2>Ölçüler ve malzeme</h2><dl>{specs}</dl>
+<section class="ltf-spec shell" aria-labelledby="ltf-spec-title"><div class="ltf-spec-text"><h2 id="ltf-spec-title">Ölçüler ve malzeme</h2><dl>{specs}</dl>
 <p>Kişiye özel üretildiği için <a href="{prefix}kisiye-ozel-urun-kosullari/">kişiye özel ürün koşulları</a> geçerlidir.</p></div>
-<div><h2>Sık sorulanlar</h2><div class="ltf-faq">{faq}</div></div></section>
+<div class="ltf-dim"><img src="{img}olcu.webp" width="1290" height="1091" alt="Lambanın ışığı kapalı hâli; eni ve boyu 116 mm, yüksekliği 119 mm" loading="lazy" decoding="async"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="{DIM_PATH}"/></svg><div aria-hidden="true">{DIM_LABELS}</div></div></section>
+<section class="ltf-ask shell" aria-labelledby="ltf-ask-title"><div class="ltf-ask-head"><h2 id="ltf-ask-title">Sık sorulanlar</h2><p>Cevabını burada bulamadıysan bize yaz.</p>
+<a class="ltf-ask-btn" href="https://wa.me/905302466903?text=Merhaba%2C%20litofan%20lamba%20hakk%C4%B1nda%20bir%20sorum%20var." target="_blank" rel="noopener">WhatsApp’tan sor</a></div><div class="ltf-faq">{faq}</div></section>
 </div>
 <script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}}}</script>
 {preload}
