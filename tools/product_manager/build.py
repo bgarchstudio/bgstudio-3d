@@ -2492,7 +2492,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.115'
+SITE_ASSET_VERSION = '3.3.116'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2541,6 +2541,8 @@ def _nav_active_key(html_path):
         return 'products'
     if rel.startswith('ozel-uretim/') or rel.startswith('kisiye-ozel-3d-figur/'):
         return 'custom-production'
+    if rel.startswith('litofan-lamba/'):
+        return 'litofan'
     if rel.startswith('prototip-parca/'):
         return 'prototype'
     if rel.startswith('kusadasi-3d-baski/'):
@@ -2583,11 +2585,12 @@ def render_site_header(prefix='', active_key=''):
         '<button aria-controls="primary-navigation" aria-expanded="false" aria-label="Menüyü aç" class="menu-toggle" type="button"><span></span><span></span></button>'
         '<nav aria-label="Ana menü" class="main-nav" id="primary-navigation">'
         f'<a{direct_active("products")} href="{prefix}urunler/">Ürünler</a>'
-        f'<div class="{group_class("custom-production", "prototype", "local-production")}">'
+        f'<div class="{group_class("custom-production", "prototype", "local-production", "litofan")}">'
         '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-production">Üretim</button>'
         '<div class="nav-submenu nav-submenu-rich" id="nav-production">'
         '<div class="nav-rich-head"><span>ÜRETİM</span><small>Fikirden çalışan fiziksel ürüne.</small></div>'
         + rich_item(f'{prefix}ozel-uretim/','Özel Üretim','Fikir, görsel veya ölçüden kişiye özel ürün.',child_active('custom-production'))
+        + rich_item(f'{prefix}litofan-lamba/','Fotoğraflı Litofan Lamba','Fotoğraflarını yükle, lambanı tasarla.',child_active('litofan'))
         + rich_item(f'{prefix}prototip-parca/','Prototip & Parça','Kırılan, kaybolan ya da bulunamayan parçayı üretiriz.',child_active('prototype'))
         + rich_item(f'{prefix}mimari-maket-3d-baski/','Mimari Maket','Kütle, cephe ve vaziyet maketleri.',child_active('maket'))
         + rich_item(f'{prefix}kusadasi-3d-baski/','Kuşadası 3D Baskı','Kuşadası ve Aydın için yerel 3D baskı hizmeti.',child_active('local-production'))
@@ -2636,7 +2639,7 @@ def sync_site_header_navigation():
     missing_header = []
     for html_path in ROOT.rglob('*.html'):
         rel_parts = html_path.relative_to(ROOT).parts
-        if 'tools' in rel_parts:
+        if {'tools', 'lamba'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, noindex
             continue
         scanned += 1
         try:
@@ -2833,6 +2836,7 @@ def _bg_assistant_payload(prefix=''):
             'file_preparation': 'Kabul edilen dosyalar STL, 3MF ve OBJ; 3MF ölçü birimini ve çok parçayı birlikte taşıdığı için tercih edilir. Ölçü milimetre olmalı, model kapalı olmalı. Geçme parçalarda genel olarak 0,2–0,4 mm boşluk bırakılır. Küçük dosya hataları baskı öncesinde düzeltilir; kapsamlı onarım veya yeniden modelleme teklifte belirtilir. Dosya yoksa fotoğraf, ölçü veya eskizden modelleme yapılıp üretimden önce onaya sunulur.',
             'stl_studio': 'Teklif sayfasındaki STL Stüdyo aracına dosya yüklenince yaklaşık gram ve baskı süresi görülebilir; bu kesin fiyat değildir.',
             'photo_figure': 'Fotoğraftan kişiye özel 3D figür ve biblo yapılır: müşteri fotoğraf gönderir, figür modellenir ve PLA ile basılır. Fiyat, renk ve süre figürün boyutuna, ayrıntısına ve modelleme ihtiyacına göre teklifte belirlenir; hazır fiyat veya süre söyleme. En iyi sonuç için yüzün net göründüğü, iyi ışıkta, mümkünse önden ve yandan fotoğraflar; tüm vücut figürü için boydan bir fotoğraf da istenir. Kişiye özel üretildiği için iade kapsamında değildir; detaylar baskıdan önce birlikte netleştirilir.',
+            'photo_lamp': 'Fotoğraflı litofan lamba (/litofan-lamba/): müşteri sayfada 4 ya da 5 fotoğrafını yükler, küp lambayı 3B ve ışıklı görür, tasarımını WhatsApp ile gönderir. Dış ölçü 116 × 116 × 119 mm. Yatay ve dikey fotoğraf olur; kareye kırpılır ya da tamamı görünür. Fiyat ve teslim süresi WhatsApp’tan yazılır; hazır fiyat veya süre söyleme.',
             'google_review_qr': 'Ücretsiz Google yorum QR oluşturucu (/nfc-qr/google-yorum-qr/): işletme Google yorum bağlantısını yapıştırır, QR kodu ve yazdırılabilir masa kartı tarayıcıda ücretsiz oluşur; üyelik yok, bağlantı hiçbir yere gönderilmez. QR sabittir, bağlantı değişirse yeniden basılır. Dokunarak açılan kalıcı çözüm için NFC Google yorum standı önerilir.',
             'google_review_stand': 'NFC Google yorum standı: müşteri telefonunu dokundurur, işletmenin Google yorum ekranı açılır. Uygulama indirmek gerekmez. İsteğe bağlı QR kod eklenirse NFC olmayan telefonlar da kamerayla aynı ekrana ulaşır. Stand işletmeye özel tasarlanıp üretildiği için fiyatı teklifle verilir; birden fazla bağlantı isteyenler fiyatı sayfada yazan Hızlı Bağlantı Standı na bakabilir. Stand yorum sayısını garanti etmez; Google yorum karşılığı indirim veya hediye verilmesine izin vermez.',
             'architectural_model': 'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyasından kütle, cephe, vaziyet ve iç mekân maketleri. Kurucu mimardır. Süre maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra verilir; jüri veya sunum tarihi varsa ona göre planlanır. Fiyatı malzeme miktarı, baskı süresi ve montaj işçiliği belirler. En çok mat beyaz ve açık gri kullanılır; peyzaj, cam veya vurgu için farklı renkler olabilir. Baskı alanından büyük maketler parçalara bölünüp birleştirilir. Baskıya hazır olmayan dosyalar birlikte düzenlenir.',
@@ -2857,6 +2861,7 @@ def _bg_assistant_payload(prefix=''):
             'about': f'{prefix}hakkimizda/',
             'figure': f'{prefix}kisiye-ozel-3d-figur/',
             'review_stand': f'{prefix}nfc-qr/google-yorum-standi/',
+            'photo_lamp': f'{prefix}litofan-lamba/',
             'review_qr': f'{prefix}nfc-qr/google-yorum-qr/',
             'model': f'{prefix}mimari-maket-3d-baski/',
             'guides': f'{prefix}rehber/',
@@ -2947,7 +2952,7 @@ def sync_bg_assistant_widget():
         flags=re.I
     )
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             source = html_path.read_text(encoding='utf-8')
@@ -3000,7 +3005,7 @@ def sync_site_asset_versions():
     except Exception:
         announcement_placeholder = ''
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         scanned += 1
         try:
@@ -3580,7 +3585,7 @@ def verify_v3164_public_shell(include_home=True, include_catalog=True):
     checked = 0
     for html_path in ROOT.rglob('*.html'):
         rel_parts = html_path.relative_to(ROOT).parts
-        if 'tools' in rel_parts:
+        if {'tools', 'lamba'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, noindex
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -4603,10 +4608,19 @@ def render_review_qr_page_v33115():
     return _nfc_v3167_page(RQ.TITLE, RQ.DESCRIPTION, 'google-yorum-qr', body)
 
 
+def render_litofan_page_v33116():
+    import litofan_v33116 as LT
+    body = (_service_schema_v3319('Kişiye özel fotoğraflı litofan lamba', 'Litofan lamba üretimi', LT.PATH, LT.DESCRIPTION)
+            + _faq_schema_v3319(LT.FAQ)
+            + LT.body_html(esc, '../', SITE_ASSET_VERSION, QUOTE_UPLOAD_ENDPOINT))
+    return _editorial_page_shell(LT.TITLE, LT.DESCRIPTION, LT.PATH, body, 'litofan')
+
+
 def write_service_pages_v33109():
     for render, rel in ((render_figure_page_v33109, 'kisiye-ozel-3d-figur'),
                         (render_review_stand_page_v33109, 'nfc-qr/google-yorum-standi'),
-                        (render_review_qr_page_v33115, 'nfc-qr/google-yorum-qr')):
+                        (render_review_qr_page_v33115, 'nfc-qr/google-yorum-qr'),
+                        (render_litofan_page_v33116, 'litofan-lamba')):
         path = ROOT / rel / 'index.html'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(), encoding='utf-8')
@@ -4748,7 +4762,7 @@ def render_global_footer(prefix=''):
   </section>
   <div class="footer-v3202-grid" aria-label="Alt site haritası">
     <nav aria-label="Ürünler"><strong>ÜRÜNLER</strong><a href="{prefix}urunler/">Tüm Ürünler</a><a href="{prefix}urunler/?sirala=newest">Yeni Ürünler</a><a href="{prefix}urunler/?one-cikan=1">Öne Çıkanlar</a></nav>
-    <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a></nav>
+    <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}litofan-lamba/">Fotoğraflı Litofan Lamba</a><a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a></nav>
     <nav aria-label="İşletmeler"><strong>İŞLETMELER</strong><a href="{prefix}nfc-qr/">NFC + QR Sistemleri</a><a href="{prefix}nfc-qr/restoran/">Restoran Sistemleri</a><a href="{prefix}nfc-qr/hizli-baglanti/">Hızlı Bağlantı</a><a href="{prefix}nfc-qr/feedback/">Değerlendirme Standları</a><a href="{prefix}nfc-qr/google-yorum-qr/">Ücretsiz Google Yorum QR</a></nav>
     <nav aria-label="BG Studio"><strong>BG STUDIO</strong><a href="{prefix}projeler/">Projeler</a><a href="{prefix}hakkimizda/">Hakkımızda</a><a href="https://bgstudio.com.tr" rel="noopener" target="_blank">Architecture ↗</a><a href="{prefix}iletisim/">İletişim</a></nav>
     <nav aria-label="Destek"><strong>DESTEK</strong><a href="{prefix}siparis-bilgilendirme/">Sipariş Bilgilendirme</a><a href="{prefix}teslimat-iade/">Teslimat / İade</a><a href="{prefix}kisiye-ozel-urun-kosullari/">Kişiye Özel Ürün Koşulları</a><a href="{prefix}gizlilik/">Gizlilik</a><a href="{prefix}kvkk/">KVKK</a></nav>
@@ -4767,7 +4781,7 @@ def sync_global_footer():
     pattern = re.compile(r'<footer\b[^>]*class="[^"]*\bfooter\b[^"]*"[^>]*>.*?</footer>', flags=re.I | re.S)
     scanned = changed = 0
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5201,7 +5215,7 @@ def audit_v3312_launch_readiness():
     forbidden = ('Garson Çağır', 'Hesap İste')
 
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5293,7 +5307,7 @@ def sync_seo_accessibility_performance_v3171():
     heading_warnings=[]
     image_dimension_cache={}
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try: text=html_path.read_text(encoding='utf-8')
         except Exception: continue
@@ -5328,7 +5342,7 @@ def sync_seo_accessibility_performance_v3171():
         if is_home:
             updated=updated.replace('</head>',_schema_script(_bg_website_schema_v3317(),'website')+'</head>',1)
         if route != '/' and 'data-schema="breadcrumb"' not in updated:
-            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','google-yorum-qr':'Google Yorum QR Oluşturucu','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
+            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','google-yorum-qr':'Google Yorum QR Oluşturucu','litofan-lamba':'Fotoğraflı Litofan Lamba','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
             parts=[part for part in route.strip('/').split('/') if part]
             items=[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'}]
             current=''
@@ -5438,7 +5452,7 @@ def sync_canonical_integrity_v3321():
     scanned = changed = 0
     quote_ok = False
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5498,6 +5512,7 @@ def _sitemap_priority_v3321(url):
         '/prototip-parca/': .90,
         '/mimari-maket-3d-baski/': .90,
         '/kisiye-ozel-3d-figur/': .88,
+        '/litofan-lamba/': .88,
         '/nfc-qr/google-yorum-standi/': .88,
         '/nfc-qr/google-yorum-qr/': .86,
         '/rehber/': .80,
@@ -5589,7 +5604,7 @@ def build_canonical_sitemap_v3321():
     invalid_canonicals = []
 
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5673,7 +5688,7 @@ def build_indexability_manifest_v3322():
 
     for html_path in sorted(ROOT.rglob('*.html')):
         rel_parts = html_path.relative_to(ROOT).parts
-        if 'tools' in rel_parts:
+        if {'tools', 'lamba'} & set(rel_parts):  # lamba: kişiye özel onay sayfası, noindex
             continue
         try:
             text = html_path.read_text(encoding='utf-8')
@@ -5786,7 +5801,7 @@ def build_indexability_manifest_v3322():
 def audit_v3171_public_pages():
     result={'pages':0,'missing_title':[],'missing_description':[],'missing_canonical':[],'missing_main':[],'missing_alt':[]}
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts: continue
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts): continue
         try: text=html_path.read_text(encoding='utf-8')
         except Exception: continue
         rel=html_path.relative_to(ROOT).as_posix(); result['pages'] += 1
@@ -6158,7 +6173,7 @@ def _page_og_image_v3326(html_path, text):
 def sync_audit_fixes_v3326():
     scanned = changed = 0
     for html_path in ROOT.rglob('*.html'):
-        if 'tools' in html_path.relative_to(ROOT).parts:
+        if {'tools', 'lamba'} & set(html_path.relative_to(ROOT).parts):
             continue
         try:
             text = html_path.read_text(encoding='utf-8')

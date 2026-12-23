@@ -1,0 +1,212 @@
+/* BG Studio 3D — /litofan-lamba/ müşteri tasarım sayfası (v3.3.116)
+   Fotoğraflar tarayıcıda işlenir. "Gönder" denince kareler tek JPG olarak teklif formuyla aynı
+   özel Drive klasörüne yüklenir ve WhatsApp mesajı hazırlanır. O JPG Litofan Stüdyo'ya bırakılınca sipariş açılır. */
+import { FINE, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode } from './litofan-lamba.js';
+
+const root = document.querySelector('[data-litofan]');
+const $ = id => document.getElementById('ltf-' + id);
+const WA = 'https://wa.me/905302466903?text=';
+const NAMES = ['Ön', 'Sağ', 'Arka', 'Sol', 'Üst'];
+const MAX_SIDE = 1800;                                   // telefonda bellek için: fotoğraf açılırken küçültülür
+const fresh = () => ({ zoom: 1, ox: 0, oy: 0, bright: 1, contrast: 1 });
+const faces = NAMES.map(() => ({ img: null, url: '', ...fresh() }));
+const samples = [];
+let count = 5, active = 0, own = false, replacing = false, sent = null, sending = false;
+const code = 'LT-' + randomCode(4);
+const note = $('status').innerHTML;
+const say = (text, bad = false) => { if (text) $('status').textContent = text; else $('status').innerHTML = note; $('status').classList.toggle('is-bad', bad); };
+
+// ---------- lamba ----------
+const wide = matchMedia('(min-width: 901px)');
+let lamp = null;
+try {
+  lamp = createLamp($('canvas'), {
+    room: root.dataset.room, wood: root.dataset.wood, embedded: true,
+    inset: () => wide.matches ? { left: 412, bottom: 64 } : { bottom: 66 },
+  });
+} catch (err) {
+  console.warn('[Litofan]', err);
+  $('loading').textContent = 'Bu cihazda 3B önizleme açılamadı. Fotoğraflarını yine de yerleştirip gönderebilirsin.';
+}
+function paint(i) {
+  if (!lamp) return;
+  const n = innerCount(FINE), f = own ? faces[i] : samples[i];
+  lamp.setHeights(i, heightGrid(i, f?.img ? luminance(f, n) : null, n, FINE, 0.7));
+}
+const paintAll = () => { for (let i = 0; i < 5; i++) paint(i); };
+const open = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('acilmadi')); im.src = src; });
+if (lamp) {
+  Promise.all([lamp.ready, ...root.dataset.samples.split(' ').map((s, i) => open(s).then(img => { samples[i] = { img, ...fresh() }; }, () => {}))])
+    .then(() => { paintAll(); $('loading').hidden = true; });
+}
+function light(on) {
+  lamp?.setLed(on);
+  $('on').setAttribute('aria-pressed', String(on)); $('off').setAttribute('aria-pressed', String(!on));
+}
+$('on').addEventListener('click', () => light(true));
+$('off').addEventListener('click', () => light(false));
+
+// ---------- yüzler ----------
+const used = () => faces.slice(0, count);
+const missing = () => used().filter(f => !f.img).length;
+function render() {
+  const box = $('faces'), focused = box.contains(document.activeElement);
+  box.replaceChildren(...used().map((f, i) => {
+    const b = document.createElement('button'), t = document.createElement('span');
+    b.type = 'button'; b.setAttribute('aria-pressed', String(i === active));
+    b.setAttribute('aria-label', `${NAMES[i]} yüz${f.img ? '' : ', boş'}`);
+    if (f.img) t.style.backgroundImage = `url("${f.url}")`; else t.textContent = '+';
+    b.append(t, NAMES[i]);
+    b.addEventListener('click', () => { active = i; render(); lamp?.focus(i); });
+    return b;
+  }));
+  if (focused) box.children[active]?.focus();
+  const f = faces[active], left = missing();
+  $('edit').hidden = !f.img;
+  $('drop').hidden = left === 0; $('drop').classList.toggle('is-small', left < count);
+  $('pick').textContent = left === count ? 'Fotoğraf seç' : `Kalan ${left} fotoğrafı seç`;
+  $('sample').hidden = own;
+  if (f.img) {
+    $('zoom').min = fitZoom(f.img);
+    for (const k of ['zoom', 'bright', 'contrast']) $(k).value = f[k];
+    showFit(); drawCrop();
+  }
+}
+function showFit() {
+  const f = faces[active], fit = fitZoom(f.img), whole = f.zoom < 0.995, tall = f.img.height > f.img.width;
+  $('fit').hidden = fit > 0.97;
+  $('fill').setAttribute('aria-pressed', String(!whole)); $('whole').setAttribute('aria-pressed', String(whole));
+  $('fit-text').textContent = whole ? 'Boş kalan kısım fotoğrafın bulanık devamıyla dolar.'
+    : `${tall ? 'Dikey' : 'Yatay'} fotoğrafın ${tall ? 'üstünden ve altından' : 'yanlarından'} bir bölüm dışarıda kalır. Sürükleyerek görünecek yeri seç.`;
+}
+function setZoom(z) { Object.assign(faces[active], { zoom: z, ox: 0, oy: 0 }); $('zoom').value = z; showFit(); refresh(); }
+$('fill').addEventListener('click', () => setZoom(1));
+$('whole').addEventListener('click', () => setZoom(fitZoom(faces[active].img)));
+function changed() { sent = null; if (!sending) say(''); }
+
+async function shrink(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const im = await open(url), k = Math.min(1, MAX_SIDE / Math.max(im.naturalWidth, im.naturalHeight));
+    const cv = document.createElement('canvas');
+    cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(im, 0, 0, cv.width, cv.height);
+    const th = document.createElement('canvas'), s = Math.max(120 / cv.width, 120 / cv.height);
+    th.width = th.height = 120;
+    th.getContext('2d').drawImage(cv, (120 - cv.width * s) / 2, (120 - cv.height * s) / 2, cv.width * s, cv.height * s);
+    return { img: cv, url: th.toDataURL('image/jpeg', 0.85) };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function add(files) {
+  const list = [...files]; if (!list.length) return;
+  let targets;
+  if (replacing) targets = [active];
+  else {
+    const order = Array.from({ length: count }, (_, k) => (active + k) % count);
+    targets = order.filter(i => !faces[i].img);
+    if (!targets.length) targets = [active];
+  }
+  replacing = false;
+  const bad = [], first = targets[0];
+  let placed = 0;
+  for (const file of list) {
+    if (placed >= targets.length) break;
+    try {
+      const got = await shrink(file), i = targets[placed];
+      Object.assign(faces[i], got, fresh()); placed++;
+      if (!own) { own = true; paintAll(); } else paint(i);
+      active = i; changed(); render();
+    } catch { bad.push(file.name); }
+  }
+  if (placed) { active = first; lamp?.focus(active); render(); }
+  if (bad.length) say(`${bad.join(', ')} açılamadı. JPG ya da PNG olarak seç.`, true);
+  else if (list.length > targets.length) say(`Bu modelde ${count} yüz var; fazla fotoğraflar eklenmedi.`);
+}
+$('pick').addEventListener('click', () => { $('file').multiple = true; $('file').click(); });
+$('replace').addEventListener('click', () => { replacing = true; $('file').multiple = false; $('file').click(); });
+$('file').addEventListener('cancel', () => { replacing = false; });
+$('file').addEventListener('change', e => { const files = [...e.target.files]; e.target.value = ''; add(files); });
+$('remove').addEventListener('click', () => {
+  Object.assign(faces[active], { img: null, url: '' }, fresh());
+  if (!faces.some(f => f.img)) { own = false; paintAll(); } else paint(active);
+  changed(); render(); $('faces').children[active].focus();
+});
+$('reset').addEventListener('click', () => { Object.assign(faces[active], fresh()); changed(); render(); paint(active); });
+root.addEventListener('dragover', e => { e.preventDefault(); root.classList.add('is-over'); });
+root.addEventListener('dragleave', e => { if (!root.contains(e.relatedTarget)) root.classList.remove('is-over'); });
+root.addEventListener('drop', e => { e.preventDefault(); root.classList.remove('is-over'); add(e.dataTransfer.files); });
+for (const r of document.querySelectorAll('input[name="ltf-model"]')) r.addEventListener('change', () => {
+  count = Number(r.value); if (active >= count) { active = 0; lamp?.focus(0); }
+  lamp?.setTop(count === 5); changed(); render();
+});
+
+// ---------- kadraj ----------
+const crop = $('crop'), cctx = crop.getContext('2d'), tmp = document.createElement('canvas');
+function drawCrop() {
+  const px = 280, im = facePixels(faces[active], px), d = im.data;
+  for (let i = 0; i < d.length; i += 4) d[i] = d[i + 1] = d[i + 2] = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+  tmp.width = tmp.height = px; tmp.getContext('2d').putImageData(im, 0, 0);
+  cctx.imageSmoothingQuality = 'high'; cctx.drawImage(tmp, 0, 0, crop.width, crop.height);
+}
+let queued = false;
+function refresh() {
+  changed(); if (queued) return; queued = true;
+  requestAnimationFrame(() => { queued = false; if (faces[active].img) { drawCrop(); paint(active); } });
+}
+for (const k of ['zoom', 'bright', 'contrast']) $(k).addEventListener('input', e => { faces[active][k] = Number(e.target.value); showFit(); refresh(); });
+let grab = null;
+crop.addEventListener('pointerdown', e => { if (grab) return; grab = { id: e.pointerId, x: e.clientX, y: e.clientY }; crop.setPointerCapture(e.pointerId); });
+crop.addEventListener('pointermove', e => {
+  if (!grab || grab.id !== e.pointerId) return;
+  const w = crop.getBoundingClientRect().width, f = faces[active];
+  f.ox += (e.clientX - grab.x) / w; f.oy += (e.clientY - grab.y) / w; grab.x = e.clientX; grab.y = e.clientY; refresh();
+});
+for (const t of ['pointerup', 'pointercancel']) crop.addEventListener(t, () => { grab = null; });
+crop.addEventListener('keydown', e => {
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (!d) return;
+  e.preventDefault(); faces[active].ox += d[0] * 0.02; faces[active].oy += d[1] * 0.02; refresh();
+});
+
+// ---------- gönder ----------
+const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
+async function upload(blob, name) {
+  const res = await fetch(root.dataset.uploadEndpoint, {
+    method: 'POST', signal: AbortSignal.timeout(60000),
+    body: JSON.stringify({ name: sheetName(name, code), type: 'image/jpeg', data: await base64(blob), ref: code.replace('-', ''), customer: name, last: true, count: 1 }),
+  });
+  const d = await res.json();
+  if (d.error || !d.folder) throw new Error(d.error || 'yanıt boş');
+  return d.folder;
+}
+function save(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = sheetName(name, code);
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$('name').addEventListener('input', () => { $('name').removeAttribute('aria-invalid'); changed(); });
+$('form').addEventListener('submit', async e => {
+  e.preventDefault(); if (sending) return;
+  const name = $('name').value.replace(/[\\/:*?"<>|·]+/g, ' ').replace(/\s+/g, ' ').trim(), left = missing();
+  if (left) {
+    active = used().findIndex(f => !f.img); render();
+    say(left === count ? 'Önce fotoğraflarını seç.' : `${left} fotoğraf daha ekle: ${used().map((f, i) => f.img ? '' : NAMES[i]).filter(Boolean).join(', ')}.`, true);
+    $('faces').children[active].focus(); return;
+  }
+  if (name.length < 2) { say('Tasarımını adınla kaydedelim: adını yaz.', true); $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
+  const tab = window.open('about:blank', '_blank');       // tıklama anında açılır; yükleme bitince WhatsApp'a gider
+  sending = true; $('submit').disabled = true; $('submit').textContent = 'Gönderiliyor…'; say('Tasarımın yükleniyor, bu birkaç saniye sürebilir.');
+  let blob = null;
+  try {
+    if (!sent) { blob = await makeSheet(used()); sent = { folder: await upload(blob, name) }; }
+  } catch (err) { console.warn('[Litofan] yükleme', err); sent = null; }
+  const lines = ['Merhaba BG Studio, litofan lambamı sitenizde tasarladım.', '', `Ad: ${name}`,
+    `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, `Tasarım kodu: ${code}`];
+  if (sent) lines.push(`Tasarım dosyası: ${sent.folder}`); else lines.push('Tasarım dosyasını bu sohbete ekliyorum.');
+  lines.push('', 'Fiyat ve teslim süresini öğrenebilir miyim?');
+  const url = WA + encodeURIComponent(lines.join('\n'));
+  if (!sent && blob) save(blob, name);
+  if (tab && !tab.closed) { tab.opener = null; tab.location.href = url; } else location.href = url;
+  sending = false; $('submit').disabled = false; $('submit').textContent = 'Tasarımı WhatsApp’tan gönder';
+  if (sent) say(`Tasarımın bize ulaştı (${code}). WhatsApp’ta mesajı göndermen yeterli.`);
+  else say('Tasarım otomatik yüklenemedi. Cihazına indirdik; WhatsApp sohbetine ekle.', true);
+});
+render();

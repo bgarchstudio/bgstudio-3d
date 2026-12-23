@@ -6648,3 +6648,105 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .yqr-card[data-layout="mini"] .yqr-card-foot{margin-top:6px}
 @media(max-width:380px){.yqr-size-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media print{body:has([data-review-qr]) *{visibility:hidden!important}body:has([data-review-qr]) .yqr-card,body:has([data-review-qr]) .yqr-card *{visibility:visible!important}body:has([data-review-qr]) .yqr-card{position:fixed;top:0;left:0;margin:0;width:var(--yqr-pw,105mm);height:var(--yqr-ph,148mm);max-width:none;aspect-ratio:auto;box-shadow:none;border-radius:0;border:0;box-sizing:border-box;padding:calc(var(--yqr-pf,10pt) * 1.4);font-size:var(--yqr-pf,10pt);print-color-adjust:exact;-webkit-print-color-adjust:exact}body:has([data-review-qr]) .yqr-card.is-cut{border:.3mm dashed #999}body:has([data-review-qr]) .yqr-card .yqr-qr{width:var(--yqr-pq,60mm)!important;height:var(--yqr-pq,60mm)!important}body:has([data-review-qr]) .yqr-card-name{font-size:1.9em}body:has([data-review-qr]) .yqr-card-ask{font-size:1em}body:has([data-review-qr]) .yqr-card-foot{font-size:.85em;color:#555}body:has([data-review-qr]) .yqr-stars svg{width:1.4em;height:1.4em}}
+
+/* v3.3.116 · Litofan lamba tasarım sayfası (/litofan-lamba/) */
+.ltf{--l-ink:#eceae6;--l-mute:#b9ab9d;--l-line:rgba(236,234,230,.16);--l-fill:rgba(255,244,230,.06);--l-glow:#f2c27a}
+.ltf [hidden]{display:none!important}
+.ltf h1,.ltf h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;letter-spacing:-.02em;text-wrap:balance;margin:0}
+.ltf-intro{padding:44px 0 32px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:end}
+.ltf-intro .nfc-breadcrumb,.ltf-intro nav{grid-column:1/-1}
+.ltf-intro h1{font-size:clamp(2.3rem,4.4vw,3.9rem);line-height:1.05}
+.ltf-intro .lead{margin:0 0 6px;font-size:1.06rem;line-height:1.6;color:var(--ink-soft);max-width:56ch}
+.ltf-stage{position:relative;height:clamp(620px,calc(100svh - 120px),900px);scroll-margin-top:120px;background:#14110f;color:var(--l-ink);color-scheme:dark;overflow:clip}
+.ltf-view{position:absolute;inset:0;overflow:hidden}
+.ltf-view canvas{display:block;width:100%;height:100%;cursor:grab}
+.ltf-view canvas:active{cursor:grabbing}
+.ltf-panel,.ltf-led,.ltf-chip{background:rgba(24,20,17,.78);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(255,244,230,.1),0 24px 60px -18px rgba(0,0,0,.6)}
+.ltf-loading{position:absolute;left:calc(50% + 206px);top:50%;transform:translate(-50%,-50%);margin:0;padding:10px 18px;border-radius:999px;background:rgba(20,17,15,.85);font-size:.92rem;max-width:min(360px,80%);text-align:center}
+.ltf-chip{position:absolute;right:20px;top:20px;margin:0;padding:8px 14px;border-radius:999px;font-size:.8rem;color:var(--l-ink)}
+.ltf-led{position:absolute;left:calc(50% + 206px);bottom:24px;transform:translateX(-50%);display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:999px}
+.ltf-led button{border:0;background:transparent;color:#d6ccc1;font-family:inherit;font-weight:600;font-size:.92rem;line-height:1;min-height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;cursor:pointer;transition:background-color .25s ease,color .25s ease,transform .12s ease-out}
+.ltf-led svg{width:17px;height:17px;flex:none}
+.ltf-led button:active{transform:scale(.97)}
+.ltf-led button[aria-pressed="true"]{background:var(--l-ink);color:#14110f}
+.ltf-led #ltf-on[aria-pressed="true"]{background:var(--l-glow);color:#241606}
+.ltf-panel{position:absolute;left:max(20px,calc((100vw - 1440px)/2));top:20px;bottom:20px;width:372px;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;margin:0;font-size:.94rem}
+.ltf-stage.is-over .ltf-panel{box-shadow:inset 0 0 0 2px var(--l-glow)}
+.ltf-scroll{flex:1;min-height:0;overflow-y:auto;padding:20px;display:grid;gap:22px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(236,234,230,.25) transparent}
+.ltf-model{border:0;margin:0;padding:0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ltf-model legend,.ltf-photos h2,.ltf-send label{font-family:inherit;font-weight:600;font-size:.92rem;line-height:1.3;letter-spacing:0;color:var(--l-ink);padding:0;margin:0 0 10px}
+.ltf-model label{position:relative;cursor:pointer;min-width:0}
+.ltf-model input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.ltf-model span{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--l-fill);box-shadow:inset 0 0 0 1px var(--l-line);transition:box-shadow .15s ease}
+.ltf-model b{font-weight:600}.ltf-model small{color:var(--l-mute);font-size:.82rem}
+.ltf-model input:checked+span{box-shadow:inset 0 0 0 1.5px var(--l-ink)}
+.ltf-faces{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
+.ltf-faces button{border:0;padding:0 0 7px;border-radius:12px;overflow:hidden;background:var(--l-fill);box-shadow:inset 0 0 0 1px var(--l-line);color:var(--l-mute);font-family:inherit;font-weight:500;font-size:.82rem;line-height:1.2;cursor:pointer}
+.ltf-faces span{display:grid;place-items:center;aspect-ratio:1;margin-bottom:6px;background:#0f0d0b center/cover no-repeat;font-size:1.2rem;color:var(--l-mute)}
+.ltf-faces button[aria-pressed="true"]{outline:2px solid var(--l-ink);outline-offset:-1px;color:var(--l-ink)}
+.ltf-drop{border:1.5px dashed rgba(236,234,230,.28);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px}
+.ltf-drop p{margin:10px 0 0;font-size:.84rem;color:var(--l-mute)}
+.ltf-drop.is-small{border:0;padding:0}.ltf-drop.is-small p{display:none}.ltf-drop.is-small .ltf-btn{width:100%}
+.ltf-btn{border:0;border-radius:999px;min-height:46px;padding:0 22px;background:var(--l-ink);color:#14110f;font-family:inherit;font-weight:650;font-size:.95rem;line-height:1.2;cursor:pointer;transition:background-color .15s ease,transform .12s ease-out}
+.ltf-btn:active{transform:scale(.97)}
+.ltf-btn:disabled{opacity:.6;cursor:progress}
+.ltf-edit{display:grid;gap:10px}
+.ltf-edit canvas{width:100%;aspect-ratio:1;display:block;border-radius:14px;background:#0d0b0a;touch-action:none;cursor:grab}
+.ltf-edit canvas:active{cursor:grabbing}
+.ltf-fit{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--l-fill)}
+.ltf-fit button{border:0;border-radius:10px;min-height:44px;padding:0 8px;background:transparent;color:#d6ccc1;font-family:inherit;font-weight:600;font-size:.86rem;line-height:1.2;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.ltf-fit button[aria-pressed="true"]{background:var(--l-ink);color:#14110f}
+.ltf-fit p{grid-column:1/-1;margin:4px 8px 6px;font-size:.82rem;line-height:1.45;color:var(--l-mute)}
+.ltf-slider{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;font-size:.88rem;color:var(--l-mute)}
+.ltf-slider input{width:100%;min-height:32px;margin:0;accent-color:var(--l-ink)}
+.ltf-row{display:flex;flex-wrap:wrap;gap:0 18px}
+.ltf-link{border:0;background:none;padding:0;min-height:44px;color:var(--l-ink);font-family:inherit;font-weight:600;font-size:.88rem;line-height:1;text-decoration:underline;text-decoration-color:rgba(236,234,230,.35);text-underline-offset:4px;cursor:pointer}
+.ltf-send{padding:16px 20px 18px;box-shadow:0 -1px 0 var(--l-line);display:grid}
+.ltf-send label{margin-bottom:6px}
+.ltf-send input{min-height:46px;border-radius:12px;border:1px solid var(--l-line);background:var(--l-fill);color:var(--l-ink);font:inherit;font-size:16px;padding:0 14px;margin-bottom:10px;min-width:0}
+.ltf-send input[aria-invalid="true"]{border-color:var(--l-glow)}
+.ltf-status{margin:10px 0 0;font-size:.82rem;line-height:1.45;color:var(--l-mute)}
+.ltf-status a{color:inherit}
+.ltf-status.is-bad{color:var(--l-glow)}
+.ltf-stage :focus-visible{outline:2px solid var(--l-glow);outline-offset:2px}
+.ltf-model input:focus-visible+span{outline:2px solid var(--l-glow);outline-offset:2px}
+.ltf-how{padding:88px 0 0}
+.ltf-how h2,.ltf-info h2{font-size:clamp(1.7rem,2.8vw,2.4rem);line-height:1.12}
+.ltf-how ol{list-style:none;counter-reset:l;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.ltf-how li{counter-increment:l}
+.ltf-how li::before{content:counter(l);font-family:"Playfair Display",Georgia,serif;font-size:1.5rem;color:var(--brown)}
+.ltf-how h3{margin:8px 0 8px;font-size:1.12rem}
+.ltf-how p{margin:0;color:var(--ink-soft);line-height:1.6;max-width:40ch}
+.ltf-info{padding:88px 0 96px;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:72px;align-items:start}
+.ltf-info dl{margin:24px 0 18px}
+.ltf-info dl div{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;padding:13px 0;border-bottom:1px solid var(--line)}
+.ltf-info dt{color:var(--ink-soft);font-size:.95rem;line-height:1.6}.ltf-info dd{margin:0;font-weight:550}
+.ltf-info>div>p{color:var(--ink-soft);font-size:.95rem}
+.ltf-info>div>p a{color:inherit}
+.ltf-faq{margin-top:14px}
+.ltf-faq details{border-bottom:1px solid var(--line)}
+.ltf-faq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-weight:600;line-height:1.4}
+.ltf-faq summary::-webkit-details-marker{display:none}
+.ltf-faq summary::after{content:"+";color:var(--brown);font-size:1.25rem;line-height:1}
+.ltf-faq [open] summary::after{content:"–"}
+.ltf-faq p{margin:0 0 18px;color:var(--ink-soft);line-height:1.65;max-width:64ch}
+@media(hover:hover) and (pointer:fine){.ltf-btn:hover:not(:disabled){background:#fff}}
+@media(max-width:900px){
+.ltf-intro{grid-template-columns:minmax(0,1fr);padding:24px 0 22px}
+.ltf-stage{height:auto}
+.ltf-view{position:relative;height:min(58svh,520px)}
+.ltf-loading{left:50%}
+.ltf-led{left:12px;bottom:34px;transform:none}
+.ltf-led button{padding:0 14px}
+.ltf-chip{top:12px;right:12px}
+.ltf-panel{position:relative;left:0;top:0;bottom:auto;width:auto;margin-top:-20px;border-radius:24px 24px 0 0;background:#1b1714;-webkit-backdrop-filter:none;backdrop-filter:none}
+.ltf-scroll{overflow:visible}
+.ltf-edit canvas{max-width:min(100%,290px)}
+.ltf-send{padding-right:78px}
+.ltf-how{padding-top:64px}
+.ltf-how ol,.ltf-info{grid-template-columns:minmax(0,1fr)}
+.ltf-how ol{gap:28px}
+.ltf-info{padding:64px 0 72px;gap:56px}
+}
+@media(prefers-reduced-transparency:reduce){.ltf-panel,.ltf-led,.ltf-chip{background:#1b1714;-webkit-backdrop-filter:none;backdrop-filter:none}}
+@media(prefers-reduced-motion:reduce){.ltf *{transition:none!important}}

@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.115",
+  "asset_version": "3.3.116",
   "generated_at": "2026-12-23",
   "summary": {
-    "physical_html_pages": 90,
-    "canonical_indexable_pages": 87,
+    "physical_html_pages": 91,
+    "canonical_indexable_pages": 88,
     "noindex_pages": 3,
-    "index_html_aliases": 89,
-    "sitemap_urls": 87,
+    "index_html_aliases": 90,
+    "sitemap_urls": 88,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -107,6 +107,16 @@
       "route": "/kvkk/",
       "url": "https://3d.bgstudio.com.tr/kvkk/",
       "canonical": "https://3d.bgstudio.com.tr/kvkk/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "litofan-lamba/index.html",
+      "route": "/litofan-lamba/",
+      "url": "https://3d.bgstudio.com.tr/litofan-lamba/",
+      "canonical": "https://3d.bgstudio.com.tr/litofan-lamba/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -966,6 +976,12 @@
       "url": "https://3d.bgstudio.com.tr/kvkk/index.html",
       "canonical": "https://3d.bgstudio.com.tr/kvkk/",
       "source_file": "kvkk/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/litofan-lamba/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/litofan-lamba/",
+      "source_file": "litofan-lamba/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
