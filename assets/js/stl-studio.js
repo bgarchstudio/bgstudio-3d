@@ -1,6 +1,7 @@
 /* BG Studio 3D — STL Stüdyo (v3.3.76: kendi 3MF okuyucusu + OBJ)
    Müşteri STL dosyasını bırakır; model tarayıcıda 3D açılır, ölçü / hacim / tahmini gram
-   ve baskı süresi hesaplanır, WhatsApp teklif mesajı hazırlanır. Dosya cihazdan çıkmaz.
+   ve baskı süresi hesaplanır, WhatsApp teklif mesajı hazırlanır. İnceleme tarayıcıda yapılır; v3.3.113'ten beri teklif
+   istenince dosya teklif formuyla aynı özel Drive klasörüne yüklenir (en çok 15 MB).
    three.js yalnızca dosya seçilince CDN'den yüklenir (sayfa hızını etkilemez). */
 (() => {
   const root = document.querySelector('[data-stl-studio]');
@@ -38,11 +39,37 @@
   let lib = null;
   let scene, camera, renderer, controls, mesh, raf = 0;
   let current = null; // { name, volMm3, size:[x,y,z] }
+  // v3.3.113: teklif istenince dosya Drive'daki teklif klasörüne yüklenir (teklif formuyla aynı uç).
+  const uploadEndpoint = String(root.dataset.uploadEndpoint || '').trim();
+  const UPLOAD_MAX_MB = 15; // Apps Script sınırı
+  let currentFile = null;
+  let summaryLines = [];
+  let uploaded = null; // { file, folder, ref }
+  let sending = false;
   let material = 'PLA';
 
   const setStatus = (text, isError = false) => {
     status.textContent = text;
     status.classList.toggle('is-error', isError);
+  };
+  const waUrl = (lines) => `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(lines.join('\n'))}`;
+  const readBase64 = (file) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result).split(',')[1] || '');
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(file);
+  });
+  // Dosyayı "STL Stüdyo · tarih · kod" adlı Drive klasörüne yükler; klasör bağlantısını döner.
+  const uploadFile = async (file) => {
+    const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
+    const data = await readBase64(file);
+    const response = await fetch(uploadEndpoint, {
+      method: 'POST',
+      body: JSON.stringify({ name: file.name, type: file.type, data, ref, customer: 'STL Stüdyo', last: true, count: 1 })
+    });
+    const res = await response.json();
+    if (!res || res.error || !res.folder) throw new Error(res?.error || 'Yükleme başarısız.');
+    return { file, folder: res.folder, ref };
   };
   const fmt = (n, d = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d });
 
@@ -198,15 +225,15 @@
     const longest = Math.max(sx, sy, sz);
     out.fit.textContent = longest > 250 ? 'Parça büyük: bölünerek basılabilir, birlikte değerlendirelim.' : (longest < 5 ? 'Çok küçük görünüyor: birim cm veya inç olabilir, yukarıdan değiştir.' : 'Tek parça basılabilir boyutta.');
     out.fit.classList.toggle('is-warn', longest > 250 || longest < 5);
-    const msg = [
+    summaryLines = [
       'Merhaba BG Studio 3D, sitenizdeki STL Stüdyo’da dosyamı inceledim.',
       `Dosya: ${current.name}`,
       `Ölçü: ${fmt(sx, 1)} × ${fmt(sy, 1)} × ${fmt(sz, 1)} mm`,
       `Malzeme: ${material} · Adet: ${n}`,
-      `Tahmini: ${fmt(gMin * n)}–${fmt(gMax * n)} g, ${hText(hMin)} – ${hText(hMax)}`,
-      'Dosyayı bu sohbete gönderiyorum, fiyat teklifi alabilir miyim?'
-    ].join('\n');
-    waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(msg)}`;
+      `Tahmini: ${fmt(gMin * n)}–${fmt(gMax * n)} g, ${hText(hMin)} – ${hText(hMax)}`
+    ];
+    // Yükleme yapılamazsa (JS akışı dışında) müşteri dosyayı sohbete kendisi ekler.
+    waLink.href = waUrl([...summaryLines, 'Dosyayı bu sohbete gönderiyorum, fiyat teklifi alabilir miyim?']);
   };
 
   const showModel = (geometry) => {
@@ -244,6 +271,7 @@
       geometry.computeBoundingBox();
       const s = geometry.boundingBox.getSize(new lib.THREE.Vector3());
       current = { name: file.name, volMm3: signedVolume(pos), size: [s.x, s.y, s.z] };
+      currentFile = file;
       fileName.textContent = file.name;
       showModel(geometry);
       root.classList.add('has-model');
@@ -272,8 +300,40 @@
     materialBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
     render();
   }));
+  waLink?.addEventListener('click', async (e) => {
+    if (!uploadEndpoint || !currentFile || !current) return; // varsayılan bağlantı: müşteri dosyayı sohbete ekler
+    e.preventDefault();
+    if (sending) return;
+    const file = currentFile;
+    const tooBig = file.size > UPLOAD_MAX_MB * 1024 * 1024;
+    // Pencereyi tıklama anında aç; yükleme bitince WhatsApp'a yönlendir (açılır pencere engeline takılmaz).
+    const popup = window.open('about:blank', '_blank');
+    let lines;
+    if (tooBig) {
+      lines = [...summaryLines, `Dosya ${UPLOAD_MAX_MB} MB’tan büyük olduğu için bu sohbete ekliyorum, fiyat teklifi alabilir miyim?`];
+    } else {
+      sending = true;
+      waLink.setAttribute('aria-disabled', 'true');
+      setStatus('Dosyan BG Studio’ya gönderiliyor…');
+      try {
+        if (!uploaded || uploaded.file !== file) uploaded = await uploadFile(file);
+        lines = [...summaryLines, `Dosya klasörü (Drive): ${uploaded.folder}`, `Talep kodu: ${uploaded.ref}`, 'Fiyat teklifi alabilir miyim?'];
+      } catch (err) {
+        console.warn('[STL Stüdyo] yükleme', err);
+        lines = [...summaryLines, 'Dosyayı bu sohbete gönderiyorum, fiyat teklifi alabilir miyim?'];
+      } finally {
+        sending = false;
+        waLink.removeAttribute('aria-disabled');
+      }
+    }
+    const url = waUrl(lines);
+    if (popup && !popup.closed) { popup.opener = null; popup.location.href = url; }
+    else if (!window.open(url, '_blank', 'noopener,noreferrer')) window.location.href = url;
+    const ok = !tooBig && uploaded && uploaded.file === file;
+    setStatus(ok ? 'Dosyan iletildi; WhatsApp’ta mesajı göndermen yeterli.' : 'Dosyan otomatik gönderilemedi; WhatsApp açıldığında dosyayı sohbete ekle.', !ok);
+  });
   resetBtn?.addEventListener('click', () => {
-    current = null; input.value = '';
+    current = null; currentFile = null; input.value = '';
     if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; }
     root.classList.remove('has-model'); result.hidden = true; setStatus('');
   });

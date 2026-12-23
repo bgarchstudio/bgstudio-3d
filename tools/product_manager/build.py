@@ -2492,7 +2492,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.112'
+SITE_ASSET_VERSION = '3.3.113'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4793,8 +4793,8 @@ def _quote_package_options(pricing):
     return ''.join(opts), duo_opts, year
 
 
-STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-studio aria-labelledby="stl-studio-title"><div class="shell stl-studio-grid">
-<div class="stl-studio-copy"><p class="eyebrow">STL STÜDYO</p><h2 id="stl-studio-title">Dosyanı bırak, modelini hemen gör.</h2><p>STL, 3MF ya da OBJ dosyanı yükle; ölçüsünü, tahmini malzeme miktarını ve baskı süresini anında hesaplayalım. Dosyan cihazından çıkmaz, inceleme tamamen tarayıcında yapılır.</p>
+STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-studio data-upload-endpoint="''' + QUOTE_UPLOAD_ENDPOINT + '''" aria-labelledby="stl-studio-title"><div class="shell stl-studio-grid">
+<div class="stl-studio-copy"><p class="eyebrow">STL STÜDYO</p><h2 id="stl-studio-title">Dosyanı bırak, modelini hemen gör.</h2><p>STL, 3MF ya da OBJ dosyanı yükle; ölçüsünü, tahmini malzeme miktarını ve baskı süresini anında hesaplayalım. İnceleme tarayıcında yapılır; teklif istediğinde dosyan yalnızca BG Studio’ya özel bir klasöre iletilir, herkese açık paylaşılmaz.</p>
 <ul class="stl-studio-points"><li>Parmakla ya da fareyle döndür, yakınlaştır</li><li>PLA veya PETG için tahmini gram</li><li>Bilgiler hazır, tek dokunuşla WhatsApp teklifi</li></ul></div>
 <div class="stl-studio-stage">
 <div class="stl-drop" data-stl-drop role="button" tabindex="0" aria-label="STL, 3MF veya OBJ dosyanı buraya bırak ya da dokunup seç"><input type="file" accept=".stl,.3mf,.obj" data-stl-input hidden><span class="stl-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><strong>STL, 3MF veya OBJ dosyanı buraya bırak</strong><small>ya da dokunup seç · en fazla 60 MB</small></div>
@@ -4809,7 +4809,7 @@ STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-
 <label class="stl-field">Adet<input type="number" min="1" max="9999" value="1" inputmode="numeric" data-stl-qty></label>
 <label class="stl-field">Birim<select data-stl-unit><option value="1">mm</option><option value="10">cm</option><option value="25.4">inç</option></select></label></div>
 <a class="primary-cta stl-whatsapp" data-stl-whatsapp href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan teklif iste ↗</a>
-<p class="stl-note">Değerler tahminidir; kesin fiyat ve süreyi dosyana bakıp birkaç saat içinde iletiriz.</p>
+<p class="stl-note">Değerler tahminidir; kesin fiyat ve süreyi dosyana bakıp birkaç saat içinde iletiriz. Dosyan teklifle birlikte bize iletilir, WhatsApp’a ayrıca eklemene gerek yok.</p>
 </div></div></section>'''
 
 
