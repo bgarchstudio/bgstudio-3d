@@ -2512,7 +2512,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.117'
+SITE_ASSET_VERSION = '3.3.118'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4592,32 +4592,22 @@ def render_figure_page_v33109():
 
 
 def render_review_stand_page_v33109():
+    import review_stand_v33118 as RS
     d = H33109.REVIEW_STAND
-    compare = ''.join(
-        f'<article><span>{i:02d}</span><h3>{esc(t)}</h3><p>{esc(p)}</p>'
-        + (f'<a class="text-cta" href="{esc(href)}">İncele ↗</a>' if href else '<a class="text-cta" href="../../teklif/?tur=nfc">Teklif al ↗</a>')
-        + '</article>'
-        for i, (t, p, href) in enumerate(d['compare'], 1))
-    body = (
-        _service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc'])
-        + _faq_schema_v3319(d['faq'])
-        + '<section class="nfc-sub-hero"><div class="shell nfc-sub-hero-grid"><div><nav class="nfc-breadcrumb"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>'
-        f'<p class="eyebrow">{esc(d["eyebrow"])}</p><h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>'
-        '<div class="hero-actions"><a class="primary-cta" href="../../teklif/?tur=nfc">Teklif Al ↗</a><a class="secondary-cta" href="#karsilastir">Diğer standlarla karşılaştır ↓</a></div></div>'
-        '<div class="v3169-tech-flow"><span>DOKUN</span><i>↓</i><span>GOOGLE YORUM EKRANI</span><i>↓</i><span>YORUM</span></div></div></section>'
-        '<section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">NASIL ÇALIŞIR?</p><h2>Uygulama yok, kayıt yok.</h2></div>'
-        '<p>Müşteri işletmenizin adını Google’da aramak zorunda kalmaz; stand onu doğrudan yorum yazma ekranına götürür.</p></div>'
-        f'<div class="v3169-process trio-v33109">{_cards_v33109(d["how"])}</div></section>'
-        '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">NEREYE KONUR?</p><h2>Müşterinin işi bittiği yerde.</h2></div></div>'
-        f'<div class="v3169-process trio-v33109">{_cards_v33109(d["where"])}</div></section>'
-        '<section class="section-pad-sm shell" id="karsilastir"><div class="split-title"><div><p class="eyebrow">KARŞILAŞTIR</p><h2>Yalnızca yorum mu, daha fazlası mı?</h2></div>'
-        '<p>Google yorum standı tek bir işe odaklanır. Birden fazla bağlantı ya da müşteri memnuniyeti akışı istiyorsanız diğer standlarımıza bakın. Önce kâğıt bir kartla denemek isterseniz <a href="../google-yorum-qr/">ücretsiz Google yorum QR oluşturucumuzu</a> kullanabilirsiniz.</p></div>'
-        f'<div class="v3169-process trio-v33109">{compare}</div></section>'
-        + _faq_block_v33109('Google yorum standı hakkında.', d['faq'])
-        + '<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TEKLİF</p><h2>İşletmenizin adını ve stand adedini yazın.</h2>'
-        '<p>Google işletme profilinizin adı, kaç stand istediğiniz ve logonuz varsa logonuz, teklifi hızlandırır.</p></div>'
-        '<a class="primary-cta" href="../../teklif/?tur=nfc">Teklif talebi gönder ↗</a></div></section>'
-    )
+    faq = d['faq'][:1] + RS.EXTRA_FAQ + d['faq'][1:]
+    cases = []                                            # yayınlı proje kayıtlarındaki gerçek sayılar; kayıt yoksa kart da yok
+    for item in load_managed_content(NFC_DATA):
+        pm = item.get('project_metrics') if isinstance(item.get('project_metrics'), dict) else {}
+        img = f"assets/images/references/{item.get('slug')}.webp"
+        if pm.get('total_scans') and pm.get('google_review_growth') and (ROOT / img).exists():
+            cases.append((item.get('name'), item.get('category'), pm['total_scans'], pm['google_review_growth'], img, project_public_url(item, '../../')))
+
+    def image(raw, alt, sizes, eager):
+        w, h = _asset_dimensions_v3324(raw) or (1600, 900)
+        return (f'<img src="../../{raw}" srcset="{esc(_responsive_srcset_for_asset_v3324(raw, "../../"))}" sizes="{sizes}" width="{w}" height="{h}" alt="{esc(alt)}" '
+                + ('fetchpriority="high"' if eager else 'loading="lazy" decoding="async"') + '>')
+    body = (_service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc']) + _faq_schema_v3319(faq)
+            + RS.body_html(esc, d, cases[:2], _faq_block_v33109('Google yorum standı hakkında.', faq), image))
     return _nfc_v3167_page(d['title'], d['description'], 'google-yorum-standi', body)
 
 

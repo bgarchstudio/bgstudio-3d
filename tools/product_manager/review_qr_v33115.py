@@ -79,7 +79,7 @@ def body_html(esc, prefix='../../', asset_version=''):
 <p>QR kodun hazır. Müşterinin gözü önünde durması ve dokunarak da açılması için onu işletmene özel bir standa dönüştürelim.</p>
 <div class="yqr-stand"><div class="yqr-stand-copy"><h3>NFC’li Google yorum standı</h3>
 <p>Telefon standa dokununca yorum ekranı açılır; NFC’si olmayan telefonlar için QR da eklenir. İşletmen için 3D tasarlanıp Kuşadası’ndaki atölyemizde üretilir.</p>
-<div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/google-yorum-standi/">Standı incele</a></div></div>
+<div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/google-yorum-standi/">Standı incele</a></div></div>
 <div class="yqr-stand-art"><img src="{prefix}assets/images/nfc/products/quick-stand.webp" alt="BG Studio 3D baskı NFC stand örneği" loading="lazy" decoding="async" width="1600" height="900"></div></div>
 <div class="yqr-compare"><table><caption class="sr-only">Ücretsiz QR ile BG Studio NFC karşılaştırması</caption>
 <thead><tr><th scope="col">Özellik</th><th scope="col">Ücretsiz QR</th><th scope="col">BG Studio NFC</th></tr></thead><tbody>{rows}</tbody></table>

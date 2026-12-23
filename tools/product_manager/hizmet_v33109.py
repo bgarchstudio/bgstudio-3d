@@ -51,9 +51,9 @@ FIGURE = {
 REVIEW_STAND = {
     'path': '/nfc-qr/google-yorum-standi/',
     'title': 'NFC Google Yorum Standı | BG Studio 3D',
-    'description': 'NFC Google yorum standı: müşteri telefonunu dokundurur, işletmenizin Google yorum ekranı açılır. İsteğe bağlı QR kod, 3D tasarım ve üretim, Türkiye geneli kargo.',
+    'description': 'NFC Google yorum standı: telefon dokunur, yorum ekranı açılır. Kaç kişinin açtığını panelden görün. İşletmenize özel 3D üretim, Türkiye geneli kargo.',
     'eyebrow': 'GOOGLE YORUM STANDI',
-    'h1': 'Telefonu dokundur, Google\'da yorum bırak.',
+    'h1': 'Telefonu dokundur, Google’da yorum bırak.',
     'lead': 'Müşteriniz telefonunu standa dokundurur; işletmenizin Google yorum ekranı açılır. İsterseniz standa QR kod da eklenir. Stand tek başına satılır ve işletmeniz için 3D olarak tasarlanıp üretilir. Hazır pleksi üzerine yapıştırılmış bir etiket değildir.',
     'service_name': 'NFC Google Yorum Standı',
     'service_type': 'NFC Google yorum standı üretimi',

@@ -453,16 +453,33 @@
   };
   setType(typeAliases[rawType] || typeSelect?.value || 'kisiye-ozel');
 
-  const packageParam = params.get('paket');
-  if (packageParam && packageSelect && [...packageSelect.options].some(opt => opt.value === packageParam)) {
+  // Bağlantılar masa sayısını ayrı yazar (paket=ozel-kapasite&masa=25); formda ikisi tek seçenektir.
+  const tableParam = params.get('masa');
+  const packageParam = [params.get('paket'), `${params.get('paket')}-${tableParam}`]
+    .find(value => value && packageSelect && [...packageSelect.options].some(opt => opt.value === value));
+  if (packageParam) {
     packageSelect.value = packageParam;
     setType('nfc');
   }
-  const capacityParam = params.get('kapasite');
+  const capacityParam = params.get('kapasite') || tableParam;
   if (capacityParam && feedbackSelect && [...feedbackSelect.options].some(opt => opt.value === capacityParam)) {
     feedbackSelect.value = capacityParam;
   }
 
   updateFiles();
   updateNfc();
+
+  // NFC düğmelerinden gelen ziyaretçi çözümünü seçmiştir: sayfa doğrudan bilgi alanlarında açılır.
+  // Geri dönüş ve yenilemede tarayıcının kendi konumu geçerlidir; ziyaretçi kaydırdıysa karışılmaz.
+  const details = form.querySelector('[data-quote-dynamic]');
+  const visit = performance.getEntriesByType?.('navigation')[0]?.type;
+  if (details && !window.location.hash && (packageParam || rawType === 'nfc') && (!visit || visit === 'navigate')) {
+    let touched = false;
+    const jump = () => { if (!touched) details.scrollIntoView({ block: 'start', behavior: 'instant' }); };
+    ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => { touched = true; }, { once: true, passive: true }));
+    const later = () => setTimeout(jump);          // main.js her açılışta sayfayı en üste alır; konum ondan sonra verilir
+    later();
+    document.addEventListener('DOMContentLoaded', later, { once: true });
+    window.addEventListener('pageshow', () => { later(); document.fonts?.ready.then(later); }, { once: true });
+  }
 })();
