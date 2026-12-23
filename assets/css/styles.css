@@ -6479,3 +6479,4 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 @media(max-width:1040px){.filter-row{top:110px}}
 @media(max-width:760px){.filter-row{top:106px}}
 @media(max-width:680px){.catalog-card-category{letter-spacing:.03em}}
+@media(min-width:681px){.catalog-category-row.is-stuck{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}.catalog-category-row.is-stuck::-webkit-scrollbar{display:none}.catalog-category-row.is-stuck>*{flex:0 0 auto}}

@@ -3054,3 +3054,40 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   }, { rootMargin: '120px 0px' });
   els.forEach((el) => io.observe(el));
 })();
+
+/* v3.3.112 — Ürün kategorileri: masaüstünde şerit üstte sabitlenince iki satırdan tek satıra iner
+   ve yana kaydırılır. Kaybolan yükseklik alt boşluğa eklenir; içerik yerinden oynamaz. */
+(() => {
+  const row = document.querySelector('.catalog-category-row');
+  if (!row) return;
+  const wide = window.matchMedia('(min-width:681px)');
+  let full = 0, raf = 0, stuck = false;
+  const mark = document.createElement('div');
+  mark.setAttribute('aria-hidden', 'true');
+  mark.style.cssText = 'height:0;margin:0;padding:0';
+  row.before(mark);
+  let baseGap = 34;
+  const apply = (on) => {
+    if (on === stuck) return;
+    if (on) {
+      baseGap = parseFloat(getComputedStyle(row).marginBottom) || 34;
+      full = row.offsetHeight;
+      row.classList.add('is-stuck');
+      row.style.marginBottom = `${baseGap + Math.max(0, full - row.offsetHeight)}px`;
+    } else {
+      row.classList.remove('is-stuck');
+      row.style.marginBottom = '';
+    }
+    stuck = on;
+  };
+  const check = () => {
+    raf = 0;
+    if (!wide.matches) { apply(false); return; }
+    const top = parseFloat(getComputedStyle(row).top) || 0;
+    apply(mark.getBoundingClientRect().top < top - 1);
+  };
+  const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
+  addEventListener('scroll', queue, { passive: true });
+  addEventListener('resize', () => { apply(false); queue(); });
+  queue();
+})();
