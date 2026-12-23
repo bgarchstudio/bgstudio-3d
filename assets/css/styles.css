@@ -6713,9 +6713,11 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-link{border:0;background:none;padding:0;min-height:44px;color:var(--l-ink);font-family:inherit;font-weight:600;font-size:.88rem;line-height:1;text-decoration:underline;text-decoration-color:rgba(236,234,230,.35);text-underline-offset:4px;cursor:pointer}
 .ltf-send{padding:16px 20px 18px;box-shadow:0 -1px 0 var(--l-line);display:grid}
 .ltf-send label{margin-bottom:6px}
+.ltf-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.ltf-who div{display:grid;min-width:0}
 .ltf-send input{min-height:46px;border-radius:12px;border:1px solid var(--l-line);background:var(--l-fill);color:var(--l-ink);font:inherit;font-size:16px;padding:0 14px;margin-bottom:10px;min-width:0}
 .ltf-send input[aria-invalid="true"]{border-color:var(--l-glow)}
-.ltf-status{margin:10px 0 0;font-size:.82rem;line-height:1.45;color:var(--l-mute)}
+.ltf-status{margin:10px 0 0;min-height:4.35em;font-size:.82rem;line-height:1.45;color:var(--l-mute)}
 .ltf-status a{color:inherit}
 .ltf-status.is-bad{color:var(--l-glow)}
 .ltf-stage :focus-visible{outline:2px solid var(--l-glow);outline-offset:2px}
@@ -6788,6 +6790,7 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-scroll{overflow:visible}
 .ltf-edit canvas{max-width:min(100%,290px)}
 .ltf-send{padding-right:78px}
+@media(max-width:560px){.ltf-who{grid-template-columns:minmax(0,1fr)}}
 .ltf-how{padding-top:64px}
 .ltf-how ol,.ltf-info{grid-template-columns:minmax(0,1fr)}
 .ltf-how ol{gap:28px}

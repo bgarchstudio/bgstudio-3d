@@ -141,14 +141,45 @@ export function luminance(face, px) {
   return out;
 }
 
+// ---------- telefon numarası ----------
+// Nasıl yazılırsa yazılsın WhatsApp'ın istediği hâle döner: 05302466903, 5302466903, +90 (0530) 246 69 03, 0090…,
+// wa.me bağlantısı -> 905302466903. Yabancı numara + ya da 00 ile yazılır. Eksik ya da fazla haneliyse '' döner.
+export function numara(yazi) {
+  let s = String(yazi || '').trim();
+  const bag = /(?:wa\.me\/|whatsapp\.com\/send\/?\?(?:[^#]*&)?phone=)(?:\+|%2B)?([\d\s-]+)/i.exec(s);
+  if (bag) s = '+' + bag[1];
+  else if (/[a-zçğıöşü]/i.test(s)) return '';
+  let r = s.replace(/\D/g, '');
+  const ulke = s.startsWith('+') || r.startsWith('00');
+  r = r.replace(/^00/, '');
+  const tr = (x) => { const y = x.replace(/^0+/, ''); return /^[2-5]\d{9}$/.test(y) || /^850\d{7}$/.test(y) ? '90' + y : ''; };
+  if (r.startsWith('90') && r.length >= 12) return tr(r.slice(2));
+  if (/^5\d{9}$/.test(r)) return '90' + r; // cep numarası, ülke kodu unutulmuş (+530... yazılsa da)
+  if (ulke && !/^0/.test(r)) return r.length >= 8 && r.length <= 15 ? r : '';
+  return tr(r) || (/^[1-9]\d{10,14}$/.test(r) ? r : '');
+}
+/* ekranda okunacak hâli: 0530 246 69 03, yabancıysa +44... Tanınmayan yazı olduğu gibi kalır */
+export function numaraYaz(yazi) {
+  const n = numara(yazi);
+  if (!n) return String(yazi || '').trim();
+  return n.startsWith('90') && n.length === 12 ? '0' + n.slice(2, 5) + ' ' + n.slice(5, 8) + ' ' + n.slice(8, 10) + ' ' + n.slice(10) : '+' + n;
+}
+export const waLinki = (tel, metin) => (numara(tel) ? 'https://wa.me/' + numara(tel) + (metin ? '?text=' + encodeURIComponent(metin) : '') : '');
+export const NUMARA_HATA = 'Bu numara eksik ya da fazla haneli. 0532 123 45 67 gibi yaz; yabancı numaranın başına + koy.';
+
 // ---------- tasarım dosyası ----------
-// Müşterinin kareleri yan yana tek JPG: 4 ya da 5 kare. Ad ve sipariş kodu dosya adındadır;
-// stüdyo bu dosyayı bırakınca modeli, kareleri, adı ve kodu kendisi doldurur.
+// Müşterinin kareleri yan yana tek JPG: 4 ya da 5 kare. Ad, telefon ve sipariş kodu dosya adındadır;
+// stüdyo bu dosyayı bırakınca modeli, kareleri, adı, telefonu ve kodu kendisi doldurur.
 export const SHEET = 1000;
-export const sheetName = (name, code) => `litofan · ${name} · ${code}.jpg`;
+export const sheetName = (name, code, tel) => `litofan · ${name}${tel ? ` · ${tel}` : ''} · ${code}.jpg`;
 export function parseSheetName(file) {
-  const m = /^litofan[\s_·-]+(.+?)[\s_·-]+(LT-[2-9A-HJKMNP-Z]{4})/i.exec(file);
-  return m ? { name: m[1].replace(/_/g, ' '), code: m[2].toUpperCase() } : null;
+  const m = /^litofan[\s_·-]+(.+?)(?:[\s_·-]+(\d{8,15}))?[\s_·-]+(LT-[2-9A-HJKMNP-Z]{4})/i.exec(file);
+  return m ? { name: m[1].replace(/_/g, ' '), tel: m[2] || '', code: m[3].toUpperCase() } : null;
+}
+/* Sipariş servisi adı ve telefonu tek yazı olarak döndürür: "Ayşe Örnek · 905…" */
+export function splitCustomer(ad) {
+  const m = /^(.+) · (\d{8,15})$/.exec(ad);
+  return m ? { ad: m[1], tel: m[2] } : { ad, tel: '' };
 }
 export async function makeSheet(faces) {
   const cv = document.createElement('canvas'); cv.width = SHEET * faces.length; cv.height = SHEET;

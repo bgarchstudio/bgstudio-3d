@@ -1,7 +1,7 @@
 /* BG Studio 3D — /litofan-lamba/ müşteri tasarım sayfası (v3.3.116)
    Fotoğraflar tarayıcıda işlenir. "Gönder" denince kareler tek JPG olarak teklif formuyla aynı
    özel Drive klasörüne yüklenir ve WhatsApp mesajı hazırlanır. O JPG Litofan Stüdyo'ya bırakılınca sipariş açılır. */
-import { FINE, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode } from './litofan-lamba.js';
+import { FINE, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode, numara, numaraYaz, NUMARA_HATA } from './litofan-lamba.js';
 
 const root = document.querySelector('[data-litofan]');
 const $ = id => document.getElementById('ltf-' + id);
@@ -195,20 +195,25 @@ crop.addEventListener('keydown', e => {
 
 // ---------- gönder ----------
 const base64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.onerror = () => no(r.error); r.readAsDataURL(blob); });
-async function upload(blob, name) {
+async function upload(blob, name, tel) {
   const res = await fetch(root.dataset.uploadEndpoint, {
     method: 'POST', signal: AbortSignal.timeout(60000),
-    body: JSON.stringify({ name: sheetName(name, code), type: 'image/jpeg', data: await base64(blob), ref: code.replace('-', ''), customer: name, last: true, count: 1 }),
+    body: JSON.stringify({ name: sheetName(name, code, tel), type: 'image/jpeg', data: await base64(blob), ref: code.replace('-', ''), customer: name, last: true, count: 1 }),
   });
   const d = await res.json();
   if (d.error || !d.folder) throw new Error(d.error || 'yanıt boş');
   return d.folder;
 }
-function save(blob, name) {
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = sheetName(name, code);
+function save(blob, name, tel) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = sheetName(name, code, tel);
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
 $('name').addEventListener('input', () => { $('name').removeAttribute('aria-invalid'); changed(); });
+$('phone').addEventListener('input', () => { $('phone').removeAttribute('aria-invalid'); changed(); });
+$('phone').addEventListener('change', () => {              // alandan çıkınca okunur biçime döner, eksikse hemen söylenir
+  const v = $('phone').value.trim(); if (!v) return;
+  if (numara(v)) $('phone').value = numaraYaz(v); else if (!sending) { $('phone').setAttribute('aria-invalid', 'true'); say(NUMARA_HATA, true); }
+});
 $('form').addEventListener('submit', async e => {
   e.preventDefault(); if (sending) return;
   const name = $('name').value.replace(/[\\/:*?"<>|·]+/g, ' ').replace(/\s+/g, ' ').trim(), left = missing();
@@ -218,18 +223,20 @@ $('form').addEventListener('submit', async e => {
     $('faces').children[active].focus(); return;
   }
   if (name.length < 2) { say('Tasarımını adınla kaydedelim: adını yaz.', true); $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
+  const tel = numara($('phone').value);
+  if (!tel) { say($('phone').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; fiyatı ve teslim süresini oradan yazacağız.', true); $('phone').setAttribute('aria-invalid', 'true'); $('phone').focus(); return; }
   const tab = window.open('about:blank', '_blank');       // tıklama anında açılır; yükleme bitince WhatsApp'a gider
   sending = true; $('submit').disabled = true; $('submit').textContent = 'Gönderiliyor…'; say('Tasarımın yükleniyor, bu birkaç saniye sürebilir.');
   let blob = null;
   try {
-    if (!sent) { blob = await makeSheet(used()); sent = { folder: await upload(blob, name) }; }
+    if (!sent) { blob = await makeSheet(used()); sent = { folder: await upload(blob, name, tel) }; }
   } catch (err) { console.warn('[Litofan] yükleme', err); sent = null; }
-  const lines = ['Merhaba BG Studio, litofan lambamı sitenizde tasarladım.', '', `Ad: ${name}`,
+  const lines = ['Merhaba BG Studio, litofan lambamı sitenizde tasarladım.', '', `Ad: ${name}`, `Telefon: ${numaraYaz(tel)}`,
     `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, `Tasarım kodu: ${code}`];
   if (sent) lines.push(`Tasarım dosyası: ${sent.folder}`); else lines.push('Tasarım dosyasını bu sohbete ekliyorum.');
   lines.push('', 'Fiyat ve teslim süresini öğrenebilir miyim?');
   const url = WA + encodeURIComponent(lines.join('\n'));
-  if (!sent && blob) save(blob, name);
+  if (!sent && blob) save(blob, name, tel);
   if (tab && !tab.closed) { tab.opener = null; tab.location.href = url; } else location.href = url;
   sending = false; $('submit').disabled = false; $('submit').textContent = 'Tasarımı WhatsApp’tan gönder';
   if (sent) say(`Tasarımın bize ulaştı (${code}). WhatsApp’ta mesajı göndermen yeterli.`);

@@ -37,7 +37,7 @@ FAQ = [
     ('Fiyat ve teslim süresi ne kadar?',
      'Tasarımını gönderdiğinde ikisini de WhatsApp’tan yazarız. Sen onaylamadan üretime başlamayız.'),
     ('Fotoğraflarım nereye gidiyor?',
-     'Tasarlarken fotoğrafların telefonunda ya da bilgisayarında kalır. Göndermeyi seçtiğinde kadrajlanmış hâlleri, adınla birlikte yalnızca BG Studio’nun açabildiği bir klasöre yüklenir.'),
+     'Tasarlarken fotoğrafların telefonunda ya da bilgisayarında kalır. Göndermeyi seçtiğinde kadrajlanmış hâlleri, adın ve telefon numaranla birlikte yalnızca BG Studio’nun açabildiği bir klasöre yüklenir.'),
     ('Lamba ekrandakiyle aynı mı olacak?',
      'Kadraj ve yerleşim aynı olur. Ton ve parlaklık, ekranına ve filamente göre biraz değişebilir.'),
 ]
@@ -89,9 +89,10 @@ def body_html(esc, prefix, version, endpoint):
 <div class="ltf-row"><button type="button" class="ltf-link" id="ltf-replace">Değiştir</button><button type="button" class="ltf-link" id="ltf-reset">Ayarları sıfırla</button><button type="button" class="ltf-link" id="ltf-remove">Kaldır</button></div></div>
 <input type="file" id="ltf-file" accept="image/*" multiple hidden></div>
 </div>
-<div class="ltf-send"><label for="ltf-name">Ad Soyad</label><input id="ltf-name" type="text" autocomplete="name" maxlength="60" aria-describedby="ltf-status">
+<div class="ltf-send"><div class="ltf-who"><div><label for="ltf-name">Ad Soyad</label><input id="ltf-name" type="text" autocomplete="name" maxlength="60" aria-describedby="ltf-status"></div>
+<div><label for="ltf-phone">WhatsApp numaran</label><input id="ltf-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="60" aria-describedby="ltf-status"></div></div>
 <button type="submit" class="ltf-btn" id="ltf-submit">Tasarımı WhatsApp’tan gönder</button>
-<p class="ltf-status" id="ltf-status" role="status" aria-live="polite">Gönderince kadrajlanmış fotoğrafların BG Studio’nun özel klasörüne yüklenir. <a href="{prefix}kvkk/">KVKK</a></p></div>
+<p class="ltf-status" id="ltf-status" role="status" aria-live="polite">Gönderince kadrajlanmış fotoğrafların, adın ve numaran BG Studio’nun özel klasörüne kaydedilir. <a href="{prefix}kvkk/">KVKK</a></p></div>
 </form></section>
 <section class="ltf-build shell" aria-labelledby="ltf-build-title" data-ltf-montaj>
 <div class="ltf-build-head"><h2 id="ltf-build-title">Lamban nasıl birleşiyor?</h2>
