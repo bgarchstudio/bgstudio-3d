@@ -198,7 +198,7 @@ export async function decodeShare(hash) {
 }
 
 // ---------- kısa bağlantı kaydı (modeller/litofan-kup-lamba/baglanti-servisi) ----------
-const KAYIT_URL = '';
+const KAYIT_URL = 'https://script.google.com/macros/s/AKfycbwfV3VQY5eWTzFwWs3Ts6Wkt0yK1d2RGCzlKxUYnk5PpZVr0wZZrxdbAIout_adyiGn/exec';
 const kayitUrl = () => (location.hostname === 'localhost' && new URLSearchParams(location.search).get('kayit')) || KAYIT_URL;
 export const servisVar = () => Boolean(kayitUrl());
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
