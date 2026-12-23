@@ -24,8 +24,8 @@ export const LAMP_SIZE = { w: 2 * HALF, h: CAP_Y + CAP_H };
 
 // ---------- ışık modeli ----------
 // Beyaz PLA'da ışık kalınlıkla üstel söner (Beer-Lambert): T = e^(-K·t).
-// K varsayımdır: kaynaklar beyaz PLA'nın ~3 mm'de ışığı neredeyse kestiğini, 0.6–0.8 mm'nin
-// en parlak bölge olduğunu söylüyor; 1.5/mm bu ikisine uyar. Işık test şeridiyle doğrulanır.
+// K = 1.5/mm, LED Kit 001 önünde basılı ışık testiyle seçildi (24.12.2026): 1.0 ve 1.5 fotoğrafın
+// tonlarını en doğru verdi, 2.2 geride kaldı; 2.8–3.0 mm basamaklar neredeyse tamamen karardı.
 export let K = 1.5;
 let T_THIN = Math.exp(-K * T_MIN), T_THICK = Math.exp(-K * T_MAX);
 export function setOpacity(k) { K = k; T_THIN = Math.exp(-K * T_MIN); T_THICK = Math.exp(-K * T_MAX); }   // stüdyo ayarı

@@ -9,7 +9,7 @@ _BANK = _CIZ % '<path d="M4 10h16L12 4 4 10zM6 10v7M10 10v7M14 10v7M18 10v7M4 20
 _WEB = _CIZ % '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/>'
 
 LINKS = [
-    (_G, 'Google yorum', 'Yorum yazma ekranı doğrudan açılır.', 'Ekranın kaç kez açıldığı; profiliniz bağlandığında puanınız ve yorum sayınız.'),
+    (_G, 'Google yorum', 'Yorum yazma ekranı doğrudan açılır.', 'Ekranın kaç kez açıldığı. Profiliniz bağlandığında puanınız, yorum sayınız ve en yeni yorumlarınız da tek ekranda.'),
     (_IG, 'Instagram', 'Hesabınız açılır, takip etmek tek dokunuş kalır.', 'Hesabınızın standdan kaç kez açıldığı.'),
     (_WA, 'WhatsApp ve duyuru kanalı', 'Size yazar ya da kampanya kanalınıza katılır.', 'Sohbetin ya da kanalın kaç kez açıldığı.'),
     (_BANK, 'IBAN ve ödeme bilgileri', 'Hesaplarınızı görür, IBAN’ı tek dokunuşla kopyalar.', 'Ödeme sayfasının kaç kez açıldığı.'),
@@ -29,6 +29,7 @@ LEARN = [
     ('Dokunarak mı, okutarak mı', 'NFC ve QR açılışları ayrı görünür.'),
     ('En yoğun gün ve saat', 'Müşterinin telefonuna en çok ne zaman uzandığını görürsünüz.'),
     ('Google puanınız nereye gidiyor', 'Profiliniz bağlandığında kurulumdan bugüne yorum ve puan değişimi izlenir.'),
+    ('Yorumlarınız tek yerde', 'Profiliniz bağlandığında en yeni Google yorumlarınız panelde listelenir. Okumak için Google İşletme paneline girip çıkmazsınız.'),
     ('Haftalık rapor', 'Haftanın özeti panelde hazır olur.'),
 ]
 
@@ -43,7 +44,7 @@ COMPARE = [
 
 EXTRA_FAQ = [
     ('Kaç kişinin açtığını görebilir miyim?', 'Evet. BG Studio NFC panelinde her bağlantının kaç kez açıldığı, açılışın NFC ile mi QR ile mi geldiği, gün, saat ve cihaz dağılımı görünür.'),
-    ('Kimin yorum yazdığını da görür müyüm?', 'Hayır. Panel, yorum ekranının kaç kez açıldığını sayar; ziyaretçinin adını ya da yorumu gönderip göndermediğini göstermez. IBAN’da da sayfanın açılışı sayılır, ödeme yapılıp yapılmadığı bilinmez.'),
+    ('Kimin yorum yazdığını da görür müyüm?', 'Google profiliniz bağlandığında en yeni yorumlar yazanın adı ve puanıyla panelde görünür. Yalnızca hangi stand açılışının hangi yoruma döndüğü bilinmez; Google bu bilgiyi vermez. IBAN’da da sayfanın açılışı sayılır, ödeme yapılıp yapılmadığı bilinmez.'),
     ('Bağlantım değişirse yeni stand mı gerekir?', 'Hayır. Hedef bağlantı uzaktan güncellenir, stand aynı kalır.'),
 ]
 
@@ -93,7 +94,7 @@ def body_html(esc, d, cases, faq_block, image):
 <div class="is-stand"><h3>Stand varken</h3><ol><li>Telefonunu dokundurur</li><li>Yorumunu yazar</li></ol><p>Uygulama indirmez, işletmenizi aramaz. NFC’si olmayan telefon için standa QR eklenir.</p></div></div></section>
 <section class="shell ys-track" id="takip"><div class="ys-track-card"><div class="ys-track-copy"><h2>Kaç kişi açtı? Panelinizde görün.</h2>
 <p>Her dokunuş işletme panelinize düşer. Google’ı kaç kişi açtı, Instagram’a, WhatsApp duyuru kanalına, IBAN’a kaç kişi geçti; hepsi ayrı ayrı.</p><ul>{learn}</ul></div>
-{_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; kimin yorum yazdığını ya da ödeme yaptığını göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
+{_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; hangi açılışın yoruma ya da ödemeye döndüğünü göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
 <section class="section-pad shell ys-links"><div class="split-title"><div><h2>Aynı standa başka bağlantılar da sığar.</h2></div><p>Yalnızca Google yorumuyla başlayabilir ya da bir standda 6 bağlantıya kadar çıkabilirsiniz. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz.</p></div><ul>{links}</ul></section>
 <section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>Masalarda çalışan standlardan.</h2></div><p>İki restoranın BG Studio NFC kayıtları. Google yorumu, kurulumdan sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div><ul class="ys-where">{where}</ul></section>
 <section class="section-pad-sm shell" id="karsilastir"><div class="split-title"><div><h2>Hangi stand size göre?</h2></div><p>Önce kâğıt bir kartla denemek isterseniz <a href="../google-yorum-qr/">ücretsiz Google yorum QR oluşturucumuzu</a> kullanabilirsiniz.</p></div><div class="ys-compare">{compare}</div></section>

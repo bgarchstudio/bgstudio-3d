@@ -1453,7 +1453,7 @@ def render_homepage_v3163(active, featured, field_items):
           <img src="assets/images/litofan/ev-kapali.webp" srcset="assets/images/litofan/ev-kapali-720.webp 720w, assets/images/litofan/ev-kapali.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="" loading="lazy" decoding="async">
           <img src="assets/images/litofan/ev-acik.webp" srcset="assets/images/litofan/ev-acik-720.webp 720w, assets/images/litofan/ev-acik.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="Yüzlerinde fotoğraf olan küp litofan lamba, ahşap masada" loading="lazy" decoding="async">
         </div>
-        <div class="hdene-copy"><div><h3>Fotoğraflı litofan lamba</h3><p>Fotoğraflarını yükle, lambayı 3B çevir, ışığını yakıp söndür. Beğendiğin tasarımı bize WhatsApp’tan gönder.</p></div><a class="hdene-btn" href="litofan-lamba/">Lambanı tasarla</a></div>
+        <div class="hdene-copy"><div><h3>Fotoğraflı gece lambası</h3><p>Fotoğraflarını yükle, litofan lambanı 3B çevir, ışığını yakıp söndür. Beğendiğin tasarımı bize WhatsApp’tan gönder.</p></div><a class="hdene-btn" href="litofan-lamba/">Lambanı tasarla</a></div>
       </article>
       <article class="hdene-card is-qr home-motion" data-home-motion>
         <div class="hdene-qr" aria-hidden="true"><div><b>İşletmenin adı</b><span>Deneyimini Google’da paylaşır mısın?</span><img src="assets/images/google-yorum-qr-ornek.svg" width="33" height="33" alt="" loading="lazy" decoding="async"></div></div>
@@ -2512,7 +2512,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.118'
+SITE_ASSET_VERSION = '3.3.119'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4269,7 +4269,7 @@ def build_project_pages(project_items):
 # V3.3.19 · SERVICE SEO FOUNDATION
 # ==============================================================
 
-def _service_schema_v3319(name, service_type, path, description):
+def _service_schema_v3319(name, service_type, path, description, extra=None):
     data = {
         '@context': 'https://schema.org',
         '@type': 'Service',
@@ -4292,6 +4292,7 @@ def _service_schema_v3319(name, service_type, path, description):
             {'@type': 'AdministrativeArea', 'name': 'Denizli'},
             {'@type': 'Country', 'name': 'Türkiye'},
         ],
+        **(extra or {}),
     }
     return '<script type="application/ld+json" data-schema="service">' + json.dumps(
         data, ensure_ascii=False, separators=(',', ':')
@@ -4319,6 +4320,7 @@ def _faq_schema_v3319(items):
 def _service_pathways_v3319(current):
     rows = [
         ('custom', 'Kişiye Özel Üretim', 'Fotoğraf, ölçü, fikir veya kişiselleştirme üzerinden üretim.', '../ozel-uretim/'),
+        ('lamp', 'Fotoğraflı Gece Lambası', 'Fotoğraflarından küp litofan lamba; sitede tasarla, ışığını yakıp gör.', '../litofan-lamba/'),
         ('figure', 'Fotoğraftan 3D Figür', 'Fotoğraftan kişiye özel figür ve biblo üretimi.', '../kisiye-ozel-3d-figur/'),
         ('prototype', 'Prototip & Parça', 'Yedek parça, teknik uyum ve işlev odaklı 3D parça üretimi.', '../prototip-parca/'),
         ('corporate', 'Kurumsal Üretim', 'Markalı, adetli ve işletmeye özel fiziksel üretim.', '../kurumsal/'),
@@ -4336,7 +4338,7 @@ def _service_pathways_v3319(current):
         '<section class="section-pad shell"><div class="split-title"><div>'
         '<p class="eyebrow">İLGİLİ ÜRETİM YOLLARI</p><h2>İhtiyaca göre doğru üretim sayfasına geç.</h2>'
         '</div><p>Özel üretim, teknik parça ve kurumsal üretim birbirinden farklı ihtiyaçlara göre ele alınır.</p>'
-        f'</div><div class="v3169-about-grid">{"".join(cards)}</div></section>'
+        f'</div><div class="v3169-about-grid is-paths">{"".join(cards)}</div></section>'
     )
 
 
@@ -4620,7 +4622,8 @@ def render_review_qr_page_v33115():
 
 def render_litofan_page_v33116():
     import litofan_v33116 as LT
-    body = (_service_schema_v3319('Kişiye özel fotoğraflı litofan lamba', 'Litofan lamba üretimi', LT.PATH, LT.DESCRIPTION)
+    body = (_service_schema_v3319('Kişiye özel fotoğraflı litofan gece lambası', 'Fotoğraflı litofan (lithophane) lamba üretimi', LT.PATH, LT.DESCRIPTION,
+                                  {'image': [f'{BASE_URL}/assets/images/litofan/{x}' for x in ('ev-acik.webp', 'ev-kapali.webp', 'isik-testi.webp')]})
             + _faq_schema_v3319(LT.FAQ)
             + LT.body_html(esc, '../', SITE_ASSET_VERSION, QUOTE_UPLOAD_ENDPOINT))
     return _editorial_page_shell(LT.TITLE, LT.DESCRIPTION, LT.PATH, body, 'litofan')
@@ -6177,6 +6180,8 @@ def _page_og_image_v3326(html_path, text):
             candidate = (html_path.parent / html.unescape(m.group(1))).resolve()
             if candidate.is_file() and ROOT.resolve() in candidate.parents:
                 return BASE_URL + '/' + candidate.relative_to(ROOT.resolve()).as_posix(), None
+    if html_path == ROOT / 'litofan-lamba' / 'index.html':
+        return BASE_URL + '/assets/images/litofan/paylasim.jpg', (1200, 630)
     return DEFAULT_OG_IMAGE_V3326, (1200, 630)
 
 
@@ -6227,6 +6232,14 @@ def sync_audit_fixes_v3326():
             updated = updated.replace(
                 '<div class="product-grid catalog-grid" id="catalog-grid">',
                 '<h2 class="sr-only" id="catalog-grid-title">Tüm ürünler</h2><div class="product-grid catalog-grid" id="catalog-grid">', 1)
+
+        # Ürünlere bakan müşteri lambayı da görsün: katalog başlığının altında tasarım aracına giden şerit.
+        if html_path == ROOT / 'urunler' / 'index.html':
+            strip = ('<!-- LITOFAN_SERIT --><a class="catalog-lamp shell" href="../litofan-lamba/"><img src="../assets/images/litofan/ev-acik-720.webp" width="720" height="480" alt="" decoding="async">'
+                     '<span><strong>Fotoğraflarından gece lambası</strong><small>Fotoğraflarını yükle, lambanı 3B gör, siparişini WhatsApp’tan ver.</small></span>'
+                     '<b>Lambanı tasarla</b></a><!-- /LITOFAN_SERIT -->')
+            updated = re.sub(r'<!-- LITOFAN_SERIT -->.*?<!-- /LITOFAN_SERIT -->', '', updated, flags=re.S)
+            updated = updated.replace('<section class="catalog shell">', strip + '<section class="catalog shell">', 1)
 
         if updated != text:
             html_path.write_text(updated, encoding='utf-8')

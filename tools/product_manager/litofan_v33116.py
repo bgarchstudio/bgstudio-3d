@@ -1,8 +1,8 @@
 """v3.3.116 — Fotoğraflı litofan lamba tasarım sayfası (/litofan-lamba/)."""
 
-TITLE = 'Fotoğraflı Litofan Lamba Tasarla | BG Studio 3D'
-DESCRIPTION = ('Fotoğraflarını yükle, kişiye özel litofan lambanı 3B önizle, ışığını yakıp söndür. '
-               'Beğendiğin tasarımı WhatsApp’tan gönder; Kuşadası’nda üretelim.')
+TITLE = 'Kişiye Özel Fotoğraflı Litofan Gece Lambası | BG Studio 3D'
+DESCRIPTION = ('4 ya da 5 fotoğrafınla küp litofan (lithophane) gece lambası. Sitede tasarla, ışığını yakıp '
+               '3B gör, WhatsApp’tan sipariş ver. Türkiye’nin her yerine kargo.')
 PATH = '/litofan-lamba/'
 
 STEPS = [
@@ -28,18 +28,30 @@ SPECS = [
     ('Malzeme', 'PLA; paneller beyaz, gövde koyu renk'),
 ]
 FAQ = [
+    ('Nasıl sipariş veririm?',
+     'Fotoğraflarını bu sayfada yerleştir, adını ve WhatsApp numaranı yaz, “Tasarımı WhatsApp’tan gönder” düğmesine bas. Tasarımın bir sipariş koduyla bize ulaşır; fiyatı ve teslim süresini WhatsApp’tan yazarız.'),
     ('Fotoğrafım yatay ya da dikey, sorun olur mu?',
      'Olmaz. Lambadaki paneller kare; istersen fotoğraf kareyi doldurur ve görünecek bölümü sürükleyerek seçersin, istersen tamamı görünür ve boş kalan kısım fotoğrafın bulanık devamıyla dolar.'),
-    ('Litofan nedir?',
-     'Fotoğrafın ince bir panele kabartma olarak basılmasıdır. Panelin ince yerleri ışığı geçirir, kalın yerleri tutar; arkasındaki ışık yanınca fotoğraf ortaya çıkar.'),
     ('Hangi fotoğraflar daha iyi çıkar?',
-     'Yüzlerin yakın ve net olduğu, aydınlık çekilmiş fotoğraflar. Çok karanlık ya da çok kalabalık karelerde ayrıntı kaybolur. Lamba tek renk ışık verdiği için sonuç siyah beyaz fotoğrafa benzer.'),
+     'Yüzlerin yakın ve net olduğu, aydınlık çekilmiş fotoğraflar. Çok karanlık ya da çok kalabalık karelerde ayrıntı kaybolur.'),
     ('Fiyat ve teslim süresi ne kadar?',
      'Tasarımını gönderdiğinde ikisini de WhatsApp’tan yazarız. Sen onaylamadan üretime başlamayız.'),
+    ('Lambayı nereye gönderiyorsunuz?',
+     'Türkiye’nin her yerine kargoyla. Kargo ücreti alıcıya aittir ve kargo firmasına göre değişir. Kuşadası’nda elden teslim alabilirsin.'),
+    ('Fotoğraf renkli mi görünür?',
+     'Hayır. Lamba tek renk, sıcak bir ışık verir; fotoğraf eski bir siyah beyaz kare gibi, açık ve koyu tonlarla görünür. Renkli fotoğraf yükleyebilirsin, tonlara biz çeviririz.'),
     ('Fotoğraflarım nereye gidiyor?',
      'Tasarlarken fotoğrafların telefonunda ya da bilgisayarında kalır. Göndermeyi seçtiğinde kadrajlanmış hâlleri, adın ve telefon numaranla birlikte yalnızca BG Studio’nun açabildiği bir klasöre yüklenir.'),
     ('Lamba ekrandakiyle aynı mı olacak?',
      'Kadraj ve yerleşim aynı olur. Ton ve parlaklık, ekranına ve filamente göre biraz değişebilir.'),
+]
+
+GIFTS = [
+    ('Sevgiliye ya da eşe', 'Tanıştığınız günden bugüne dört kare yanlara, en sevdiğiniz üste. Yıldönümü ve Sevgililer Günü için.'),
+    ('Anneye, babaya', 'Her yüze bir çocuk ya da torun; üste herkesin bir arada olduğu kare.'),
+    ('Yeni doğan bebek için', 'İlk gün, ilk gülüş, minik eller. Yakından çekilmiş, sade arka planlı kareler en net çıkar.'),
+    ('Arkadaşa', 'Doğum günü, mezuniyet ya da birlikte çıktığınız o tatilden kareler.'),
+    ('Evcil hayvan sahibine', 'Yüzü yakından ve gün ışığında çekilmiş fotoğraflar tüylerin ayrıntısını gösterir.'),
 ]
 
 # Ölçü çizgileri görseldeki lambanın köşelerine göre 3B sahneden hesaplandı; olcu.webp değişirse yeniden hesaplanmalı
@@ -55,6 +67,7 @@ def body_html(esc, prefix, version, endpoint):
     faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
                   for i, (q, a) in enumerate(FAQ))
     img = f'{prefix}assets/images/litofan/'
+    gifts = ''.join(f'<li><h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for a, b in GIFTS)
     kucuk = ''.join(f'<img src="{img}ornek-{i}.webp" width="80" height="80" alt="" loading="lazy" decoding="async">' for i in range(1, 6))
     figures = (                                             # adımların görselleri: kadraj, giden mesaj, yanan lamba
         f'<div class="ltf-fig is-crop" aria-hidden="true"><img src="{img}ornek-3.webp" width="768" height="768" alt="" loading="lazy" decoding="async"><i></i><div class="ltf-strip">{kucuk}</div></div>',
@@ -73,11 +86,11 @@ def body_html(esc, prefix, version, endpoint):
     preload = ''.join(f'<link rel="modulepreload" fetchpriority="low" href="{u}">' for u in urls)    # önce sayfa ve hazır fotoğraf, sonra 3B
     return f'''<div class="ltf">
 <section class="ltf-intro shell">
-<h1>Fotoğraflı litofan lambanı tasarla</h1>
-<p class="lead">Fotoğraflarını yükle, lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını bize gönder; fiyatı ve teslim süresini WhatsApp’tan yazalım.</p>
+<h1>Kişiye özel fotoğraflı gece lambanı tasarla</h1>
+<p class="lead">4 ya da 5 fotoğrafını yükle, küp litofan (lithophane) lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını gönder; fiyatı ve teslim süresini WhatsApp’tan yazalım.</p>
 </section>
 <section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
-<div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
+<div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
 <p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>
 <div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}Işık açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}Işık kapalı</button></div></div>
@@ -113,6 +126,13 @@ def body_html(esc, prefix, version, endpoint):
 <button type="button" class="ltf-build-play" data-play>Montajı oynat</button></div></div>
 </section>
 <section class="ltf-how shell" aria-labelledby="ltf-how-title"><h2 id="ltf-how-title">Tasarımdan lambaya</h2><ol>{steps}</ol></section>
+<section class="ltf-gift" aria-labelledby="ltf-gift-title"><div class="shell">
+<div class="ltf-gift-img"><img src="{img}ev-acik.webp" srcset="{img}ev-acik-720.webp 720w, {img}ev-acik.webp 1200w" sizes="(max-width:900px) 92vw, 46vw" width="1200" height="800" alt="Ahşap masada yanan, yüzlerinde çift ve köpek fotoğrafı olan kişiye özel gece lambası" loading="lazy" decoding="async"></div>
+<div class="ltf-gift-text"><h2 id="ltf-gift-title">Fotoğraflı hediye: kime, hangi kareler?</h2><ul>{gifts}</ul><a class="ltf-ask-btn" href="#tasarla">Lambanı tasarla</a></div></div></section>
+<section class="ltf-what shell" aria-labelledby="ltf-what-title"><div><h2 id="ltf-what-title">Litofan (lithophane) nedir?</h2>
+<p>Fotoğrafın ince, beyaz bir panele kabartma olarak basılmasıdır. İnce yerler ışığı geçirir, kalın yerler tutar. Işık kapalıyken beyaz bir kabartma görürsün; ışık yanınca fotoğraf ortaya çıkar.</p>
+<p>Buradaki fotoğraf atölyemizden, gerçek bir baskı. Aynı kareyi üç ayrı ayarla basıp lambada kullandığımız LED’in önüne tuttuk. Alttaki basamaklar soldan sağa 0,8 mm’den 3 mm’ye kalınlaşıyor, ışık da o kadar azalıyor.</p></div>
+<img src="{img}isik-testi.webp" width="1000" height="534" alt="Gerçek litofan baskısı: ışık önünde aynı çift fotoğrafının üç hâli ve kalınlaştıkça koyulaşan basamaklar" loading="lazy" decoding="async"></section>
 <section class="ltf-spec shell" aria-labelledby="ltf-spec-title"><div class="ltf-spec-text"><h2 id="ltf-spec-title">Ölçüler ve malzeme</h2><dl>{specs}</dl>
 <p>Kişiye özel üretildiği için <a href="{prefix}kisiye-ozel-urun-kosullari/">kişiye özel ürün koşulları</a> geçerlidir.</p></div>
 <div class="ltf-dim"><img src="{img}olcu.webp" width="1290" height="1091" alt="Lambanın ışığı kapalı hâli; eni ve boyu 116 mm, yüksekliği 119 mm" loading="lazy" decoding="async"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="{DIM_PATH}"/></svg><div aria-hidden="true">{DIM_LABELS}</div></div></section>
