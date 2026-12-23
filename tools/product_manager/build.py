@@ -1848,6 +1848,8 @@ def build_product_feeds_v3399(products):
             'sale_price': money(sale) if sale and 0 < sale < price else '',
             'product_type': CATEGORY_LABELS.get(p.get('category'), 'Dekoratif & Duvar'),
             'custom_label_0': 'kisiye-ozel' if catalog_personalizable(p) else 'standart',
+            # v3.3.112: panelde seçilen malzemeler (Google g:material, Meta material).
+            'material': '/'.join(label for _, label in catalog_materials(p))[:200],
         })
 
     g = ['<?xml version="1.0" encoding="UTF-8"?>',
@@ -1868,13 +1870,15 @@ def build_product_feeds_v3399(products):
         g.append('<g:brand>BG Studio 3D</g:brand><g:condition>new</g:condition><g:identifier_exists>no</g:identifier_exists>')
         g.append('<g:product_type>%s</g:product_type>' % xesc(r['product_type']))
         g.append('<g:custom_label_0>%s</g:custom_label_0>' % r['custom_label_0'])
+        if r['material']:
+            g.append('<g:material>%s</g:material>' % xesc(r['material']))
         g.append('</item>')
     g.append('</channel></rss>')
     (feed_dir / 'google-merchant.xml').write_text('\n'.join(g) + '\n', encoding='utf-8')
 
     buf = io.StringIO()
     cols = ['id', 'title', 'description', 'availability', 'condition', 'price', 'sale_price', 'link',
-            'image_link', 'additional_image_link', 'brand', 'product_type', 'custom_label_0']
+            'image_link', 'additional_image_link', 'brand', 'product_type', 'custom_label_0', 'material']
     w = csv.DictWriter(buf, fieldnames=cols, lineterminator='\n')
     w.writeheader()
     for r in rows:
@@ -1883,7 +1887,8 @@ def build_product_feeds_v3399(products):
                     'sale_price': r['sale_price'], 'link': r['link'],
                     'image_link': r['image_jpg'] or r['image_link'],
                     'additional_image_link': ','.join(r['extra_jpg']), 'brand': 'BG Studio 3D',
-                    'product_type': r['product_type'], 'custom_label_0': r['custom_label_0']})
+                    'product_type': r['product_type'], 'custom_label_0': r['custom_label_0'],
+                    'material': r['material']})
     (feed_dir / 'meta-katalog.csv').write_text(buf.getvalue(), encoding='utf-8-sig')
     return {'items': len(rows), 'skipped_no_price': skipped}
 
