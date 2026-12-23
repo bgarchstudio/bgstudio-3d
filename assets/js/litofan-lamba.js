@@ -200,18 +200,20 @@ export async function decodeShare(hash) {
 // ---------- kısa bağlantı kaydı (modeller/litofan-kup-lamba/baglanti-servisi) ----------
 const KAYIT_URL = '';
 const kayitUrl = () => (location.hostname === 'localhost' && new URLSearchParams(location.search).get('kayit')) || KAYIT_URL;
+export const servisVar = () => Boolean(kayitUrl());
 const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
 export const randomCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n * 4)).filter(b => b < 248), b => ABC[b % 31]).slice(0, n).join('');
 export const isShareId = s => /^[2-9A-HJKMNP-Z]{10}$/.test(s);
 async function call(url, init) {
-  if (!kayitUrl()) throw new Error('kısa bağlantı servisi henüz kurulmadı');
-  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(25000) });
+  if (!servisVar()) throw new Error('Google servisi henüz kurulmadı');
+  const r = await fetch(url, { ...init, signal: AbortSignal.timeout(40000) });
   const d = await r.json();
   if (d.error) throw new Error(d.error);
   return d;
 }
 // text/plain: tarayıcı ön istek (preflight) göndermesin, Apps Script onu yanıtlamaz
-export const saveShare = (k, veri, anahtar) => call(kayitUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ k, veri, anahtar }) });
+export const servis = govde => call(kayitUrl(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(govde) });
+export const saveShare = (k, veri, anahtar) => servis({ k, veri, anahtar });
 export const loadShare = async k => (await call(`${kayitUrl()}?k=${k}`)).veri;
 
 // ---------- 3B sahne ----------
