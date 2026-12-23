@@ -1,0 +1,83 @@
+"""v3.3.115 — Ücretsiz Google yorum QR oluşturucu (/nfc-qr/google-yorum-qr/)."""
+
+TITLE = 'Ücretsiz Google Yorum QR Kodu Oluşturucu | BG Studio'
+DESCRIPTION = ('Google yorum bağlantını yapıştır, QR kodunu ve masaya koyabileceğin kartı ücretsiz oluştur. '
+               'Üyelik yok; QR tarayıcında üretilir, bağlantın hiçbir yere gönderilmez.')
+PATH = '/nfc-qr/google-yorum-qr/'
+
+FAQ = [
+    ('Bu araç gerçekten ücretsiz mi?',
+     'Evet. Üyelik istemez; QR kod tarayıcında oluşturulur ve bağlantın bize ya da başka bir yere gönderilmez.'),
+    ('Google yorum bağlantımı nereden bulurum?',
+     'Google Haritalar’da ya da Google aramasında işletme profilini aç, “Yorum iste” veya “Yorum al” düğmesine dokun ve çıkan bağlantıyı kopyala.'),
+    ('Haritalar bağlantısı neden uyarı veriyor?',
+     'Haritalar bağlantısı işletme sayfasını açar, yorum ekranını değil. Müşterinin yorum yazması için bir adım daha gerekir. En iyisi İşletme Profili’ndeki “Yorum iste” bağlantısını kullanmaktır.'),
+    ('QR kodun süresi dolar mı?',
+     'Hayır. QR, yapıştırdığın bağlantıyı içinde taşır. Ama bağlantı değişirse eski QR’lar yeni adrese gitmez; yeniden basman gerekir.'),
+    ('Yorum karşılığında indirim verebilir miyim?',
+     'Hayır. Google, yorum karşılığında indirim, hediye ya da ödül verilmesine izin vermez. Kart ve stand yalnızca yorum bırakmayı kolaylaştırır.'),
+]
+
+_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>'
+_V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+_STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg>'
+
+COMPARE = [
+    ('Bağlantıyı yeniden basmadan değiştirme', 'Baskıya gömülü', 'Panelden güncellenir'),
+    ('Kaç kişi okuttu, NFC mi QR mı, hangi masa', 'Bilinmez', 'Raporlanır'),
+    ('Memnuniyet formu ve düşük puanda anında bildirim', 'Yok', 'Var'),
+    ('Canlı Google puanı, yorum sayısı ve son yorumlar', 'Yok', 'Panelde'),
+    ('Telefonu dokundurarak açma (NFC)', 'Yok', 'Var'),
+    ('Dijital menü, sosyal hesaplar, IBAN, WiFi', 'Yok', 'Pakete göre'),
+]
+
+
+def body_html(esc, prefix='../../', asset_version=''):
+    rows = ''.join(
+        f'<tr><th scope="row">{esc(a)}</th><td><span class="yqr-no">{_X}{esc(b)}</span></td>'
+        f'<td><span class="yqr-yes">{_V}{esc(c)}</span></td></tr>' for a, b, c in COMPARE)
+    faq = ''.join(
+        f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
+        for i, (q, a) in enumerate(FAQ))
+    return f'''<div class="yqr" data-review-qr>
+<section class="yqr-hero shell">
+<nav class="nfc-breadcrumb" aria-label="Konum"><a href="{prefix}nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum QR Oluşturucu</b></nav>
+<h1>Google yorum QR kodunu ücretsiz oluştur.</h1>
+<p class="lead">İşletmenin Google yorum bağlantısını yapıştır; QR kodun ve masaya koyabileceğin kart anında hazır. Üyelik yok, bağlantın hiçbir yere gönderilmez.</p>
+<div class="yqr-tool">
+<form class="yqr-form" action="#" onsubmit="return false" novalidate>
+<div class="yqr-field"><label for="yqr-link">Google yorum bağlantın</label>
+<input id="yqr-link" type="url" inputmode="url" autocomplete="off" spellcheck="false" maxlength="600" placeholder="https://g.page/r/…/review" aria-describedby="yqr-link-hint yqr-check">
+<p class="yqr-hint" id="yqr-link-hint">Google İşletme Profili’ndeki “Yorum iste” bağlantısını yapıştır.</p></div>
+<p class="yqr-check" id="yqr-check" role="status" aria-live="polite" hidden></p>
+<div class="yqr-field"><label for="yqr-name">Kartta görünecek işletme adı</label>
+<input id="yqr-name" type="text" maxlength="40" autocomplete="organization" placeholder="Örn. Liman Kahvesi"></div>
+<details class="yqr-how"><summary>Yorum bağlantımı nereden bulurum?</summary><ol>
+<li>Telefonda Google Haritalar’ı ya da bilgisayarda Google’da işletmenin adını aç.</li>
+<li>İşletme Profili’nde “Yorum iste” ya da “Yorum al” düğmesine dokun.</li>
+<li>Çıkan bağlantıyı kopyala ve yukarıdaki kutuya yapıştır.</li></ol></details>
+</form>
+<aside class="yqr-preview" aria-label="Kart önizlemesi">
+<div class="yqr-card"><div><p class="yqr-card-name" id="yqr-card-name">İşletmenin adı</p><p class="yqr-card-ask">Deneyimini Google’da paylaşır mısın?</p></div>
+<div class="yqr-qr" id="yqr-qr"><div class="yqr-qr-empty">Bağlantını yapıştırınca QR burada oluşur.</div></div>
+<div><div class="yqr-stars" aria-hidden="true">{_STAR * 5}</div><p class="yqr-card-foot">QR’ı telefon kamerasıyla okut</p></div></div>
+<div class="yqr-actions">
+<button class="yqr-btn" type="button" id="yqr-png" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>QR’ı indir (PNG)</button>
+<button class="yqr-btn ghost" type="button" id="yqr-print" disabled>Kartı yazdır</button></div>
+<p class="yqr-note">Kart A6 boyutunda yazdırılır. QR sabittir: bağlantı değişirse yeniden basman gerekir.</p>
+</aside></div></section>
+<section class="yqr-next shell" aria-labelledby="yqr-next-title">
+<h2 id="yqr-next-title">Kâğıt kart masada kaybolur. Stand kalır.</h2>
+<p>QR kodun hazır. Müşterinin gözü önünde durması ve dokunarak da açılması için onu işletmene özel bir standa dönüştürelim.</p>
+<div class="yqr-stand"><div class="yqr-stand-copy"><h3>NFC’li Google yorum standı</h3>
+<p>Telefon standa dokununca yorum ekranı açılır; NFC’si olmayan telefonlar için QR da eklenir. İşletmen için 3D tasarlanıp Kuşadası’ndaki atölyemizde üretilir.</p>
+<div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/google-yorum-standi/">Standı incele</a></div></div>
+<div class="yqr-stand-art"><img src="{prefix}assets/images/nfc/products/quick-stand.webp" alt="BG Studio 3D baskı NFC stand örneği" loading="lazy" decoding="async" width="1600" height="900"></div></div>
+<div class="yqr-compare"><table><caption class="sr-only">Ücretsiz QR ile BG Studio NFC karşılaştırması</caption>
+<thead><tr><th scope="col">Özellik</th><th scope="col">Ücretsiz QR</th><th scope="col">BG Studio NFC</th></tr></thead><tbody>{rows}</tbody></table>
+<div class="yqr-compare-foot"><p>Her müşteriye aynı Google butonu gösterilir; yalnızca memnun olanı yoruma yönlendirmeyiz. Bu, Google’ın kurallarına uygun çalışmanın yoludur.</p><a class="primary-cta" href="{prefix}nfc-qr/">BG Studio NFC paketlerini incele ↗</a></div></div>
+</section>
+<section class="yqr-guide shell" aria-labelledby="yqr-guide-title"><div class="yqr-guide-grid"><div><h2 id="yqr-guide-title">Sık sorulanlar</h2></div><div class="yqr-faq">{faq}</div></div></section>
+</div>
+<script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script defer src="{prefix}assets/js/review-qr.js?v={asset_version}"></script>'''

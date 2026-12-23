@@ -1,15 +1,16 @@
 # BG Studio 3D · Indexability Manifest
 
-- Asset version: **3.3.114**
-- Physical HTML: **89**
-- Canonical + indexable + sitemap: **86**
-- Noindex: **3**
-- `/index.html` aliases: **88**
+- Asset version: **3.3.115**
+- Physical HTML: **91**
+- Canonical + indexable + sitemap: **87**
+- Noindex: **4**
+- `/index.html` aliases: **90**
 - Indexable but sitemap dışında: **0**
 - Duplicate canonical: **0**
 
 ## Noindex sayfalar
 - `https://3d.bgstudio.com.tr/404.html` → `https://3d.bgstudio.com.tr/404.html` (noindex,follow)
+- `https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/` → `https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/` (noindex)
 - `https://3d.bgstudio.com.tr/mesafeli-satis/` → `https://3d.bgstudio.com.tr/mesafeli-satis/` (noindex,follow)
 - `https://3d.bgstudio.com.tr/on-bilgilendirme/` → `https://3d.bgstudio.com.tr/on-bilgilendirme/` (noindex,follow)
 

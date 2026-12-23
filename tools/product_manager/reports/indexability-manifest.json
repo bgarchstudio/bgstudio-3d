@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.114",
+  "asset_version": "3.3.115",
   "generated_at": "2026-12-23",
   "summary": {
-    "physical_html_pages": 89,
-    "canonical_indexable_pages": 86,
-    "noindex_pages": 3,
-    "index_html_aliases": 88,
-    "sitemap_urls": 86,
+    "physical_html_pages": 91,
+    "canonical_indexable_pages": 87,
+    "noindex_pages": 4,
+    "index_html_aliases": 90,
+    "sitemap_urls": 87,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -18,6 +18,16 @@
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
       "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "_taslak/google-yorum-qr/index.html",
+      "route": "/_taslak/google-yorum-qr/",
+      "url": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
+      "canonical": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
+      "robots": "noindex",
       "indexable": false,
       "in_sitemap": false,
       "expected_treatment": "noindex"
@@ -137,6 +147,16 @@
       "route": "/nfc-qr/feedback/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "nfc-qr/google-yorum-qr/index.html",
+      "route": "/nfc-qr/google-yorum-qr/",
+      "url": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-qr/",
+      "canonical": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-qr/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -905,6 +925,12 @@
   ],
   "aliases": [
     {
+      "url": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
+      "source_file": "_taslak/google-yorum-qr/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
       "url": "https://3d.bgstudio.com.tr/gizlilik/index.html",
       "canonical": "https://3d.bgstudio.com.tr/gizlilik/",
       "source_file": "gizlilik/index.html",
@@ -974,6 +1000,12 @@
       "url": "https://3d.bgstudio.com.tr/nfc-qr/feedback/index.html",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/feedback/",
       "source_file": "nfc-qr/feedback/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-qr/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/nfc-qr/google-yorum-qr/",
+      "source_file": "nfc-qr/google-yorum-qr/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
@@ -1440,6 +1472,16 @@
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
       "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "_taslak/google-yorum-qr/index.html",
+      "route": "/_taslak/google-yorum-qr/",
+      "url": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
+      "canonical": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
+      "robots": "noindex",
       "indexable": false,
       "in_sitemap": false,
       "expected_treatment": "noindex"

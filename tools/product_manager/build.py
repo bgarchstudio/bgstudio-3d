@@ -2492,7 +2492,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.114'
+SITE_ASSET_VERSION = '3.3.115'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2832,6 +2832,7 @@ def _bg_assistant_payload(prefix=''):
             'file_preparation': 'Kabul edilen dosyalar STL, 3MF ve OBJ; 3MF ölçü birimini ve çok parçayı birlikte taşıdığı için tercih edilir. Ölçü milimetre olmalı, model kapalı olmalı. Geçme parçalarda genel olarak 0,2–0,4 mm boşluk bırakılır. Küçük dosya hataları baskı öncesinde düzeltilir; kapsamlı onarım veya yeniden modelleme teklifte belirtilir. Dosya yoksa fotoğraf, ölçü veya eskizden modelleme yapılıp üretimden önce onaya sunulur.',
             'stl_studio': 'Teklif sayfasındaki STL Stüdyo aracına dosya yüklenince yaklaşık gram ve baskı süresi görülebilir; bu kesin fiyat değildir.',
             'photo_figure': 'Fotoğraftan kişiye özel 3D figür ve biblo yapılır: müşteri fotoğraf gönderir, figür modellenir ve PLA ile basılır. Fiyat, renk ve süre figürün boyutuna, ayrıntısına ve modelleme ihtiyacına göre teklifte belirlenir; hazır fiyat veya süre söyleme. En iyi sonuç için yüzün net göründüğü, iyi ışıkta, mümkünse önden ve yandan fotoğraflar; tüm vücut figürü için boydan bir fotoğraf da istenir. Kişiye özel üretildiği için iade kapsamında değildir; detaylar baskıdan önce birlikte netleştirilir.',
+            'google_review_qr': 'Ücretsiz Google yorum QR oluşturucu (/nfc-qr/google-yorum-qr/): işletme Google yorum bağlantısını yapıştırır, QR kodu ve yazdırılabilir masa kartı tarayıcıda ücretsiz oluşur; üyelik yok, bağlantı hiçbir yere gönderilmez. QR sabittir, bağlantı değişirse yeniden basılır. Dokunarak açılan kalıcı çözüm için NFC Google yorum standı önerilir.',
             'google_review_stand': 'NFC Google yorum standı: müşteri telefonunu dokundurur, işletmenin Google yorum ekranı açılır. Uygulama indirmek gerekmez. İsteğe bağlı QR kod eklenirse NFC olmayan telefonlar da kamerayla aynı ekrana ulaşır. Stand işletmeye özel tasarlanıp üretildiği için fiyatı teklifle verilir; birden fazla bağlantı isteyenler fiyatı sayfada yazan Hızlı Bağlantı Standı na bakabilir. Stand yorum sayısını garanti etmez; Google yorum karşılığı indirim veya hediye verilmesine izin vermez.',
             'architectural_model': 'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyasından kütle, cephe, vaziyet ve iç mekân maketleri. Kurucu mimardır. Süre maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra verilir; jüri veya sunum tarihi varsa ona göre planlanır. Fiyatı malzeme miktarı, baskı süresi ve montaj işçiliği belirler. En çok mat beyaz ve açık gri kullanılır; peyzaj, cam veya vurgu için farklı renkler olabilir. Baskı alanından büyük maketler parçalara bölünüp birleştirilir. Baskıya hazır olmayan dosyalar birlikte düzenlenir.',
             'guides': 'Site rehberleri: 3D baskı fiyatı ne belirler, PLA mı PETG mi, 3D baskı için dosya hazırlama.',
@@ -2855,6 +2856,7 @@ def _bg_assistant_payload(prefix=''):
             'about': f'{prefix}hakkimizda/',
             'figure': f'{prefix}kisiye-ozel-3d-figur/',
             'review_stand': f'{prefix}nfc-qr/google-yorum-standi/',
+            'review_qr': f'{prefix}nfc-qr/google-yorum-qr/',
             'model': f'{prefix}mimari-maket-3d-baski/',
             'guides': f'{prefix}rehber/',
             'guide_price': f'{prefix}rehber/3d-baski-fiyati-ne-belirler/',
@@ -4583,7 +4585,7 @@ def render_review_stand_page_v33109():
         '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">NEREYE KONUR?</p><h2>Müşterinin işi bittiği yerde.</h2></div></div>'
         f'<div class="v3169-process trio-v33109">{_cards_v33109(d["where"])}</div></section>'
         '<section class="section-pad-sm shell" id="karsilastir"><div class="split-title"><div><p class="eyebrow">KARŞILAŞTIR</p><h2>Yalnızca yorum mu, daha fazlası mı?</h2></div>'
-        '<p>Google yorum standı tek bir işe odaklanır. Birden fazla bağlantı ya da müşteri memnuniyeti akışı istiyorsanız diğer standlarımıza bakın.</p></div>'
+        '<p>Google yorum standı tek bir işe odaklanır. Birden fazla bağlantı ya da müşteri memnuniyeti akışı istiyorsanız diğer standlarımıza bakın. Önce kâğıt bir kartla denemek isterseniz <a href="../google-yorum-qr/">ücretsiz Google yorum QR oluşturucumuzu</a> kullanabilirsiniz.</p></div>'
         f'<div class="v3169-process trio-v33109">{compare}</div></section>'
         + _faq_block_v33109('Google yorum standı hakkında.', d['faq'])
         + '<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TEKLİF</p><h2>İşletmenizin adını ve stand adedini yazın.</h2>'
@@ -4593,9 +4595,17 @@ def render_review_stand_page_v33109():
     return _nfc_v3167_page(d['title'], d['description'], 'google-yorum-standi', body)
 
 
+def render_review_qr_page_v33115():
+    import review_qr_v33115 as RQ
+    body = (_faq_schema_v3319(RQ.FAQ)
+            + RQ.body_html(esc, '../../', SITE_ASSET_VERSION))
+    return _nfc_v3167_page(RQ.TITLE, RQ.DESCRIPTION, 'google-yorum-qr', body)
+
+
 def write_service_pages_v33109():
     for render, rel in ((render_figure_page_v33109, 'kisiye-ozel-3d-figur'),
-                        (render_review_stand_page_v33109, 'nfc-qr/google-yorum-standi')):
+                        (render_review_stand_page_v33109, 'nfc-qr/google-yorum-standi'),
+                        (render_review_qr_page_v33115, 'nfc-qr/google-yorum-qr')):
         path = ROOT / rel / 'index.html'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(), encoding='utf-8')
@@ -5317,7 +5327,7 @@ def sync_seo_accessibility_performance_v3171():
         if is_home:
             updated=updated.replace('</head>',_schema_script(_bg_website_schema_v3317(),'website')+'</head>',1)
         if route != '/' and 'data-schema="breadcrumb"' not in updated:
-            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
+            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','google-yorum-qr':'Google Yorum QR Oluşturucu','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
             parts=[part for part in route.strip('/').split('/') if part]
             items=[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'}]
             current=''
@@ -5488,6 +5498,7 @@ def _sitemap_priority_v3321(url):
         '/mimari-maket-3d-baski/': .90,
         '/kisiye-ozel-3d-figur/': .88,
         '/nfc-qr/google-yorum-standi/': .88,
+        '/nfc-qr/google-yorum-qr/': .86,
         '/rehber/': .80,
         '/ozel-uretim/': .90,
         '/urunler/': .90,
