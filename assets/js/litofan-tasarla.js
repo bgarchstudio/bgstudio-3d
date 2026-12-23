@@ -18,7 +18,7 @@ const say = (text, bad = false) => { if (text) $('status').textContent = text; e
 
 // ---------- lamba ----------
 const wide = matchMedia('(min-width: 901px)');
-let lamp = null;
+let lamp = null, assembly = null;
 const slow = setTimeout(() => { $('loading').hidden = false; }, 5000);        // yavaş bağlantıda neden dönmediğini söyle
 try {
   lamp = createLamp($('canvas'), {
@@ -33,13 +33,35 @@ function paint(i) {
   if (!lamp) return;
   const n = innerCount(FINE), f = own ? faces[i] : samples[i];
   lamp.setHeights(i, heightGrid(i, f?.img ? luminance(f, n) : null, n, FINE, 0.7));
+  assembly?.refresh(i);
+}
+
+// ---------- montaj bölümü: yaklaşınca yüklenir, seçilen fotoğrafları ve modeli kullanır ----------
+function facePhoto(i) {
+  const px = 384, cv = document.createElement('canvas'), f = own ? faces[i] : samples[i]; cv.width = cv.height = px;
+  const ctx = cv.getContext('2d'); ctx.fillStyle = '#d9d2c8'; ctx.fillRect(0, 0, px, px);
+  if (f?.img) {
+    const im = facePixels(f, px), d = im.data;
+    for (let k = 0; k < d.length; k += 4) d[k] = d[k + 1] = d[k + 2] = 0.299 * d[k] + 0.587 * d[k + 1] + 0.114 * d[k + 2];
+    ctx.putImageData(im, 0, 0);
+  }
+  return cv;
+}
+function watchAssembly() {
+  const el = document.querySelector('[data-ltf-montaj]'); if (!el) return;
+  const near = new IntersectionObserver(async e => {
+    if (!e.at(-1).isIntersecting) return; near.disconnect();
+    try { assembly = (await import('./litofan-montaj.js')).mountAssembly(el, { photo: facePhoto, count }); }
+    catch (err) { console.warn('[Litofan] montaj', err); el.classList.add('is-static'); }      // çizilmiş görsel ve parça listesi kalır
+  }, { rootMargin: '120px 0px' });
+  near.observe(el);
 }
 const paintAll = () => { for (let i = 0; i < 5; i++) paint(i); };
 const open = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('acilmadi')); im.src = src; });
 if (lamp) {
   Promise.all([lamp.ready, ...root.dataset.samples.split(' ').map((s, i) => open(s).then(img => { samples[i] = { img, ...fresh() }; }, () => {}))])
     .then(() => {
-      paintAll(); clearTimeout(slow); $('loading').hidden = true;
+      paintAll(); watchAssembly(); clearTimeout(slow); $('loading').hidden = true;
       requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));   // hazır fotoğrafın üstüne ilk tam kare gelir
     });
 }
@@ -141,7 +163,7 @@ root.addEventListener('dragleave', e => { if (!root.contains(e.relatedTarget)) r
 root.addEventListener('drop', e => { e.preventDefault(); root.classList.remove('is-over'); add(e.dataTransfer.files); });
 for (const r of document.querySelectorAll('input[name="ltf-model"]')) r.addEventListener('change', () => {
   count = Number(r.value); if (active >= count) { active = 0; lamp?.focus(0); }
-  lamp?.setTop(count === 5); changed(); render();
+  lamp?.setTop(count === 5); assembly?.model(count); changed(); render();
 });
 
 // ---------- kadraj ----------

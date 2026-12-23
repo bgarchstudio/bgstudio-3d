@@ -6720,6 +6720,40 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-status.is-bad{color:var(--l-glow)}
 .ltf-stage :focus-visible{outline:2px solid var(--l-glow);outline-offset:2px}
 .ltf-model input:focus-visible+span{outline:2px solid var(--l-glow);outline-offset:2px}
+/* Montaj bölümü: solda 3B görünüm, sağda parça sırası */
+.ltf-build{padding:88px 0 0;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"view head" "view side";grid-template-rows:auto 1fr;gap:28px 56px}
+.ltf-build-head{grid-area:head}.ltf-build-side{grid-area:side}
+.ltf-build h2{font-size:clamp(1.7rem,2.8vw,2.4rem);line-height:1.12}
+.ltf-build-head p{margin:12px 0 0;color:var(--ink-soft);line-height:1.6}
+.ltf-build-view{grid-area:view;position:relative;height:clamp(560px,76svh,700px);border-radius:28px;overflow:hidden;background:#e9e5df}
+.ltf-build-view img,.ltf-build-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ltf-build-view img{object-fit:cover;transition:opacity .4s ease-out}
+.ltf-build-view canvas{opacity:0;cursor:grab;transition:opacity .4s ease-out}
+.ltf-build-view canvas:active{cursor:grabbing}
+.ltf-build.is-ready .ltf-build-view canvas{opacity:1}.ltf-build.is-ready .ltf-build-view img{opacity:0}
+.ltf-build-side{display:grid;gap:18px;align-content:start}
+.ltf-build:not(.is-ready) .ltf-build-pick,.ltf-build:not(.is-ready) .ltf-build-ctrl{visibility:hidden}
+.ltf-build.is-static .ltf-build-pick,.ltf-build.is-static .ltf-build-ctrl{display:none}
+.ltf-build-pick{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#f1ede7}
+.ltf-build-pick button{border:0;border-radius:999px;min-height:44px;background:transparent;color:var(--ink);font-family:inherit;font-weight:600;font-size:.95rem;cursor:pointer;transition:background-color .15s ease,color .15s ease}
+.ltf-build-pick button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.ltf-build ol{list-style:none;counter-reset:b;margin:0;padding:0;display:grid}
+.ltf-build li{counter-increment:b;border-bottom:1px solid var(--line)}
+.ltf-build li button{width:100%;border:0;background:none;padding:12px 0;min-height:48px;display:grid;grid-template-columns:36px minmax(0,1fr);text-align:left;font-family:inherit;font-size:1rem;color:var(--ink-soft);cursor:pointer;transition:color .2s ease}
+.ltf-build li button::before{content:counter(b);font-family:"Playfair Display",Georgia,serif;font-size:1.25rem;line-height:1.2;color:var(--brown)}
+.ltf-build li b{font-weight:600;line-height:1.5}
+.ltf-build li span{grid-column:2;font-size:.92rem;line-height:1.5;color:var(--ink-soft)}
+.ltf-build li .is-done b,.ltf-build li [aria-current] b{color:var(--ink)}
+.ltf-build:not(.is-static) li button:not([aria-current]) span{display:none}
+.ltf-build-ctrl label{display:flex;justify-content:space-between;font-size:.88rem;color:var(--ink-soft)}
+.ltf-build-ctrl input{width:100%;min-height:36px;margin:0 0 10px;accent-color:var(--ink)}
+.ltf-build-play{width:100%;border:0;border-radius:999px;min-height:50px;background:var(--ink);color:#fff;font-family:inherit;font-weight:650;font-size:1rem;cursor:pointer;transition:transform .12s ease-out}
+.ltf-build-play:active{transform:scale(.98)}
+.ltf-build :focus-visible{outline:2px solid var(--brown);outline-offset:2px}
+@media(hover:hover){.ltf-build li button:hover b{color:var(--brown)}}
+@media(max-width:900px){.ltf-build{padding-top:64px;grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "view" "side";grid-template-rows:none;gap:20px}.ltf-build-view{height:min(118vw,480px);border-radius:22px}}
+@media(max-width:480px){.ltf-build li [aria-current] span{min-height:3em}}
+@media(prefers-reduced-motion:reduce){.ltf-build-view img,.ltf-build-view canvas,.ltf-build-play{transition:none}}
 .ltf-how{padding:88px 0 0}
 .ltf-how h2,.ltf-info h2{font-size:clamp(1.7rem,2.8vw,2.4rem);line-height:1.12}
 .ltf-how ol{list-style:none;counter-reset:l;margin:32px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}

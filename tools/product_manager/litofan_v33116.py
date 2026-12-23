@@ -10,6 +10,16 @@ STEPS = [
     ('Gönder', 'Tasarımın sipariş koduyla bize ulaşır. Fiyatı ve teslim süresini WhatsApp’tan yazarız.'),
     ('Üretelim', 'Onayından sonra panelleri ve gövdeyi basar, lambanı hazırlarız.'),
 ]
+PARTS = {
+    5: [('LED kit', 'Tabandaki yuvasına oturur, kablosu arkadan çıkar.'),
+        ('Yan fotoğraflar', 'Dört panel, köşe direklerinin arasına yukarıdan kayar.'),
+        ('Ara tepsi', 'Yan panelleri üstten tutar, üst fotoğrafı taşır.'),
+        ('Üst fotoğraf', 'Tepsinin üstüne yatar.'),
+        ('Üst çerçeve', 'Dört pime geçer ve bütün parçaları bir arada tutar.')],
+    4: [('LED kit', 'Tabandaki yuvasına oturur, kablosu arkadan çıkar.'),
+        ('Yan fotoğraflar', 'Dört panel, köşe direklerinin arasına yukarıdan kayar.'),
+        ('Kapalı kapak', 'Dört pime geçer, yan panelleri üstten tutar.')],
+}
 SPECS = [
     ('Dış ölçü', '116 × 116 × 119 mm'),
     ('Fotoğraf paneli', '100 × 100 mm'),
@@ -43,6 +53,10 @@ def body_html(esc, prefix, version, endpoint):
                   for i, (q, a) in enumerate(FAQ))
     img = f'{prefix}assets/images/litofan/'
     cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/'
+    current = ' aria-current="step"'
+    parts = ''.join(f'<ol data-model="{m}"{"" if m == 5 else " hidden"}>' + ''.join(
+        f'<li><button type="button"{"" if i else current}><b>{esc(a)}</b><span>{esc(b)}</span></button></li>' for i, (a, b) in enumerate(items)) + '</ol>'
+        for m, items in PARTS.items())
     urls = [f'{prefix}assets/js/litofan-lamba.js', cdn + 'build/three.module.js'] + [cdn + 'examples/jsm/' + m for m in (
         'controls/OrbitControls.js', 'geometries/RoundedBoxGeometry.js', 'lights/RectAreaLightUniformsLib.js',
         'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
@@ -79,6 +93,15 @@ def body_html(esc, prefix, version, endpoint):
 <button type="submit" class="ltf-btn" id="ltf-submit">Tasarımı WhatsApp’tan gönder</button>
 <p class="ltf-status" id="ltf-status" role="status" aria-live="polite">Gönderince kadrajlanmış fotoğrafların BG Studio’nun özel klasörüne yüklenir. <a href="{prefix}kvkk/">KVKK</a></p></div>
 </form></section>
+<section class="ltf-build shell" aria-labelledby="ltf-build-title" data-ltf-montaj>
+<div class="ltf-build-head"><h2 id="ltf-build-title">Lamban nasıl birleşiyor?</h2>
+<p>Parçalar birbirine geçer; yapıştırıcı ve vida yok.</p></div>
+<div class="ltf-build-view"><img src="{img}montaj.webp" width="1600" height="1000" alt="Lambanın parçaları üst üste ayrılmış hâlde: taban, LED kit, yan fotoğraflar, ara tepsi, üst fotoğraf ve üst çerçeve" loading="lazy" decoding="async"><canvas role="img" aria-label="Lamba parçalarının 3B montajı. Yana sürükleyerek çevir."></canvas></div>
+<div class="ltf-build-side"><div class="ltf-build-pick" role="group" aria-label="Gösterilen model"><button type="button" data-pick="5" aria-pressed="true">5 fotoğraf</button><button type="button" data-pick="4" aria-pressed="false">4 fotoğraf</button></div>
+{parts}
+<div class="ltf-build-ctrl"><label for="ltf-build-t"><span>Ayrık</span><span>Birleşik</span></label><input id="ltf-build-t" type="range" min="0" max="1" step="0.001" value="0" aria-label="Montaj ilerlemesi">
+<button type="button" class="ltf-build-play" data-play>Montajı oynat</button></div></div>
+</section>
 <section class="ltf-how shell" aria-labelledby="ltf-how-title"><h2 id="ltf-how-title">Tasarımdan lambaya</h2><ol>{steps}</ol></section>
 <section class="ltf-info shell"><div><h2>Ölçüler ve malzeme</h2><dl>{specs}</dl>
 <p>Kişiye özel üretildiği için <a href="{prefix}kisiye-ozel-urun-kosullari/">kişiye özel ürün koşulları</a> geçerlidir.</p></div>
