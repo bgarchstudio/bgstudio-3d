@@ -6513,3 +6513,10 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 @media(min-width:1041px) and (min-height:760px){
   .product-detail-grid>.product-gallery{position:sticky;top:calc(var(--header-h,120px) + 20px);align-self:start}
 }
+
+/* v3.3.112 telefon: tek sütunda kartların masaüstü için konan sabit yüksekliği boşluk bırakıyordu; içerik kadar yükseklik, numara ile başlık arası sıkı */
+@media(max-width:680px){
+  .cap-card,.flow-card,.v3169-process article,.v3169-about-grid article{min-height:0}
+  .cap-card .cap-no{margin-bottom:10px}
+  .cap-card h3,.flow-card h3,.v3169-process article h3,.v3169-about-grid article h3{margin-top:12px}
+}
