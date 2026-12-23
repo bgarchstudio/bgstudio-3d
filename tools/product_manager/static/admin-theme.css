@@ -64,3 +64,13 @@ body[data-bg-admin-page] .media-item{align-content:start}
 /* Ürün formu: yan yana iki metin kutusunun üstündeki açıklama farklı uzunlukta olunca kutular kayıyordu; kutular alttan hizalı */
 body[data-bg-admin-page="manager"] .grid.two>label:has(>textarea){display:flex;flex-direction:column;gap:7px;align-self:stretch}
 body[data-bg-admin-page="manager"] .grid.two>label:has(>textarea)>textarea{margin-top:auto}
+
+/* Ana sayfa ürün yerleşimi kartı: eski kural iç boşluğu sıfırlıyordu; başlık ve kutular kart kenarına yapışıyordu */
+body[data-bg-admin-page] .bg-site-content-card.bg-placement-manager{padding:20px 22px!important}
+/* Site içeriği editörü: "Yeni kayıt" başlığı kart zeminine iç boşluksuz oturuyordu; form kutularıyla aynı sol çizgide başlasın */
+body[data-bg-admin-page="content"] .content-editor>.editor-head{padding:22px 26px 14px!important;margin-bottom:0}
+/* Kurumsal sekmesi toplu işlem satırı: koyu temadan kalan kenarlık açık zeminde görünmüyordu; düğmeler sekmelerle aynı hap biçiminde */
+body[data-bg-admin-page="content"] .corporate-bulk-actions{gap:8px}
+body[data-bg-admin-page="content"] .corporate-bulk-actions>span{color:#5f5750;font-weight:600;margin-right:2px}
+body[data-bg-admin-page="content"] .corporate-bulk-actions>button.ghost{min-height:32px;padding:0 14px;border:1px solid rgba(95,87,80,.22)!important;background:#fff!important;color:#1d1916!important;border-radius:999px;font-weight:600}
+body[data-bg-admin-page="content"] .corporate-bulk-actions>button.ghost:hover{border-color:#5f5750!important}
