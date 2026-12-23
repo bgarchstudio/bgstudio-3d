@@ -9,10 +9,10 @@ const pages = () => self.clients.matchAll({ type: 'window', includeUncontrolled:
 const sure = (is, ms) => Promise.race([is, new Promise((_, hata) => setTimeout(() => hata(new Error('geç kaldı')), ms))]);
 
 async function haber() {
-  let title = 'Yeni litofan siparişi', body = 'Görmek için dokun.';
+  let title = 'Yeni litofan siparişi', body = 'Görmek için dokun.', dene = false;
   try {
     const kutu = await caches.open('litofan-ayar'), anahtar = await (await kutu.match('/anahtar'))?.text();
-    const dene = await kutu.match('/dene'); await kutu.delete('/dene');
+    dene = await kutu.delete('/dene');
     if (dene) { title = 'Bildirimler çalışıyor'; body = 'Yeni sipariş gelince burada görünecek.'; }
     else {
       const d = await sure(servis({ is: 'siparisler', anahtar }), 12000), yeni = cleanOrders(d.siparisler).filter(s => statusIn(d.durumlar || {}, s) === 'yeni');
@@ -21,8 +21,8 @@ async function haber() {
       await self.navigator.setAppBadge?.(yeni.length);
     }
   } catch { /* okunamadı: genel metin gösterilir, bildirim yine gelir */ }
-  await self.registration.showNotification(title, { body, icon: '/litofan-admin/ikon-192.png', badge: '/litofan-admin/ikon-rozet.png', tag: 'litofan', renotify: true });
-  for (const c of await pages()) c.postMessage('yenile');
+  await self.registration.showNotification(title, { body, icon: '/litofan-admin/ikon-192.png', badge: '/litofan-admin/ikon-rozet.png', tag: 'litofan', renotify: true, data: { t: Date.now() } });
+  for (const c of await pages()) c.postMessage(dene ? 'dene' : 'yenile');
 }
 self.addEventListener('push', e => e.waitUntil(haber()));
 self.addEventListener('notificationclick', e => {

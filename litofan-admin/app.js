@@ -6,7 +6,7 @@ const kutu = await caches.open('litofan-ayar');             // service worker da
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let anahtar = await (await kutu.match('/anahtar'))?.text() || '', liste = [], seen = JSON.parse(localStorage.getItem('litofan-siparis') || '{}');
-let vapid = '', acik = null, kurOlay = null, sira = 0, alindi = false;
+let vapid = '', acik = null, kurOlay = null, sira = 0, alindi = false, acilis = Date.now(), deneGeldi = false;
 const say = t => { $('durum').textContent = $('giris-durum').textContent = t; };      // giriş ve liste ekranından yalnızca biri görünür
 const isik = d => { $('giris').dataset.isik = d; };
 const NEDEN = { yetki: 'karenin süresi dolmuş, bilgisayarda “Telefona kur”a yeniden basıp çıkan kareyi okut', yok: 'dosya silinmiş ya da taşınmış' };
@@ -25,7 +25,7 @@ if (gelen) history.replaceState(null, '', location.pathname);   // anahtar adres
 
 ekran();                                                    // bildirim altyapısı hazırlanırken ekran boş kalmasın
 const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.register('sw.js', { type: 'module' }).catch(() => null) : null;
-navigator.serviceWorker?.addEventListener('message', () => yenile());
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data !== 'dene') return yenile(); deneGeldi = true; say('Deneme bildirimi telefonuna ulaştı. Görmek için ekranı yukarıdan aşağı kaydır.'); });
 
 // ---------- liste ----------
 const saat = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }), tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' });
@@ -53,7 +53,7 @@ async function yenile() {
     const d = await sor({ is: 'siparisler' }); if (no !== sira) return;
     liste = cleanOrders(d.siparisler); vapid = d.bildirim || ''; const gonder = mergeStatus(seen, d.durumlar || {}, liste); sakla(); gonder.forEach(bildirDurum);
     alindi = true; say(''); ciz(); bildirimHali();
-    reg?.getNotifications().then(l => l.forEach(n => n.close())).catch(() => {});
+    reg?.getNotifications().then(l => l.forEach(n => { if (n.data?.t < acilis) n.close(); })).catch(() => {});   // yalnız uygulamaya dönmeden önce gelenler; açıkken gelen, dokunulana kadar kalır
   } catch (e) {
     if (no !== sira) return;
     if (e.message === 'yetki') { anahtar = ''; await kutu.delete('/anahtar'); ekran(); }
@@ -90,7 +90,7 @@ $('d-bitir').addEventListener('click', () => {
 });
 $('biten-d').addEventListener('click', () => { const a = $('biten').hidden; $('biten').hidden = !a; $('biten-d').setAttribute('aria-expanded', String(a)); });
 $('yenile').addEventListener('click', yenile);
-addEventListener('visibilitychange', () => { if (!document.hidden) yenile(); });
+addEventListener('visibilitychange', () => { if (!document.hidden) { acilis = Date.now(); yenile(); } });
 setInterval(() => { if (!document.hidden) yenile(); }, 120000);
 
 // ---------- bildirim ----------
@@ -113,8 +113,8 @@ async function bildirimHali() {
 }
 $('izin-d').addEventListener('click', async () => { await Notification.requestPermission(); bildirimHali(); });
 $('dene').addEventListener('click', async () => {
-  $('dene').disabled = true;
-  try { await kutu.put('/dene', new Response('1')); const d = await sor({ is: 'dene' }); if (!d.gonderilen) { await kutu.delete('/dene'); throw new Error('Google bildirimi iletemedi'); } say('Deneme gönderildi, birkaç saniye içinde gelir.'); }
+  $('dene').disabled = true; deneGeldi = false;
+  try { await kutu.put('/dene', new Response('1')); const d = await sor({ is: 'dene' }); if (!d.gonderilen) { await kutu.delete('/dene'); throw new Error('Google bildirimi iletemedi'); } if (!deneGeldi) say('Deneme gönderildi, birkaç saniye içinde gelir.'); }
   catch (e) { say(`Deneme gönderilemedi: ${neden(e)}.`); } finally { $('dene').disabled = false; }
 });
 
