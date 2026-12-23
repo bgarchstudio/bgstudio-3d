@@ -1,7 +1,7 @@
 /* BG Studio 3D — /litofan-lamba/ müşteri tasarım sayfası (v3.3.116)
    Fotoğraflar tarayıcıda işlenir. "Gönder" denince kareler tek JPG olarak teklif formuyla aynı
    özel Drive klasörüne yüklenir ve WhatsApp mesajı hazırlanır. O JPG Litofan Stüdyo'ya bırakılınca sipariş açılır. */
-import { FINE, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode, numara, numaraYaz, NUMARA_HATA, servis } from './litofan-lamba.js';
+import { FINE, rawLight, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode, numara, numaraYaz, NUMARA_HATA, servis } from './litofan-lamba.js';
 
 const root = document.querySelector('[data-litofan]');
 const $ = id => document.getElementById('ltf-' + id);
@@ -18,9 +18,12 @@ const say = (text, bad = false) => { if (text) $('status').textContent = text; e
 
 // ---------- lamba ----------
 const wide = matchMedia('(min-width: 901px)');
-let lamp = null, assembly = null;
-const slow = setTimeout(() => { $('loading').hidden = false; }, 5000);        // yavaş bağlantıda neden dönmediğini söyle
-try {
+let lamp = null, assembly = null, lit = null;
+const slow = setTimeout(() => { $('loading').hidden = false; }, 6000);        // yavaş bağlantıda neden dönmediğini söyle
+const rest = () => new Promise(r => setTimeout(r));                          // ağır işlerin arasında dokunuşlara sıra gelsin
+// Hazır fotoğraf görünürken sayfa önce kullanılabilir olur; 3B sahne ondan sonra kurulur.
+const idle = new Promise(r => { const go = () => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 200); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); });
+function build() { try {
   lamp = createLamp($('canvas'), {
     room: root.dataset.room, wood: root.dataset.wood, embedded: true,
     inset: () => wide.matches ? { left: 412, bottom: 64 } : { bottom: 66 },
@@ -28,7 +31,7 @@ try {
 } catch (err) {
   console.warn('[Litofan]', err); clearTimeout(slow); $('loading').hidden = false;
   $('loading').textContent = 'Bu cihazda 3B önizleme açılamadı. Fotoğraflarını yine de yerleştirip gönderebilirsin.';
-}
+} }
 function paint(i) {
   if (!lamp) return;
   const n = innerCount(FINE), f = own ? faces[i] : samples[i];
@@ -56,17 +59,19 @@ function watchAssembly() {
   }, { rootMargin: '120px 0px' });
   near.observe(el);
 }
-const paintAll = () => { for (let i = 0; i < 5; i++) paint(i); };
+const paintAll = async () => { for (let i = 0; i < 5; i++) { paint(i); await rest(); } };
 const open = src => new Promise((ok, no) => { const im = new Image(); im.onload = () => ok(im); im.onerror = () => no(new Error('acilmadi')); im.src = src; });
-if (lamp) {
-  Promise.all([lamp.ready, ...root.dataset.samples.split(' ').map((s, i) => open(s).then(img => { samples[i] = { img, ...fresh() }; }, () => {}))])
-    .then(() => {
-      paintAll(); watchAssembly(); clearTimeout(slow); $('loading').hidden = true;
-      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));   // hazır fotoğrafın üstüne ilk tam kare gelir
-    });
-}
+idle.then(async () => {
+  build(); if (!lamp) return;
+  lamp.setTop(count === 5); if (lit !== null) lamp.setLed(lit); if (active) lamp.focus(active);       // sahne kurulmadan yapılan seçimler
+  await Promise.all(root.dataset.samples.split(' ').map((s, i) => open(s).then(img => { samples[i] = { img, ...fresh() }; }, () => {})));
+  for (const f of [0, 1, 4]) { await rest(); rawLight(FINE, f); }
+  await paintAll(); await lamp.ready;
+  watchAssembly(); clearTimeout(slow); $('loading').hidden = true;
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));   // hazır fotoğrafın üstüne ilk tam kare gelir
+});
 function light(on) {
-  lamp?.setLed(on);
+  lit = on; lamp?.setLed(on);
   $('on').setAttribute('aria-pressed', String(on)); $('off').setAttribute('aria-pressed', String(!on));
 }
 $('on').addEventListener('click', () => light(true));

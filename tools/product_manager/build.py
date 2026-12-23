@@ -1443,6 +1443,26 @@ def render_homepage_v3163(active, featured, field_items):
   </div>
 </section>
 
+<section class="hdene bg-section" aria-labelledby="hdene-title">
+  <div class="shell">
+    <div class="hdene-head home-motion" data-home-motion><p class="eyebrow">KENDİN DENE</p><h2 id="hdene-title">Tasarla, anında gör.</h2></div>
+    <div class="hdene-grid">
+      <article class="hdene-card is-lamp home-motion" data-home-motion>
+        <div class="hdene-lamp">
+          <input class="hdene-switch" type="checkbox" role="switch" checked aria-label="Lambanın ışığı">
+          <img src="assets/images/litofan/ev-kapali.webp" srcset="assets/images/litofan/ev-kapali-720.webp 720w, assets/images/litofan/ev-kapali.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="" loading="lazy" decoding="async">
+          <img src="assets/images/litofan/ev-acik.webp" srcset="assets/images/litofan/ev-acik-720.webp 720w, assets/images/litofan/ev-acik.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="Yüzlerinde fotoğraf olan küp litofan lamba, ahşap masada" loading="lazy" decoding="async">
+        </div>
+        <div class="hdene-copy"><div><h3>Fotoğraflı litofan lamba</h3><p>Fotoğraflarını yükle, lambayı 3B çevir, ışığını yakıp söndür. Beğendiğin tasarımı bize WhatsApp’tan gönder.</p></div><a class="hdene-btn" href="litofan-lamba/">Lambanı tasarla</a></div>
+      </article>
+      <article class="hdene-card is-qr home-motion" data-home-motion>
+        <div class="hdene-qr" aria-hidden="true"><div><b>İşletmenin adı</b><span>Deneyimini Google’da paylaşır mısın?</span><img src="assets/images/google-yorum-qr-ornek.svg" width="33" height="33" alt="" loading="lazy" decoding="async"></div></div>
+        <div class="hdene-copy"><div><h3>Google yorum QR kodu</h3><p>Yorum bağlantını yapıştır, QR kodun ve masaya koyabileceğin kart hazır olsun. Ücretsiz, üyelik yok.</p></div><a class="hdene-btn" href="nfc-qr/google-yorum-qr/">QR kodunu oluştur</a></div>
+      </article>
+    </div>
+  </div>
+</section>
+
 <section class="pline-v3390" aria-labelledby="home-process-title" data-pline>
   <div class="pline-pin">
   <div class="shell pline-inner">
@@ -2492,7 +2512,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.116'
+SITE_ASSET_VERSION = '3.3.117'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.

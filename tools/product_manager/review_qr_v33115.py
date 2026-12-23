@@ -1,8 +1,8 @@
 """v3.3.115 — Ücretsiz Google yorum QR oluşturucu (/nfc-qr/google-yorum-qr/)."""
 
 TITLE = 'Ücretsiz Google Yorum QR Kodu Oluşturucu | BG Studio'
-DESCRIPTION = ('Google yorum bağlantını yapıştır, QR kodunu ve masaya koyabileceğin kartı ücretsiz oluştur. '
-               'Üyelik yok; QR tarayıcında üretilir, bağlantın hiçbir yere gönderilmez.')
+DESCRIPTION = ('Google yorum bağlantını yapıştır, QR kodunu ve masa kartını ücretsiz oluştur. '
+               'Üyelik yok, bağlantın hiçbir yere gönderilmez.')            # 160 harfi geçmesin, yoksa cümle ortasından kesilir
 PATH = '/nfc-qr/google-yorum-qr/'
 
 FAQ = [

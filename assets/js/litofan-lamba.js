@@ -66,16 +66,23 @@ function irradiance(f, u, v) {
   }
   return e;
 }
-const lightCache = new Map();
+const lightCache = new Map(), rawCache = new Map();
+/* Tek yüzün ham aydınlanması. Karşılıklı yüzler (ön–arka, sağ–sol) birebir aynıdır; hesap üç yüz için yapılır.
+   Sayfa bunu yüz yüz önceden çağırıp uzun hesabı parçalara böler. */
+export function rawLight(N, f) {
+  const g = f > 1 && f < 4 ? f - 2 : f, key = N + ' ' + g; if (rawCache.has(key)) return rawCache.get(key);
+  const st = P / (N - 1), m = new Float32Array(N * N);
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) m[r * N + c] = irradiance(g, c * st, r * st);
+  rawCache.set(key, m); return m;
+}
 /* 5 yüz için N×N aydınlanma haritası. 1 = referans (görünen alanın en loş %20'lik dilimi). */
 export function lightMap(N) {
   if (lightCache.has(N)) return lightCache.get(N);
   const st = P / (N - 1), maps = [], inner = [];
   for (let f = 0; f < 5; f++) {
-    const m = new Float32Array(N * N);
+    const m = rawLight(N, f).slice();
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       const u = c * st, v = r * st;
-      m[r * N + c] = irradiance(f, u, v);
       if (u > BORDER && u < P - BORDER && v > BORDER && v < P - BORDER) inner.push(m[r * N + c]);
     }
     maps.push(m);
@@ -418,6 +425,11 @@ export function createLamp(canvas, { room, wood, intro = false, embedded = false
   });
   apply();
   let chosen = false;                                     // kullanıcı düğmeye bastıysa açılış ışığı karışmaz
-  const ready = Promise.all(waits).then(() => { loaded = true; touch(); if (intro) setTimeout(() => { if (!chosen) setLed(true); }, 1100); });
+  const ready = Promise.all(waits).then(async () => {
+    try {                                                  // gölgelendiriciler ilk kareden önce arka planda hazırlansın; sayfa donmasın
+      renderer.setRenderTarget(composer.renderTarget1); const derle = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
+      await Promise.race([derle, new Promise(r => setTimeout(r, 6000))]);
+    } catch { renderer.setRenderTarget(null); }
+    loaded = true; touch(); if (intro) setTimeout(() => { if (!chosen) setLed(true); }, 1100); });
   return { setHeights, setLed: on => { chosen = true; setLed(on); }, setTop, focus, resize, ready };
 }

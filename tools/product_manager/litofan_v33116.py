@@ -70,7 +70,7 @@ def body_html(esc, prefix, version, endpoint):
         'controls/OrbitControls.js', 'geometries/RoundedBoxGeometry.js', 'lights/RectAreaLightUniformsLib.js',
         'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
         'postprocessing/OutputPass.js')]
-    preload = ''.join(f'<link rel="modulepreload" href="{u}">' for u in urls)
+    preload = ''.join(f'<link rel="modulepreload" fetchpriority="low" href="{u}">' for u in urls)    # önce sayfa ve hazır fotoğraf, sonra 3B
     return f'''<div class="ltf">
 <section class="ltf-intro shell">
 <h1>Fotoğraflı litofan lambanı tasarla</h1>
