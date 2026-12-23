@@ -3055,39 +3055,58 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   els.forEach((el) => io.observe(el));
 })();
 
-/* v3.3.112 — Ürün kategorileri: masaüstünde şerit üstte sabitlenince iki satırdan tek satıra iner
-   ve yana kaydırılır. Kaybolan yükseklik alt boşluğa eklenir; içerik yerinden oynamaz. */
+/* v3.3.112 — Ürünler sayfası kaydırma davranışı (IKEA / Allbirds örneği):
+   - Kategori şeridi menünün altına sabitlenince masaüstü ve tablette iki satırdan tek satıra iner.
+   - Şerit sabitken aşağı kaydırılınca duyuru şeridi ve menü yukarı çekilir, şerit ekranın en üstüne oturur;
+     yukarı kaydırılınca menü hemen geri gelir. Sayfanın başında her şey olduğu gibidir.
+   Yalnızca transform ile hareket eder; menü açıkken ya da odak menüdeyken gizlenmez. */
 (() => {
   const row = document.querySelector('.catalog-category-row');
+  const header = document.querySelector('.site-header');
   if (!row) return;
   const wide = window.matchMedia('(min-width:681px)');
-  let full = 0, raf = 0, stuck = false;
   const mark = document.createElement('div');
   mark.setAttribute('aria-hidden', 'true');
   mark.style.cssText = 'height:0;margin:0;padding:0';
   row.before(mark);
-  let baseGap = 34;
-  const apply = (on) => {
-    if (on === stuck) return;
+  let raf = 0, stuck = false, oneLine = false, tucked = false, baseGap = 34, lastY = scrollY, travel = 0;
+  if (header) document.documentElement.classList.add('catalog-smart-header');
+  const setOneLine = (on) => {
+    if (on === oneLine) return;
     if (on) {
       baseGap = parseFloat(getComputedStyle(row).marginBottom) || 34;
-      full = row.offsetHeight;
+      const full = row.offsetHeight;
       row.classList.add('is-stuck');
       row.style.marginBottom = `${baseGap + Math.max(0, full - row.offsetHeight)}px`;
     } else {
       row.classList.remove('is-stuck');
       row.style.marginBottom = '';
     }
-    stuck = on;
+    oneLine = on;
+  };
+  const headerBusy = () => header && (document.body.classList.contains('nav-open') || header.contains(document.activeElement) || header.querySelector('[aria-expanded="true"]'));
+  const setTucked = (on) => {
+    if (!header || on === tucked) return;
+    tucked = on;
+    header.classList.toggle('is-tucked', on);
+    row.classList.toggle('is-header-tucked', on);
+    if (on) row.style.setProperty('--tuck', `${header.offsetHeight}px`);
   };
   const check = () => {
     raf = 0;
-    if (!wide.matches) { apply(false); return; }
+    const y = scrollY, dy = y - lastY; lastY = y;
     const top = parseFloat(getComputedStyle(row).top) || 0;
-    apply(mark.getBoundingClientRect().top < top - 1);
+    stuck = mark.getBoundingClientRect().top < top - 1;
+    setOneLine(stuck && wide.matches);
+    if (!stuck || headerBusy()) { travel = 0; setTucked(false); return; }
+    // Yön değişince sayaç sıfırlanır; küçük titreşimler menüyü oynatmaz.
+    travel = (Math.sign(dy) === Math.sign(travel)) ? travel + dy : dy;
+    if (travel > 24) setTucked(true);
+    else if (travel < -12) setTucked(false);
   };
   const queue = () => { if (!raf) raf = requestAnimationFrame(check); };
   addEventListener('scroll', queue, { passive: true });
-  addEventListener('resize', () => { apply(false); queue(); });
+  addEventListener('resize', () => { setOneLine(false); setTucked(false); queue(); });
+  if (header) header.addEventListener('focusin', () => setTucked(false));
   queue();
 })();
