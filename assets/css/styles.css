@@ -6485,3 +6485,27 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .catalog-smart-header .catalog-category-row{transition:transform .32s cubic-bezier(.32,.72,0,1),box-shadow .2s ease}
 .catalog-smart-header .catalog-category-row.is-header-tucked{transform:translateY(calc(-1 * var(--tuck,120px)));box-shadow:0 8px 24px rgba(52,35,22,.07)}
 @media(prefers-reduced-motion:reduce){.catalog-smart-header .site-header,.catalog-smart-header .catalog-category-row{transition:none}}
+/* v3.3.112 kategori şeridi okları (yalnızca fare kullanılan ekranlarda, şerit tek satırdayken) */
+.cat-scroll-btn{display:none;position:sticky;z-index:2;flex:0 0 40px!important;width:40px;height:40px;align-self:center;place-items:center;padding:0;border-radius:50%;border:1px solid rgba(72,46,25,.18);background:#fff;color:var(--text-1);cursor:pointer;transition:background-color .15s ease,transform .15s ease}
+.cat-scroll-btn:hover{background:var(--paper-warm)}
+.cat-scroll-btn:active{transform:scale(.94)}
+.cat-scroll-btn.is-prev{left:0;margin-right:-48px;box-shadow:24px 0 18px 6px rgba(255,255,255,.96)}
+.cat-scroll-btn.is-next{right:0;margin-left:-48px;box-shadow:-24px 0 18px 6px rgba(255,255,255,.96)}
+.catalog-category-row.can-prev .cat-scroll-btn.is-prev,.catalog-category-row.can-next .cat-scroll-btn.is-next{display:grid}
+@media(hover:hover) and (pointer:fine){.catalog-category-row.is-stuck{-webkit-mask-image:none;mask-image:none}}
+/* v3.3.112 telefon: sıralama, malzeme ve iki seçenek arama kartının içinde kalır; yana kaydırma ve kart dışına taşma yok. */
+@media(max-width:680px){
+  .catalog-tools .catalog-secondary-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0;padding:0;overflow:visible}
+  .catalog-tools .catalog-select{min-width:0;width:auto}
+  .catalog-tools .catalog-select select{width:100%;min-width:0;text-overflow:ellipsis}
+  .catalog-tools .catalog-toggle{min-width:0;min-height:44px;height:auto;padding:8px 12px;justify-content:space-between;gap:8px;white-space:normal;text-align:left;line-height:1.2}
+  .catalog-tools .catalog-toggle .filter-count{flex:none}
+}
+@media(max-width:680px){
+  .catalog-tools .catalog-select{grid-column:1/-1}
+}
+@media(max-width:360px){
+  .catalog-tools .catalog-toggle{grid-column:1/-1}
+}
+.cat-scroll-btn.is-next{box-shadow:-24px 0 18px 6px rgba(255,255,255,.96),10px 0 0 6px #fff}
+.cat-scroll-btn.is-prev{box-shadow:24px 0 18px 6px rgba(255,255,255,.96),-10px 0 0 6px #fff}

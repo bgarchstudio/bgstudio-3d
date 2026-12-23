@@ -3069,7 +3069,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   mark.setAttribute('aria-hidden', 'true');
   mark.style.cssText = 'height:0;margin:0;padding:0';
   row.before(mark);
-  let raf = 0, stuck = false, oneLine = false, tucked = false, baseGap = 34, lastY = scrollY, travel = 0;
+  let raf = 0, holdUntil = 0, stuck = false, oneLine = false, tucked = false, baseGap = 34, lastY = scrollY, travel = 0;
   if (header) document.documentElement.classList.add('catalog-smart-header');
   const setOneLine = (on) => {
     if (on === oneLine) return;
@@ -3083,6 +3083,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
       row.style.marginBottom = '';
     }
     oneLine = on;
+    if (typeof updateArrows === 'function') requestAnimationFrame(updateArrows);
   };
   const headerBusy = () => header && (document.body.classList.contains('nav-open') || header.contains(document.activeElement) || header.querySelector('[aria-expanded="true"]'));
   const setTucked = (on) => {
@@ -3098,6 +3099,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     const top = parseFloat(getComputedStyle(row).top) || 0;
     stuck = mark.getBoundingClientRect().top < top - 1;
     setOneLine(stuck && wide.matches);
+    if (performance.now() < holdUntil) { travel = 0; return; }
     if (!stuck || headerBusy()) { travel = 0; setTucked(false); return; }
     // Yön değişince sayaç sıfırlanır; küçük titreşimler menüyü oynatmaz.
     travel = (Math.sign(dy) === Math.sign(travel)) ? travel + dy : dy;
@@ -3108,5 +3110,62 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   addEventListener('scroll', queue, { passive: true });
   addEventListener('resize', () => { setOneLine(false); setTucked(false); queue(); });
   if (header) header.addEventListener('focusin', () => setTucked(false));
+
+  // v3.3.112 — Tek satırdayken gizli kalan kategorilere fareyle ulaşmak için ‹ › okları (IKEA / Apple örneği).
+  const finePointer = window.matchMedia('(hover:hover) and (pointer:fine)');
+  const makeArrow = (dir) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `cat-scroll-btn is-${dir}`;
+    b.tabIndex = -1; // klavyede kategoriler zaten sırayla odaklanır; ok yalnızca fare kolaylığı
+    b.setAttribute('aria-hidden', 'true');
+    b.innerHTML = dir === 'prev'
+      ? '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>'
+      : '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>';
+    b.addEventListener('click', () => row.scrollBy({ left: (dir === 'prev' ? -1 : 1) * Math.round(row.clientWidth * 0.7), behavior: 'smooth' }));
+    return b;
+  };
+  const prevBtn = makeArrow('prev'), nextBtn = makeArrow('next');
+  row.prepend(prevBtn); row.append(nextBtn);
+  const updateArrows = () => {
+    const on = oneLine && finePointer.matches;
+    const max = row.scrollWidth - row.clientWidth;
+    row.classList.toggle('can-prev', on && row.scrollLeft > 2);
+    row.classList.toggle('can-next', on && row.scrollLeft < max - 2);
+  };
+  row.addEventListener('scroll', updateArrows, { passive: true });
+  addEventListener('scroll', updateArrows, { passive: true });
+  addEventListener('resize', updateArrows);
+  // İmleç şeridin üstündeyken tekerlek şeridi yana kaydırır; şeridin ucuna gelince sayfa kaymaya devam eder.
+  row.addEventListener('wheel', (e) => {
+    if (!oneLine || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    const max = row.scrollWidth - row.clientWidth;
+    if (max <= 0) return;
+    if ((e.deltaY > 0 && row.scrollLeft >= max - 1) || (e.deltaY < 0 && row.scrollLeft <= 1)) return;
+    e.preventDefault();
+    row.scrollLeft += e.deltaY;
+  }, { passive: false });
+  // Seçilen kategori şeridin görünen alanına gelir.
+  // Liste içindeyken kategori değişirse sonuçların başına dönülür (aksi hâlde az sonuçlu kategoride boş alt kısımda kalınıyordu).
+  const grid = document.querySelector('.catalog-grid');
+  row.addEventListener('click', (e) => {
+    if (!e.target.closest('[data-filter]') || !stuck || !grid) return;
+    requestAnimationFrame(() => {
+      const target = grid.getBoundingClientRect().top + scrollY - row.offsetHeight - 16;
+      if (target < scrollY) {
+        holdUntil = performance.now() + 900;
+        setTucked(true);
+        scrollTo({ top: target, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      }
+    });
+  });
+  row.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-filter]');
+    if (!chip || row.scrollWidth <= row.clientWidth) return;
+    const pad = 56, r = chip.getBoundingClientRect(), rr = row.getBoundingClientRect();
+    if (r.left < rr.left + pad) row.scrollBy({ left: r.left - rr.left - pad, behavior: 'smooth' });
+    else if (r.right > rr.right - pad) row.scrollBy({ left: r.right - rr.right + pad, behavior: 'smooth' });
+  });
   queue();
+  requestAnimationFrame(updateArrows);
 })();
