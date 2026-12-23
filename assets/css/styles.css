@@ -6533,3 +6533,14 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* v3.3.112 proje kartları (Kurumsal, Prototip, NFC): açıklama 4 satır, ilk 4 etiket; tamamı proje sayfasında. Projeler sayfasındaki kartlarla aynı yoğunluk */
 .case-card .case-body>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
 .case-card .case-meta>:nth-child(n+5){display:none}
+
+/* v3.3.112 Ürünler: masaüstünde sağdaki yuvarlak düğmeler (asistan, WhatsApp, yukarı) sağ sütundaki kartların "İncele" düğmesine biniyordu.
+   Kenar boşluğu düğmelere yetmeyen genişliklerde katalog bölümü sağdan düğme genişliği kadar içeri alınır. */
+@media(min-width:1041px) and (max-width:1599px){
+  section.catalog.shell{padding-right:max(0px,calc(108px - max(24px,(100vw - 1360px)/2)))}
+}
+/* v3.3.112 telefon: ürün kartındaki kategori etiketi dar kartta iki satıra iniyordu; tek satır, büyük harf yerine normal yazım */
+@media(max-width:680px){
+  .catalog-card-category{text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+}
+@media(max-width:379px){.catalog-card-category{white-space:normal;overflow:visible}}
