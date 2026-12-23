@@ -446,36 +446,51 @@
     panel.classList.toggle('is-thinking', busy);
   };
 
-  const compactCatalog = () => (data.products || []).slice(0, 60).map(product => ({
+  // V3.3.110: the AI endpoint refuses requests over 64 KB, so the catalog and references are sent
+  // trimmed: empty fields dropped, long texts shortened. Names, prices and pricing tiers are sent whole.
+  const clip = (value, max) => String(value || '').trim().slice(0, max);
+  const lean = item => Object.fromEntries(Object.entries(item).filter(([, value]) =>
+    !(value === '' || value === false || (Array.isArray(value) && !value.length))));
+  const compactCatalog = () => (data.products || []).slice(0, 60).map(product => lean({
     name: product.name,
     category: product.category,
     price: product.price,
-    description: String(product.description || '').slice(0, 300),
+    description: clip(product.description, 140),
     href: product.href,
     personalizable: Boolean(product.personalizable),
     materials: product.materials || [],
-    features: product.features || [],
-    tags: product.tags || [],
-    dimensions: product.dimensions || '',
-    production_time: product.production_time || '',
-    technical_info: product.technical_info || '',
-    usage_info: product.usage_info || '',
-    personalization_info: product.personalization_info || '',
-    pricing_tiers: product.pricing_tiers || [],
-    production_status: product.production_status || ''
+    features: (product.features || []).slice(0, 3).map(x => clip(x, 80)),
+    tags: (product.tags || []).slice(0, 3),
+    dimensions: clip(product.dimensions, 120),
+    production_time: clip(product.production_time, 120),
+    technical_info: clip(product.technical_info, 140),
+    usage_info: clip(product.usage_info, 110),
+    personalization_info: clip(product.personalization_info, 110),
+    pricing_tiers: (product.pricing_tiers || []).map(tier => lean({ label: tier.label, quantity: tier.quantity, price: tier.price, note: clip(tier.note, 60) })),
+    production_status: product.production_status === 'active' ? '' : clip(product.production_status, 40)
   }));
+  const compactReferences = () => Object.fromEntries(Object.entries(data.references || {}).map(([group, rows]) => [
+    group,
+    (Array.isArray(rows) ? rows : []).slice(0, 10).map(row => lean({
+      name: row.name,
+      headline: clip(row.headline, 110),
+      description: clip(row.description, 110),
+      category: clip(row.category, 80),
+      tags: (row.tags || []).slice(0, 3)
+    }))
+  ]));
 
   const askOpenAI = async (message, priorHistory = []) => {
     const payload = {
       message,
-      history: priorHistory.slice(-14),
+      history: priorHistory.slice(-12).map(item => ({ role: item.role, content: clip(item.content, 900) })),
       page: { path: window.location.pathname, title: document.title },
       context: {
         business: data.business || {},
         products: compactCatalog(),
         nfc: data.nfc || {},
         services: data.services || {},
-        references: data.references || {},
+        references: compactReferences(),
         faq: data.faq || [],
         delivery: data.delivery || {},
         links: data.links || {}
