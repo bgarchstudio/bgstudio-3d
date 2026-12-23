@@ -2492,7 +2492,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.113'
+SITE_ASSET_VERSION = '3.3.114'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4808,7 +4808,7 @@ STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-
 <div class="stl-controls"><div class="stl-material" role="group" aria-label="Malzeme"><button type="button" data-stl-material="PLA" aria-pressed="true">PLA</button><button type="button" data-stl-material="PETG" aria-pressed="false">PETG</button></div>
 <label class="stl-field">Adet<input type="number" min="1" max="9999" value="1" inputmode="numeric" data-stl-qty></label>
 <label class="stl-field">Birim<select data-stl-unit><option value="1">mm</option><option value="10">cm</option><option value="25.4">inç</option></select></label></div>
-<a class="primary-cta stl-whatsapp" data-stl-whatsapp href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan teklif iste ↗</a>
+<label class="stl-field stl-name-field" for="stl-customer">Ad Soyad<input id="stl-customer" type="text" name="ad" autocomplete="name" maxlength="100" required placeholder="Adınız Soyadınız" data-stl-customer aria-describedby="stl-name-error"></label><p class="stl-name-error" id="stl-name-error" data-stl-name-error hidden>Teklif için adını yaz.</p><a class="primary-cta stl-whatsapp" data-stl-whatsapp href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan teklif iste ↗</a>
 <p class="stl-note">Değerler tahminidir; kesin fiyat ve süreyi dosyana bakıp birkaç saat içinde iletiriz. Dosyan teklifle birlikte bize iletilir, WhatsApp’a ayrıca eklemene gerek yok.</p>
 </div></div></section>'''
 

@@ -5497,6 +5497,10 @@ th,td,dt,.order-field>span,.color-choice>span,.footer-v3202-bottom>p,.case-proje
 .stl-field input,.stl-field select{min-height:44px;width:96px;padding:0 12px;border-radius:12px;border:1px solid rgba(255,255,255,.16);background:#1b1714;color:#fff;font:inherit;font-size:16px}
 .stl-whatsapp.stl-whatsapp{justify-content:center;background:#ffffff!important;color:#14110f!important;min-height:52px}
 .stl-note{margin:0;font-size:.8rem;color:rgba(255,255,255,.55)}
+/* v3.3.114: STL Stüdyo ad alanı (Drive klasörü müşteri adıyla açılır) */
+.stl-name-field input{width:100%}
+.stl-name-field input[aria-invalid="true"]{border-color:#f0c27a}
+.stl-name-error{margin:-6px 0 0;font-size:.8rem;color:#f0c27a}
 @media(max-width:860px){.stl-studio-grid{grid-template-columns:1fr}.stl-studio-stage{grid-row:auto}}
 @media(max-width:680px){.stl-drop{min-height:220px}.stl-viewer{height:300px}.stl-metrics dd{font-size:.98rem}}
 

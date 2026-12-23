@@ -34,6 +34,8 @@
   const unitSel = $('[data-stl-unit]');
   const materialBtns = [...root.querySelectorAll('[data-stl-material]')];
   const waLink = $('[data-stl-whatsapp]');
+  const customerInput = $('[data-stl-customer]');
+  const nameError = $('[data-stl-name-error]');
   const resetBtn = $('[data-stl-reset]');
 
   let lib = null;
@@ -60,16 +62,16 @@
     reader.readAsDataURL(file);
   });
   // Dosyayı "STL Stüdyo · tarih · kod" adlı Drive klasörüne yükler; klasör bağlantısını döner.
-  const uploadFile = async (file) => {
+  const uploadFile = async (file, customer) => {
     const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
     const data = await readBase64(file);
     const response = await fetch(uploadEndpoint, {
       method: 'POST',
-      body: JSON.stringify({ name: file.name, type: file.type, data, ref, customer: 'STL Stüdyo', last: true, count: 1 })
+      body: JSON.stringify({ name: file.name, type: file.type, data, ref, customer, last: true, count: 1 })
     });
     const res = await response.json();
     if (!res || res.error || !res.folder) throw new Error(res?.error || 'Yükleme başarısız.');
-    return { file, folder: res.folder, ref };
+    return { file, customer, folder: res.folder, ref };
   };
   const fmt = (n, d = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d });
 
@@ -225,8 +227,10 @@
     const longest = Math.max(sx, sy, sz);
     out.fit.textContent = longest > 250 ? 'Parça büyük: bölünerek basılabilir, birlikte değerlendirelim.' : (longest < 5 ? 'Çok küçük görünüyor: birim cm veya inç olabilir, yukarıdan değiştir.' : 'Tek parça basılabilir boyutta.');
     out.fit.classList.toggle('is-warn', longest > 250 || longest < 5);
+    const customer = String(customerInput?.value || '').replace(/\s+/g, ' ').trim();
     summaryLines = [
       'Merhaba BG Studio 3D, sitenizdeki STL Stüdyo’da dosyamı inceledim.',
+      ...(customer ? [`Ad Soyad: ${customer}`] : []),
       `Dosya: ${current.name}`,
       `Ölçü: ${fmt(sx, 1)} × ${fmt(sy, 1)} × ${fmt(sz, 1)} mm`,
       `Malzeme: ${material} · Adet: ${n}`,
@@ -294,6 +298,10 @@
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
   drop.addEventListener('drop', (e) => handleFile(e.dataTransfer?.files?.[0]));
   qty?.addEventListener('input', render);
+  customerInput?.addEventListener('input', () => {
+    if (nameError && customerInput.value.trim().length >= 2) { nameError.hidden = true; customerInput.removeAttribute('aria-invalid'); }
+    render();
+  });
   unitSel?.addEventListener('change', render);
   materialBtns.forEach((b) => b.addEventListener('click', () => {
     material = b.dataset.stlMaterial;
@@ -304,6 +312,15 @@
     if (!uploadEndpoint || !currentFile || !current) return; // varsayılan bağlantı: müşteri dosyayı sohbete ekler
     e.preventDefault();
     if (sending) return;
+    // v3.3.114: Drive klasörü müşterinin adıyla açılsın diye ad zorunlu.
+    const customer = String(customerInput?.value || '').replace(/\s+/g, ' ').trim();
+    if (customerInput && customer.length < 2) {
+      if (nameError) nameError.hidden = false;
+      customerInput.setAttribute('aria-invalid', 'true');
+      customerInput.focus();
+      return;
+    }
+    render();
     const file = currentFile;
     const tooBig = file.size > UPLOAD_MAX_MB * 1024 * 1024;
     // Pencereyi tıklama anında aç; yükleme bitince WhatsApp'a yönlendir (açılır pencere engeline takılmaz).
@@ -316,7 +333,7 @@
       waLink.setAttribute('aria-disabled', 'true');
       setStatus('Dosyan BG Studio’ya gönderiliyor…');
       try {
-        if (!uploaded || uploaded.file !== file) uploaded = await uploadFile(file);
+        if (!uploaded || uploaded.file !== file || uploaded.customer !== customer) uploaded = await uploadFile(file, customer);
         lines = [...summaryLines, `Dosya klasörü (Drive): ${uploaded.folder}`, `Talep kodu: ${uploaded.ref}`, 'Fiyat teklifi alabilir miyim?'];
       } catch (err) {
         console.warn('[STL Stüdyo] yükleme', err);
@@ -329,7 +346,7 @@
     const url = waUrl(lines);
     if (popup && !popup.closed) { popup.opener = null; popup.location.href = url; }
     else if (!window.open(url, '_blank', 'noopener,noreferrer')) window.location.href = url;
-    const ok = !tooBig && uploaded && uploaded.file === file;
+    const ok = !tooBig && uploaded && uploaded.file === file && uploaded.customer === customer;
     setStatus(ok ? 'Dosyan iletildi; WhatsApp’ta mesajı göndermen yeterli.' : 'Dosyan otomatik gönderilemedi; WhatsApp açıldığında dosyayı sohbete ekle.', !ok);
   });
   resetBtn?.addEventListener('click', () => {
