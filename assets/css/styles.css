@@ -6544,3 +6544,9 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
   .catalog-card-category{text-transform:none;letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 }
 @media(max-width:379px){.catalog-card-category{white-space:normal;overflow:visible}}
+/* v3.3.112 referans/proje kartları: aynı sıradaki kartlarda etiketler ve "Proje detayını gör" hep kartın altında hizalı */
+:is(.case-grid,.reference-grid) .case-body{display:flex;flex-direction:column}
+:is(.case-grid,.reference-grid) .case-body>p{margin-bottom:20px}
+:is(.case-grid,.reference-grid) .case-card .case-body>.case-meta{margin-top:auto!important}
+:is(.case-grid,.reference-grid) .case-card{display:flex;flex-direction:column}
+:is(.case-grid,.reference-grid) .case-card>.case-body{flex:1 1 auto}

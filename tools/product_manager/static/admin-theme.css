@@ -54,3 +54,13 @@ body[data-bg-admin-page="manager"] .product-item .product-main small{display:-we
 @media (min-width:981px) and (max-width:1539px){
   body[data-bg-admin-page="manager"] .sidebar{top:102px!important;height:calc(100vh - 102px)!important}
 }
+
+/* Playfair Display rakamları varsayılan olarak "eski usul" (4, 2 kısa; 8 uzun) çizilir; sayaç kutularında 8 yukarı kaymış görünüyordu.
+   Panelde tüm büyük rakamlar eşit boylu ve eşit genişlikte çizilsin. */
+body[data-bg-admin-page] :is(.stats strong,.stat strong,[class*="stat"] strong,[class*="count"] strong,h1,h2,h3){font-variant-numeric:lining-nums tabular-nums}
+
+/* NFC bilgileri: kart içi satırlar boşluğa yayılmasın; kısa kart (Premium Plus) başlığı diğerleriyle aynı hizada başlasın */
+body[data-bg-admin-page] .media-item{align-content:start}
+/* Ürün formu: yan yana iki metin kutusunun üstündeki açıklama farklı uzunlukta olunca kutular kayıyordu; kutular alttan hizalı */
+body[data-bg-admin-page="manager"] .grid.two>label:has(>textarea){display:flex;flex-direction:column;gap:7px;align-self:stretch}
+body[data-bg-admin-page="manager"] .grid.two>label:has(>textarea)>textarea{margin-top:auto}

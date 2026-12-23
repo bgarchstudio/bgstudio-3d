@@ -416,9 +416,6 @@ def load_materials():
             {'id':'pla-plus','name':'PLA+','sort_order':20},
             {'id':'pla-hd','name':'PLA HD','sort_order':30},
             {'id':'petg','name':'PETG','sort_order':40},
-            {'id':'tpu','name':'TPU','sort_order':50},
-            {'id':'asa','name':'ASA','sort_order':60},
-            {'id':'abs','name':'ABS','sort_order':70},
         ]
     return sorted(data, key=lambda m: (int(m.get('sort_order') or 9999), str(m.get('name') or '').casefold()))
 

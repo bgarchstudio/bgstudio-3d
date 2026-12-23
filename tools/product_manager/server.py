@@ -445,10 +445,7 @@ DEFAULT_MATERIALS = (
     ('pla-plus', 'PLA+'),
     ('pla-hd', 'PLA HD'),
     ('petg', 'PETG'),
-    ('tpu', 'TPU'),
-    ('asa', 'ASA'),
-    ('abs', 'ABS'),
-)
+)  # v3.3.112: atölyede kullanılan malzemeler; yenisi paneldeki "+ Yeni malzeme ekle" ile eklenir
 
 
 def default_materials():
