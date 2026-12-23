@@ -254,7 +254,9 @@
     if (topic === 'priceHow') return [makeAction('Fiyatı ne belirler?', links.guide_price), makeAction('Teklif al', links.quote)];
     if (topic === 'returns' || topic === 'delivery') return [makeAction('Teslimat / İade', links.delivery), makeAction('WhatsApp', links.whatsapp)];
 
-    if (currentIntent === 'nfc' || isNfcIntent(effective)) {
+    // The endpoint labels intent from the last three questions, so an earlier NFC question keeps it at 'nfc'.
+    // Trust that label only when the new question has no topic of its own.
+    if (isNfcIntent(effective) || (currentIntent === 'nfc' && !hasAny(query, domainWords))) {
       const actions = [makeAction('NFC + QR sistemleri', links.nfc)];
       if (asksTransaction) actions.push(makeAction('NFC teklifi al', `${links.quote}?tur=nfc`));
       return actions;
