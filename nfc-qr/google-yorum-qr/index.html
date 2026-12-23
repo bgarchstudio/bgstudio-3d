@@ -17,13 +17,21 @@
 <li>Çıkan bağlantıyı kopyala ve yukarıdaki kutuya yapıştır.</li></ol></details>
 </form>
 <aside class="yqr-preview" aria-label="Kart önizlemesi">
-<div class="yqr-card"><div><p class="yqr-card-name" id="yqr-card-name">İşletmenin adı</p><p class="yqr-card-ask">Deneyimini Google’da paylaşır mısın?</p></div>
+<div class="yqr-card" id="yqr-card" data-size="a6"><div><p class="yqr-card-name" id="yqr-card-name">İşletmenin adı</p><p class="yqr-card-ask">Deneyimini Google’da paylaşır mısın?</p></div>
 <div class="yqr-qr" id="yqr-qr"><div class="yqr-qr-empty">Bağlantını yapıştırınca QR burada oluşur.</div></div>
 <div><div class="yqr-stars" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg><svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg></div><p class="yqr-card-foot">QR’ı telefon kamerasıyla okut</p></div></div>
+<fieldset class="yqr-sizes"><legend>Baskı boyutu</legend><div class="yqr-size-grid">
+<label><input type="radio" name="yqr-size" value="s5"><span><b>5×5 cm</b><small>Etiket: kasa, kapı, menü</small></span></label>
+<label><input type="radio" name="yqr-size" value="s10"><span><b>10×10 cm</b><small>Etiket: masa, cam, tezgâh</small></span></label>
+<label><input type="radio" name="yqr-size" value="a6" checked><span><b>A6</b><small>Masa kartı</small></span></label>
+<label><input type="radio" name="yqr-size" value="a5"><span><b>A5</b><small>Kasa, tezgâh</small></span></label>
+<label><input type="radio" name="yqr-size" value="a4"><span><b>A4</b><small>Vitrin, duvar</small></span></label>
+<label><input type="radio" name="yqr-size" value="a3"><span><b>A3</b><small>Cam afiş</small></span></label>
+</div></fieldset>
 <div class="yqr-actions">
 <button class="yqr-btn" type="button" id="yqr-png" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 21h16"/></svg>QR’ı indir (PNG)</button>
 <button class="yqr-btn ghost" type="button" id="yqr-print" disabled>Kartı yazdır</button></div>
-<p class="yqr-note">Kart A6 boyutunda yazdırılır. QR sabittir: bağlantı değişirse yeniden basman gerekir.</p>
+<p class="yqr-note" id="yqr-size-note" aria-live="polite">A4 kâğıda gerçek boyutunda basılır; kesik çizgiden kes.</p><p class="yqr-note">QR sabittir: bağlantı değişirse yeniden basman gerekir.</p>
 </aside></div></section>
 <section class="yqr-next shell" aria-labelledby="yqr-next-title">
 <h2 id="yqr-next-title">Kâğıt kart masada kaybolur. Stand kalır.</h2>

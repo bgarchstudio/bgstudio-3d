@@ -92,7 +92,48 @@
     a.href = canvas.toDataURL('image/png');
     document.body.appendChild(a); a.click(); a.remove();
   });
-  printBtn.addEventListener('click', () => { if (current) window.print(); });
+  /* Baskı boyutları (mm). paper: hangi kâğıda basılır; A4 ve A3 kâğıdı doldurur, küçükler A4'e gerçek boyutta kesim çizgisiyle basılır. */
+  const SIZES = {
+    s5:  { w: 50,  h: 50,  paper: 'A4', fill: false, font: 7,  layout: 'mini' },
+    s10: { w: 100, h: 100, paper: 'A4', fill: false, font: 9,    layout: 'square' },
+    a6:  { w: 105, h: 148, paper: 'A4', fill: false, font: 10,   layout: 'card' },
+    a5:  { w: 148, h: 210, paper: 'A4', fill: false, font: 14,   layout: 'card' },
+    a4:  { w: 210, h: 297, paper: 'A4', fill: true,  font: 20,   layout: 'card' },
+    a3:  { w: 297, h: 420, paper: 'A3', fill: true,  font: 28,   layout: 'card' },
+  };
+  const card = root.querySelector('#yqr-card');
+  const sizeNote = root.querySelector('#yqr-size-note');
+  const sizeInputs = [...root.querySelectorAll('input[name="yqr-size"]')];
+  const selectedSize = () => (sizeInputs.find((i) => i.checked) || {}).value || 'a6';
+  const applySize = () => {
+    const key = selectedSize();
+    const s = SIZES[key];
+    card.dataset.size = key;
+    card.dataset.layout = s.layout;
+    card.style.setProperty('--yqr-ar', `${s.w} / ${s.h}`);
+    sizeNote.textContent = s.fill
+      ? `${s.paper} kâğıdın tamamına basılır.`
+      : 'A4 kâğıda gerçek boyutunda basılır; kesik çizgiden kes.';
+  };
+  sizeInputs.forEach((i) => i.addEventListener('change', applySize));
+  applySize();
+
+  printBtn.addEventListener('click', () => {
+    if (!current) return;
+    const s = SIZES[selectedSize()];
+    const style = document.createElement('style');
+    style.id = 'yqr-print-page';
+    style.textContent = `@page{size:${s.paper} portrait;margin:${s.fill ? 0 : '10mm'}}`;
+    document.head.appendChild(style);
+    card.style.setProperty('--yqr-pw', `${s.w}mm`);
+    card.style.setProperty('--yqr-ph', `${s.h}mm`);
+    card.style.setProperty('--yqr-pq', `${Math.round(Math.min(s.w, s.h) * (s.layout === 'mini' ? 0.78 : 0.58))}mm`);
+    card.style.setProperty('--yqr-pf', `${s.font}pt`);
+    card.classList.toggle('is-cut', !s.fill);
+    const cleanup = () => { style.remove(); window.removeEventListener('afterprint', cleanup); };
+    window.addEventListener('afterprint', cleanup);
+    window.print();
+  });
 
   link.addEventListener('input', render);
   name.addEventListener('input', render);

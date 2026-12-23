@@ -3,10 +3,10 @@
   "asset_version": "3.3.115",
   "generated_at": "2026-12-23",
   "summary": {
-    "physical_html_pages": 91,
+    "physical_html_pages": 90,
     "canonical_indexable_pages": 87,
-    "noindex_pages": 4,
-    "index_html_aliases": 90,
+    "noindex_pages": 3,
+    "index_html_aliases": 89,
     "sitemap_urls": 87,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
@@ -18,16 +18,6 @@
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
       "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "_taslak/google-yorum-qr/index.html",
-      "route": "/_taslak/google-yorum-qr/",
-      "url": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
-      "canonical": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
-      "robots": "noindex",
       "indexable": false,
       "in_sitemap": false,
       "expected_treatment": "noindex"
@@ -925,12 +915,6 @@
   ],
   "aliases": [
     {
-      "url": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/index.html",
-      "canonical": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
-      "source_file": "_taslak/google-yorum-qr/index.html",
-      "expected_google_treatment": "alternate-canonical-or-redirect"
-    },
-    {
       "url": "https://3d.bgstudio.com.tr/gizlilik/index.html",
       "canonical": "https://3d.bgstudio.com.tr/gizlilik/",
       "source_file": "gizlilik/index.html",
@@ -1472,16 +1456,6 @@
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
       "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "_taslak/google-yorum-qr/index.html",
-      "route": "/_taslak/google-yorum-qr/",
-      "url": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
-      "canonical": "https://3d.bgstudio.com.tr/_taslak/google-yorum-qr/",
-      "robots": "noindex",
       "indexable": false,
       "in_sitemap": false,
       "expected_treatment": "noindex"
