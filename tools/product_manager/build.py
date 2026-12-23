@@ -96,6 +96,12 @@ def format_try(value):
     return text + ' TL'
 
 
+def tidy_price_text(text):
+    """V3.3.112: '2399 TL' gibi ayraçsız fiyatları '2.399 TL' biçimine getirir; diğer metinlere dokunmaz."""
+    m = re.fullmatch(r'\s*(\d{4,})\s*TL\s*', str(text or ''))
+    return format_try(m.group(1)) if m else text
+
+
 
 FEEDBACK_DUO_2026_PRICES = {
     10: (14900, 4900), 15: (19900, 6900), 20: (24900, 8900),
@@ -1956,14 +1962,14 @@ def active_price_text(p):
     info = sale_price_info(p)
     if info:
         return format_try(p.get('sale_price_value')) or str(p.get('sale_price_value'))
-    return p.get('price_text') or 'Fiyat için iletişim'
+    return tidy_price_text(p.get('price_text')) or 'Fiyat için iletişim'
 
 
 def card_price_html(p):
     info = sale_price_info(p)
     if not info:
-        return f'<strong>{esc(p.get("price_text") or "Fiyat için iletişim")}</strong>'
-    old = esc(p.get('price_text') or format_try(p.get('price_value')) or '')
+        return f'<strong>{esc(tidy_price_text(p.get("price_text")) or "Fiyat için iletişim")}</strong>'
+    old = esc(tidy_price_text(p.get('price_text')) or format_try(p.get('price_value')) or '')
     sale = esc(format_try(p.get('sale_price_value')) or '')
     return f'<span class="sale-price"><del>{old}</del><strong>{sale}</strong><em>%{info["percent"]}</em></span>'
 
@@ -2394,7 +2400,7 @@ def render_product_page(p, related):
     price_list_html = ''
     discount_badge_html = ''
     if sale_info:
-        price_list_html = f'<del class="price-list" data-discount-list-price>{esc(p.get("price_text") or format_try(p.get("price_value")) or "")}</del>'
+        price_list_html = f'<del class="price-list" data-discount-list-price>{esc(tidy_price_text(p.get("price_text")) or format_try(p.get("price_value")) or "")}</del>'
         discount_badge_html = f'<span class="discount-badge" data-discount-badge>%{sale_info["percent"]} İNDİRİM</span>'
     if pricing_tiers:
         tier_options = []
@@ -2478,7 +2484,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.111'
+SITE_ASSET_VERSION = '3.3.112'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.

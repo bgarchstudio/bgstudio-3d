@@ -6473,3 +6473,9 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .home-gplace-v3350.is-drone-scroll{height:170vh}
 @media(max-width:820px){.home-gplace-v3350.is-drone-scroll{height:150vh}}
 @media(max-width:760px){.home-clients-facts-v33111{gap:10px 20px;font-size:.85rem}.home-clients-facts-v33111 strong{font-size:1.3rem}.home-clients-facts-v33111 li:last-child{flex-basis:100%}}
+
+/* v3.3.112 ürünler: filtre şeridi üst menünün (duyuru şeridi dahil) altında durur; telefonda kategori etiketi tek satır. */
+.filter-row{top:120px}
+@media(max-width:1040px){.filter-row{top:110px}}
+@media(max-width:760px){.filter-row{top:106px}}
+@media(max-width:680px){.catalog-card-category{letter-spacing:.03em}}
