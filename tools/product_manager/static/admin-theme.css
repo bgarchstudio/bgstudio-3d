@@ -12,7 +12,7 @@ html body :is(input,select,textarea,button){font-family:inherit}
 }
 /* Düğmeler tek satıra ancak gerçekten sığdığında dizilir; daha dar ekranda iki satıra iner.
    "safe" hizalama: sığmadığında düğmeler sola, logonun altına kaçmaz (1440px'te Canlı site / Yayın kontrolü görünmüyordu). */
-@media (min-width:1540px){body[data-bg-admin-page="manager"] .top-actions{flex-wrap:nowrap!important}}
+/* v3.3.112: araç çubuğu artık 14 düğme; tek satıra 1990px altında sığmıyor, sağdan taşıyordu. Gerektiğinde her genişlikte iki satıra iner. */
 @media (min-width:981px){body[data-bg-admin-page="manager"] .top-actions{justify-content:safe flex-end!important}}
 /* Telefonda içerik ve NFC sayfalarının üst barı ekrana sığsın */
 @media (max-width:760px){
