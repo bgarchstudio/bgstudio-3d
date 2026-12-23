@@ -324,6 +324,7 @@
   }
 
   $('#manageMaterialsInline')?.addEventListener('click', openMaterials);
+  $('#manageMaterials')?.addEventListener('click', openMaterials);
   $('[data-close-materials]')?.addEventListener('click', closeMaterials);
   modal()?.querySelectorAll('[data-close-materials]').forEach(button => button.addEventListener('click', closeMaterials));
   $('#addMaterial')?.addEventListener('click', () => {

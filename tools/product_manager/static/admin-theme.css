@@ -74,3 +74,10 @@ body[data-bg-admin-page="content"] .corporate-bulk-actions{gap:8px}
 body[data-bg-admin-page="content"] .corporate-bulk-actions>span{color:#5f5750;font-weight:600;margin-right:2px}
 body[data-bg-admin-page="content"] .corporate-bulk-actions>button.ghost{min-height:32px;padding:0 14px;border:1px solid rgba(95,87,80,.22)!important;background:#fff!important;color:#1d1916!important;border-radius:999px;font-weight:600}
 body[data-bg-admin-page="content"] .corporate-bulk-actions>button.ghost:hover{border-color:#5f5750!important}
+
+/* Malzeme kütüphanesi: tutamak, kod ve Kaldır düğmesi giriş kutusunun ortasıyla aynı çizgide */
+body[data-bg-admin-page] .material-inventory-row{align-items:end!important}
+body[data-bg-admin-page] .material-inventory-row>:not(label){align-self:end!important;min-height:42px;display:flex;align-items:center;margin:0!important}
+body[data-bg-admin-page] .material-inventory-row>button{min-height:38px;margin-bottom:2px!important}
+/* "+ Yeni malzeme ekle" çıplak yazı gibi duruyordu; diğer küçük düğmelerle aynı hap biçimi */
+body[data-bg-admin-page] .materials-toolbar #addMaterial{min-height:34px;padding:0 14px;border:1px solid rgba(95,87,80,.22)!important;background:#fff!important;border-radius:999px}
