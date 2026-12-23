@@ -1514,26 +1514,11 @@ def render_homepage_v3163(active, featured, field_items):
   </div>
 </section>
 
-<section class="home-stats-v3198 bg-section-compact" aria-labelledby="home-stats-title">
-  <div class="shell home-stats-shell-v3198">
-    <div class="home-stats-head-v3198 home-motion" data-home-motion>
-      <div><p class="eyebrow">RAKAMLARLA BG STUDIO</p><h2 id="home-stats-title">BG Studio 3D, tek bakışta.</h2></div>
-      <p>Kuşadası atölyemizde ürettiğimiz ürünler ve işletmelere teslim ettiğimiz işler.</p>
-    </div>
-    <div class="home-stats-grid-v3198">
-      <article class="home-stat-card-v3198 home-motion" data-home-motion><span>01</span><strong>{home_active_product_count}</strong><div><b>Katalogdaki ürün</b><small>Sipariş verilebilir tasarımlar</small></div></article>
-      <article class="home-stat-card-v3198 home-motion" data-home-motion><span>02</span><strong>{home_personalizable_count}</strong><div><b>Kişiselleştirilebilir</b><small>İsim, renk veya ürün seçeneği</small></div></article>
-      <article class="home-stat-card-v3198 home-motion" data-home-motion><span>03</span><strong>{home_field_count}</strong><div><b>Sahadan iş</b><small>İşletmelere teslim edilen projeler</small></div></article>
-      <article class="home-stat-card-v3198 home-motion" data-home-motion><span>04</span><strong>{home_category_count}</strong><div><b>Ürün kategorisi</b><small>Dekordan aksesuara ürün grupları</small></div></article>
-    </div>
-    <div class="home-stats-foot-v3198 home-motion" data-home-motion><span>KUŞADASI MERKEZLİ ÜRETİM</span><i></i><strong>TÜRKİYE GENELİ KARGO</strong></div>
-  </div>
-</section>
-
 <section class="home-clients-v3199r1 bg-section-compact" aria-labelledby="home-clients-title">
   <div class="shell home-clients-head-v3199r1 home-motion" data-home-motion>
     <div><p class="eyebrow">SAHADAN REFERANSLAR</p><h2 id="home-clients-title">BG Studio ile çalışan işletmeler.</h2></div>
     <p>Restoranlardan kurumsal firmalara, Kuşadası ve çevresinde birlikte çalıştığımız işletmeler.</p>
+    <ul class="home-clients-facts-v33111" aria-label="BG Studio 3D rakamları"><li><strong>{home_active_product_count}</strong> katalogdaki ürün</li><li><strong>{home_personalizable_count}</strong> kişiselleştirilebilir ürün</li><li><strong>{home_field_count}</strong> sahadan iş</li><li><strong>{home_category_count}</strong> ürün kategorisi</li><li>Kuşadası merkezli üretim, Türkiye geneli kargo</li></ul>
   </div>
   <div class="home-client-marquee-v3199r1" data-client-marquee>
     <div class="home-client-fade-v3199r1 home-client-fade-left-v3199r1" aria-hidden="true"></div>
