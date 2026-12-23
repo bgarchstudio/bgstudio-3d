@@ -1707,7 +1707,8 @@ def offer_policies_v3384(p):
             'returnPolicyCategory': 'https://schema.org/MerchantReturnFiniteReturnWindow',
             'merchantReturnDays': 14,
             'returnMethod': 'https://schema.org/ReturnByMail',
-            'returnFees': 'https://schema.org/ReturnShippingFees',
+            # v3.3.112: Teslimat/İade sayfası "iade gönderiminin kargo ücreti alıcıya aittir" diyor; tutar sabit değil.
+            'returnFees': 'https://schema.org/ReturnFeesCustomerResponsibility',
             'url': BASE_URL + '/teslimat-iade/',
         }
     shipping = {
