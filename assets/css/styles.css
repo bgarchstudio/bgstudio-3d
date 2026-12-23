@@ -5390,7 +5390,7 @@ th,td,dt,.order-field>span,.color-choice>span,.footer-v3202-bottom>p,.case-proje
 .gallery-hint,.order-local-note,.v3169-sector-cloud>*,.catalog-select>span,.catalog-search>span,.home-business-points>span,.project-index-meta>*,
 .project-index-stat>*,.nfc-compare-feature>small,.nfc-compare-foot>*,.quote-type-card>small,.home-spatial-control-copy>*,.home-bento-label-v3196,
 [class*="breadcrumb"]>*,.home-project-kicker>*,.home-case-study-client-v3197,.brand-text>small,.has-brand-icon>small)
-:not(:is(.nfc-browser *,.nfc-browser-title *,.nfc-motion-item *,.nfc-premium-plus-visual *,.nfc-v3167-schema *,.bento-nfc-screen *,.arch-browser *,.announcement-marquee *,.home-process-visual-badge-v3200 *,.brand-monogram,.floating-actions *,.bento-map-svg *)){
+:not(:is(strong,th,td,.catalog-card-badges,.nfc-hub-hero-badge,.home-why-intro,.stl-drop>small,.quote-file-drop>small)):not(:is(.nfc-browser *,.nfc-browser-title *,.nfc-motion-item *,.nfc-premium-plus-visual *,.nfc-v3167-schema *,.bento-nfc-screen *,.arch-browser *,.announcement-marquee *,.home-process-visual-badge-v3200 *,.brand-monogram,.floating-actions *,.bento-map-svg *)){
   font-size:max(.75rem,.75em)!important;
 }
 /* Uzun büyük harfli etiketler daha sakin */
@@ -6518,5 +6518,18 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 @media(max-width:680px){
   .cap-card,.flow-card,.v3169-process article,.v3169-about-grid article{min-height:0}
   .cap-card .cap-no{margin-bottom:10px}
+  .cap-card.has-card-icon .cap-no{min-height:46px}
+  .v3169-process article.has-card-icon h3,.v3169-about-grid article.has-card-icon h3{padding-right:52px}
   .cap-card h3,.flow-card h3,.v3169-process article h3,.v3169-about-grid article h3{margin-top:12px}
 }
+
+/* v3.3.112 telefon: İletişim girişindeki ızgara sütunu içerik kadar genişleyip ekranın sağından taşıyordu */
+@media(max-width:680px){
+  .v3169-hero-grid{grid-template-columns:minmax(0,1fr)}
+  .v3169-contact-primary a{min-width:0;flex-wrap:wrap}
+  .v3169-contact-primary a *{min-width:0;overflow-wrap:anywhere}
+}
+
+/* v3.3.112 proje kartları (Kurumsal, Prototip, NFC): açıklama 4 satır, ilk 4 etiket; tamamı proje sayfasında. Projeler sayfasındaki kartlarla aynı yoğunluk */
+.case-card .case-body>p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;line-clamp:4;overflow:hidden}
+.case-card .case-meta>:nth-child(n+5){display:none}
