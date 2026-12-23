@@ -9,15 +9,16 @@ const pages = () => self.clients.matchAll({ type: 'window', includeUncontrolled:
 const sure = (is, ms) => Promise.race([is, new Promise((_, hata) => setTimeout(() => hata(new Error('geç kaldı')), ms))]);
 
 async function haber() {
-  let title = 'Yeni litofan siparişi', body = 'Görmek için dokun.', dene = false;
+  let title = 'Yeni sipariş',                            // dar bildirimde 12 harf kadar yer var
+     body = 'Görmek için dokun.', dene = false;
   try {
     const kutu = await caches.open('litofan-ayar'), anahtar = await (await kutu.match('/anahtar'))?.text();
     dene = await kutu.delete('/dene');
-    if (dene) { title = 'Bildirimler çalışıyor'; body = 'Yeni sipariş gelince burada görünecek.'; }
+    if (dene) { title = 'Deneme'; body = 'Bildirimler çalışıyor.'; }
     else {
       const d = await sure(servis({ is: 'siparisler', anahtar }), 12000), yeni = cleanOrders(d.siparisler).filter(s => statusIn(d.durumlar || {}, s) === 'yeni');
-      if (yeni.length) { body = `${yeni[0].ad} (${yeni[0].kod})${yeni.length > 1 ? ` ve ${yeni.length - 1} sipariş daha bekliyor` : ''}`; }
-      if (yeni.length > 1) title = `${yeni.length} yeni litofan siparişi`;
+      if (yeni.length) { body = `${yeni.length > 1 ? 'Son gelen: ' : ''}${yeni[0].ad}, ${yeni[0].kod}`; }
+      if (yeni.length > 1) title = `${yeni.length} sipariş`;
       await self.navigator.setAppBadge?.(yeni.length);
     }
   } catch { /* okunamadı: genel metin gösterilir, bildirim yine gelir */ }
