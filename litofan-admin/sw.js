@@ -21,7 +21,7 @@ async function haber() {
       await self.navigator.setAppBadge?.(yeni.length);
     }
   } catch { /* okunamadı: genel metin gösterilir, bildirim yine gelir */ }
-  await self.registration.showNotification(title, { body, icon: '/assets/brand/icon-192.png', tag: 'litofan', renotify: true });
+  await self.registration.showNotification(title, { body, icon: '/litofan-admin/ikon-192.png', badge: '/litofan-admin/ikon-rozet.png', tag: 'litofan', renotify: true });
   for (const c of await pages()) c.postMessage('yenile');
 }
 self.addEventListener('push', e => e.waitUntil(haber()));

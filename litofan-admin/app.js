@@ -6,16 +6,19 @@ const kutu = await caches.open('litofan-ayar');             // service worker da
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let anahtar = await (await kutu.match('/anahtar'))?.text() || '', liste = [], seen = JSON.parse(localStorage.getItem('litofan-siparis') || '{}');
-let vapid = '', acik = null, kurOlay = null, sira = 0;
-const say = t => { $('durum').textContent = t; };
+let vapid = '', acik = null, kurOlay = null, sira = 0, alindi = false;
+const say = t => { $('durum').textContent = $('giris-durum').textContent = t; };      // giriş ve liste ekranından yalnızca biri görünür
+const isik = d => { $('giris').dataset.isik = d; };
 const NEDEN = { yetki: 'anahtar geçersiz ya da süresi dolmuş, stüdyoda “Telefona kur”a basıp yeni kareyi okut', yok: 'dosya silinmiş ya da taşınmış' };
 const neden = e => NEDEN[e.message] || (/external_request|UrlFetchApp/.test(e.message) ? 'Google projesinde dış bağlantı izni verilmemiş' : e.name === 'TypeError' ? 'internet yok ya da Google’a ulaşılamadı' : e.name === 'TimeoutError' ? 'Google yanıt vermedi' : e.message);
 const sor = g => servis({ ...g, anahtar });
 
 async function baglan(k) {                                   // servis onaylamadan kaydedilmez; uymayan anahtar eskisinin yerine geçemez
-  const aday = k.trim(); say('Telefon bağlanıyor…'); $('bagla').disabled = true;
-  try { await servis({ is: 'siparisler', anahtar: aday }); anahtar = aday; await kutu.put('/anahtar', new Response(aday)); $('anahtar').value = ''; ekran(); return true; }
-  catch (e) { if (!anahtar) $('anahtar').value = aday; say(`Telefon bağlanamadı: ${neden(e)}.`); return false; }
+  const aday = k.trim(); say('Telefon bağlanıyor…'); isik('isiniyor'); $('bagla').disabled = true;
+  try { await servis({ is: 'siparisler', anahtar: aday }); anahtar = aday; await kutu.put('/anahtar', new Response(aday)); $('anahtar').value = '';
+    if (!$('giris').hidden) { isik('yandi'); say('Telefon bağlandı.'); await new Promise(r => setTimeout(r, 1100)); say(''); }   // lamba yanar, sonra liste açılır
+    ekran(); return true;
+  } catch (e) { isik(''); if (!anahtar) $('anahtar').value = aday; say(`Telefon bağlanamadı: ${neden(e)}.`); return false; }
   finally { $('bagla').disabled = false; }
 }
 const gelen = new URLSearchParams(location.hash.slice(1)).get('k');
@@ -36,7 +39,7 @@ function satir(s) {
 }
 function ciz() {
   const bek = liste.filter(s => statusIn(seen, s) !== 'bitti'), bit = liste.filter(s => statusIn(seen, s) === 'bitti'), yeni = bek.filter(s => statusIn(seen, s) === 'yeni').length;
-  $('liste').replaceChildren(...bek.map(satir)); $('biten').replaceChildren(...bit.map(satir));
+  $('liste').replaceChildren(...bek.map(satir)); $('bos').hidden = !anahtar || !alindi || Boolean(bek.length); $('ozet').textContent = !alindi ? 'Siparişlere bakılıyor…' : yeni ? `${yeni} yeni${bek.length > yeni ? `, ${bek.length - yeni} bekliyor` : ' sipariş'}` : bek.length ? `${bek.length} sipariş bekliyor` : 'Hepsi tamam'; $('biten').replaceChildren(...bit.map(satir));
   $('biten-d').hidden = !bit.length; $('biten-d').textContent = `Tamamlananlar (${bit.length})`; if (!bit.length) { $('biten').hidden = true; $('biten-d').setAttribute('aria-expanded', 'false'); }
   if (yeni) navigator.setAppBadge?.(yeni).catch(() => {}); else navigator.clearAppBadge?.().catch(() => {});
   return bek.length;
@@ -45,17 +48,19 @@ const sakla = () => localStorage.setItem('litofan-siparis', JSON.stringify(seen)
 const bildirDurum = k => sor({ is: 'durum', k, kayit: seen[k] }).catch(() => {});             // gitmezse bir sonraki yenilemede yeniden denenir
 function isaretle(s, kayit) { const k = orderKey(s.kod, s.ad); seen[k] = { ...kayit, t: Date.now() }; sakla(); ciz(); bildirDurum(k); }
 async function yenile() {
-  if (!anahtar) return; const no = ++sira; if (!liste.length) say('Siparişlere bakılıyor…'); $('yenile').disabled = true;
+  if (!anahtar) return; const no = ++sira; $('yenile').disabled = true; $('yenile').setAttribute('aria-busy', 'true');
+  if (!alindi) { ciz(); $('liste').replaceChildren(...[1, 2, 3].map(() => { const li = document.createElement('li'); li.className = 'bekle'; li.setAttribute('aria-hidden', 'true'); return li; })); }
   try {
     const d = await sor({ is: 'siparisler' }); if (no !== sira) return;
     liste = cleanOrders(d.siparisler); vapid = d.bildirim || ''; const gonder = mergeStatus(seen, d.durumlar || {}, liste); sakla(); gonder.forEach(bildirDurum);
-    say(ciz() ? '' : liste.length ? 'Bekleyen sipariş yok.' : 'Henüz siteden sipariş gelmedi.'); bildirimHali();
+    alindi = true; say(''); ciz(); bildirimHali();
     reg?.getNotifications().then(l => l.forEach(n => n.close())).catch(() => {});
   } catch (e) {
     if (no !== sira) return;
     if (e.message === 'yetki') { anahtar = ''; await kutu.delete('/anahtar'); ekran(); }
+    if (anahtar && !alindi) { $('liste').replaceChildren(); $('ozet').textContent = ''; }
     say(`Siparişler alınamadı: ${neden(e)}.`);
-  } finally { if (no === sira) $('yenile').disabled = false; }
+  } finally { if (no === sira) { $('yenile').disabled = false; $('yenile').removeAttribute('aria-busy'); } }
 }
 
 // ---------- sipariş ----------
@@ -79,7 +84,7 @@ async function ac(s) {
 }
 $('d-kapat').addEventListener('click', () => $('detay').close());
 $('detay').addEventListener('click', e => { if (e.target === $('detay')) $('detay').close(); });
-$('detay').addEventListener('close', () => { acik = null; $('d-foto').replaceChildren(); });
+$('detay').addEventListener('close', () => { acik = null; setTimeout(() => { if (!acik) $('d-foto').replaceChildren(); }, 300); });   // kapanırken içerik kaybolmasın
 $('d-bitir').addEventListener('click', () => {
   const s = acik, bitti = statusIn(seen, s) !== 'bitti'; isaretle(s, finishRecord(seen, s, bitti)); $('detay').close();
   say(`${s.ad} siparişi ${bitti ? 'tamamlandı' : 'bekleyenlere geri alındı'}.`);
@@ -103,7 +108,8 @@ async function bildirimHali() {
   $('izin').hidden = !goster || izin === 'granted'; $('izin-d').hidden = izin !== 'default';
   if (izin === 'denied') $('izin-p').textContent = 'Bildirimler bu uygulama için kapalı. Telefonunun ayarlarından bildirim iznini aç, sonra uygulamayı yeniden başlat.';
   if (izin === 'yok') $('izin-p').textContent = 'Bu tarayıcı bildirim desteklemiyor. Android’de Chrome, iPhone’da Safari ile kur.';
-  $('dene').hidden = !goster || izin !== 'granted';
+  $('dene-k').hidden = !goster || izin !== 'granted';
+  $('bos-p').textContent = goster && izin === 'granted' ? 'Yeni sipariş gelince telefonuna bildirim gelir.' : 'Siteden gelen siparişler burada görünür.';
   if (goster && izin === 'granted' && !kayitli) { kayitli = true; await abone().catch(e => { kayitli = false; say(`Bildirim kaydı yapılamadı: ${neden(e)}.`); }); }
 }
 $('izin-d').addEventListener('click', async () => { await Notification.requestPermission(); bildirimHali(); });
@@ -116,8 +122,8 @@ $('dene').addEventListener('click', async () => {
 // ---------- kurulum ----------
 function ekran() {
   const iosTarayici = ios && !kurulu;
-  $('giris').hidden = Boolean(anahtar); $('ios').hidden = !(anahtar && iosTarayici); $('kur').hidden = !(anahtar && kurOlay && !kurulu); $('yenile').hidden = !anahtar;
-  if (!anahtar) { liste = []; ciz(); $('izin').hidden = $('dene').hidden = true; }
+  $('giris').hidden = Boolean(anahtar); $('bas').hidden = !anahtar; if (ios && kurulu) $('elle').open = true; $('ios').hidden = !(anahtar && iosTarayici); $('kur').hidden = !(anahtar && kurOlay && !kurulu);
+  if (!anahtar) { isik(''); alindi = false; liste = []; ciz(); $('izin').hidden = $('dene-k').hidden = true; }
 }
 $('bagla').addEventListener('click', async () => { const k = $('anahtar').value; if (!k.trim()) { say('Önce kurulum anahtarını yapıştır.'); $('anahtar').focus(); return; } if (await baglan(k)) yenile(); });
 $('anahtar').addEventListener('keydown', e => { if (e.key === 'Enter') $('bagla').click(); });
