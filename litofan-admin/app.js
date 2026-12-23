@@ -1,4 +1,4 @@
-/* BG Studio 3D — litofan sipariş uygulaması (telefon). Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, bu cihazda durur. */
+/* BG Studio 3D — litofan sipariş uygulaması (telefon). Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
 import { servis, cleanOrders, statusIn, finishRecord, mergeStatus, orderKey, DURUM, numara, numaraYaz, waLinki } from '../assets/js/litofan-ortak.js';
 
 const $ = id => document.getElementById(id);
@@ -8,13 +8,18 @@ const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.sta
 let anahtar = await (await kutu.match('/anahtar'))?.text() || '', liste = [], seen = JSON.parse(localStorage.getItem('litofan-siparis') || '{}');
 let vapid = '', acik = null, kurOlay = null, sira = 0;
 const say = t => { $('durum').textContent = t; };
-const NEDEN = { yetki: 'kurulum anahtarı uymuyor', yok: 'dosya silinmiş ya da taşınmış' };
+const NEDEN = { yetki: 'anahtar geçersiz ya da süresi dolmuş, stüdyoda “Telefona kur”a basıp yeni kareyi okut', yok: 'dosya silinmiş ya da taşınmış' };
 const neden = e => NEDEN[e.message] || (e.name === 'TypeError' ? 'internet yok ya da Google’a ulaşılamadı' : e.name === 'TimeoutError' ? 'Google yanıt vermedi' : e.message);
 const sor = g => servis({ ...g, anahtar });
 
-async function anahtarYaz(k) { anahtar = k.trim(); await kutu.put('/anahtar', new Response(anahtar)); }
+async function baglan(k) {                                   // servis onaylamadan kaydedilmez; uymayan anahtar eskisinin yerine geçemez
+  const aday = k.trim(); say('Telefon bağlanıyor…'); $('bagla').disabled = true;
+  try { await servis({ is: 'siparisler', anahtar: aday }); anahtar = aday; await kutu.put('/anahtar', new Response(aday)); $('anahtar').value = ''; ekran(); return true; }
+  catch (e) { if (!anahtar) $('anahtar').value = aday; say(`Telefon bağlanamadı: ${neden(e)}.`); return false; }
+  finally { $('bagla').disabled = false; }
+}
 const gelen = new URLSearchParams(location.hash.slice(1)).get('k');
-if (gelen) { await anahtarYaz(gelen); history.replaceState(null, '', location.pathname); }   // anahtar adres çubuğunda kalmasın
+if (gelen) history.replaceState(null, '', location.pathname);   // anahtar adres çubuğunda kalmasın
 
 ekran();                                                    // bildirim altyapısı hazırlanırken ekran boş kalmasın
 const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.register('sw.js', { type: 'module' }).catch(() => null) : null;
@@ -114,9 +119,9 @@ function ekran() {
   $('giris').hidden = Boolean(anahtar); $('ios').hidden = !(anahtar && iosTarayici); $('kur').hidden = !(anahtar && kurOlay && !kurulu); $('yenile').hidden = !anahtar;
   if (!anahtar) { liste = []; ciz(); $('izin').hidden = $('dene').hidden = true; }
 }
-$('bagla').addEventListener('click', async () => { const k = $('anahtar').value; if (!k.trim()) { say('Önce kurulum anahtarını yapıştır.'); $('anahtar').focus(); return; } await anahtarYaz(k); $('anahtar').value = ''; ekran(); yenile(); });
+$('bagla').addEventListener('click', async () => { const k = $('anahtar').value; if (!k.trim()) { say('Önce kurulum anahtarını yapıştır.'); $('anahtar').focus(); return; } if (await baglan(k)) yenile(); });
 $('anahtar').addEventListener('keydown', e => { if (e.key === 'Enter') $('bagla').click(); });
 $('kopyala').addEventListener('click', async () => { try { await navigator.clipboard.writeText(anahtar); $('kopyala').textContent = 'Kopyalandı'; } catch { say('Kopyalanamadı, yeniden dene.'); } });
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); kurOlay = e; ekran(); });
 $('kur-d').addEventListener('click', async () => { kurOlay.prompt(); await kurOlay.userChoice; kurOlay = null; ekran(); });
-ekran(); yenile();
+if (gelen && gelen !== anahtar && !await baglan(gelen)) { /* uyarı ekranda, önceki bağlantı duruyor */ } else yenile();
