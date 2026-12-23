@@ -6448,3 +6448,11 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* V3.3.109: three-item rows on the figure and Google review stand pages (no orphan card). */
 .v3169-process.trio-v33109{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:1050px){.v3169-process.trio-v33109{grid-template-columns:1fr}}
+/* V3.3.110: consent strip shown once on first visit. "Reddet" and "Kabul et" carry equal weight (KVKK cookie guide),
+   it sits above the phone product CTA bar, and it animates only opacity and transform. */
+.consent-banner{z-index:1110;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
+.consent-actions .consent-secondary,.consent-actions .consent-primary{min-width:112px;color:#f4f3f1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.32);transition:background-color .18s ease,border-color .18s ease}
+@media(hover:hover){.consent-actions .consent-secondary:hover,.consent-actions .consent-primary:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}}
+.consent-banner.is-first [data-consent-status]{display:none}
+@media(max-width:760px){.consent-banner.is-first{gap:12px;padding:16px 16px 14px}.consent-banner.is-first .consent-kicker{display:none}.consent-banner.is-first .consent-copy strong{font-size:1.12rem}.consent-banner.is-first .consent-copy p{margin:6px 0 0;font-size:.76rem;line-height:1.5}}
+@media(prefers-reduced-motion:reduce){.consent-banner{transition:opacity .2s ease}.consent-banner,.consent-banner.show{transform:translate(-50%,0)}}

@@ -2493,12 +2493,12 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.109'
+SITE_ASSET_VERSION = '3.3.110'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
-# Allowed hosts = what the site really loads: Google Fonts, Analytics (after consent), three.js from
+# Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
 # 'unsafe-inline' stays for the async-CSS onload handlers and inline style attributes.
-CSP_V33109 = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob:; connect-src 'self' blob: data: https://ai.bgstudio.com.tr https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://bgstudio.com.tr; worker-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
+CSP_V33109 = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob:; connect-src 'self' blob: data: https://ai.bgstudio.com.tr https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://bgstudio.com.tr; worker-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
 REFERRER_V33109 = 'strict-origin-when-cross-origin'
 ROBOTS_INDEX_V33105 = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 # Teklif formu dosyaları → Google Drive (tools/upload-drive/Code.gs). Boşsa dosyalar WhatsApp'a elle eklenir.
@@ -3064,8 +3064,13 @@ def sync_site_asset_versions():
         updated = re.sub(r'<link\b[^>]*href=["\'](?:\.\./)*assets/css/(?:styles|styles\.min)\.css(?:\?v=[^"\']*)?["\'][^>]*>', '', updated, flags=re.I)
         updated = re.sub(r'<noscript>\s*</noscript>', '', updated, flags=re.I)
 
-        font_url = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap'
+        # V3.3.110: fonts come from this site (assets/fonts), not from Google: no visitor IP goes
+        # to Google before consent and two third-party connections disappear from first load.
+        updated = re.sub(r'<link\b[^>]*rel=["\']preconnect["\'][^>]*href=["\']https://fonts\.(?:googleapis|gstatic)\.com["\'][^>]*>', '', updated, flags=re.I)
+        updated = re.sub(r'<link\b[^>]*href=["\']https://fonts\.(?:googleapis|gstatic)\.com["\'][^>]*rel=["\']preconnect["\'][^>]*>', '', updated, flags=re.I)
+        font_url = f'{prefix}assets/fonts/fonts.css?v={SITE_ASSET_VERSION}'
         async_font = (f'<!-- BGSTUDIO:ASYNC_FONTS_V3183_START -->'
+                      f'<link rel="preload" as="font" type="font/woff2" crossorigin href="{prefix}assets/fonts/dm-sans-latin.woff2">'
                       f'<link rel="preload" as="style" href="{font_url}">'
                       f'<link rel="stylesheet" href="{font_url}" media="print" onload="this.media=\'all\'">'
                       f'<noscript><link rel="stylesheet" href="{font_url}"></noscript>'

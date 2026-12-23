@@ -65,7 +65,7 @@
 
   const hideBanner = () => {
     if (!banner) return;
-    banner.classList.remove('show');
+    banner.classList.remove('show', 'is-first');
     banner.setAttribute('aria-hidden', 'true');
     banner.inert = true;
     banner.hidden = true;
@@ -76,6 +76,7 @@
     const saved = readChoice();
     banner.hidden = false;
     banner.inert = false;
+    banner.classList.toggle('is-first', !manageMode);
     banner.classList.add('show');
     banner.setAttribute('aria-hidden', 'false');
     const status = banner.querySelector('[data-consent-status]');
@@ -101,13 +102,13 @@
       <div class="consent-copy">
         <span class="consent-kicker">GİZLİLİK TERCİHİ</span>
         <strong>Analitik kullanımına sen karar ver.</strong>
-        <p>Site, zorunlu işlevler için çalışmaya devam eder. Google Analytics yalnızca izin verirsen etkinleşir; reklam kişiselleştirme sinyallerini kullanmıyoruz.</p>
+        <p>Siteyi geliştirmek için Google Analytics ile ziyaret istatistiği tutmak istiyoruz. Reddedersen site aynı şekilde çalışır; reklam çerezi kullanmıyoruz.</p>
         <small data-consent-status>İsteğe bağlı analitik, yalnızca izin verirseniz etkinleşir.</small>
       </div>
       <div class="consent-actions">
         <a href="/gizlilik/">Detaylar</a>
-        <button type="button" class="consent-secondary" data-consent-necessary>Sadece gerekli</button>
-        <button type="button" class="consent-primary" data-consent-accept>Analitiğe izin ver</button>
+        <button type="button" class="consent-secondary" data-consent-necessary>Reddet</button>
+        <button type="button" class="consent-primary" data-consent-accept>Kabul et</button>
       </div>`;
     document.body.appendChild(banner);
     banner.querySelector('[data-consent-accept]')?.addEventListener('click', () => setChoice(true));
@@ -130,8 +131,14 @@
       footerLinks.appendChild(button);
     }
 
-    // Yeni ziyaretçiye otomatik açılır pencere göstermiyoruz. Varsayılan: yalnızca gerekli.
-    // İsteyen kullanıcı footer'daki Analitik tercihleri bağlantısından açıkça izin verebilir.
+    // V3.3.110: yeni ziyaretçiye (henüz seçim yapmamış) tercih şeridi bir kez gösterilir.
+    // Seçim yapılana kadar Analytics yüklenmez ve çerez yazılmaz; "Reddet" ile "Kabul et"
+    // eşit görünür. İlk boyamayı geciktirmemek için şerit sayfa yüklendikten sonra açılır.
+    if (!readChoice()) {
+      const reveal = () => window.setTimeout(() => { if (!readChoice()) showBanner(false); }, 900);
+      if (document.readyState === 'complete') reveal();
+      else window.addEventListener('load', reveal, { once: true });
+    }
   };
 
   const choice = readChoice();
