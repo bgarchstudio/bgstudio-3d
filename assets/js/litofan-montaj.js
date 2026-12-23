@@ -6,7 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const HALF = 58, P = 100, BASE = 16, TOP = BASE + 92, PIN = 54, BV = 0.6, START = 142, END = 60;
+const HALF = 58, P = 100, BASE = 16, TOP = BASE + 92, PIN = 54, BV = 0.6;
 
 function plate(h, { hole = 0, pins = false, seat = false } = {}) {       // yatay plaka, kenarları hafif kırık
   const a = HALF - BV, s = new THREE.Shape();
@@ -60,21 +60,32 @@ export function mountAssembly(root, { photo, count }) {
     else { g.rotation.x = -Math.PI / 2; g.position.y = TOP + 7.1; top.add(g); }
   }
 
-  const SETS = { 5: [[kit, 46], [sides, 112], [tray, 136], [top, 158], [frame, 184]], 4: [[kit, 46], [sides, 112], [lid, 140]] };
-  let n = count, t = 0, run = 0, look = START, fit = 1, dirty = true, seen = true;
+  // [parça, altındaki parçayla ayrık hâldeki ek mesafesi, üst yüzünün monte yüksekliği]; kit kendi başına iner, üsttekiler birlikte alçalır
+  const SETS = { 5: [[kit, 46, 0], [sides, 112, 0], [tray, 24, 0], [top, 22, 0], [frame, 26, TOP + 10.8]], 4: [[kit, 46, 0], [sides, 112, 0], [lid, 28, TOP + 10.8]] };
+  let n = count, t = 0, run = 0, height = 0, dirty = true, seen = true;
   const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
-  const reach = () => {                                                                 // parçalar kapandıkça yaklaşır; kullanıcının açısı korunur
-    const d = camera.position.clone().sub(controls.target); if (d.lengthSq() < 1) d.set(-330, 190, 560);
-    camera.position.copy(controls.target).add(d.setLength(fit * (677 - 215 * ease((t - 0.6) / 0.4))));
-  };
+  /* Kadraj: görünen parçaların kutusu her açıda ve her adımda tuvale %8 payla sığar; kullanıcının baktığı yön korunur. */
+  const dir = new THREE.Vector3(), rx = new THREE.Vector3(), uy = new THREE.Vector3(), v = new THREE.Vector3();
+  function frameAll() {
+    dir.copy(camera.position).sub(controls.target); if (dir.lengthSq() < 1) dir.set(-330, 190, 560); dir.normalize();
+    rx.set(dir.z, 0, -dir.x).normalize(); uy.crossVectors(dir, rx);
+    const mid = height / 2, ty = Math.tan(camera.fov * Math.PI / 360) * 0.92, tx = ty * camera.aspect; let d = 0;
+    for (const y of [-mid, mid]) for (const [x, z] of [[-HALF, -HALF], [HALF, -HALF], [-HALF, HALF], [HALF, HALF]]) {
+      v.set(x, y, z); const near = v.dot(dir);
+      d = Math.max(d, near + Math.abs(v.dot(rx)) / tx, near + Math.abs(v.dot(uy)) / ty);
+    }
+    controls.target.set(0, mid, 0); camera.position.copy(controls.target).addScaledVector(dir, d); camera.lookAt(controls.target);
+  }
   const steps = () => [...q(`ol[data-model="${n}"]`).querySelectorAll('button')];
   function apply() {
     const set = SETS[n], len = set.length;
     for (const [o] of [...SETS[5], ...SETS[4]]) o.visible = false;
-    set.forEach(([o, h], i) => { o.visible = true; o.position.y = h * (1 - ease(t * len - i)); });
+    let above = 0;
+    set.forEach(([o, gap, rise], i) => {
+      const y = gap * (1 - ease(t * len - i)); o.visible = true;
+      o.position.y = i ? above += y : y; if (rise) height = rise + above;
+    });
     for (const f of faces) f.m.emissiveIntensity = 0.55 * ease((t - 0.94) / 0.06);     // son parça oturunca ışık yanar
-    const y = START - (START - END) * ease((t - 0.6) / 0.4);                            // kamera kapanan lambayı izler
-    camera.position.y += y - look; controls.target.y += y - look; look = y; reach();
     const cur = Math.max(0, Math.min(len - 1, Math.ceil(t * len - 1e-6) - 1));
     steps().forEach((b, i) => { b.classList.toggle('is-done', t * len >= i + 1 - 1e-6); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
     range.value = t; range.setAttribute('aria-valuetext', `${Math.floor(t * len + 1e-6)} / ${len} parça yerinde`);
@@ -102,13 +113,13 @@ export function mountAssembly(root, { photo, count }) {
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-    fit = Math.max(1, 0.62 * h / w); reach(); dirty = true;
+    dirty = true;
   }
-  controls.target.set(0, START, 0); camera.position.copy(controls.target); size();
+  size();
   new ResizeObserver(size).observe(canvas); controls.addEventListener('change', () => { dirty = true; });
   new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }).observe(canvas);
   model(n);
-  renderer.setAnimationLoop(() => { if (!seen) return; controls.update(); if (dirty) { dirty = false; renderer.render(scene, camera); } });
+  renderer.setAnimationLoop(() => { if (!seen) return; controls.update(); if (dirty) { dirty = false; frameAll(); renderer.render(scene, camera); } });
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));
   // bölüm ilk kez iyice görününce bir kez kendiliğinden oynar (hareket azaltma açıksa oynamaz)
   const once = new IntersectionObserver(e => { if (!e.at(-1).isIntersecting) return; once.disconnect(); if (!calm.matches && t === 0 && !run) start(); }, { threshold: 0.6 });
