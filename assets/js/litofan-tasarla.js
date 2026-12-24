@@ -111,7 +111,12 @@ function step(n) {
 [...$('steps').children].forEach((b, i) => b.addEventListener('click', () => step(i + 1)));
 $('next').addEventListener('click', () => { step(2); if (missing() === count) $('pick').click(); });
 $('done').addEventListener('click', () => step(3));
-new IntersectionObserver(e => document.body.classList.toggle('ltf-arac', e.at(-1).isIntersecting), { rootMargin: '-35% 0px -64% 0px' }).observe(root);   // araç ekrandayken yüzen düğmeler çekilir
+const ekranda = new Set(), arac = new IntersectionObserver(es => {      // araç ya da montaj ekrandayken yüzen düğmeler çekilir
+  for (const e of es) ekranda[e.isIntersecting ? 'add' : 'delete'](e.target);
+  document.body.classList.toggle('ltf-arac', ekranda.size > 0);
+}, { rootMargin: '-35% 0px -64% 0px' });
+for (const b of [root, document.querySelector('[data-ltf-montaj]')]) if (b) arac.observe(b);
+if (!wide.matches) document.querySelector('.ltf-faq details[open]')?.removeAttribute('open');      // telefonda bütün sorular bir ekranda görünsün
 
 // ---------- yüzler ----------
 // boş yüz: küpün hangi yüzü olduğunu gösteren küçük çizim (ön, sağ, arka, sol, üst)

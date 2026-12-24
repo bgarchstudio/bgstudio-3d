@@ -111,10 +111,15 @@ export async function mountAssembly(root, { photo, count }) {
     for (const o of root.querySelectorAll('ol[data-model]')) o.hidden = Number(o.dataset.model) !== n;
     apply();
   }
-  play.addEventListener('click', () => { if (run) { stop(); apply(); } else start(); });
+  const hizala = () => {                                                              // telefonda bölüm ekrana tam oturur
+    if (!matchMedia('(max-width: 900px)').matches) return;
+    const fark = root.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollMarginTop);
+    if (Math.abs(fark) > 2) root.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });
+  };
+  play.addEventListener('click', () => { hizala(); if (run) { stop(); apply(); } else start(); });
   range.addEventListener('input', () => { stop(); t = Number(range.value); apply(); });
   for (const b of root.querySelectorAll('[data-pick]')) b.addEventListener('click', () => model(Number(b.dataset.pick)));
-  for (const o of root.querySelectorAll('ol[data-model]')) [...o.querySelectorAll('button')].forEach((b, i, all) => b.addEventListener('click', () => go((i + 1) / all.length, 800)));
+  for (const o of root.querySelectorAll('ol[data-model]')) [...o.querySelectorAll('button')].forEach((b, i, all) => b.addEventListener('click', () => { hizala(); go((i + 1) / all.length, 800); }));
 
   function size() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
