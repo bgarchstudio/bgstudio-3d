@@ -15,6 +15,16 @@
   const lower = t => t.charAt(0).toLocaleLowerCase('tr') + t.slice(1);
   const verb = root.querySelector('[data-hb-verb]');
 
+  // Ürün yalnızca kişiye uygunsa çıkar. data-k: en çok kime, data-a: kime daha olur; "baba:oyun" yalnızca o ilgide sayılır.
+  const suits = (c, key, who, love) => has(c, key, who) || has(c, key, who + ':' + love);
+  const allowed = (c, who, love) => suits(c, 'k', who, love) || suits(c, 'a', who, love);
+  // Bu kişiye uygun hiçbir ürünü olmayan ilgi alanı sorulmaz; seçiliyse ilk uygun olana geçilir.
+  const trimLoves = who => {
+    const all = [...panels[1].children];
+    all.forEach(b => { b.hidden = !cards.some(c => has(c, 's', b.dataset.v) && allowed(c, who, b.dataset.v)); });
+    if (chosen(1).hidden) pick(1, all.find(b => !b.hidden));
+  };
+
   const open = i => {
     panels.forEach((p, n) => { p.hidden = n !== i; });
     words.forEach((w, n) => w.setAttribute('aria-expanded', String(n === i)));
@@ -27,12 +37,14 @@
   };
 
   const show = animate => {
+    trimLoves(chosen(0).dataset.v);
     const [who, love, limit] = [0, 1, 2].map(i => chosen(i).dataset.v);
     const max = Number(limit) || Infinity;
     verb.textContent = who === 'ben' ? 'seviyorum' : 'seviyor';
     const price = c => Number(c.dataset.f);
-    const score = c => (has(c, 's', love) ? 100 : 0) + (has(c, 'k', who) ? 10 : 0) + (love === 'ozel' ? 0 : Number(c.dataset.o) * 2) + Number(c.dataset.n);
-    const inside = cards.filter(c => price(c) <= max).sort((a, b) => score(b) - score(a) || price(b) - price(a));
+    const score = c => (has(c, 's', love) ? 100 : 0) + (suits(c, 'k', who, love) ? 10 : 0) + (love === 'ozel' ? 0 : Number(c.dataset.o) * 2) + Number(c.dataset.n);
+    const fit = cards.filter(c => allowed(c, who, love));
+    const inside = fit.filter(c => price(c) <= max).sort((a, b) => score(b) - score(a) || price(b) - price(a));
     const exact = inside.filter(c => has(c, 's', love)).length;
     const visible = inside.slice(0, inside.length < 9 ? 5 : 9);          // bir büyük + dörderli sıralar, boş köşe kalmaz
     const rest = cards.filter(c => !visible.includes(c));
@@ -42,9 +54,9 @@
 
     const shown = Math.min(exact, visible.length);
     if (!exact) {
-      const near = cards.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
+      const near = fit.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
       status.textContent = near ? `Bu bütçede tam uyan yok; en yakını ${tl(price(near))}` : 'Bu bütçeye uyan hediyeler';
-    } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${shown} hediye tam uyuyor, kalanlar aynı bütçeden`;
+    } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${shown} hediye tam uyuyor, kalanlar aynı kişi ve bütçe için`;
 
     const say = root.querySelector('.hb-say').textContent.replace(/\s+/g, ' ').trim();
     wa.href = 'https://wa.me/905302466903?text=' + encodeURIComponent('Merhaba BG Studio 3D, hediye bulucudan yazıyorum. ' + say);

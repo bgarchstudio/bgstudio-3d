@@ -2517,7 +2517,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.127'
+SITE_ASSET_VERSION = '3.3.128'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4678,7 +4678,7 @@ def render_gift_page_v33127():
         row = HB.GIFTS.get(p['slug'], False)
         if row is False:                                  # panelden eklenen yeni ürün: kategorisine göre girer
             loves = HB.BY_CATEGORY.get(p.get('category'))
-            row = (loves, 'arkadas ben', str(p.get('card_description') or '')) if loves else None
+            row = (loves, *(HB.CARE_WHO if loves == 'bakim' else ('arkadas ben', '')), str(p.get('card_description') or '')) if loves else None
         price = active_price_text(p)
         found = re.search(r'\d[\d.,]*', price)
         if not row or not found:
@@ -4686,11 +4686,11 @@ def render_gift_page_v33127():
         cards.append({'slug': p['slug'], 'name': str(p['name']), 'price': price, 'value': parse_price_number(found.group(0)) or 0,
                       'personal': int(catalog_personalizable(p) or 'ozel' in row[0].split() and 'ismine' in p['slug']), 'featured': int(bool(p.get('featured'))),
                       'href': prefix + (p.get('page_path') or 'urunler/' + p['slug'] + '/'), 'img': prefix + p['main_image'],
-                      'srcset': _responsive_srcset_for_product(p, prefix) or '', 'loves': row[0], 'who': row[1], 'why': row[2]})
+                      'srcset': _responsive_srcset_for_product(p, prefix) or '', 'loves': row[0], 'who': row[1], 'also': row[2], 'why': row[3]})
     raw = 'assets/images/litofan/ev-acik.webp'
     cards.append({'slug': 'litofan-lamba', 'name': 'Fotoğraflı Gece Lambası', 'price': format_try(min(LT.PRICES.values())) + '’den başlar', 'value': min(LT.PRICES.values()), 'personal': 1, 'featured': 1,
                   'href': prefix + 'litofan-lamba/', 'img': prefix + raw, 'srcset': f'{prefix}assets/images/litofan/ev-acik-720.webp 720w, {prefix}{raw} 1200w',
-                  'loves': 'ozel ev', 'who': 'es anne baba', 'why': '4 ya da 5 fotoğrafınız küp lambanın yüzlerinde; sitede tasarlayıp ışığını yakın.'})
+                  'loves': 'ozel ev', 'who': 'es anne baba', 'also': 'arkadas ben', 'why': '4 ya da 5 fotoğrafınız küp lambanın yüzlerinde; sitede tasarlayıp ışığını yakın.'})
     schema = '<script type="application/ld+json" data-schema="itemlist">' + json.dumps({
         '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': BASE_URL + HB.PATH, 'url': BASE_URL + HB.PATH, 'name': 'Hediye bulucu', 'inLanguage': 'tr-TR', 'description': HB.DESCRIPTION,
         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(cards), 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': c['name'], 'url': BASE_URL + '/' + c['href'][3:]} for i, c in enumerate(cards, 1)]},
@@ -4911,22 +4911,22 @@ def _quote_package_options(pricing):
 
 
 STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-studio data-upload-endpoint="''' + QUOTE_UPLOAD_ENDPOINT + '''" aria-labelledby="stl-studio-title"><div class="shell stl-studio-grid">
-<div class="stl-studio-copy"><p class="eyebrow">STL STÜDYO</p><h2 id="stl-studio-title">Dosyanı bırak, modelini hemen gör.</h2><p>STL, 3MF ya da OBJ dosyanı yükle; ölçüsünü, tahmini malzeme miktarını ve baskı süresini anında hesaplayalım. İnceleme tarayıcında yapılır; teklif istediğinde dosyan yalnızca BG Studio’ya özel bir klasöre iletilir, herkese açık paylaşılmaz.</p>
-<ul class="stl-studio-points"><li>Parmakla ya da fareyle döndür, yakınlaştır</li><li>PLA veya PETG için tahmini gram</li><li>Bilgiler hazır, tek dokunuşla WhatsApp teklifi</li></ul></div>
+<div class="stl-studio-copy"><p class="eyebrow">STL STÜDYO</p><h2 id="stl-studio-title">Dosyanı bırak, baskısını önceden gör.</h2>
+<div class="stl-result-head"><strong data-stl-name></strong><button type="button" class="stl-reset" data-stl-reset>Başka dosya</button></div>
+<dl class="stl-ask"><div class="stl-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.2 2"/></svg><dt>Baskısı ne kadar sürer?</dt><dd class="stl-hint">Yazıcımızın izleyeceği yolu katman katman hesaplarız.</dd><dd class="stl-ans" data-stl-time></dd><dd class="stl-ans-note" data-stl-time-note hidden></dd></div><div class="stl-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l1.5 11.5h-17z"/><path d="M9 8a3 3 0 1 1 6 0"/></svg><dt>Kaç gram malzeme gider?</dt><dd class="stl-hint">Duvarı ve iç dolgusuyla, PLA ya da PETG.</dd><dd class="stl-ans" data-stl-weight></dd></div><div class="stl-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15.5 15.5 4 20 8.5 8.5 20z"/><path d="m8 11.5 2 2m1-5 2 2m1-5 2 2"/></svg><dt>Gerçek ölçüsü ne?</dt><dd class="stl-hint">En, boy ve yükseklik, milimetre olarak.</dd><dd class="stl-ans" data-stl-size></dd></div><div class="stl-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 18h17M6.5 18V9.5h11V18"/><path d="M12 3v3.5m-2-1.5 2 2 2-2"/></svg><dt>Tek parça basılır mı?</dt><dd class="stl-hint">Tablamız 33 × 32 cm, yükseklik 32,5 cm.</dd><dd class="stl-ans" data-stl-fit></dd></div><div class="stl-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v4H4zM7 9v11M12 9v11M17 9v11"/></svg><dt>Destek gerekir mi?</dt><dd class="stl-hint">Altı boşta kalan yüzeyleri buluruz.</dd><dd class="stl-ans" data-stl-support></dd></div></dl></div>
 <div class="stl-studio-stage">
 <div class="stl-drop" data-stl-drop role="button" tabindex="0" aria-label="STL, 3MF veya OBJ dosyanı buraya bırak ya da dokunup seç"><input type="file" accept=".stl,.3mf,.obj" data-stl-input hidden><span class="stl-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span><strong>STL, 3MF veya OBJ dosyanı buraya bırak</strong><small>ya da dokunup seç · en fazla 60 MB</small></div>
-<div class="stl-viewer" data-stl-viewer aria-label="3D model önizlemesi"></div>
+<div class="stl-viewer" data-stl-viewer aria-label="3D model önizlemesi"><ul class="stl-legend" aria-hidden="true"><li>Dış duvar</li><li>İç duvar</li><li>Dolgu</li><li>Dolu kat</li></ul></div>
+<div class="stl-scrub" data-stl-scrub hidden><button type="button" data-stl-play aria-label="Baskıyı baştan izle"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-oynat" d="M8 5.5v13l10.5-6.5z"/><path class="i-dur" d="M8 6h3v12H8zM13.5 6h3v12h-3z"/></svg></button><input type="range" min="1" max="1" value="1" step="1" data-stl-layer aria-label="Katman"><p><span data-stl-layer-out></span><strong data-stl-elapsed></strong></p></div>
 <p class="stl-status" data-stl-status role="status" aria-live="polite"></p>
+<p class="stl-private"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg>Hesap tarayıcında yapılır. Dosyan yalnızca teklif istersen bize ulaşır.</p>
 </div>
 <div class="stl-result" data-stl-result hidden>
-<div class="stl-result-head"><strong data-stl-name></strong><button type="button" class="stl-reset" data-stl-reset>Başka dosya</button></div>
-<dl class="stl-metrics"><div><dt>Ölçü</dt><dd data-stl-size></dd></div><div><dt>Hacim</dt><dd data-stl-volume></dd></div><div><dt>Tahmini malzeme</dt><dd data-stl-weight></dd></div><div><dt>Tahmini baskı süresi</dt><dd data-stl-time></dd></div></dl>
-<p class="stl-fit" data-stl-fit></p>
 <div class="stl-controls"><div class="stl-material" role="group" aria-label="Malzeme"><button type="button" data-stl-material="PLA" aria-pressed="true">PLA</button><button type="button" data-stl-material="PETG" aria-pressed="false">PETG</button></div>
 <label class="stl-field">Adet<input type="number" min="1" max="9999" value="1" inputmode="numeric" data-stl-qty></label>
 <label class="stl-field">Birim<select data-stl-unit><option value="1">mm</option><option value="10">cm</option><option value="25.4">inç</option></select></label></div>
 <label class="stl-field stl-name-field" for="stl-customer">Ad Soyad<input id="stl-customer" type="text" name="ad" autocomplete="name" maxlength="100" required placeholder="Adınız Soyadınız" data-stl-customer aria-describedby="stl-name-error"></label><p class="stl-name-error" id="stl-name-error" data-stl-name-error hidden>Teklif için adını yaz.</p><a class="primary-cta stl-whatsapp" data-stl-whatsapp href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan teklif iste ↗</a>
-<p class="stl-note">Değerler tahminidir; kesin fiyat ve süreyi dosyana bakıp birkaç saat içinde iletiriz. Dosyan teklifle birlikte bize iletilir, WhatsApp’a ayrıca eklemene gerek yok.</p>
+<p class="stl-note">Hesap 0,20 mm katman, %15 dolgu ve dosyadaki duruşa göredir. Kesin süreyi ve fiyatı dosyana bakıp birkaç saat içinde iletiriz. Dosyan teklifle birlikte gelir, WhatsApp’a eklemene gerek yok.</p>
 </div></div></section>'''
 
 

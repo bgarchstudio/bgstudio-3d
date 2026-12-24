@@ -12,11 +12,15 @@
 })();
 
 
+// v3.3.128 — ziyaretçi sayfaya dokunduysa (tekerlek, parmak, tuş) açılıştaki konum düzeltmeleri durur; sayfa onu geri çekmez.
+const bgVisitor = { moved: false };
+['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => { bgVisitor.moved = true; }, { capture: true, passive: true }));
+
 // v2.4.1 — direct/search-engine landings should start at the top, not at a restored footer position.
 (() => {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   const goTop = () => {
-    if (!window.location.hash) window.scrollTo({top:0,left:0,behavior:'auto'});
+    if (!window.location.hash && !bgVisitor.moved) window.scrollTo({top:0,left:0,behavior:'auto'});
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', goTop, {once:true});
   else goTop();
@@ -169,7 +173,7 @@
   };
 
   const placeTarget = target => {
-    if (!target) return false;
+    if (!target || bgVisitor.moved) return false;
     const top = computeScrollTop(target);
     window.scrollTo({ top, left: 0, behavior: 'auto' });
     highlightTarget(target);
@@ -184,7 +188,7 @@
   };
 
   const scheduleJump = data => {
-    if (!data) return;
+    if (!data || bgVisitor.moved) return;
     document.documentElement.classList.add('reference-jump-active');
     // Neutralize native anchor placement first, then center precisely.
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
@@ -266,7 +270,7 @@
   else resolveIncomingJump();
   window.addEventListener('load', resolveIncomingJump, { once: true });
   window.addEventListener('pageshow', resolveIncomingJump);
-  window.addEventListener('hashchange', resolveIncomingJump);
+  window.addEventListener('hashchange', () => { bgVisitor.moved = false; resolveIncomingJump(); });      // sayfa içi bağlantıya bilerek basıldı
 })();
 
 const menuButton = document.querySelector('.menu-toggle');

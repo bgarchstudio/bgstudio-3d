@@ -31,7 +31,7 @@ function build() { try {
   lamp = createLamp($('canvas'), {
     studio: uc, room: uc ? { geo: o + 'sahne.bin', isik: o + 'gun.webp', aksam: o + 'aksam.webp', masa: o + 'masa.webp' } : root.dataset.room,
     wood: root.dataset.wood, embedded: true, dokun,
-    inset: () => wide.matches ? { left: 412, bottom: 64 } : { bottom: 66 },
+    inset: () => ({ bottom: wide.matches ? 64 : 66 }),
   });
 } catch (err) {
   console.warn('[Litofan]', err); clearTimeout(slow); $('loading').hidden = false;
@@ -77,8 +77,22 @@ idle.then(async () => {
   for (const f of [0, 1, 4]) { await rest(); rawLight(FINE, f); }
   await paintAll(); await lamp.ready;
   watchAssembly(); clearTimeout(slow); $('loading').hidden = true;
-  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));   // hazır fotoğrafın üstüne ilk tam kare gelir
+  requestAnimationFrame(() => requestAnimationFrame(() => { root.classList.add('is-ready'); hint(); }));   // hazır fotoğrafın üstüne ilk tam kare gelir
 });
+// ---------- "çevir" ipucu: ilk sürüklemeye kadar yazı durur, lamba görünürken en çok iki kez kendi salınır ----------
+function hint() {
+  const cv = $('canvas'), el = $('turn'); let x = null, kez = 0, saat = 0;
+  const seen = new IntersectionObserver(e => {
+    clearTimeout(saat); if (!e.at(-1).isIntersecting) return;
+    const git = () => { if (kez++ < 2) { lamp.tanit(); saat = setTimeout(git, 11000); } }; saat = setTimeout(git, 1200);
+  }, { threshold: 0.6 });
+  const bitir = () => { clearTimeout(saat); seen.disconnect(); };
+  cv.addEventListener('pointerdown', e => { x = [e.clientX, e.clientY]; clearTimeout(saat); });
+  cv.addEventListener('pointermove', e => { if (x && Math.hypot(e.clientX - x[0], e.clientY - x[1]) > 24) { el.classList.add('is-done'); x = null; bitir(); } });
+  addEventListener('pointerup', () => { x = null; });
+  $('faces').addEventListener('click', bitir); $('file').addEventListener('change', bitir);
+  seen.observe(cv);
+}
 function light(on) {
   lit = on; lamp?.setLed(on);
   $('on').setAttribute('aria-pressed', String(on)); $('off').setAttribute('aria-pressed', String(!on));
@@ -87,6 +101,9 @@ $('on').addEventListener('click', () => light(true));
 $('off').addEventListener('click', () => light(false));
 
 // ---------- yüzler ----------
+// boş yüz: küpün hangi yüzü olduğunu gösteren küçük çizim (ön, sağ, arka, sol, üst)
+const YUZ = ['4,7.5 12,12 12,21 4,16.500', '12,12 20,7.500 20,16.500 12,21', '12,3 20,7.500 20,16.500 12,12', '12,3 4,7.500 4,16.500 12,12', '12,3 20,7.500 12,12 4,7.500'];
+const kup = i => `<svg viewBox="0 0 24 24" aria-hidden="true"><polygon class="y" points="${YUZ[i]}"/><path d="M12 3 20 7.500v9L12 21l-8-4.500v-9Z${i === 2 || i === 3 ? 'M12 3v9M4 16.500 12 12l8 4.500' : 'M4 7.500 12 12l8-4.500M12 12v9'}"/></svg>`;
 const used = () => faces.slice(0, count);
 const missing = () => used().filter(f => !f.img).length;
 function render() {
@@ -95,7 +112,7 @@ function render() {
     const b = document.createElement('button'), t = document.createElement('span');
     b.type = 'button'; b.setAttribute('aria-pressed', String(i === active));
     b.setAttribute('aria-label', `${NAMES[i]} yüz${f.img ? '' : ', boş'}`);
-    if (f.img) t.style.backgroundImage = `url("${f.url}")`; else t.textContent = '+';
+    if (f.img) t.style.backgroundImage = `url("${f.url}")`; else t.innerHTML = kup(i);
     b.append(t, NAMES[i]);
     b.addEventListener('click', () => { active = i; render(); lamp?.focus(i); });
     return b;
@@ -103,7 +120,7 @@ function render() {
   if (focused) box.children[active]?.focus();
   const f = faces[active], left = missing();
   $('edit').hidden = !f.img;
-  $('drop').hidden = left === 0; $('drop').classList.toggle('is-small', left < count);
+  $('drop').hidden = left === 0; $('drop').classList.toggle('is-small', left < count && (Boolean(f.img) || !wide.matches));
   $('pick').textContent = left === count ? 'Fotoğraf seç' : `Kalan ${left} fotoğrafı seç`;
   $('sample').hidden = own;
   if (f.img) {
@@ -223,8 +240,11 @@ function save(blob, name, tel) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = sheetName(name, code, tel);
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-$('name').addEventListener('input', () => { $('name').removeAttribute('aria-invalid'); changed(); });
-$('phone').addEventListener('input', () => { $('phone').removeAttribute('aria-invalid'); changed(); });
+const tamam = () => {                                     // dolu ve geçerli alanın simgesi onay işaretine döner
+  $('name').parentElement.classList.toggle('is-ok', $('name').value.trim().length > 1); $('phone').parentElement.classList.toggle('is-ok', Boolean(numara($('phone').value)));
+};
+$('name').addEventListener('input', () => { $('name').removeAttribute('aria-invalid'); tamam(); changed(); });
+$('phone').addEventListener('input', () => { $('phone').removeAttribute('aria-invalid'); tamam(); changed(); });
 $('phone').addEventListener('change', () => {              // alandan çıkınca okunur biçime döner, eksikse hemen söylenir
   const v = $('phone').value.trim(); if (!v) return;
   if (numara(v)) $('phone').value = numaraYaz(v); else if (!sending) { $('phone').setAttribute('aria-invalid', 'true'); say(NUMARA_HATA, true); }

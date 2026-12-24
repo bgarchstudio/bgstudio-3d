@@ -609,14 +609,15 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   new ResizeObserver(resize).observe(canvas.parentElement);
 
   // yüze dön: kullanıcı araya girerse hemen bırakır
-  let fly = null, facing = -1;
+  let fly = null, facing = -1, sway = null;
   const sph = new THREE.Spherical();
-  controls.addEventListener('start', () => { fly = null; });
+  controls.addEventListener('start', () => { fly = sway = null; });
   if (dokun) {
     const kose = [-HALF, HALF].flatMap(x => [0, LAMP_SIZE.h].flatMap(y => [-HALF, HALF].map(z => new THREE.Vector3(x, y, z)))), v = new THREE.Vector3();
     dokun.dokunusAyir(canvas, controls, () => dokun.ekranKutusu(kose, camera, w, h, v));
   }
   function focus(i) {
+    sway = null;
     sph.setFromVector3(camera.position.clone().sub(CENTER));
     const theta = i < 4 ? i * Math.PI / 2 + 0.34 : sph.theta, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
     const turn = Math.atan2(Math.sin(theta - sph.theta), Math.cos(theta - sph.theta));
@@ -649,6 +650,12 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
       if (Math.abs(Math.sin(fly.theta - sph.theta)) < 0.002 && Math.abs(fly.phi - sph.phi) < 0.002) fly = null;
       touch();
     }
+    if (sway) {                                           // çevrilebildiğini gösterir: yavaşça iki yana bakar, başladığı yere döner
+      sway.t ||= now; sway.th ??= sph.setFromVector3(camera.position.clone().sub(CENTER)).theta;
+      const k = Math.min(1, (now - sway.t) / 3800); sph.setFromVector3(camera.position.clone().sub(CENTER));
+      sph.theta = sway.th + 0.5 * Math.sin(2 * Math.PI * k) * Math.sin(Math.PI * k);
+      camera.position.setFromSpherical(sph).add(CENTER); if (k === 1) sway = null; touch();
+    }
     controls.update();
     if (!loaded || dirty <= 0) { ardarda = 0; return; }   // dokular gelmeden yarım sahne çizilmez
     if (ardarda++ > 0) hizaBak(ara);
@@ -677,5 +684,5 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
     const tur = new Map(); scene.traverse(m => { if (m.isMesh && !tur.has(m.material)) tur.set(m.material, m); });
     await sirayla([...tur.values()].map(m => () => derle(m, composer.hedef, scene)));
     loaded = true; touch(); if (intro) setTimeout(() => { if (!chosen) setLed(true); }, 1100); });
-  return { setHeights, setLed: on => { chosen = true; setLed(on); }, setTop, focus, resize, ready };
+  return { setHeights, setLed: on => { chosen = true; setLed(on); }, setTop, focus, resize, ready, tanit() { if (!calm && !fly) { sway = {}; touch(); } } };
 }

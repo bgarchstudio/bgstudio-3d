@@ -1,6 +1,6 @@
-/* BG Studio 3D — STL Stüdyo (v3.3.76: kendi 3MF okuyucusu + OBJ)
-   Müşteri STL dosyasını bırakır; model tarayıcıda 3D açılır, ölçü / hacim / tahmini gram
-   ve baskı süresi hesaplanır, WhatsApp teklif mesajı hazırlanır. İnceleme tarayıcıda yapılır; v3.3.113'ten beri teklif
+/* BG Studio 3D — STL Stüdyo (v3.3.76: kendi 3MF okuyucusu + OBJ; v3.3.128: dilimleme simülasyonu)
+   Müşteri STL dosyasını bırakır; model tarayıcıda 3D açılır, dilimleme.js onu Bambu Lab A2L ayarlarıyla katman katman
+   keser, süre ve gram bu yollardan çıkar, WhatsApp teklif mesajı hazırlanır. İnceleme tarayıcıda yapılır; v3.3.113'ten beri teklif
    istenince dosya teklif formuyla aynı özel Drive klasörüne yüklenir (en çok 15 MB).
    three.js yalnızca dosya seçilince CDN'den yüklenir (sayfa hızını etkilemez). */
 (() => {
@@ -13,11 +13,9 @@
   const WA_NUMBER = '905302466903';
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const MAX_MB = 60;
-  const DENSITY = { PLA: 1.24, PETG: 1.27 };
-  // Kabuk + %15 dolgu varsayımı: katı hacmin kabaca %35–%55'i kadar malzeme harcanır.
-  const FILL_MIN = 0.35, FILL_MAX = 0.55;
-  // Tahmini baskı hızı (g/saat), standart kalite.
-  const RATE_FAST = 22, RATE_SLOW = 12;
+  // Bambu Lab A2L tablası (mm)
+  const TABLA = [330, 320, 325];
+  const WORKER_URL = new URL('dilimleme.js' + (new URL(document.currentScript.src).search || ''), document.currentScript.src).href;
 
   const $ = (sel) => root.querySelector(sel);
   const drop = $('[data-stl-drop]');
@@ -27,9 +25,10 @@
   const status = $('[data-stl-status]');
   const fileName = $('[data-stl-name]');
   const out = {
-    size: $('[data-stl-size]'), volume: $('[data-stl-volume]'), weight: $('[data-stl-weight]'),
-    time: $('[data-stl-time]'), fit: $('[data-stl-fit]')
+    size: $('[data-stl-size]'), weight: $('[data-stl-weight]'),
+    time: $('[data-stl-time]'), fit: $('[data-stl-fit]'), support: $('[data-stl-support]')
   };
+  const scrub = $('[data-stl-scrub]'), slider = $('[data-stl-layer]'), layerOut = $('[data-stl-layer-out]'), elapsedOut = $('[data-stl-elapsed]'), playBtn = $('[data-stl-play]');
   const qty = $('[data-stl-qty]');
   const unitSel = $('[data-stl-unit]');
   const materialBtns = [...root.querySelectorAll('[data-stl-material]')];
@@ -197,36 +196,118 @@
     });
   };
 
-  const signedVolume = (pos) => {
-    let v = 0;
-    for (let i = 0; i < pos.length; i += 9) {
-      const ax = pos[i], ay = pos[i + 1], az = pos[i + 2];
-      const bx = pos[i + 3], by = pos[i + 4], bz = pos[i + 5];
-      const cx = pos[i + 6], cy = pos[i + 7], cz = pos[i + 8];
-      v += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
-    }
-    return Math.abs(v / 6);
-  };
-
   const unitFactor = () => Number(unitSel?.value || 1);
+
+  // --- Dilimleme: hesap ayrı bir iş parçacığında, sayfa donmaz
+  let worker = null, jobNo = 0, busy = false, again = false, slice = null, sliceState = 'yok', progress = 0, guard = 0, debounce = 0;
+  const pieces = () => Math.max(1, Math.min(9999, parseInt(qty?.value || '1', 10) || 1));
+  const dims = () => current.size.map((s) => s * unitFactor());
+  // Aynı tablaya kaç tane yan yana sığar (aralarda 5 mm)
+  const perPlate = () => { const [x, y] = dims(); const k = (a, b) => Math.floor((TABLA[0] + 5) / (a + 5)) * Math.floor((TABLA[1] + 5) / (b + 5)); return Math.max(1, k(x, y), k(y, x)); };
+  const fitOf = () => {
+    const [x, y, z] = dims(), t = [...TABLA].sort((a, b) => a - b), o = [x, y, z].sort((a, b) => a - b);
+    if (Math.max(x, y, z) < 5) return ['Çok küçük görünüyor. Birim cm ya da inç olabilir, aşağıdan değiştir.', true];
+    if (Math.max(x, y) <= TABLA[0] && Math.min(x, y) <= TABLA[1] && z <= TABLA[2]) return ['Evet, tablaya sığıyor.', false];
+    if (o.every((v, i) => v <= t[i])) return ['Evet, ama yan yatırılarak. Süre değişebilir.', true];
+    return ['Hayır, bölünüp birleştirilir. Nasıl böleceğimizi birlikte seçeriz.', true];
+  };
+  const hm = (sec) => { const m = Math.max(1, Math.round(sec / 60)), h = Math.floor(m / 60); return h ? `${fmt(h)} sa${m % 60 && h < 100 ? ` ${m % 60} dk` : ''}` : `${m} dk`; };
+  const totals = () => {
+    if (!slice) return null;
+    const n = pieces(), one = slice.baski + slice.destek;
+    return { n, sec: one * n + slice.hazirlik * Math.ceil(n / perPlate()), gram: (slice.gram + slice.destekGram) * n };
+  };
+  const noTime = () => { slice = null; sliceState = 'hata'; endPlay(); scrub.hidden = true; setStatus('Bu dosyanın süresini tarayıcıda çıkaramadık. Teklif istersen dosyana bakıp iletiriz.'); render(); };
+  const failSlice = () => { clearTimeout(guard); worker?.terminate(); worker = null; busy = false; again = false; noTime(); };
+  const calc = () => {
+    if (!current) return;
+    clearTimeout(debounce);
+    if (busy) { again = true; return; }
+    if (Math.max(...dims()) > 1500) { resetLayers(); noTime(); return; }
+    if (!worker) {
+      try { worker = new Worker(WORKER_URL); } catch (_) { failSlice(); return; }
+      worker.onerror = failSlice;
+      worker.onmessage = ({ data: m }) => {
+        if (m.no !== jobNo) return;
+        if (m.tip === 'ilerleme') { progress = m.o; if (!slice) render(); return; }
+        if (m.tip === 'katman') { gotLayer(m); return; }
+        if (m.tip === 'hata') { failSlice(); return; }
+        clearTimeout(guard); busy = false;
+        if (again) { again = false; calc(); return; }
+        slice = m; sliceState = 'tamam'; render(); startLayers();
+      };
+      const copy = current.pos.slice(); worker.postMessage({ tip: 'model', pos: copy }, [copy.buffer]);
+    }
+    busy = true; slice = null; progress = 0; sliceState = 'hesap'; jobNo += 1; resetLayers(); render();
+    clearTimeout(guard); guard = setTimeout(failSlice, 60000);
+    worker.postMessage({ tip: 'hesap', no: jobNo, carpan: unitFactor(), malzeme: material, kopya: Math.min(pieces(), perPlate()) });
+  };
+  const calcSoon = () => { clearTimeout(debounce); render(); debounce = setTimeout(calc, 450); };
+
+  // --- Katman görünümü: model baskı sırasındaki hâliyle, seçilen katmanın yolları çizili
+  const RENK = [[0.95, 0.61, 0.3], [1, 0.86, 0.62], [0.42, 0.68, 0.78], [0.86, 0.42, 0.3]];
+  let plane = null, ghost = null, lines = null, layer = 0, asked = 0, lag = 0, playing = 0, shown = -1;
+  const resetLayers = () => { endPlay(); shown = -1; asked = 0; if (lines) lines.visible = false; if (ghost) ghost.visible = false; if (plane) plane.constant = 1e9; scrub.classList.add('is-wait'); };
+  const elapsed = (i) => hm(slice.hazirlik + slice.t[i] * (1 + slice.destek / slice.baski)); // destek baskıya yayılır
+  const setLayer = (i, wantPath = true) => {
+    layer = Math.max(0, Math.min(slice.kat - 1, i));
+    const f = unitFactor(), full = layer === slice.kat - 1 && !wantPath;
+    plane.constant = full ? 1e9 : (layer + 1) * 0.2 / f - current.size[2] / 2; ghost.visible = !full;
+    if (shown !== layer) lines.visible = false;
+    slider.value = String(layer + 1); slider.setAttribute('aria-valuetext', `Katman ${layer + 1}, ${elapsed(layer)}`);
+    layerOut.textContent = `Katman ${fmt(layer + 1)} / ${fmt(slice.kat)}`; elapsedOut.textContent = elapsed(layer);
+    slider.style.setProperty('--dolu', `${slice.kat > 1 ? layer / (slice.kat - 1) * 100 : 100}%`);
+    if (wantPath && !asked) { asked = performance.now(); worker.postMessage({ tip: 'katman', no: jobNo, i: layer }); }
+  };
+  const gotLayer = (m) => {
+    lag = lag ? lag * 0.6 + (performance.now() - asked) * 0.4 : performance.now() - asked; asked = 0;
+    if (!slice || !mesh) return;
+    if (m.i !== layer) { if (!playing) setLayer(layer); return; }
+    const { THREE } = lib, f = unitFactor(), [sx, sy, sz] = current.size, n = m.tur.length, P = new Float32Array(n * 6), K = new Float32Array(n * 6), h = (m.i + 1) * 0.2 / f - sz / 2 + sz * 0.0008;
+    for (let q = 0; q < n; q++) {
+      P[q * 6] = m.yol[q * 4] / f - sx / 2; P[q * 6 + 1] = h; P[q * 6 + 2] = sy / 2 - m.yol[q * 4 + 1] / f;
+      P[q * 6 + 3] = m.yol[q * 4 + 2] / f - sx / 2; P[q * 6 + 4] = h; P[q * 6 + 5] = sy / 2 - m.yol[q * 4 + 3] / f;
+      const c = RENK[m.tur[q]]; K.set(c, q * 6); K.set(c, q * 6 + 3);
+    }
+    lines.geometry.dispose(); lines.geometry = new THREE.BufferGeometry();
+    lines.geometry.setAttribute('position', new THREE.BufferAttribute(P, 3)); lines.geometry.setAttribute('color', new THREE.BufferAttribute(K, 3));
+    lines.visible = true; shown = m.i;
+  };
+  function endPlay() { if (playing) cancelAnimationFrame(playing); playing = 0; root.classList.remove('is-playing'); playBtn?.setAttribute('aria-label', 'Baskıyı baştan izle'); }
+  const play = () => {
+    if (!slice) return;
+    endPlay(); root.classList.add('is-playing'); playBtn.setAttribute('aria-label', 'Durdur');
+    const t0 = performance.now(), D = 6500;
+    const step = () => {
+      const o = Math.min(1, (performance.now() - t0) / D), i = Math.round(o * (slice.kat - 1));
+      // yavaş cihazda yollar beklenmez, yalnızca model büyür
+      if (lag < 90 ? !asked : true) setLayer(i, lag < 90);
+      if (o < 1) playing = requestAnimationFrame(step); else { endPlay(); setLayer(slice.kat - 1, false); }
+    };
+    playing = requestAnimationFrame(step);
+  };
+  const startLayers = () => {
+    scrub.hidden = false; scrub.classList.remove('is-wait'); slider.min = '1'; slider.max = String(slice.kat);
+    setStatus('Hazır. Çubuğu kaydır, baskıyı katman katman izle.');
+    if (reduce) setLayer(slice.kat - 1, false); else play();
+  };
+  slider?.addEventListener('input', () => { if (slice) { endPlay(); setLayer(Number(slider.value) - 1); } });
+  playBtn?.addEventListener('click', () => { if (playing) { endPlay(); setLayer(layer); } else play(); });
 
   const render = () => {
     if (!current) return;
-    const f = unitFactor();
-    const [sx, sy, sz] = current.size.map((s) => s * f);
-    const volCm3 = current.volMm3 * f * f * f / 1000;
-    const n = Math.max(1, Math.min(9999, parseInt(qty?.value || '1', 10) || 1));
-    const d = DENSITY[material];
-    const gMin = volCm3 * d * FILL_MIN, gMax = volCm3 * d * FILL_MAX;
-    const hMin = (gMin / RATE_FAST) * n, hMax = (gMax / RATE_SLOW) * n;
+    const [sx, sy, sz] = dims(), n = pieces(), T = totals(), wait = sliceState === 'hesap';
     out.size.textContent = `${fmt(sx, 1)} × ${fmt(sy, 1)} × ${fmt(sz, 1)} mm`;
-    out.volume.textContent = `${fmt(volCm3, 1)} cm³`;
-    out.weight.textContent = `${fmt(gMin * n)}–${fmt(gMax * n)} g`;
-    const hText = (h) => (h < 1 ? `${fmt(Math.max(5, h * 60))} dk` : `${fmt(h, h < 10 ? 1 : 0)} saat`);
-    out.time.textContent = `${hText(hMin)} – ${hText(hMax)}`;
-    const longest = Math.max(sx, sy, sz);
-    out.fit.textContent = longest > 250 ? 'Parça büyük: bölünerek basılabilir, birlikte değerlendirelim.' : (longest < 5 ? 'Çok küçük görünüyor: birim cm veya inç olabilir, yukarıdan değiştir.' : 'Tek parça basılabilir boyutta.');
-    out.fit.classList.toggle('is-warn', longest > 250 || longest < 5);
+    const [fitText, warn] = fitOf();
+    out.fit.textContent = fitText; out.fit.classList.toggle('is-warn', warn);
+    const pending = wait ? `Dilimleniyor, %${Math.round(progress * 100)}` : 'Dosyana bakıp biz iletelim.';
+    out.time.textContent = T ? hm(T.sec) : pending;
+    out.weight.textContent = T ? (T.gram < 0.1 ? '0,1 gramdan az' : `${fmt(T.gram, T.gram < 10 ? 1 : 0)} g`) : (wait ? '…' : pending);
+    out.support.textContent = T ? (slice.destek ? `Evet, ${hm(slice.destek * n)} eklendi.` : 'Hayır.') : (wait ? '…' : pending);
+    root.classList.toggle('is-slicing', wait);
+    root.style.setProperty('--dilim', wait ? progress.toFixed(3) : '1');
+    const extra = $('[data-stl-time-note]');
+    if (extra) { extra.hidden = !(T && n > 1); if (T && n > 1) extra.textContent = `${fmt(n)} adet toplam, tanesi ortalama ${hm(T.sec / n)}`; }
     const customer = String(customerInput?.value || '').replace(/\s+/g, ' ').trim();
     summaryLines = [
       'Merhaba BG Studio 3D, sitenizdeki STL Stüdyo’da dosyamı inceledim.',
@@ -234,28 +315,36 @@
       `Dosya: ${current.name}`,
       `Ölçü: ${fmt(sx, 1)} × ${fmt(sy, 1)} × ${fmt(sz, 1)} mm`,
       `Malzeme: ${material} · Adet: ${n}`,
-      `Tahmini: ${fmt(gMin * n)}–${fmt(gMax * n)} g, ${hText(hMin)} – ${hText(hMax)}`
+      ...(T ? [`Tahmini: ${out.weight.textContent}, ${hm(T.sec)}${slice.destek ? ' (destek dahil)' : ''}`] : [])
     ];
     // Yükleme yapılamazsa (JS akışı dışında) müşteri dosyayı sohbete kendisi ekler.
     waLink.href = waUrl([...summaryLines, 'Dosyayı bu sohbete gönderiyorum, fiyat teklifi alabilir miyim?']);
   };
 
+  const dropModel = () => {
+    if (!mesh) return;
+    scene.remove(mesh, ghost, lines); mesh.geometry.dispose(); lines.geometry.dispose(); mesh = ghost = lines = null;
+  };
   const showModel = (geometry) => {
     const { THREE } = lib;
     ensureScene();
-    if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); }
+    dropModel();
     geometry.computeBoundingBox();
     const box = geometry.boundingBox;
     const center = new THREE.Vector3(); box.getCenter(center);
     geometry.translate(-center.x, -center.y, -center.z);
     geometry.rotateX(-Math.PI / 2); // STL Z-yukarı → sahne Y-yukarı
     geometry.computeVertexNormals();
-    mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5, metalness: 0.02 }));
-    scene.add(mesh);
+    renderer.localClippingEnabled = true;
+    plane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9);
+    mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xf2f2f2, roughness: 0.5, metalness: 0.02, side: THREE.DoubleSide, clippingPlanes: [plane] }));
+    ghost = new THREE.Mesh(geometry, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.05, depthWrite: false })); ghost.visible = false;
+    lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ vertexColors: true })); lines.visible = false;
+    scene.add(mesh, ghost, lines);
     const size = new THREE.Vector3(); box.getSize(size);
     const r = Math.max(size.x, size.y, size.z) || 1;
     camera.near = r / 100; camera.far = r * 100; camera.updateProjectionMatrix();
-    camera.position.set(r * 1.6, r * 1.1, r * 1.8);
+    camera.position.set(r * 1.75, r * 1.2, r * 1.95);
     controls.target.set(0, 0, 0); controls.update();
   };
 
@@ -274,14 +363,16 @@
       if (!pos.length) throw new Error('empty');
       geometry.computeBoundingBox();
       const s = geometry.boundingBox.getSize(new lib.THREE.Vector3());
-      current = { name: file.name, volMm3: signedVolume(pos), size: [s.x, s.y, s.z] };
+      clearTimeout(guard); worker?.terminate(); worker = null; busy = false; again = false; jobNo += 1; slice = null; sliceState = 'yok';
+      current = { name: file.name, pos: Float32Array.from(pos), size: [s.x, s.y, s.z] };
       currentFile = file;
       fileName.textContent = file.name;
       showModel(geometry);
       root.classList.add('has-model');
       result.hidden = false;
-      setStatus('Model hazır. Döndürmek için sürükle, yakınlaştırmak için kaydır.');
-      render();
+      setStatus('Model açıldı, dilimleniyor. Döndürmek için sürükle.');
+      scrub.hidden = true;
+      calc();
     } catch (err) {
       console.warn('[STL Stüdyo]', err);
       const why = String(err && err.message || '');
@@ -297,16 +388,16 @@
   ['dragenter', 'dragover'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add('is-over'); }));
   ['dragleave', 'drop'].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove('is-over'); }));
   drop.addEventListener('drop', (e) => handleFile(e.dataTransfer?.files?.[0]));
-  qty?.addEventListener('input', render);
+  qty?.addEventListener('input', calcSoon);
   customerInput?.addEventListener('input', () => {
     if (nameError && customerInput.value.trim().length >= 2) { nameError.hidden = true; customerInput.removeAttribute('aria-invalid'); }
     render();
   });
-  unitSel?.addEventListener('change', render);
+  unitSel?.addEventListener('change', calc);
   materialBtns.forEach((b) => b.addEventListener('click', () => {
     material = b.dataset.stlMaterial;
     materialBtns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    render();
+    calc();
   }));
   waLink?.addEventListener('click', async (e) => {
     if (!uploadEndpoint || !currentFile || !current) return; // varsayılan bağlantı: müşteri dosyayı sohbete ekler
@@ -351,7 +442,9 @@
   });
   resetBtn?.addEventListener('click', () => {
     current = null; currentFile = null; input.value = '';
-    if (mesh) { scene.remove(mesh); mesh.geometry.dispose(); mesh = null; }
+    clearTimeout(guard); clearTimeout(debounce); worker?.terminate(); worker = null; busy = false; again = false; jobNo += 1; slice = null; sliceState = 'yok';
+    endPlay(); dropModel(); scrub.hidden = true;
+    Object.values(out).forEach((el) => { el.textContent = ''; el.classList.remove('is-warn'); }); root.classList.remove('is-slicing');
     root.classList.remove('has-model'); result.hidden = true; setStatus('');
   });
 })();

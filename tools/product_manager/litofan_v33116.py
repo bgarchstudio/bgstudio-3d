@@ -109,6 +109,7 @@ def body_html(esc, prefix, version, endpoint):
 <div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Sürükleyerek her yöne çevir."></canvas>
 <p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>
+<p class="ltf-turn" id="ltf-turn"><svg viewBox="0 0 260 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8c44 38 200 38 244 0"/><path d="M8 20V8h12M252 20V8h-12"/></svg><span>Sürükle, lambayı çevir</span></p>
 <div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}Işık açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}Işık kapalı</button></div></div>
 <form class="ltf-panel" id="ltf-form" action="#" novalidate>
 <div class="ltf-scroll">
@@ -127,8 +128,8 @@ def body_html(esc, prefix, version, endpoint):
 <div class="ltf-row"><button type="button" class="ltf-link" id="ltf-replace">Değiştir</button><button type="button" class="ltf-link" id="ltf-reset">Ayarları sıfırla</button><button type="button" class="ltf-link" id="ltf-remove">Kaldır</button></div></div>
 <input type="file" id="ltf-file" accept="image/*" multiple hidden></div>
 </div>
-<div class="ltf-send"><div class="ltf-who"><div><label for="ltf-name">Ad Soyad</label><input id="ltf-name" type="text" autocomplete="name" maxlength="60" aria-describedby="ltf-status"></div>
-<div><label for="ltf-phone">WhatsApp numaran</label><input id="ltf-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="60" aria-describedby="ltf-status"></div></div>
+<div class="ltf-send"><div class="ltf-who"><div class="ltf-field"><input id="ltf-name" type="text" autocomplete="name" maxlength="60" placeholder="Ayşe Yılmaz" aria-describedby="ltf-status"><label for="ltf-name">Ad Soyad</label><svg class="ltf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/></g><path d="m6.5 12.5 3.6 3.6 7.4-8"/></svg></div>
+<div class="ltf-field"><input id="ltf-phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="60" placeholder="0532 123 45 67" aria-describedby="ltf-status"><label for="ltf-phone">WhatsApp numaran</label><svg class="ltf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><path d="M4.2 19.8 5.4 16A8 8 0 1 1 8.300 18.700Z"/><path d="M9.300 9c0 3.200 2.600 5.800 5.800 5.800l.9-1.700-2-1-.8.8a4.500 4.500 0 0 1-2-2l.8-.8-1-2Z"/></g><path d="m6.5 12.5 3.6 3.6 7.4-8"/></svg></div></div>
 <button type="submit" class="ltf-btn" id="ltf-submit">Tasarımı WhatsApp’tan gönder</button>
 <p class="ltf-status" id="ltf-status" role="status" aria-live="polite">Gönderince kadrajlanmış fotoğrafların, adın ve numaran BG Studio’nun özel klasörüne kaydedilir. <a href="{prefix}kvkk/">KVKK</a></p></div>
 </form></section>

@@ -53,11 +53,12 @@ export async function mountAssembly(root, { photo, count }) {
   put(kit, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 9.5, -28], [0, 9.5, -44], [0, 9.5, -60], [5, 4, -78], [22, 1.4, -104], [60, 1.4, -122]].map(a => new THREE.Vector3(...a))), 80, 1.35, 12), white);
   put(tray, plate(1.6, { hole: 46, half: 53.6 }), dark, 0, TOP + 4); put(frame, plate(10.8, { hole: 46 }), dark, 0, TOP); put(lid, plate(10.8), dark, 0, TOP);
 
-  const box = new THREE.BoxGeometry(P, P, 3), face = new THREE.PlaneGeometry(P - 8, P - 8), faces = [];
+  const box = new THREE.BoxGeometry(P, P, 3), yan = new THREE.BoxGeometry(P, P - 0.8, 3).translate(0, -0.4, 0), face = new THREE.PlaneGeometry(P - 8, P - 8), faces = [];
   for (let i = 0; i < 5; i++) {
     const g = new THREE.Group(), tex = new THREE.CanvasTexture(photo(i)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffc07a, emissiveMap: tex, emissiveIntensity: 0 });
-    put(g, box, paper); put(g, face, m, 0, 0, 1.56).castShadow = false; faces.push({ tex, m }); renderer.initTexture(tex); await nefes();
+    put(g, i < 4 ? yan : box, paper);      // yan levhanın üstü direğin ucundan 0,8 mm aşağıda: aynı yükseklikte iki yüzey tırtıklı görünür
+    put(g, face, m, 0, 0, 1.56).castShadow = false; faces.push({ tex, m }); renderer.initTexture(tex); await nefes();
     if (i < 4) { const t = new THREE.Group(); g.position.set(0, BASE - 4 + P / 2, 51.8); t.rotation.y = i * Math.PI / 2; t.add(g); sides.add(t); }
     else { g.rotation.x = -Math.PI / 2; g.position.y = TOP + 7.1; top.add(g); }
   }
