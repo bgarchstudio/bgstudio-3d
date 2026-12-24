@@ -332,7 +332,7 @@
   const giftAction = item => makeAction(item.name, item.href, { price: item.price, img: item.img });
   const giftActions = (wish, history, answerText) => {
     const lamp = answerNamesLamp(answerText) ? data.gifts.filter(item => item.href === data.links?.photo_lamp) : [];
-    const named = [...lamp, ...answerProductMatches(answerText)].slice(0, 3);
+    const named = [...lamp, ...answerProductMatches(answerText)].filter(item => !(wish.owned || []).includes(item.name)).slice(0, 3);
     return [...(named.length ? named : giftPicks(wish, history).slice(0, 3)).map(giftAction), giftLink(wish)];
   };
 
@@ -378,6 +378,10 @@
       if (asksTransaction) actions.push(makeAction('NFC teklifi al', `${links.quote}?tur=nfc`));
       return actions;
     }
+
+    // Soruda ürünün tam adı geçiyorsa, sohbetin öncesi ne olursa olsun o ürünün kartı gösterilir.
+    const asked = (data.products || []).filter(item => fold(query).includes(fold(item.name))).slice(0, 3);
+    if (asked.length) return productActions(asked);
 
     if (currentIntent === 'custom' || hasAny(effective, ['özel üretim','ozel uretim','kişiye özel','kisiye ozel','model yaptır','tasarım yaptır'])) {
       return [
