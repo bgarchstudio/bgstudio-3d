@@ -3,6 +3,7 @@
    Böylece birbirine değen el yazısı harfleri, çerçeve ve bütün kabartmalar tek parça, basılabilir gövde olur. */
 import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { yuzuDuzle } from './yuzey.js';
 
 /* ---------- yazı tipleri (hepsi SIL OFL) ---------- */
 const CDN = 'https://cdn.jsdelivr.net/npm/@fontsource/';
@@ -100,7 +101,7 @@ function saglam(sh) {
 /* şekle kalınlık verir: z0..z1, x ve y kaydırmalı */
 function kalinlik(sekil, z0, z1, { x = 0, y = 0, pah = 0.5 } = {}) {
   const g = new THREE.ExtrudeGeometry(sekil.map(saglam), { depth: z1 - z0 - pah * 2, bevelEnabled: pah > 0, bevelThickness: pah, bevelSize: pah, bevelOffset: -pah, bevelSegments: 1, curveSegments: 6 });
-  g.translate(x, y, z0 + pah); const n = toCreasedNormals(g, 0.6); g.dispose();
+  g.translate(x, y, z0 + pah); const n = toCreasedNormals(yuzuDuzle(g), 0.6); g.dispose();
   n.setAttribute('ao', new THREE.BufferAttribute(new Float32Array(n.attributes.position.count).fill(1), 1)); return n;
 }
 const olcer = document.createElement('canvas').getContext('2d');

@@ -1441,7 +1441,7 @@ def render_homepage_v3163(active, featured, field_items):
   </div>
 </section>
 
-<section class="hdene bg-section" aria-labelledby="hdene-title">
+{IS.serit('', SITE_ASSET_VERSION)}<section class="hdene bg-section" aria-labelledby="hdene-title">
   <div class="shell">
     <div class="hdene-head home-motion" data-home-motion><p class="eyebrow">KENDİN DENE</p><h2 id="hdene-title">Tasarla, anında gör.</h2></div>
     <div class="hdene-grid">
@@ -2513,7 +2513,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.143'
+SITE_ASSET_VERSION = '3.3.144'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2635,12 +2635,13 @@ def render_site_header(prefix='', active_key=''):
         '<button aria-controls="primary-navigation" aria-expanded="false" aria-label="Menüyü aç" class="menu-toggle" type="button"><span></span><span></span></button>'
         '<nav aria-label="Ana menü" class="main-nav" id="primary-navigation">'
         f'<a{direct_active("products")} href="{prefix}urunler/">Ürünler</a>'
-        f'<div class="{group_class("custom-production", "prototype", "local-production", "litofan", "gift", "scale")}">'
+        f'<div class="{group_class("custom-production", "prototype", "local-production", "litofan", "gift", "scale", "isimli")}">'
         '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-production">Üretim</button>'
         '<div class="nav-submenu nav-submenu-rich" id="nav-production">'
         '<div class="nav-rich-head"><span>ÜRETİM</span><small>Fikirden çalışan fiziksel ürüne.</small></div>'
         + rich_item(f'{prefix}ozel-uretim/','Özel Üretim','Fikir, görsel veya ölçüden kişiye özel ürün.',child_active('custom-production'))
         + rich_item(f'{prefix}litofan-lamba/','Fotoğraflı Litofan Lamba','Fotoğraflarını yükle, lambanı tasarla.',child_active('litofan'))
+        + (rich_item(f'{prefix}isme-ozel-hediyeler/','İsme Özel Hediyeler','Kalemlik, organizer, takı standı, bebek harfi.',child_active('isimli')) if IS.YAYINDA else '')
         + rich_item(f'{prefix}hediye-bulucu/','Hediye Bulucu','Kime ve kaça alacağını seç, önerileri gör.',child_active('gift'))
         + rich_item(f'{prefix}prototip-parca/','Prototip & Parça','Kırılan, kaybolan ya da bulunamayan parçayı üretiriz.',child_active('prototype'))
         + rich_item(f'{prefix}mimari-maket-3d-baski/','Mimari Maket','Kütle, cephe ve vaziyet maketleri.',child_active('maket'))
@@ -4752,9 +4753,24 @@ def render_scale_page_v33127():
     return _editorial_page_shell(OK.TITLE, OK.DESCRIPTION, OK.PATH, schema + _faq_schema_v3319(OK.FAQ) + OK.body_html(esc, '../../', SITE_ASSET_VERSION), 'scale', prefix='../../')
 
 
+def _isimli_schema_v33144(k):
+    """Fiyat yazılmadan Product verilmez: fiyatsız ürün Google'da hata sayılır. Puan ve yorum da yok."""
+    s, faq = IS.SAYFA[k], _faq_schema_v3319(IS.sorular(k))
+    if not IS.FIYAT[k]:
+        return faq
+    url = BASE_URL + s['yol']
+    offer = offer_policies_v3384({'personalizable': True})
+    data = {'@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product', 'name': s['h1'], 'description': s['aciklama'], 'url': url, 'sku': s['yol'].strip('/'), 'material': 'PLA',
+            'brand': {'@type': 'Brand', 'name': 'BG Studio 3D', 'url': BASE_URL}, 'image': [f'{BASE_URL}/{IS.GORSEL}{k}.webp', f'{BASE_URL}/{IS.GORSEL}{k}-2.webp'],
+            'offers': {'@type': 'Offer', 'priceCurrency': 'TRY', 'price': str(IS.FIYAT[k]), 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'url': url,
+                       'seller': {'@id': BASE_URL + '/#organization'}, 'hasMerchantReturnPolicy': offer['hasMerchantReturnPolicy'], 'shippingDetails': {a: v for a, v in offer['shippingDetails'].items() if a != 'deliveryTime'}}}
+    return '<script type="application/ld+json" data-schema="product">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>' + faq
+
+
 def _isimli_page_v33143(k):
-    s = IS.SAYFA[k]
-    return IS.robots(_editorial_page_shell(s['title'], s['aciklama'], s['yol'], IS.body_html(esc, '../', SITE_ASSET_VERSION, QUOTE_UPLOAD_ENDPOINT, k, ROOT), 'isimli'))
+    s = IS.HUB if k == 'hub' else IS.SAYFA[k]
+    body = IS.hub_html('../', SITE_ASSET_VERSION) if k == 'hub' else _isimli_schema_v33144(k) + IS.body_html(esc, '../', SITE_ASSET_VERSION, QUOTE_UPLOAD_ENDPOINT, k, ROOT)
+    return IS.robots(_editorial_page_shell(s['title'], s['aciklama'], s['yol'], body, 'isimli'))
 
 
 def write_service_pages_v33109():
@@ -4764,7 +4780,7 @@ def write_service_pages_v33109():
                         (render_review_stand_page_v33109, 'nfc-qr/google-yorum-standi'),
                         (render_review_qr_page_v33115, 'nfc-qr/google-yorum-qr'),
                         (render_litofan_page_v33116, 'litofan-lamba'),
-                        *((lambda k=k: _isimli_page_v33143(k), IS.SAYFA[k]['yol'].strip('/')) for k in IS.SAYFA)):
+                        *((lambda k=k: _isimli_page_v33143(k), (IS.HUB if k == 'hub' else IS.SAYFA[k])['yol'].strip('/')) for k in ('hub', *IS.SAYFA))):
         path = ROOT / rel / 'index.html'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(), encoding='utf-8')
@@ -6322,6 +6338,9 @@ def _page_og_image_v3326(html_path, text):
                 return BASE_URL + '/' + candidate.relative_to(ROOT.resolve()).as_posix(), None
     if html_path == ROOT / 'litofan-lamba' / 'index.html':
         return BASE_URL + '/assets/images/litofan/paylasim.jpg', (1200, 630)
+    for k, s in (('hepsi', IS.HUB), *IS.SAYFA.items()):
+        if html_path == ROOT / s['yol'].strip('/') / 'index.html':
+            return f'{BASE_URL}/{IS.GORSEL}{k}-paylas.jpg', (1200, 900)
     return DEFAULT_OG_IMAGE_V3326, (1200, 630)
 
 

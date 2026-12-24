@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { mergeGeometries, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
+import { yuzuDuzle } from './yuzey.js';
 
 /* Kalemlik: kutunun eni harf sayısına göre sabit boylardan biridir (boy[harf sayısı] = [en, bölme]). İsim kutunun iki yanına ve
    tabanına dayanır, üstten harfH - h kadar taşar. Organizer: ölçü hep aynı, isim yazi alanına ortalanır [genişlik, alt, üst]. */
@@ -88,7 +89,7 @@ function harfKalibi(model, b, font) {
   const ham = new THREE.ExtrudeGeometry(b.sh, { depth: o.harfT + 1 - pah, bevelThickness: pah, bevelSize: cu, bevelOffset: -cu, bevelSegments: 2, curveSegments: 9 });
   { const p = ham.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, Math.min(font.buyuk, Math.max(0, p.getY(i)))); }      // yuvarlak harflerin taşması kesilir: hepsi aynı iki çizgi arasında, tabanı düz
   ham.translate(-b.x0, 0, 0); ham.scale(s, s, 1); ham.translate(0, 0, -1);       // 1 mm duvarın içine gömülür
-  const g = toCreasedNormals(ham, 0.3); return golge(g, () => 1);
+  const g = toCreasedNormals(yuzuDuzle(ham), 0.3); return golge(g, () => 1);
 }
 /* baskı aracı (araclar/baski_dosyasi.py) için: ürünün parçaları, ekrandakiyle aynı ölçü ve yerde */
 export function baskiParca(model, ad, font) {

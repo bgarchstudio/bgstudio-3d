@@ -1,14 +1,15 @@
 /* BG Studio 3D — isme özel ürünlerin tasarım sayfası: isim, bilgiler, renk, ad soyad ve telefon, sipariş.
-   Hangi ürün olduğu [data-isimlik] değerinden gelir: kalemlik | taki | bebek.
+   Hangi ürün olduğu [data-isimlik] değerinden gelir: kalemlik | organizer | taki | bebek.
    three.js ve sahne, alan ekrana yaklaşınca yüklenir; 3B açılmasa da form çalışır.
    "Gönder" denince önizleme görseli, içinde tasarım bilgisiyle, litofan lambanın yolundan yüklenir ve WhatsApp mesajı açılır. */
-import { AYNI, URUNLER, KALEMLIK_BOY, BURCLAR, duz, gecerli, temizle, yaziyaCevir, yazidanOku, buyukHarfi, satirlar, tasarimYaz, urunEkle } from './isimlik-ortak.js';
+import { AYNI, URUNLER, kutulu, KALEMLIK_BOY, BURCLAR, duz, gecerli, temizle, yaziyaCevir, yazidanOku, buyukHarfi, satirlar, tasarimYaz, urunEkle } from './isimlik-ortak.js';
 import { numara, numaraYaz, NUMARA_HATA, randomCode, servis } from './litofan-ortak.js';
-const kok = document.querySelector('[data-isimlik]'), URUN = kok.dataset.isimlik, KUTULU = URUN === 'kalemlik', BEBEK = URUN === 'bebek';
+const kok = document.querySelector('[data-isimlik]'), URUN = kok.dataset.isimlik, KUTULU = kutulu(URUN), BEBEK = URUN === 'bebek';
 const $ = s => kok.querySelector(`[data-isk="${s}"]`);
 const WA = 'https://wa.me/905302466903?text=';
 const U = { ...URUNLER[URUN], ...{
   kalemlik: { aci: [-0.5, 0.42], yazarken: [-0.32, 0.3], not: 'Türkçe harfler düz basılır: AYŞE → AYSE' },
+  organizer: { aci: [-0.5, 0.55], yazarken: [-0.32, 0.42], not: 'Türkçe harfler düz basılır: AYŞE → AYSE' },
   taki: { aci: [-0.42, 0.2], yazarken: [-0.16, 0.12], not: 'İsimde Türkçe harf olur, büyük harf düzdür: Ş → S.' },
   bebek: { aci: [-0.42, 0.14], yazarken: [-0.14, 0.06], not: 'İsimde Türkçe harf olur, büyük harf düzdür: Ş → S.' },
 }[URUN] };
@@ -79,7 +80,6 @@ kok.querySelectorAll('[data-isk-yaz]').forEach(i => {
   i.addEventListener('focus', () => { sahne?.don(...U.yazarken); clearTimeout(birak); if (dar.matches) { kok.classList.add('is-yaziyor'); i.scrollIntoView({ block: 'start', behavior: 'instant' }); } });
   i.addEventListener('blur', () => { birak = setTimeout(() => kok.classList.remove('is-yaziyor'), 350); });      // önce dokunuş işlensin, sonra yer değişsin
 });
-kok.querySelectorAll('[name="isk-model"]').forEach(r => r.addEventListener('change', () => { d.model = r.value; degisti(); yenile(); sahne?.don(-0.5, d.model === 'organizer' ? 0.55 : 0.42); }));
 
 /* ---------- büyük harf, figür, doğum bilgileri ---------- */
 if ($('harf-sec')) { for (const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') $('harf-sec').add(new Option(c, c)); $('harf-sec').addEventListener('change', e => { d.secHarf = e.target.value; degisti(); yenile(true); }); }
@@ -206,8 +206,8 @@ for (const b of kok.querySelectorAll('[data-isk-ic]')) b.addEventListener('click
 
 /* ---------- bağlantıyla açılan tasarım: #m=kalemlik&ad=DEFNE&g=…&y=… ---------- */
 const gelen = yazidanOku(location.hash.slice(1));
-if (gelen && (gelen.model === URUN || KUTULU && gelen.model === 'organizer')) {
-  d.model = gelen.model; if (renkBul(gelen.govde)) d.govde = gelen.govde; if (renkBul(gelen.harf) || KUTULU && gelen.harf === AYNI) d.harf = gelen.harf;
+if (gelen && gelen.model === URUN) {
+  if (renkBul(gelen.govde)) d.govde = gelen.govde; if (renkBul(gelen.harf) || KUTULU && gelen.harf === AYNI) d.harf = gelen.harf;
   giris.value = gelen.ad; if (gelen.secHarf && $('harf-sec')) $('harf-sec').value = d.secHarf = gelen.secHarf;
   if (BEBEK) {
     for (const k of Object.keys(BILGI_AD)) if (gelen[k]) $(k).value = gelen[k];
@@ -218,7 +218,6 @@ if (gelen && (gelen.model === URUN || KUTULU && gelen.model === 'organizer')) {
 if (giris.value) { d.ad = temizle(giris.value, URUN).s; giris.value = d.ad; }                        // sayfa yenilenince tarayıcının geri getirdiği isim de buradan okunur
 if (BEBEK) for (const k of Object.keys(BILGI_AD)) if ($(k).value) bilgiOku(k, true);
 clearTimeout(bekleyen);
-if (KUTULU) kok.querySelector(`[name="isk-model"][value="${d.model}"]`).checked = true;
 renkKutusu('govde', RENK); renkKutusu('harf', KUTULU ? [{ id: AYNI, name: 'Gövdeyle aynı' }, ...RENK] : RENK); ayir(); sekme('govde'); uyar(U.not); yazilar(); if (d.ad) $('ipucu').classList.add('is-done');
 
 /* ---------- sahne ---------- */
@@ -229,7 +228,7 @@ async function ac() {
       KUTULU ? fetch(kok.dataset.harfler).then(r => { if (!r.ok) throw new Error('harfler ' + r.status); return r.json(); }) : null,
       KUTULU ? null : import('./harf-model.js').then(async x => { await x.yazilariYukle(); return x; })]);
     burcBul = h?.burcBul; const g = renkBul(d.govde);
-    const kur = () => m.sahneKur($('tuval'), f, { sakin, aci: U.aci, pay: { kalemlik: [0, 64], taki: [30, 64], bebek: [44, 4] }[URUN],      // üstteki etiketler ve alttaki düğmeler için boş yer
+    const kur = () => m.sahneKur($('tuval'), f, { sakin, aci: U.aci, pay: { kalemlik: [0, 64], organizer: [0, 64], taki: [30, 64], bebek: [44, 4] }[URUN],      // üstteki etiketler ve alttaki düğmeler için boş yer
        yapi: h ? { [URUN]: h[URUN] } : {}, ilk: { model: d.model, ad: veri(), govde: g, harf: d.harf === AYNI ? g : renkBul(d.harf) } });
     try { sahne = kur(); } catch (e) { if (!/WebGL/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1200)); sahne = kur(); }        // ekran kartı bir anlığına meşgulse bir kez daha dener
     sahne.olay.cevrildi = () => $('ipucu').classList.add('is-done');

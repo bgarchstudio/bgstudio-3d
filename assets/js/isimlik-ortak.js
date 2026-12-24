@@ -6,8 +6,8 @@ export const AYNI = 'ayni';
 export const URUNLER = {
   kalemlik: { ad: 'İsimli kalemlik', ek: 'kalemlik', enCok: 8, renk: ['sakura-pink', AYNI], yazi: 'Harfler', ornek: 'ELIF' },
   organizer: { ad: 'İsimli makyaj organizeri', ek: 'makyaj organizeri', enCok: 8, renk: ['sakura-pink', AYNI], yazi: 'Harfler', ornek: 'ELIF' },
-  taki: { ad: 'Harfli takı standı', ek: 'takı standı', enCok: 12, renk: ['lavender', 'beyaz'], yazi: 'İsim yazısı', ornek: 'Damla' },
-  bebek: { ad: 'Bebek doğum harfi', ek: 'bebek harfi', enCok: 12, renk: ['pastel-cloud-blue', 'beyaz'], yazi: 'Kabartma', ornek: 'Defne' },
+  taki: { ad: 'İsimli takı standı', ek: 'takı standı', enCok: 12, renk: ['lavender', 'beyaz'], yazi: 'İsim yazısı', ornek: 'Damla' },
+  bebek: { ad: 'Doğum bilgili bebek harfi', ek: 'bebek harfi', enCok: 12, renk: ['pastel-cloud-blue', 'beyaz'], yazi: 'Kabartma', ornek: 'Defne' },
 };
 export const kutulu = m => m === 'kalemlik' || m === 'organizer';
 /* Sabit ölçüler (mm): harf sayısı -> [en, bölme]; isimlik-sahne.js içindeki OLCU ile aynı olmalı. */

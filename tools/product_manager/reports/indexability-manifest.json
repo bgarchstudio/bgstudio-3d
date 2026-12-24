@@ -1,12 +1,12 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.143",
-  "generated_at": "2026-12-24",
+  "asset_version": "3.3.144",
+  "generated_at": "2026-12-25",
   "summary": {
-    "physical_html_pages": 96,
+    "physical_html_pages": 98,
     "canonical_indexable_pages": 90,
-    "noindex_pages": 6,
-    "index_html_aliases": 95,
+    "noindex_pages": 8,
+    "index_html_aliases": 97,
     "sitemap_urls": 90,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
@@ -93,10 +93,30 @@
       "expected_treatment": "noindex"
     },
     {
+      "file": "isimli-makyaj-organizeri/index.html",
+      "route": "/isimli-makyaj-organizeri/",
+      "url": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
       "file": "isimli-taki-standi/index.html",
       "route": "/isimli-taki-standi/",
       "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
       "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "isme-ozel-hediyeler/index.html",
+      "route": "/isme-ozel-hediyeler/",
+      "url": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
+      "canonical": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
       "robots": "noindex,follow",
       "indexable": false,
       "in_sitemap": false,
@@ -1017,9 +1037,21 @@
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
+      "url": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
+      "source_file": "isimli-makyaj-organizeri/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
       "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/index.html",
       "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
       "source_file": "isimli-taki-standi/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
+      "source_file": "isme-ozel-hediyeler/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
@@ -1577,10 +1609,30 @@
       "expected_treatment": "noindex"
     },
     {
+      "file": "isimli-makyaj-organizeri/index.html",
+      "route": "/isimli-makyaj-organizeri/",
+      "url": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
       "file": "isimli-taki-standi/index.html",
       "route": "/isimli-taki-standi/",
       "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
       "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "isme-ozel-hediyeler/index.html",
+      "route": "/isme-ozel-hediyeler/",
+      "url": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
+      "canonical": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
       "robots": "noindex,follow",
       "indexable": false,
       "in_sitemap": false,

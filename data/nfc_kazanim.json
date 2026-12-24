@@ -7,7 +7,7 @@
   },
   "istavrit-restaurant": {
    "bas": 80,
-   "okutma": 117,
+   "okutma": 115,
    "simdi": 92
   },
   "koala-petshop": {
@@ -17,7 +17,7 @@
   },
   "luckyland": {
    "bas": 62,
-   "okutma": 6,
+   "okutma": 4,
    "simdi": 66
   },
   "planet-yucca": {
@@ -32,7 +32,7 @@
   },
   "yusuf-sef": {
    "bas": 2,
-   "okutma": 452,
+   "okutma": 450,
    "simdi": 9
   }
  }
