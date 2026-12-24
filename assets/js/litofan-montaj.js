@@ -1,15 +1,15 @@
 /* BG Studio 3D — /litofan-lamba/ montaj bölümü (v3.3.116)
    Lambanın parçalarını ayrık hâlden monte hâle getirir. Bölüm ekrana yaklaşınca litofan-tasarla.js yükler.
-   Parçalar yalnızca görüntü için burada çizilir: yuvalar, paylar ve kilit ölçüleri yoktur, baskı dosyası sitede durmaz. */
+   Parçalar yalnızca görüntü için burada çizilir: yuvalar ve paylar yoktur, baskı dosyası sitede durmaz. */
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const HALF = 58, P = 100, BASE = 16, TOP = BASE + 92, PIN = 54, BV = 0.6;
+const HALF = 58, P = 100, BASE = 16, TOP = BASE + 92, BV = 0.6;
 
-function plate(h, { hole = 0, pins = false, seat = false } = {}) {       // yatay plaka, kenarları hafif kırık
-  const a = HALF - BV, s = new THREE.Shape();
+function plate(h, { hole = 0, half = HALF, seat = false } = {}) {       // yatay plaka, kenarları hafif kırık
+  const a = half - BV, s = new THREE.Shape();
   if (seat) {                                                            // LED yuvası ve arkaya açılan kablo kanalı tek çizgi
     const r = 29.8, w = 1.8, k = Math.asin(w / r);
     s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(w, a); s.lineTo(w, r * Math.cos(k));
@@ -17,8 +17,7 @@ function plate(h, { hole = 0, pins = false, seat = false } = {}) {       // yata
   } else { s.moveTo(-a, -a); s.lineTo(a, -a); s.lineTo(a, a); s.lineTo(-a, a); }
   s.closePath();
   if (hole) { const q = hole + BV, p = new THREE.Path(); p.moveTo(-q, -q); p.lineTo(-q, q); p.lineTo(q, q); p.lineTo(q, -q); p.closePath(); s.holes.push(p); }
-  if (pins) for (const x of [-PIN, PIN]) for (const y of [-PIN, PIN]) { const p = new THREE.Path(); p.absarc(x, y, 3, 0, Math.PI * 2, true); s.holes.push(p); }
-  const g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * BV, bevelSize: pins ? 0.3 : BV, bevelThickness: BV, bevelSegments: 2, curveSegments: 40 });
+  const g = new THREE.ExtrudeGeometry(s, { depth: h - 2 * BV, bevelSize: BV, bevelThickness: BV, bevelSegments: 2, curveSegments: 40 });
   g.rotateX(-Math.PI / 2); g.translate(0, BV, 0); return g;              // çizimdeki +y arkaya (-z) bakar
 }
 
@@ -40,16 +39,16 @@ export function mountAssembly(root, { photo, count }) {
   controls.minPolarAngle = 0.5; controls.maxPolarAngle = Math.PI * 0.49; canvas.style.touchAction = 'pan-y';
 
   const mat = (color, roughness = 0.72) => new THREE.MeshStandardMaterial({ color, roughness });
-  const dark = mat(0x3b3430), white = mat(0xffffff, 0.5), paper = mat(0xf4f0e8, 0.55), amber = mat(0xe08a1e, 0.6);
+  const dark = mat(0x3b3430), white = mat(0xffffff, 0.5), paper = mat(0xf4f0e8, 0.55);
   const group = () => { const g = new THREE.Group(); scene.add(g); return g; };
   const put = (g, geo, m, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
   const base = group(), kit = group(), sides = group(), tray = group(), top = group(), frame = group(), lid = group();
   put(base, plate(BASE, { seat: true }), dark); put(base, new THREE.BoxGeometry(114, BASE / 2, 114), dark, 0, BASE / 4 + 0.1);
-  const post = new RoundedBoxGeometry(11, 93, 11, 2, BV), pin = new THREE.CylinderGeometry(2.5, 2.5, 8, 24);
-  for (const x of [-1, 1]) for (const z of [-1, 1]) { put(base, post, dark, x * 52.5, BASE + 46.5, z * 52.5); put(base, pin, amber, x * PIN, TOP + 5, z * PIN); }
+  const post = new RoundedBoxGeometry(11, 92.6, 11, 2, BV), neck = new RoundedBoxGeometry(8.8, 8, 8.8, 2, BV);     // neck: kapağın geçtiği tepe
+  for (const x of [-1, 1]) for (const z of [-1, 1]) { put(base, post, dark, x * 52.5, BASE + 45.7, z * 52.5); put(base, neck, dark, x * 51.4, TOP, z * 51.4); }
   put(kit, new THREE.CylinderGeometry(29.4, 29.4, 8, 72), white, 0, BASE / 2 + 4);
   put(kit, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0, 9.5, -28], [0, 9.5, -44], [0, 9.5, -60], [5, 4, -78], [22, 1.4, -104], [60, 1.4, -122]].map(a => new THREE.Vector3(...a))), 80, 1.35, 12), white);
-  put(tray, plate(5.6, { hole: 46, pins: true }), dark, 0, TOP); put(frame, plate(5.2, { hole: 46 }), dark, 0, TOP + 5.6); put(lid, plate(10.8), dark, 0, TOP);
+  put(tray, plate(1.6, { hole: 46, half: 53.6 }), dark, 0, TOP + 4); put(frame, plate(10.8, { hole: 46 }), dark, 0, TOP); put(lid, plate(10.8), dark, 0, TOP);
 
   const box = new THREE.BoxGeometry(P, P, 3), face = new THREE.PlaneGeometry(P - 8, P - 8), faces = [];
   for (let i = 0; i < 5; i++) {
@@ -61,7 +60,7 @@ export function mountAssembly(root, { photo, count }) {
   }
 
   // [parça, altındaki parçayla ayrık hâldeki ek mesafesi, üst yüzünün monte yüksekliği]; kit kendi başına iner, üsttekiler birlikte alçalır
-  const SETS = { 5: [[kit, 46, 0], [sides, 112, 0], [tray, 24, 0], [top, 22, 0], [frame, 26, TOP + 10.8]], 4: [[kit, 46, 0], [sides, 112, 0], [lid, 28, TOP + 10.8]] };
+  const SETS = { 5: [[kit, 46, 0], [sides, 112, 0], [tray, 24, 0], [top, 22, 0], [frame, 34, TOP + 10.8]], 4: [[kit, 46, 0], [sides, 112, 0], [lid, 28, TOP + 10.8]] };
   let n = count, t = 0, run = 0, height = 0, dirty = true, seen = true;
   const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
   /* Kadraj: görünen parçaların kutusu her açıda ve her adımda tuvale %8 payla sığar; kullanıcının baktığı yön korunur. */

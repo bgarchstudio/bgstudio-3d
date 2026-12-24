@@ -13,12 +13,12 @@ STEPS = [
 PARTS = {
     5: [('LED kit', 'Tabandaki yuvasına oturur, kablosu arkadan çıkar.'),
         ('Yan fotoğraflar', 'Dört panel, köşe direklerinin arasına yukarıdan kayar.'),
-        ('Ara tepsi', 'Yan panelleri üstten tutar, üst fotoğrafı taşır.'),
+        ('Ara tepsi', 'Yan panellerin üstüne yatar, üst fotoğrafı taşır.'),
         ('Üst fotoğraf', 'Tepsinin üstüne yatar.'),
-        ('Üst çerçeve', 'Dört pime geçer ve bütün parçaları bir arada tutar.')],
+        ('Üst çerçeve', 'Kutu kapağı gibi köşe direklerine geçer, düz çekince kalkar.')],
     4: [('LED kit', 'Tabandaki yuvasına oturur, kablosu arkadan çıkar.'),
         ('Yan fotoğraflar', 'Dört panel, köşe direklerinin arasına yukarıdan kayar.'),
-        ('Kapalı kapak', 'Dört pime geçer, yan panelleri üstten tutar.')],
+        ('Kapalı kapak', 'Kutu kapağı gibi köşe direklerine geçer, düz çekince kalkar.')],
 }
 SPECS = [
     ('Dış ölçü', '116 × 116 × 119 mm'),
