@@ -45,17 +45,6 @@
     document.body.classList.toggle('bg-assistant-keyboard', keyboardOpen);
   };
 
-  const positionAssistantPanel = () => {
-    if (panel.hidden || document.body.classList.contains('bg-assistant-keyboard')) return;
-    const viewport = window.visualViewport;
-    const viewportHeight = viewport?.height || window.innerHeight;
-    const viewportOffsetTop = viewport?.offsetTop || 0;
-    const rect = trigger.getBoundingClientRect();
-    const triggerTop = rect.top - viewportOffsetTop;
-    const bottom = Math.max(10, Math.round(viewportHeight - triggerTop + 8));
-    panel.style.setProperty('--bg-assistant-panel-bottom', `${bottom}px`);
-  };
-
   const fold = value => String(value || '')
     .toLocaleLowerCase('tr-TR')
     .replaceAll('ı', 'i').replaceAll('ğ', 'g').replaceAll('ü', 'u')
@@ -66,22 +55,46 @@
     const normalized = fold(query);
     return words.some(word => normalized.includes(fold(word)));
   };
-  const makeAction = (label, href) => ({ label, href });
+  const makeAction = (label, href, extra = {}) => ({ label, href, ...extra });
+
+  const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+  const CHEVRON = icon('M9.5 6l6 6-6 6'), OUTSIDE = icon('M8 16L16.5 7.5M9.5 7H17v7.5');
+
+  // Bağlantılar tek bir liste: ürünse küçük görsel, ad ve fiyat; sayfaysa yalnızca adı.
+  const actionList = actions => {
+    const list = document.createElement('div');
+    list.className = 'bg-assistant-list';
+    actions.forEach(action => {
+      if (!action?.href) return;
+      const link = document.createElement('a'), outside = /^https?:\/\//i.test(action.href);
+      link.href = action.href;
+      if (outside) { link.target = '_blank'; link.rel = 'noopener'; }
+      if (action.img) {
+        const img = document.createElement('img');
+        Object.assign(img, { src: action.img, alt: '', width: 44, height: 44, decoding: 'async' });
+        img.addEventListener('error', () => img.remove(), { once: true });
+        link.appendChild(img);
+      }
+      const text = document.createElement('span');
+      text.className = 'bg-assistant-row-text';
+      const label = document.createElement('span');
+      label.textContent = action.label || 'İncele';
+      text.appendChild(label);
+      if (action.price) {
+        const price = document.createElement('small');
+        price.textContent = action.price;
+        text.appendChild(price);
+      }
+      link.appendChild(text);
+      link.insertAdjacentHTML('beforeend', outside ? OUTSIDE : CHEVRON);
+      list.appendChild(link);
+    });
+    return list;
+  };
 
   const addMessage = (role, text, actions = [], extraClass = '') => {
     const row = document.createElement('div');
     row.className = `bg-assistant-message is-${role}${extraClass ? ` ${extraClass}` : ''}`;
-
-    if (role === 'assistant') {
-      const avatar = document.createElement('span');
-      avatar.className = 'bg-assistant-message-avatar';
-      const img = document.createElement('img');
-      img.src = brandLogo;
-      img.alt = '';
-      img.decoding = 'async';
-      avatar.appendChild(img);
-      row.appendChild(avatar);
-    }
 
     const bubble = document.createElement('div');
     bubble.className = 'bg-assistant-bubble';
@@ -98,31 +111,9 @@
       bubble.appendChild(p);
     }
 
-    if (actions.length) {
-      const actionWrap = document.createElement('div');
-      actionWrap.className = 'bg-assistant-message-actions';
-      actions.forEach(action => {
-        if (!action?.href) return;
-        const link = document.createElement('a');
-        link.href = action.href;
-        const label = document.createElement('span');
-        label.textContent = action.label || 'İncele';
-        const arrow = document.createElement('b');
-        arrow.setAttribute('aria-hidden', 'true');
-        arrow.textContent = '↗';
-        link.append(label, arrow);
-        if (/^https?:\/\//i.test(action.href)) {
-          link.target = '_blank';
-          link.rel = 'noopener';
-        }
-        actionWrap.appendChild(link);
-      });
-      bubble.appendChild(actionWrap);
-    }
-
     row.appendChild(bubble);
+    if (actions.length) row.appendChild(actionList(actions));
     messages.appendChild(row);
-    messages.scrollTo({ top: messages.scrollHeight, behavior: 'smooth' });
     return row;
   };
 
@@ -167,7 +158,7 @@
     .map(product => ({ product, score: scoreProduct(product, query) }))
     .filter(item => item.score >= 3).sort((a,b) => b.score - a.score)
     .filter((item, _, list) => item.score >= list[0].score * .6).slice(0,3).map(item => item.product);
-  const productActions = products => products.map(product => makeAction(`${product.name} · ${product.price}`, product.href));
+  const productActions = products => products.map(product => makeAction(product.name, product.href, { price: product.price, img: product.img }));
 
   const domainWords = [
     'nfc','qr','restoran','masa','stand','feedback','duo','trio','google yorum','dijital menü','dijital menu',
@@ -269,7 +260,7 @@
     ['ben', /\b(kendim|kendime)\b/]
   ];
   const giftLove = [
-    ['bakim', /makyaj|kozmetik|\bcilt|\bbakim|\btaki(lar\w*|si|yi)?\b|\byuzuk|\bkupe|guzellik/],
+    ['bakim', /makyaj|kozmetik|\bcilt|\bbakim|\bbakmay|\btaki(lar\w*|si|yi)?\b|\byuzuk|\bkupe|guzellik/],
     ['hayvan', /\bkedi|\bkopek|hayvan|\bkus(lar\w*|u)?\b|tavsan/],
     ['yol', /\baraba|\barac|otomobil|motosiklet|\bmotor(u|cu|a)?\b|surucu|sofor/],
     ['oyun', /oyun|gamer|konsol|playstation|xbox|marvel|batman|iron man|kahraman|anime/],
@@ -304,11 +295,13 @@
     const fresh = now.gift || (now.who && now.ask);
     const past = (history || []).filter(item => item?.role === 'user').slice(-4).map(item => readGift(item.content)).reverse();
     const start = past.findIndex(item => item.gift || (item.who && item.ask));
+    const named = (data.products || []).filter(item => asked.includes(fold(item.name))).map(item => item.name);
+    const owned = /\b(aldim|almistim|aldik|almistik|zaten|onceden)/.test(asked) ? named : [];      // "daha önce aldım" denen ürün yeniden önerilmez
     if (!fresh) {
       const follows = now.who || now.love || now.budget || now.other || now.ask || /\b(ucuz|pahali|evet|olur|esnek|farketmez|fark etmez)/.test(asked);
-      if (start < 0 || !follows || (data.products || []).some(item => asked.includes(fold(item.name)))) return null;
+      if (start < 0 || !follows || (named.length && !owned.length)) return null;
     }
-    const wish = { ...now };
+    const wish = { ...now, owned };
     for (const item of start < 0 ? [] : past.slice(0, start + 1)) {      // yeniden eskiye; kişi değiştiyse eski ilgi taşınmaz
       if (wish.who && item.who && item.who !== wish.who) break;
       wish.who ||= item.who; wish.love ||= item.love; wish.budget ||= item.budget;
@@ -323,7 +316,7 @@
     const score = item => (wish.love && has(item, 's', wish.love) ? 100 : 0) + (suits(item, 'k') ? 10 : 0) + (wish.love === 'ozel' ? 0 : item.o * 2) + item.n
       - (!wish.love && (has(item, 's', 'oyun') || has(item, 's', 'yol')) ? 20 : 0);      // ilgi söylenmediyse oyun ve araba ürünü öne geçmez
     const said = wish.other ? fold((history || []).filter(item => item?.role === 'assistant').map(item => item.content).join(' ')) : '';
-    const fit = data.gifts.filter(item => (suits(item, 'k') || suits(item, 'a')) && (!wish.budget || item.f <= wish.budget) && !(said && said.includes(fold(item.name))))
+    const fit = data.gifts.filter(item => (suits(item, 'k') || suits(item, 'a')) && (!wish.budget || item.f <= wish.budget) && !(said && said.includes(fold(item.name))) && !(wish.owned || []).includes(item.name))
       .sort((a, b) => score(b) - score(a) || b.f - a.f);
     const exact = wish.love ? fit.filter(item => has(item, 's', wish.love)) : fit;
     return (exact.length ? exact : fit).slice(0, count);
@@ -336,7 +329,7 @@
     const query = new URLSearchParams({ kime: wish.who, ...(wish.love ? { sever: wish.love } : {}), butce: wish.budget >= 3500 ? 0 : step });
     return makeAction('Hediye bulucuda gör', `${base}?${query}`);
   };
-  const giftAction = item => makeAction(`${item.name} · ${item.price}`, item.href);
+  const giftAction = item => makeAction(item.name, item.href, { price: item.price, img: item.img });
   const giftActions = (wish, history, answerText) => {
     const lamp = answerNamesLamp(answerText) ? data.gifts.filter(item => item.href === data.links?.photo_lamp) : [];
     const named = [...lamp, ...answerProductMatches(answerText)].slice(0, 3);
@@ -700,45 +693,223 @@
     }
   };
 
+  // V3.3.132 · Kılavuz: asistan soruyla açılır, dokunarak ilerlenir. Yanıtlar site verisinden gelir, yapay zekâ beklenmez.
+  // Her seçim konuşma geçmişine de yazılır; kullanıcı istediği adımda kendi cümlesiyle sürdürebilir.
+  const GUIDE = [
+    ['gift', 'Kişiye özel hediye', 'M4 11h16v9H4zM3 7.5h18V11H3zM12 7.5V20M12 7.5C9 7.5 7 6.5 7 5s2-2 3-1 2 3.5 2 3.5 1-2.5 2-3.5 3-.5 3 1-2 2.5-5 2.5'],
+    ['business', 'İşletmeme stand, QR menü', 'M4 10v10h16V10M3 10l2-6h14l2 6a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0M10 20v-5h4v5'],
+    ['lamp', 'Fotoğraflarımdan gece lambası', 'M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3'],
+    ['idea', 'Aklımdaki parçayı bastırmak', 'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9'],
+    ['products', 'Hazır ürünlere bakmak', 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z'],
+    ['bulk', 'Logolu, toplu üretim', 'M3 13h8v7H3zM13 13h8v7h-8zM8 4h8v7H8z']
+  ];
+
+  const guide = {};
+  const settleChoices = chosen => messages.querySelectorAll('.bg-assistant-choices:not(.is-done)').forEach(group => {
+    group.classList.add('is-done');
+    group.querySelectorAll('button').forEach(button => { button.disabled = true; if (button === chosen) button.classList.add('is-chosen'); });
+  });
+  // options: [etiket, seçilince yapılacak iş, geçmişe yazılacak cümle, simge]
+  const choiceList = (options, kind = 'chips', label = 'Seçenekler') => {
+    const group = document.createElement('div');
+    group.className = `bg-assistant-choices is-${kind}`;
+    group.setAttribute('role', 'group');
+    group.setAttribute('aria-label', label);
+    options.forEach(([text, next, said, path]) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      if (path) button.insertAdjacentHTML('beforeend', icon(path));
+      const span = document.createElement('span');
+      span.textContent = text;
+      button.appendChild(span);
+      if (path) button.insertAdjacentHTML('beforeend', CHEVRON);
+      button.addEventListener('click', async () => {
+        if (state.busy) return;
+        const keyboard = document.activeElement === button && button.matches(':focus-visible');
+        settleChoices(button);
+        panel.classList.remove('is-opening');
+        addMessage('user', text);
+        state.lastUser = said || text;
+        state.history.push({ role: 'user', content: said || text });
+        await loadData();
+        next();
+        if (keyboard) messages.querySelector('.bg-assistant-choices:not(.is-done) button, .bg-assistant-message:last-child a')?.focus({ preventScroll: true });
+      });
+      group.appendChild(button);
+    });
+    return group;
+  };
+  const answer = (text, actions = [], options = null) => {
+    const row = addMessage('assistant', text, actions);
+    if (options) row.appendChild(choiceList(options, 'chips', text));
+    state.lastAssistant = text;
+    state.history.push({ role: 'assistant', content: text });
+    state.history = state.history.slice(-14);
+  };
+  const answerFrom = query => { const found = localResolve(query, []); answer(found.text, found.actions || []); };
+  const priceLine = (text, pattern) => String(text || '').match(pattern)?.[0] || '';
+
+  guide.gift = () => {
+    const options = data.gift_options;
+    if (!options) return answer('Hediye bulucuda kime alacağını, neyi sevdiğini ve bütçeni seçebilirsin.', [makeAction('Hediye bulucu', data.links?.gift_finder || '/hediye-bulucu/')]);
+    answer('Güzel. Kime alıyorsun?', [], options.who.map(([who, label]) => [label, () => guide.love({ who }), `${label} için hediye arıyorum`]));
+  };
+  guide.love = wish => {
+    const fits = love => giftPicks({ ...wish, love, budget: 0 }, [], 60).some(item => item.s.split(' ').includes(love));
+    answer('Neyi sever?', [], [...data.gift_options.loves.filter(([love]) => fits(love)).map(([love, label]) => [label, () => guide.budget({ ...wish, love }), `${label} seviyor`]),
+      ['Emin değilim', () => guide.budget({ ...wish, love: '' })]]);
+  };
+  guide.budget = wish => answer('Bütçen ne kadar?', [], data.gift_options.budget.map(([value, label]) =>
+    [value === '0' ? 'Fark etmez' : label, () => guide.result({ ...wish, budget: Number(value) }), value === '0' ? 'Bütçem esnek' : `Bütçem ${label}`]));
+  guide.result = wish => {
+    const picks = giftPicks(wish).slice(0, 3), near = picks.length ? [] : nearGifts(wish).slice(0, 2);
+    const text = picks.length ? 'Bunlar ona yakışır:' : near.length ? 'Bu bütçeye tam uyan yok, en yakınları bunlar:' : 'Bu seçimlere uyan hazır ürün yok; sana özel yapabiliriz.';
+    answer(text, [...(picks.length ? picks : near).map(giftAction), picks.length || near.length ? giftLink(wish) : makeAction('Özel üretim', data.links?.custom)]);
+  };
+  guide.business = () => answer('İşletmen için hangisi lazım?', [], [
+    ['Restoran, kafe menüsü', () => answer('Masadaki stand NFC ya da QR ile dijital menünü açar, müşterinin görüşünü toplar ve Google yorumuna yönlendirir. Kaç masan olduğunu yazarsan paketini ve fiyatını söyleyeyim.',
+      [makeAction('Restoran sistemi', data.links?.restaurant), makeAction('NFC teklifi al', `${data.links?.quote}?tur=nfc`)]), 'Restoran ya da kafe için NFC ve QR menü istiyorum'],
+    ['Google yorum standı', () => answer(`Müşterin standa dokunur ya da QR’ı okutur, doğrudan Google yorum ekranın açılır. ${priceLine(data.services?.google_review_stand, /[Yy]alnızca QR.*?yıllık ücret yok/).replace(/^y/, 'Y')}.`.replace(/ \.$/, ''),
+      [makeAction('Google yorum standı', data.links?.review_stand), makeAction('Ücretsiz yorum QR’ı oluştur', data.links?.review_qr)]), 'İşletmeme Google yorum standı istiyorum'],
+    ['Birden fazla bağlantı', () => {
+      const stand = (data.nfc?.packages || []).find(item => fold(item.name).includes('hizli baglanti'));
+      const price = stand ? ` Fiyatı ${formatTl(stand.price)}${stand.renewal ? `, yıllık yenilemesi ${formatTl(stand.renewal)}` : ''}.` : '';
+      answer(`Hızlı Bağlantı Standı standart olarak 3 bağlantı açar; ihtiyacına göre 1 ile 6 arasında bağlantı kurulur.${price}`, [makeAction('Hızlı Bağlantı Standı', data.links?.quick_stand), makeAction('NFC teklifi al', `${data.links?.quote}?tur=nfc`)]);
+    }, 'İşletmem için Hızlı Bağlantı Standı istiyorum'],
+    ['Logolu ürün', () => guide.bulk(), 'İşletmem için logolu ürün istiyorum']
+  ]);
+  guide.lamp = () => answerFrom('litofan lamba');
+  guide.idea = () => answer('Elinde ne var?', [], [
+    ['3D dosyam hazır', () => answerFrom('STL dosyam var'), 'STL ya da 3MF dosyam var'],
+    ['Fotoğraf ya da fikir', () => answerFrom('özel üretim'), 'Fotoğraftan ya da fikirden özel üretim istiyorum'],
+    ['Kırılan, yedek parça', () => answerFrom('yedek parça'), 'Kırılan bir parçanın yedeğini istiyorum'],
+    ['Fotoğraftan figür', () => answerFrom('fotoğraftan figür'), 'Fotoğraftan 3D figür istiyorum'],
+    ['Mimari maket', () => answerFrom('mimari maket'), 'Mimari maket istiyorum']
+  ]);
+  guide.products = () => {
+    const groups = new Map();
+    (data.products || []).forEach(item => groups.set(item.category_key, [...(groups.get(item.category_key) || []), item]));
+    const many = [...groups].filter(([key, items]) => key && items.length > 2);
+    if (!many.length) return answer('Bütün ürünler burada.', [makeAction('Ürünleri gör', data.links?.products || '/urunler/')]);
+    answer('Hangisine bakalım?', [], [...many.map(([key, items]) => [items[0].category, () => answer(`${items[0].category} bölümünden öne çıkanlar:`,
+      [...productActions([...items].sort((a, b) => Number(b.featured) - Number(a.featured)).slice(0, 3)), makeAction(`${items.length} ürünün hepsi`, `${data.links.products}?kategori=${key}`)])]),
+      ['Bütün ürünler', () => answer(`Katalogda ${data.products.length} ürün var.`, [makeAction('Kataloğu aç', data.links?.products), makeAction('Hediye bulucu', data.links?.gift_finder)])]]);
+  };
+  guide.bulk = () => answer('Logolu, markalı ya da adetli üretim yapıyoruz. Teklif için adet, ölçü ve logonu yazman yeterli.',
+    [makeAction('Kurumsal üretim', data.links?.corporate), makeAction('Teklif oluştur', `${data.links?.quote}?tur=kurumsal`)]);
+
+  const showGuide = () => {
+    settleChoices();
+    const block = document.createElement('div');
+    block.className = 'bg-assistant-guide';
+    const title = document.createElement('p'), lead = document.createElement('p');
+    title.className = 'bg-assistant-hello';
+    title.textContent = state.started ? 'Ne arıyorsun?' : 'Merhaba, ne arıyorsun?';
+    lead.textContent = 'Kişiye özel bir hediye mi, işletmene stand mı, yoksa aklındaki bir parça mı? Seç, birlikte bulalım.';
+    block.append(title, lead, choiceList(GUIDE.map(([key, label, path]) => [label, () => guide[key](), '', path]), 'rows', 'Ne arıyorsun?'));
+    messages.appendChild(block);
+  };
   const start = () => {
     if (state.started) return;
+    panel.classList.add('is-opening');
+    showGuide();
     state.started = true;
-    addMessage('assistant', 'Merhaba 👋 Ben BG Studio Asistan. Ürünlerimizi, özel üretimi, NFC sistemlerimizi ve kurucumuz Mimar Berkant Gökbel’i anlatabilirim. Ne arıyorsun?');
   };
+  panel.querySelector('[data-bg-assistant-restart]')?.addEventListener('click', () => { if (!state.busy) showGuide(); });
+
+  // Pencere: telefonda alttan gelen sayfa, geniş ekranda düğmeden büyüyen pencere. Açılırken de kapanırken de yarıda kesilebilir.
+  const scrim = document.querySelector('[data-bg-assistant-scrim]');
+  const sheet = matchMedia('(max-width: 680px)'), calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const SHEET_EASE = 'cubic-bezier(.32,.72,0,1)', OUT_EASE = 'cubic-bezier(.23,1,.32,1)';
+  let motion = null;
+  const pose = () => { const now = getComputedStyle(panel); return { transform: now.transform, opacity: now.opacity }; };
+  const move = (from, to, duration, easing, done) => {
+    motion?.cancel();
+    panel.style.transform = '';
+    const run = motion = panel.animate([from, to], { duration, easing, fill: 'both' });
+    run.finished.then(() => { if (motion !== run) return; done?.(); motion = null; run.cancel(); }).catch(() => {});
+  };
+  const away = () => calm.matches ? { transform: 'none', opacity: 0 } : sheet.matches ? { transform: 'translateY(100%)', opacity: 1 } : { transform: 'scale(.94)', opacity: 0 };
+  const REST = { transform: 'none', opacity: 1 };
 
   const openPanel = () => {
     window.dispatchEvent(new CustomEvent('bgstudio:floating-panel-opening', { detail: { panel: 'assistant' } }));
+    const from = panel.hidden ? null : pose();
+    state.open = true;
     panel.hidden = false;
-    panel.setAttribute('aria-hidden','false');
-    trigger.setAttribute('aria-expanded','true');
+    if (scrim) { scrim.hidden = false; scrim.style.opacity = ''; void scrim.offsetWidth; }
+    panel.setAttribute('aria-hidden', 'false');
+    trigger.setAttribute('aria-expanded', 'true');
     document.body.classList.add('bg-assistant-open');
     loadData();
     start();
     syncAssistantViewport();
-    positionAssistantPanel();
+    move(from || away(), REST, calm.matches ? 160 : sheet.matches ? 420 : 220, sheet.matches ? SHEET_EASE : OUT_EASE);
+    // Dokunmatikte klavye açılmaz: önce seçenekler görünür.
     window.setTimeout(() => {
+      if (!state.open) return;
       syncAssistantViewport();
-      positionAssistantPanel();
-      input?.focus({ preventScroll: true });
+      (matchMedia('(pointer: coarse)').matches ? messages : input)?.focus({ preventScroll: true });
     }, 60);
   };
-  const closePanel = ({ focusTrigger = true } = {}) => {
-    panel.hidden = true;
-    panel.setAttribute('aria-hidden','true');
-    trigger.setAttribute('aria-expanded','false');
-    panel.style.removeProperty('--bg-assistant-panel-bottom');
-    document.body.classList.remove('bg-assistant-open','bg-assistant-keyboard');
+  const closePanel = ({ focusTrigger = true, speed = 0 } = {}) => {
+    if (!state.open) return;
+    state.open = false;
+    const from = pose();
+    panel.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    document.body.classList.remove('bg-assistant-open', 'bg-assistant-keyboard');
+    if (scrim) scrim.style.opacity = '';
+    if (panel.contains(document.activeElement)) document.activeElement.blur();
     if (focusTrigger) trigger.focus({ preventScroll: true });
+    const left = panel.offsetHeight - (new DOMMatrixReadOnly(from.transform === 'none' ? '' : from.transform).m42 || 0);
+    const time = calm.matches ? 120 : !sheet.matches ? 140 : speed ? Math.max(120, Math.min(280, left / speed)) : 280;
+    move(from, away(), time, sheet.matches ? SHEET_EASE : OUT_EASE, () => { if (state.open) return; panel.hidden = true; if (scrim) scrim.hidden = true; });
   };
+  scrim?.addEventListener('click', () => closePanel({ focusTrigger: false }));
+
+  // Telefonda başlıktan tutup aşağı çekince kapanır: parmakla birebir gider, bırakınca hızına göre karar verir.
+  const grab = panel.querySelector('[data-bg-assistant-grab]');
+  let drag = null;
+  grab?.addEventListener('pointerdown', event => {
+    if (!sheet.matches || !state.open || drag || event.target.closest('button') || !event.isPrimary) return;
+    const at = pose();
+    drag = { id: event.pointerId, y: event.clientY, base: new DOMMatrixReadOnly(at.transform === 'none' ? '' : at.transform).m42 || 0, track: [[event.timeStamp, event.clientY]], shift: 0 };
+    motion?.cancel(); motion = null;
+    panel.style.transform = `translateY(${drag.base}px)`;
+    grab.setPointerCapture(event.pointerId);
+  });
+  grab?.addEventListener('pointermove', event => {
+    if (event.pointerId !== drag?.id) return;
+    const raw = drag.base + event.clientY - drag.y;
+    drag.shift = raw > 0 ? raw : -((-raw * 60 * .55) / (60 + .55 * -raw));      // yukarı çekince lastik gibi direnir
+    drag.track = [...drag.track.filter(([time]) => event.timeStamp - time < 90), [event.timeStamp, event.clientY]];
+    panel.style.transform = `translateY(${drag.shift}px)`;
+    if (scrim) { scrim.style.transition = 'none'; scrim.style.opacity = String(1 - Math.max(0, drag.shift) / panel.offsetHeight); }
+  });
+  const letGo = event => {
+    if (event.pointerId !== drag?.id) return;
+    const { shift, track } = drag, [first, last] = [track[0], track[track.length - 1]];
+    const speed = last[0] > first[0] ? (last[1] - first[1]) / (last[0] - first[0]) : 0;      // piksel / milisaniye
+    drag = null;
+    if (scrim) scrim.style.transition = '';
+    if (event.type === 'pointerup' && speed > -.1 && shift + speed * 180 > panel.offsetHeight * .4) return closePanel({ focusTrigger: false, speed: Math.max(speed, 0) });
+    if (scrim) scrim.style.opacity = '';
+    move(pose(), REST, 320, SHEET_EASE);
+  };
+  grab?.addEventListener('pointerup', letGo);
+  grab?.addEventListener('pointercancel', letGo);
 
   window.addEventListener('bgstudio:floating-panel-opening', event => {
     if (event.detail?.panel === 'assistant') return;
-    if (!panel.hidden) closePanel({ focusTrigger: false });
+    if (state.open) closePanel({ focusTrigger: false });
   });
 
   const submitQuery = async query => {
     const clean = String(query || '').trim().slice(0, 600);
     if (!clean || state.busy) return;
+    settleChoices();
+    panel.classList.remove('is-opening');
 
     const priorHistory = state.history.slice(-12);
     state.lastUser = clean;
@@ -772,7 +943,7 @@
   };
 
   trigger.addEventListener('pointerenter', loadData, { once: true, passive: true });
-  trigger.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
+  trigger.addEventListener('click', () => state.open ? closePanel() : openPanel());
   closeButton?.addEventListener('click', () => closePanel());
   // V3.3.55: tapping send / quick replies must not steal focus from the input,
   // otherwise the mobile keyboard closes and the panel resizes on every message.
@@ -785,7 +956,7 @@
     if (state.busy) return;
     const value = input?.value || '';
     if (!value.trim()) return;
-    if (input) input.value = '';
+    if (input) { input.value = ''; markEmpty(); }
     submitQuery(value);
   };
   form?.addEventListener('submit', event => {
@@ -800,6 +971,9 @@
     event.preventDefault();
     sendFromInput();
   });
+  const markEmpty = () => form?.classList.toggle('is-empty', !input?.value.trim());
+  input?.addEventListener('input', markEmpty);
+  markEmpty();
   quickButtons.forEach(button => button.addEventListener('click', () => submitQuery(button.dataset.bgAssistantPrompt || button.textContent)));
   handoff?.addEventListener('click', () => {
     const recentUsers = state.history
@@ -813,25 +987,31 @@
     const message = `Merhaba BG Studio 3D, web sitenizdeki asistanla şu konuyu konuşuyordum: ${topic}${summary}`;
     window.open(`https://wa.me/905302466903?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   });
-  document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) closePanel(); });
-  window.addEventListener('resize', () => { syncAssistantViewport(); positionAssistantPanel(); }, { passive: true });
-  window.visualViewport?.addEventListener('resize', () => { syncAssistantViewport(); positionAssistantPanel(); }, { passive: true });
-  window.visualViewport?.addEventListener('scroll', () => { syncAssistantViewport(); positionAssistantPanel(); }, { passive: true });
-  const resyncSoon = () => [60, 280, 600].forEach(ms => window.setTimeout(() => { syncAssistantViewport(); positionAssistantPanel(); }, ms));
+  document.addEventListener('keydown', event => { if (event.key === 'Escape' && state.open) closePanel(); });
+  window.addEventListener('resize', () => { syncAssistantViewport(); }, { passive: true });
+  window.visualViewport?.addEventListener('resize', () => { syncAssistantViewport(); }, { passive: true });
+  window.visualViewport?.addEventListener('scroll', () => { syncAssistantViewport(); }, { passive: true });
+  const resyncSoon = () => [60, 280, 600].forEach(ms => window.setTimeout(() => { syncAssistantViewport(); }, ms));
   input?.addEventListener('focus', resyncSoon);
   input?.addEventListener('blur', resyncSoon);
   syncAssistantViewport();
 })();
 
-/* V3.3.55 — Son mesaj her zaman görünür: içerik ya da kutu boyu değişince en alta yapış.
-   Kullanıcı eski mesajları okumak için yukarı kaydırdıysa (80px'ten fazla) zorlamaz. */
+/* V3.3.132 — Son mesaj her zaman baştan okunur: sığıyorsa en alta, sığmıyorsa başlığın hemen altına getirilir.
+   Kullanıcı eski mesajları okumak için kaydırdıysa pencere boyu değişince yerinden oynatılmaz. */
 (() => {
   const box = document.querySelector('[data-bg-assistant-messages]');
   if (!box) return;
   let pinned = true;
-  const toBottom = () => { box.scrollTop = box.scrollHeight; };
-  box.addEventListener('scroll', () => { pinned = box.scrollHeight - box.scrollTop - box.clientHeight < 80; }, { passive: true });
-  new MutationObserver(() => { pinned = true; requestAnimationFrame(toBottom); }).observe(box, { childList: true, subtree: true, characterData: true });
-  if ('ResizeObserver' in window) new ResizeObserver(() => { if (pinned) toBottom(); }).observe(box);
-  window.visualViewport?.addEventListener('resize', () => { if (pinned) requestAnimationFrame(toBottom); });
+  const target = () => {
+    const bottom = box.scrollHeight - box.clientHeight, last = box.lastElementChild;
+    if (!last) return bottom;
+    const top = box.scrollTop + last.getBoundingClientRect().top - box.getBoundingClientRect().top - parseFloat(getComputedStyle(box).scrollPaddingTop || 0);
+    return Math.max(0, Math.min(bottom, top));
+  };
+  const settle = () => { box.scrollTop = target(); };
+  box.addEventListener('scroll', () => { pinned = Math.abs(box.scrollTop - target()) < 80; }, { passive: true });
+  new MutationObserver(() => { pinned = true; requestAnimationFrame(settle); }).observe(box, { childList: true, subtree: true, characterData: true });
+  if ('ResizeObserver' in window) new ResizeObserver(() => { if (pinned) settle(); }).observe(box);
+  window.visualViewport?.addEventListener('resize', () => { if (pinned) requestAnimationFrame(settle); });
 })();

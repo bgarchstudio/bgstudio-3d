@@ -2696,6 +2696,13 @@ def sync_site_header_navigation():
     return {'scanned': scanned, 'changed': changed, 'missing_header': missing_header}
 
 
+def _assistant_thumb(src, prefix=''):
+    """Asistan listesindeki küçük görsel: 160 piksellik sürüm varsa o, yoksa asıl görsel."""
+    raw = str(src or '')[len(prefix):] if prefix and str(src or '').startswith(prefix) else str(src or '')
+    small = re.sub(r'\.webp$', '-160.webp', raw)
+    return prefix + (small if small != raw and (ROOT / small).exists() else raw) if raw else ''
+
+
 def _bg_assistant_payload(prefix=''):
     products = [p for p in load_products() if p.get('active', True)]
     product_rows = []
@@ -2712,6 +2719,8 @@ def _bg_assistant_payload(prefix=''):
                 'note': str(tier.get('note') or '')[:140],
             })
         product_rows.append({
+            'img': _assistant_thumb(product.get('main_image') and prefix + product['main_image'], prefix),
+            'category_key': product.get('category') or '',
             'slug': str(product.get('slug') or '').strip(),
             'name': str(product.get('name') or 'Ürün').strip(),
             'category': str(category_label(product) or '').strip(),
@@ -2834,8 +2843,9 @@ def _bg_assistant_payload(prefix=''):
             'pricing_rule': 'Hazır ürünlerde sitedeki güncel fiyat geçerlidir. Özel üretim, prototip, kurumsal ve kapsamı değişen işlerde ölçü/adet/detaya göre teklif hazırlanır.',
         },
         'products': product_rows,
+        'gift_options': {'who': HB.WHO, 'loves': HB.LOVES, 'budget': HB.BUDGET},
         # Hediye bulucunun kuralları: s neyi sever, k en çok kime, a kime daha olur, f fiyat, o kişiye özel, n öne çıkan
-        'gifts': [{'name': c['name'], 'href': c['href'], 'price': c['price'], 'f': c['value'], 's': c['loves'], 'k': c['who'], 'a': c['also'], 'o': c['personal'], 'n': c['featured'], 'why': c['why']}
+        'gifts': [{'name': c['name'], 'href': c['href'], 'price': c['price'], 'f': c['value'], 's': c['loves'], 'k': c['who'], 'a': c['also'], 'o': c['personal'], 'n': c['featured'], 'why': c['why'], 'img': _assistant_thumb(c['img'], prefix)}
                   for c in _gift_cards(prefix)],
         'nfc': {
             'year': str(pricing.get('year') or '2026'),
@@ -2902,6 +2912,8 @@ def _bg_assistant_payload(prefix=''):
             'about': f'{prefix}hakkimizda/',
             'figure': f'{prefix}kisiye-ozel-3d-figur/',
             'review_stand': f'{prefix}nfc-qr/google-yorum-standi/',
+            'restaurant': f'{prefix}nfc-qr/restoran/',
+            'quick_stand': f'{prefix}nfc-qr/hizli-baglanti/',
             'photo_lamp': f'{prefix}litofan-lamba/',
             'review_qr': f'{prefix}nfc-qr/google-yorum-qr/',
             'model': f'{prefix}mimari-maket-3d-baski/',
@@ -2931,46 +2943,32 @@ def _bg_assistant_payload(prefix=''):
 def render_bg_assistant_widget(prefix=''):
     logo_src = f'{prefix}assets/brand/bgstudio3d-monogram.webp'
     return f"""<!-- BGSTUDIO:ASSISTANT_START -->
-<aside class="bg-assistant-panel" id="bg-assistant-panel" data-bg-assistant="v3.3.03" aria-label="BG Studio 3D Assistant" aria-hidden="true" hidden>
-  <header class="bg-assistant-head">
-    <div class="bg-assistant-identity">
-      <span class="bg-assistant-mark" aria-hidden="true"><img src="{logo_src}" alt="" decoding="async"></span>
-      <div class="bg-assistant-identity-copy">
-        <span class="bg-assistant-title-row"><strong>BG Studio Asistan</strong></span>
-        <small><i aria-hidden="true"></i> Ürünler, siparişler, NFC ve kurucumuz hakkında sorularını yanıtlar</small>
-      </div>
-    </div>
-    <button class="bg-assistant-close" data-bg-assistant-close type="button" aria-label="BG Assistant'ı kapat"><span aria-hidden="true">×</span></button>
+<div class="bg-assistant-scrim" data-bg-assistant-scrim hidden></div>
+<aside class="bg-assistant-panel" id="bg-assistant-panel" data-bg-assistant="v3.3.03" role="dialog" aria-labelledby="bg-assistant-title" aria-hidden="true" hidden>
+  <header class="bg-assistant-head" data-bg-assistant-grab>
+    <span class="bg-assistant-mark" aria-hidden="true"><img src="{logo_src}" alt="" decoding="async"></span>
+    <p class="bg-assistant-identity"><strong id="bg-assistant-title">BG Studio Asistan</strong><small>Hediye, stand, özel üretim</small></p>
+    <button class="bg-assistant-close" data-bg-assistant-close type="button" aria-label="Asistanı kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button>
   </header>
 
-  <div class="bg-assistant-body">
-    <div class="bg-assistant-messages" data-bg-assistant-messages aria-live="polite"></div>
+  <div class="bg-assistant-messages" data-bg-assistant-messages role="log" aria-live="polite" tabindex="-1"></div>
 
-    <div class="bg-assistant-quick" aria-label="Hızlı sorular">
-      <button type="button" data-bg-assistant-prompt="Bana uygun ürün bul"><span>Ürün bul</span></button>
-      <button type="button" data-bg-assistant-prompt="NFC nedir, BG Studio sisteminde nasıl kullanılıyor?"><span>NFC nedir?</span></button>
-      <button type="button" data-bg-assistant-prompt="Özel üretim nasıl çalışıyor"><span>Özel üretim</span></button>
-      <button type="button" data-bg-assistant-prompt="Teklif almak istiyorum"><span>Teklif</span></button>
-    </div>
+  <div class="bg-assistant-quick" aria-label="Hızlı sorular">
+    <button type="button" data-bg-assistant-restart><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4.5v4h4"/></svg><span>Baştan seç</span></button>
+    <button type="button" data-bg-assistant-prompt="NFC nedir, BG Studio sisteminde nasıl kullanılıyor?"><span>NFC nedir?</span></button>
+    <button type="button" data-bg-assistant-prompt="Kargo ve teslim nasıl oluyor?"><span>Kargo</span></button>
+    <button type="button" data-bg-assistant-prompt="Teklif almak istiyorum"><span>Teklif</span></button>
   </div>
 
   <footer class="bg-assistant-compose">
     <form data-bg-assistant-form>
       <label class="bg-assistant-input-wrap">
-        <span class="bg-assistant-sr">BG Assistant'a mesaj yaz</span>
-        <input data-bg-assistant-input type="text" maxlength="240" autocomplete="off" placeholder="Ürün, NFC, 3D baskı... her şeyi sor" />
+        <span class="bg-assistant-sr">Asistana mesaj yaz</span>
+        <input data-bg-assistant-input type="text" maxlength="240" autocomplete="off" placeholder="Ya da buraya yaz" />
       </label>
-      <button class="bg-assistant-send" type="submit" aria-label="Mesajı gönder">
-        <span aria-hidden="true">↑</span>
-      </button>
+      <button class="bg-assistant-send" type="submit" aria-label="Mesajı gönder"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
     </form>
-
-    <div class="bg-assistant-compose-meta">
-      <span>Ekibimizle konuşmak istersen</span>
-      <button class="bg-assistant-handoff" data-bg-assistant-whatsapp type="button">
-        <span>WhatsApp'ta devam et</span><b aria-hidden="true">↗</b>
-      </button>
-    </div>
+    <button class="bg-assistant-handoff" data-bg-assistant-whatsapp type="button">WhatsApp’ta ekibimizle devam et</button>
   </footer>
 </aside>
 <span data-bg-assistant-data="{prefix}assets/data/bg-assistant.json?v={BG_ASSISTANT_DATA_VERSION}" hidden></span>
