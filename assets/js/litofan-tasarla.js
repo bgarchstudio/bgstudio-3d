@@ -15,7 +15,7 @@ const samples = [];
 let count = 5, active = 0, own = false, replacing = false, sent = null, sending = false;
 const code = 'LT-' + randomCode(4);
 const note = $('status').innerHTML;
-const say = (text, bad = false) => { if (text) $('status').textContent = text; else $('status').innerHTML = note; $('status').classList.toggle('is-bad', bad); };
+const say = (text, bad = false) => { if (text) $('status').textContent = text; else $('status').innerHTML = note; $('status').classList.toggle('is-bad', bad); $('status').classList.toggle('is-note', Boolean(text)); };
 
 // ---------- lamba ----------
 const wide = matchMedia('(min-width: 901px)');
@@ -31,7 +31,7 @@ function build() { try {
   lamp = createLamp($('canvas'), {
     studio: uc, room: uc ? { geo: o + 'sahne.bin', isik: o + 'gun.webp', aksam: o + 'aksam.webp', masa: o + 'masa.webp' } : root.dataset.room,
     wood: root.dataset.wood, embedded: true, dokun,
-    inset: () => ({ bottom: wide.matches ? 64 : 66 }),
+    inset: () => ({ bottom: wide.matches ? 64 : Math.min(60, Math.max(0, $('canvas').parentElement.clientHeight - 240)) }),
   });
 } catch (err) {
   console.warn('[Litofan]', err); clearTimeout(slow); $('loading').hidden = false;
@@ -100,6 +100,19 @@ function light(on) {
 $('on').addEventListener('click', () => light(true));
 $('off').addEventListener('click', () => light(false));
 
+// ---------- telefonda tek ekran: lamba üstte sabit kalır, altında üç adım açılır (Model, Fotoğraf, Gönder) ----------
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+function step(n) {
+  root.dataset.step = n; [...$('steps').children].forEach((b, i) => i + 1 === n ? b.setAttribute('aria-current', 'step') : b.removeAttribute('aria-current'));
+  if (wide.matches) return;
+  const fark = root.getBoundingClientRect().top - parseFloat(getComputedStyle(root).scrollMarginTop);
+  if (Math.abs(fark) > 2) root.scrollIntoView({ block: 'start', behavior: calm.matches ? 'auto' : 'smooth' });      // araç ekrana tam oturur
+}
+[...$('steps').children].forEach((b, i) => b.addEventListener('click', () => step(i + 1)));
+$('next').addEventListener('click', () => { step(2); if (missing() === count) $('pick').click(); });
+$('done').addEventListener('click', () => step(3));
+new IntersectionObserver(e => document.body.classList.toggle('ltf-arac', e.at(-1).isIntersecting), { rootMargin: '-35% 0px -64% 0px' }).observe(root);   // araç ekrandayken yüzen düğmeler çekilir
+
 // ---------- yüzler ----------
 // boş yüz: küpün hangi yüzü olduğunu gösteren küçük çizim (ön, sağ, arka, sol, üst)
 const YUZ = ['4,7.5 12,12 12,21 4,16.500', '12,12 20,7.500 20,16.500 12,21', '12,3 20,7.500 20,16.500 12,12', '12,3 4,7.500 4,16.500 12,12', '12,3 20,7.500 12,12 4,7.500'];
@@ -114,13 +127,14 @@ function render() {
     b.setAttribute('aria-label', `${NAMES[i]} yüz${f.img ? '' : ', boş'}`);
     if (f.img) t.style.backgroundImage = `url("${f.url}")`; else t.innerHTML = kup(i);
     b.append(t, NAMES[i]);
-    b.addEventListener('click', () => { active = i; render(); lamp?.focus(i); });
+    b.addEventListener('click', () => { active = i; render(); lamp?.focus(i); if (!f.img && !wide.matches) $('pick').click(); });      // telefonda boş yüze dokunmak doğrudan fotoğraf seçtirir
     return b;
   }));
   if (focused) box.children[active]?.focus();
   const f = faces[active], left = missing();
   $('edit').hidden = !f.img;
-  $('drop').hidden = left === 0; $('drop').classList.toggle('is-small', left < count && (Boolean(f.img) || !wide.matches));
+  $('drop').hidden = left === 0; $('drop').classList.toggle('is-small', left < count && Boolean(f.img)); $('done').hidden = left > 0;
+  $('count').textContent = `${count - left}/${count}`; $('next').textContent = left === count ? 'Fotoğraf seç' : 'Devam et';
   $('pick').textContent = left === count ? 'Fotoğraf seç' : `Kalan ${left} fotoğrafı seç`;
   $('sample').hidden = own;
   if (f.img) {
@@ -175,7 +189,7 @@ async function add(files) {
       active = i; changed(); render();
     } catch { bad.push(file.name); }
   }
-  if (placed) { active = first; lamp?.focus(active); render(); }
+  if (placed) { active = first; lamp?.focus(active); render(); step(2); }
   if (bad.length) say(`${bad.join(', ')} açılamadı. JPG ya da PNG olarak seç.`, true);
   else if (list.length > targets.length) say(`Bu modelde ${count} yüz var; fazla fotoğraflar eklenmedi.`);
 }
@@ -212,7 +226,7 @@ function refresh() {
 }
 for (const k of ['zoom', 'bright', 'contrast']) $(k).addEventListener('input', e => { faces[active][k] = Number(e.target.value); showFit(); refresh(); });
 let grab = null;
-crop.addEventListener('pointerdown', e => { if (grab) return; grab = { id: e.pointerId, x: e.clientX, y: e.clientY }; crop.setPointerCapture(e.pointerId); });
+crop.addEventListener('pointerdown', e => { if (grab) return; grab = { id: e.pointerId, x: e.clientX, y: e.clientY }; crop.setPointerCapture(e.pointerId); $('edit').classList.add('is-moved'); });
 crop.addEventListener('pointermove', e => {
   if (!grab || grab.id !== e.pointerId) return;
   const w = crop.getBoundingClientRect().width, f = faces[active];
@@ -253,13 +267,13 @@ $('form').addEventListener('submit', async e => {
   e.preventDefault(); if (sending) return;
   const name = $('name').value.replace(/[\\/:*?"<>|·]+/g, ' ').replace(/\s+/g, ' ').trim(), left = missing();
   if (left) {
-    active = used().findIndex(f => !f.img); render();
+    active = used().findIndex(f => !f.img); render(); step(2);
     say(left === count ? 'Önce fotoğraflarını seç.' : `${left} fotoğraf daha ekle: ${used().map((f, i) => f.img ? '' : NAMES[i]).filter(Boolean).join(', ')}.`, true);
     $('faces').children[active].focus(); return;
   }
-  if (name.length < 2) { say('Tasarımını adınla kaydedelim: adını yaz.', true); $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
+  if (name.length < 2) { step(3); say('Tasarımını adınla kaydedelim: adını yaz.', true); $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
   const tel = numara($('phone').value);
-  if (!tel) { say($('phone').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; teslim süresini oradan yazacağız.', true); $('phone').setAttribute('aria-invalid', 'true'); $('phone').focus(); return; }
+  if (!tel) { step(3); say($('phone').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; teslim süresini oradan yazacağız.', true); $('phone').setAttribute('aria-invalid', 'true'); $('phone').focus(); return; }
   const tab = window.open('about:blank', '_blank');       // tıklama anında açılır; yükleme bitince WhatsApp'a gider
   sending = true; $('submit').disabled = true; $('submit').textContent = 'Gönderiliyor…'; say('Tasarımın yükleniyor, bu birkaç saniye sürebilir.');
   let blob = null;

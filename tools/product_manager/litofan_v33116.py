@@ -105,27 +105,30 @@ def body_html(esc, prefix, version, endpoint):
 <h1>Kişiye özel fotoğraflı gece lambanı tasarla</h1>
 <p class="lead">4 ya da 5 fotoğrafını yükle, küp litofan (lithophane) lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını WhatsApp’tan gönder. {esc(PRICE_LINE)}; kargo alıcıya ait.</p>
 </section>
-<section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-oda="{img}oda/" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
+<section class="ltf-stage" id="tasarla" data-step="1" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-oda="{img}oda/" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
 <div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Sürükleyerek her yöne çevir."></canvas>
 <p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>
-<p class="ltf-turn" id="ltf-turn"><svg viewBox="0 0 260 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8c44 38 200 38 244 0"/><path d="M8 20V8h12M252 20V8h-12"/></svg><span>Sürükle, lambayı çevir</span></p>
-<div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}Işık açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}Işık kapalı</button></div></div>
+<p class="ltf-turn" id="ltf-turn"><svg viewBox="0 0 260 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8c44 38 200 38 244 0"/><path d="M8 20V8h12M252 20V8h-12"/></svg><span>Sürükle, <i>lambayı </i>çevir</span></p>
+<div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}<span>Işık </span>açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}<span>Işık </span>kapalı</button></div></div>
 <form class="ltf-panel" id="ltf-form" action="#" novalidate>
+<div class="ltf-steps" id="ltf-steps" role="group" aria-label="Tasarım adımları"><button type="button" aria-current="step">Model</button><button type="button">Fotoğraf <span id="ltf-count">0/5</span></button><button type="button">Gönder</button></div>
 <div class="ltf-scroll">
 <fieldset class="ltf-model"><legend>Model</legend>
-<label><input type="radio" name="ltf-model" value="5" data-price="{tl(PRICES[5])}" checked><span><b>5 fotoğraf</b><small>4 yan ve üst</small><em>{tl(PRICES[5])}</em></span></label>
-<label><input type="radio" name="ltf-model" value="4" data-price="{tl(PRICES[4])}"><span><b>4 fotoğraf</b><small>Üstü kapalı</small><em>{tl(PRICES[4])}</em></span></label></fieldset>
+<label><input type="radio" name="ltf-model" value="5" data-price="{tl(PRICES[5])}" checked><span><svg class="ltf-kup" viewBox="0 0 24 24" aria-hidden="true"><polygon class="y" points="4,7.5 12,12 12,21 4,16.5"/><polygon class="y" points="12,12 20,7.5 20,16.5 12,21"/><polygon class="y" points="12,3 20,7.5 12,12 4,7.5"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9"/></svg><b>5 fotoğraf</b><small>4 yan ve üst</small><em>{tl(PRICES[5])}</em></span></label>
+<label><input type="radio" name="ltf-model" value="4" data-price="{tl(PRICES[4])}"><span><svg class="ltf-kup" viewBox="0 0 24 24" aria-hidden="true"><polygon class="y" points="4,7.5 12,12 12,21 4,16.5"/><polygon class="y" points="12,12 20,7.5 20,16.5 12,21"/><path d="M12 3 20 7.5v9L12 21l-8-4.5v-9ZM4 7.5 12 12l8-4.5M12 12v9"/></svg><b>4 fotoğraf</b><small>Üstü kapalı</small><em>{tl(PRICES[4])}</em></span></label></fieldset>
+<button type="button" class="ltf-btn ltf-go" id="ltf-next">Fotoğraf seç</button>
 <div class="ltf-photos"><h2 id="ltf-photos-title">Fotoğraflar</h2>
 <div class="ltf-faces" id="ltf-faces" role="group" aria-labelledby="ltf-photos-title"></div>
 <div class="ltf-drop" id="ltf-drop"><div class="ltf-drop-in"><img src="{prefix}assets/brand/bgstudio3d-logo-tam.webp" width="264" height="336" alt="" decoding="async"><b>Fotoğraflarını ekle</b><p>Birden fazla seçebilirsin; Ön yüzden başlayarak sırayla yerleşir. <span>Sürükleyip buraya da bırakabilirsin.</span></p></div><button type="button" class="ltf-btn" id="ltf-pick">Fotoğraf seç</button></div>
 <div class="ltf-edit" id="ltf-edit" hidden>
-<div class="ltf-fit" id="ltf-fit" role="group" aria-label="Fotoğrafın kareye yerleşimi"><button type="button" id="ltf-fill" aria-pressed="true">Kareyi doldur</button><button type="button" id="ltf-whole" aria-pressed="false">Tamamı görünsün</button><p id="ltf-fit-text"></p></div>
-<canvas id="ltf-crop" width="560" height="560" tabindex="0" role="img" aria-label="Kadraj. Sürükleyerek ya da ok tuşlarıyla kaydır."></canvas>
+<div class="ltf-fit" id="ltf-fit" role="group" aria-label="Fotoğrafın kareye yerleşimi"><button type="button" id="ltf-fill" aria-pressed="true"><span>Kareyi </span>doldur</button><button type="button" id="ltf-whole" aria-pressed="false">Tamamı<span> görünsün</span></button><p id="ltf-fit-text"></p></div>
+<canvas id="ltf-crop" width="560" height="560" tabindex="0" role="img" aria-label="Kadraj. Sürükleyerek ya da ok tuşlarıyla kaydır."></canvas><span class="ltf-move" aria-hidden="true">Sürükle</span>
 <div class="ltf-slider"><label for="ltf-zoom">Yakınlık</label><input type="range" id="ltf-zoom" min="1" max="4" step="0.01" value="1"></div>
 <div class="ltf-slider"><label for="ltf-bright">Parlaklık</label><input type="range" id="ltf-bright" min="0.5" max="1.6" step="0.01" value="1"></div>
 <div class="ltf-slider"><label for="ltf-contrast">Kontrast</label><input type="range" id="ltf-contrast" min="0.5" max="2" step="0.01" value="1"></div>
-<div class="ltf-row"><button type="button" class="ltf-link" id="ltf-replace">Değiştir</button><button type="button" class="ltf-link" id="ltf-reset">Ayarları sıfırla</button><button type="button" class="ltf-link" id="ltf-remove">Kaldır</button></div></div>
+<div class="ltf-row"><button type="button" class="ltf-link" id="ltf-replace">Değiştir</button><button type="button" class="ltf-link" id="ltf-reset"><span>Ayarları </span>sıfırla</button><button type="button" class="ltf-link" id="ltf-remove">Kaldır</button></div></div>
+<button type="button" class="ltf-btn ltf-go" id="ltf-done" hidden>Devam et</button>
 <input type="file" id="ltf-file" accept="image/*" multiple hidden></div>
 </div>
 <div class="ltf-send"><div class="ltf-who"><div class="ltf-field"><input id="ltf-name" type="text" autocomplete="name" maxlength="60" placeholder="Ayşe Yılmaz" aria-describedby="ltf-status"><label for="ltf-name">Ad Soyad</label><svg class="ltf-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g><circle cx="12" cy="8" r="3.6"/><path d="M5 19.5c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/></g><path d="m6.5 12.5 3.6 3.6 7.4-8"/></svg></div>
