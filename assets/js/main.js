@@ -16,6 +16,16 @@
 const bgVisitor = { moved: false };
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => { bgVisitor.moved = true; }, { capture: true, passive: true }));
 
+// v3.3.129 — dosya yükleme sınırı kişi başına sayılsın diye sekmeye özel rastgele kod (kimlik bilgisi içermez, sekme kapanınca silinir).
+window.bgYuklemeKodu = () => {
+  const yeni = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
+  try {
+    let kod = sessionStorage.getItem('bg-yukleme');
+    if (!kod) sessionStorage.setItem('bg-yukleme', kod = yeni());
+    return kod;
+  } catch (_) { return window.bgYuklemeGecici ||= yeni(); }
+};
+
 // v2.4.1 — direct/search-engine landings should start at the top, not at a restored footer position.
 (() => {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -1445,6 +1455,7 @@ const galleryStage = document.querySelector('[data-gallery-stage]');
 const galleryThumbs = document.querySelectorAll('[data-gallery-src]');
 if (galleryMain && galleryThumbs.length) {
   galleryThumbs.forEach(btn => btn.addEventListener('click', () => {
+    galleryMain.removeAttribute('srcset');      // küçük görselin ölçüleri yalnızca ilk görsele ait
     galleryMain.src = btn.dataset.gallerySrc || galleryMain.src;
     galleryMain.alt = btn.dataset.galleryAlt || '';
     galleryStage?.setAttribute('aria-label', `${galleryMain.alt || 'Ürün görseli'} büyüt`);
@@ -1514,13 +1525,12 @@ if (orderConfig) {
     return new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(n) + ' TL';
   };
   const escapeHtml = value => String(value ?? '').replace(/[&<>'"]/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[ch]));
+  // v3.3.129: yazarken kutuya dokunulmaz (boş kalabilir); sınır yalnızca kutudan çıkınca yazılır.
   const clampQty = () => {
-    let value = parseInt(qty?.value || '1', 10);
-    if (!Number.isFinite(value)) value = 1;
-    value = Math.min(12, Math.max(1, value));
-    if (qty) qty.value = value;
-    return value;
+    const value = parseInt(qty?.value || '1', 10);
+    return Number.isFinite(value) ? Math.min(12, Math.max(1, value)) : 1;
   };
+  const commitQty = () => { if (qty) qty.value = clampQty(); };
   const selectedTier = () => {
     const opt = tier?.selectedOptions?.[0];
     if (!opt) return null;
@@ -1652,15 +1662,17 @@ if (orderConfig) {
 
   orderConfig.querySelector('[data-qty-minus]')?.addEventListener('click', () => {
     if (qty) qty.value = clampQty() - 1;
-    clampQty();
+    commitQty();
     buildMessage(true);
   });
   orderConfig.querySelector('[data-qty-plus]')?.addEventListener('click', () => {
     if (qty) qty.value = clampQty() + 1;
-    clampQty();
+    commitQty();
     buildMessage(true);
   });
   qty?.addEventListener('input', () => buildMessage(true));
+  qty?.addEventListener('change', () => { commitQty(); buildMessage(true); });
+  qty?.addEventListener('blur', commitQty);
   option?.addEventListener('change', () => buildMessage(false));
 
   // V3.3.29 option cards drive the hidden option select.

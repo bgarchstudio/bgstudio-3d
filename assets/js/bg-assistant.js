@@ -6,8 +6,12 @@
   const dataNode = document.querySelector('[data-bg-assistant-data]');
   if (!panel || !trigger || !dataNode) return;
 
-  let data = {};
-  try { data = JSON.parse(dataNode.textContent || '{}'); } catch (_) { return; }
+  // v3.3.129: bilgi dosyası her sayfaya gömülmez; asistana ilk yönelişte bir kez indirilir.
+  let data = {}, loading = null;
+  const loadData = () => loading ||= fetch(dataNode.dataset.bgAssistantData)
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(json => { data = json; })
+    .catch(error => { loading = null; console.warn('[BG Assistant] bilgi dosyası alınamadı.', error); });
 
   const closeButton = panel.querySelector('[data-bg-assistant-close]');
   const messages = panel.querySelector('[data-bg-assistant-messages]');
@@ -16,7 +20,7 @@
   const sendButton = panel.querySelector('.bg-assistant-send');
   const quickButtons = [...panel.querySelectorAll('[data-bg-assistant-prompt]')];
   const handoff = panel.querySelector('[data-bg-assistant-whatsapp]');
-  const endpoint = window.BG_ASSISTANT_ENDPOINT || data.assistant_api?.endpoint || 'https://ai.bgstudio.com.tr/api/bg-assistant';
+  const endpoint = () => window.BG_ASSISTANT_ENDPOINT || data.assistant_api?.endpoint || 'https://ai.bgstudio.com.tr/api/bg-assistant';
   const brandLogo = document.querySelector('.bg-assistant-mark img')?.getAttribute('src') || 'assets/brand/bgstudio3d-monogram.webp';
   const state = { started: false, lastUser: '', lastAssistant: '', busy: false, history: [] };
 
@@ -501,7 +505,7 @@
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 25000);
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetch(endpoint(), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         credentials: 'omit',
@@ -528,6 +532,7 @@
     panel.setAttribute('aria-hidden','false');
     trigger.setAttribute('aria-expanded','true');
     document.body.classList.add('bg-assistant-open');
+    loadData();
     start();
     syncAssistantViewport();
     positionAssistantPanel();
@@ -558,11 +563,12 @@
     const priorHistory = state.history.slice(-12);
     state.lastUser = clean;
     addMessage('user', clean);
-    const fallback = localResolve(clean, priorHistory);
     state.history.push({ role: 'user', content: clean });
 
     setBusy(true);
     const pending = addMessage('assistant', 'Yanıt hazırlanıyor', [], 'is-pending');
+    await loadData();
+    const fallback = localResolve(clean, priorHistory);
     try {
       const result = await askOpenAI(clean, priorHistory);
       const aiText = cleanAssistantText(result.text);
@@ -585,6 +591,7 @@
     }
   };
 
+  trigger.addEventListener('pointerenter', loadData, { once: true, passive: true });
   trigger.addEventListener('click', () => panel.hidden ? openPanel() : closePanel());
   closeButton?.addEventListener('click', () => closePanel());
   // V3.3.55: tapping send / quick replies must not steal focus from the input,

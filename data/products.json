@@ -104,16 +104,13 @@
     "price_value": "899",
     "seo_description": "Siyah çerçeve içinde katmanlı dalga formu ve gün beyaz LED ışık. LED kiti dahil; ev ve ofis için modern 3D baskı masa lambası. Türkiye geneli kargo.",
     "active": true,
-    "description": "Siyah çerçeve içerisinde katmanlı dalga formunu LED ışıkla vurgulayan modern masa lambası; çalışma masası ve dekor köşeleri için tasarlanmıştır.",
+    "description": "Siyah çerçeve içerisinde katmanlı dalga formunu LED ışıkla vurgulayan modern masa lambası; çalışma masası ve dekor köşeleri için tasarlanmıştır. İç katmanlar açık tondadır.",
     "tags": [
       "Masa Lambası",
       "Masaüstü",
       "Dekoratif"
     ],
-    "options": [
-      "Siyah çerçeve",
-      "Açık ton iç katman"
-    ],
+    "options": [],
     "features": [
       "Özgün çerçeveli tasarım",
       "LED kit dahil",
@@ -313,14 +310,12 @@
     "price_value": "349",
     "seo_description": "Yuvarlak çizgili formlu 3D baskı mumluk; yapay pilli mum dahil, kullanıma hazır gelir. Masa ve komodinde sıcak, güvenli ambiyans. Türkiye geneli kargo.",
     "active": true,
-    "description": "Yuvarlak çizgili formdaki 3D baskı mumluk, masa ve komodinlerde sıcak bir atmosfer oluşturmak için pilli mumla birlikte kullanıma hazır sunulur.",
+    "description": "Yuvarlak çizgili formdaki 3D baskı mumluk, masa ve komodinlerde sıcak bir atmosfer oluşturmak için pilli mumla birlikte kullanıma hazır sunulur. Diğer filament renkleri talebe göre hazırlanır.",
     "tags": [
       "Dekoratif",
       "Ev"
     ],
-    "options": [
-      "Diğer filament renkleri talebe göre"
-    ],
+    "options": [],
     "features": [
       "Yapay pilli mum dahil",
       "3D baskı gövde",
@@ -447,15 +442,12 @@
     "price_value": "3499",
     "seo_description": "Katmanlı heykel büst formunda sanatsal masa lambası. E27 duy uyumlu, sıcak ışıklı; salon ve çalışma alanında güçlü bir odak noktası. Türkiye geneli kargo.",
     "active": true,
-    "description": "Katmanlı heykel görünümü ve sıcak ışık kaynağıyla yaşam alanlarında güçlü bir odak noktası oluşturmak üzere tasarlanan dekoratif masa lambası.",
+    "description": "Katmanlı heykel görünümü ve sıcak ışık kaynağıyla yaşam alanlarında güçlü bir odak noktası oluşturmak üzere tasarlanan dekoratif masa lambası. Gövde Bone White, kaide siyah renktedir.",
     "tags": [
       "Masa Lambası",
       "Dekoratif"
     ],
-    "options": [
-      "Bone White gövde",
-      "Siyah kaide"
-    ],
+    "options": [],
     "features": [
       "Katmanlı 3D baskı gövde",
       "E27 duy uyumlu",
@@ -536,9 +528,7 @@
       "Hediye",
       "Adetli Üretim"
     ],
-    "options": [
-      "Projeye göre kişiselleştirilir"
-    ],
+    "options": [],
     "features": [
       "58 mm form",
       "Mıknatıs + metal açacak",
@@ -1399,11 +1389,7 @@
       "Köpek Maması",
       "Pet Aksesuarı"
     ],
-    "options": [
-      "İsim kişiselleştirme dahil",
-      "Kedi için kullanım",
-      "Köpek için kullanım"
-    ],
+    "options": [],
     "features": [
       "İsme özel üretim",
       "Kedi ve köpek kullanımına uygun",
@@ -1423,14 +1409,15 @@
     "name": "Hayvanınızın İsmine Özel Mama Küreği",
     "sort_order": 26,
     "seo_title": "İsme Özel Mama Küreği – Kedi ve Köpek | BG Studio 3D",
-    "personalizable": false,
+    "personalizable": true,
     "gallery_images": [],
     "main_image": "assets/images/products/hayvaninizin-ismine-ozel-mama-kuregi.webp",
     "main_image_width": 1000,
     "main_image_height": 760,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "personalization_info": "İsim yazımı fiyata dahildir. Küreğe yazılacak ismi sipariş notuna ekleyin."
   },
   {
     "card_description": "Plakanız ve ad soyad bilginizle hazırlanan, arka yüzüne isteğe bağlı telefon numarası eklenebilen kişiye özel anahtarlık.",
@@ -1783,9 +1770,9 @@
       "beyaz"
     ],
     "price_value": null,
-    "seo_description": "Yüzük, küpe, kolye ve bileklik için dekoratif takı tepsisi. Yuvarlak, kare ve kalp form; tekli veya 2'li set. Makyaj masası ve komodin için.",
+    "seo_description": "Yüzük, küpe, kolye ve bileklik için dekoratif takı tepsisi. Yuvarlak, kare ve kalp form; tekli, 2'li veya 3'lü alım. Makyaj masası ve komodin için.",
     "active": true,
-    "description": "Takı ve küçük aksesuarları düzenli şekilde saklamak için tasarlanan dekoratif tepsi seti; yüzük, küpe, kolye, bileklik ve benzeri küçük eşyaların bir arada toplanmasına yardımcı olur. Yuvarlak, kare ve kalp formundaki seçenekleriyle makyaj masası, komodin ve şifonyer üzerinde hem düzenleyici hem dekoratif bir kullanım sunar.\n\nMinimal çizgili dış yüzeyi ve yumuşak hatlı formu sayesinde sade ve şık bir görünüm oluşturur. Tekli olarak tercih edilebildiği gibi, takım halinde kullanıldığında farklı aksesuarları ayrı ayrı düzenleme imkânı sağlar.",
+    "description": "Takı ve küçük aksesuarları düzenli şekilde saklamak için tasarlanan dekoratif tepsi seti; yüzük, küpe, kolye, bileklik ve benzeri küçük eşyaların bir arada toplanmasına yardımcı olur. Yuvarlak, kare ve kalp formundaki seçenekleriyle makyaj masası, komodin ve şifonyer üzerinde hem düzenleyici hem dekoratif bir kullanım sunar.\n\nMinimal çizgili dış yüzeyi ve yumuşak hatlı formu sayesinde sade ve şık bir görünüm oluşturur. Tekli olarak tercih edilebildiği gibi, takım halinde kullanıldığında farklı aksesuarları ayrı ayrı düzenleme imkânı sağlar.\n\n2’li ve 3’lü alımda formları karıştırabilirsiniz; istediğiniz formları sipariş notuna yazmanız yeterli.",
     "tags": [
       "Organizer",
       "Hediye",
@@ -1801,9 +1788,7 @@
     "options": [
       "Yuvarlak Tepsi",
       "Kare Tepsi",
-      "Kalp Tepsi",
-      "Karışık 2’li Set",
-      "3’lü Set"
+      "Kalp Tepsi"
     ],
     "features": [
       "Takı ve küçük aksesuarlar için uygun",
@@ -1963,11 +1948,7 @@
   },
   {
     "print_method": "FDM 3D baskı • 0.4 mm nozzle • çift renk üretim",
-    "options": [
-      "Renkler sabittir.",
-      "Siyah yazı / çizgi detayı + beyaz zemin olarak üretilir.",
-      "Farklı renk talepleri için ayrıca iletişime geçilebilir."
-    ],
+    "options": [],
     "name": "Kemal Atatürk İmzalı Anahtarlık",
     "personalizable": false,
     "card_description": "Atatürk imzası formunda hazırlanan, şık ve anlamlı 3D baskı anahtarlık.",
@@ -2005,14 +1986,11 @@
     "featured": false,
     "production_time": "Yaklaşık 1–2 saat",
     "personalization_info": "Bu ürün standart tasarım olarak sunulur.\nKişiye özel isim, yazı veya farklı form talepleri özel sipariş kapsamında ayrıca değerlendirilebilir.",
-    "description": "Kemal Atatürk’ün imzasından ilham alınarak hazırlanan bu özel anahtarlık, sade ve şık görünümüyle günlük kullanım ve hediye için ideal bir üründür. İki renkli 3D baskı tekniğiyle üretilen model, anahtarlık halkasıyla birlikte kullanıma hazır şekilde sunulur.\nMinimal formu sayesinde çanta, anahtar ve kişisel aksesuarlarda rahatlıkla kullanılabilir. Hem anlam taşıyan hem de estetik duran bu tasarım, Atatürk temalı özel bir hediye alternatifi olarak da öne çıkar.\nKatmanlı üretim tekniğiyle hazırlanan ürün, hafif yapısı ve dikkat çekici görünümüyle günlük kullanıma uygundur.",
+    "description": "Kemal Atatürk’ün imzasından ilham alınarak hazırlanan bu özel anahtarlık, sade ve şık görünümüyle günlük kullanım ve hediye için ideal bir üründür. İki renkli 3D baskı tekniğiyle üretilen model, anahtarlık halkasıyla birlikte kullanıma hazır şekilde sunulur.\nMinimal formu sayesinde çanta, anahtar ve kişisel aksesuarlarda rahatlıkla kullanılabilir. Hem anlam taşıyan hem de estetik duran bu tasarım, Atatürk temalı özel bir hediye alternatifi olarak da öne çıkar.\nKatmanlı üretim tekniğiyle hazırlanan ürün, hafif yapısı ve dikkat çekici görünümüyle günlük kullanıma uygundur.\nRenkler sabittir: siyah yazı ve çizgi, beyaz zemin. Farklı renk isterseniz sipariş notuna yazın, birlikte değerlendirelim.",
     "dimensions": "Yaklaşık 11 x 3 cm",
     "production_note": "3D baskı ürünlerde katman dokusu üretim yönteminin doğal bir parçasıdır. Renk tonunda ve yüzeyde üretime bağlı küçük farklılıklar olabilir.",
     "technical_info": "Çift renkli 3D baskı üretim\nHafif ve dayanıklı yapı\nGünlük kullanıma uygun\nMetal halka dahil\nİç mekân kullanımına uygundur",
-    "color_ids": [
-      "siyah",
-      "beyaz"
-    ],
+    "color_ids": [],
     "sale_price_value": null,
     "features": [
       "Atatürk imzası formunda özel tasarım",
@@ -2062,7 +2040,7 @@
     "price_value": "249",
     "category": "anahtarlik-aksesuar",
     "price_text": "249 TL",
-    "seo_description": "Açıldığında telefon standına dönüşen katlanır anahtarlık. İsim, logo veya işletme adıyla kişiye özel; promosyon ve hediye için ideal. Türkiye geneli kargo.",
+    "seo_description": "İsim, logo ya da işletme adıyla basılan logolu anahtarlık; açılınca telefon standına dönüşür. Metal halkası dahil, toplu siparişe uygun, Türkiye geneli kargo.",
     "material_ids": [
       "pla",
       "pla-plus",
@@ -2071,7 +2049,7 @@
     "pricing_tiers": [],
     "active": true,
     "sort_order": 38,
-    "seo_title": "Telefon Standı Anahtarlık – İsim veya Logolu | BG Studio 3D",
+    "seo_title": "Logolu Anahtarlık – Telefon Standı Olur | BG Studio 3D",
     "og_image_source": "main",
     "featured": false,
     "production_time": "",

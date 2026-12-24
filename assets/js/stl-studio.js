@@ -66,7 +66,7 @@
     const data = await readBase64(file);
     const response = await fetch(uploadEndpoint, {
       method: 'POST',
-      body: JSON.stringify({ name: file.name, type: file.type, data, ref, customer, last: true, count: 1 })
+      body: JSON.stringify({ name: file.name, type: file.type, data, ref, customer, visitor: window.bgYuklemeKodu?.(), last: true, count: 1 })
     });
     const res = await response.json();
     if (!res || res.error || !res.folder) throw new Error(res?.error || 'Yükleme başarısız.');

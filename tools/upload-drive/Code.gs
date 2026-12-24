@@ -34,9 +34,10 @@ function doPost(e) {
     const bytes = Utilities.base64Decode(String(body.data || ''));
     if (!bytes.length) return reply_({ error: 'Dosya boş.' });
     if (bytes.length > MAX_BYTES) return reply_({ error: 'Dosya 15 MB sınırını aşıyor.' });
-    // V3.3.109: kötüye kullanım sınırı. 10 dakikada en çok 40, yaklaşık 6 saatte en çok 300 dosya (CacheService en çok 6 saat saklar) kabul edilir.
-    // Gerçek teklif trafiği bunun çok altındadır; sınır aşılırsa kullanıcı WhatsApp'a yönlendirilir.
-    if (!underRateLimit_()) return reply_({ error: 'Şu an çok fazla yükleme var. Lütfen dosyanızı WhatsApp üzerinden gönderin.' });
+    // V3.3.129: önce kişi başına sınır (10 dakikada 15, 6 saatte 40 dosya), sonra bütün site için tavan (100 / 300).
+    // Böylece tek bir ziyaretçi, ortak sınırı doldurup başkalarının yüklemesini durduramaz.
+    // Kişi numarası sitenin sekme başına ürettiği rastgele koddur; Apps Script IP adresi vermez.
+    if (!underRateLimit_(String(body.visitor || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 24))) return reply_({ error: 'Şu an çok fazla yükleme var. Lütfen dosyanızı WhatsApp üzerinden gönderin.' });
 
     const ref = String(body.ref || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'TALEP';
     const customer = String(body.customer || '').replace(/[\\/:*?"<>|]+/g, ' ')
@@ -93,17 +94,22 @@ function reply_(data) {
 }
 
 
-// V3.3.109: CacheService sayaçlarıyla basit hız sınırı (kişisel veri tutmaz).
-function underRateLimit_() {
+// CacheService sayaçlarıyla hız sınırı (kişisel veri tutmaz; sayaçlar en çok 6 saatte kendiliğinden silinir).
+function underRateLimit_(visitor) {
   const cache = CacheService.getScriptCache();
   const now = new Date();
   const slot = 'rl10_' + Math.floor(now.getTime() / 600000);
   const day = 'rlday_' + Utilities.formatDate(now, 'Europe/Istanbul', 'yyyyMMdd');
+  const who = visitor || 'kodsuz';                     // kod göndermeyen istekler tek sınırı paylaşır
+  const mine10 = slot + '_' + who, mine6h = 'rl6h_' + who;
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
     const a = Number(cache.get(slot) || 0), b = Number(cache.get(day) || 0);
-    if (a >= 40 || b >= 300) return false;
+    const m = Number(cache.get(mine10) || 0), n = Number(cache.get(mine6h) || 0);
+    if (m >= 15 || n >= 40 || a >= 100 || b >= 300) return false;
+    cache.put(mine10, String(m + 1), 700);
+    cache.put(mine6h, String(n + 1), 21600);
     cache.put(slot, String(a + 1), 700);
     cache.put(day, String(b + 1), 21600);
     return true;

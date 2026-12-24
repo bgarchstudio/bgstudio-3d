@@ -7322,6 +7322,11 @@ input[type=range].nfc-capacity-range{height:44px}
 @media(max-width:900px){.ltf-who{gap:10px}.ltf-send .ltf-btn{margin-top:10px}.ltf-turn{left:auto;right:12px;bottom:34px;width:auto;transform:none}.ltf-turn svg{display:none}.ltf-turn span{margin:0;padding:15px 14px}}
 @media(prefers-reduced-transparency:reduce){.ltf-turn span{background:#1b1714}}
 
+/* v3.3.129 — duyuru şeridi bağlantıları şerit boyunca basılabilir; teklif formu yanındaki KVKK satırı */
+.announcement-marquee-item.is-link{min-height:36px}
+.quote-privacy{margin:14px 2px 0;color:var(--ink-soft);font-size:.875rem;line-height:1.5}
+.quote-privacy a,.stl-private a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
 /* v3.3.128 — STL Stüdyo: beş kısa soru, dosya gelince yerinde yanıtlanır; katman çubuğu */
 .stl-studio-grid{grid-template-rows:auto 1fr;row-gap:24px}
 .stl-studio-copy .stl-result-head{display:none}

@@ -149,6 +149,6 @@ GUIDES = [
 HUB = {
     'title': '3D Baskı Rehberi: Fiyat, Malzeme, Dosya | BG Studio 3D',
     'h1': '3D baskı rehberi',
-    'description': '3D baskı yaptırmadan önce bilmeniz gerekenler: fiyatı ne belirler, PLA mı PETG mi, dosya nasıl hazırlanır. Kuşadası\'ndaki atölyemizin üretim deneyiminden kısa rehberler.',
+    'description': '3D baskı yaptırmadan önce okuyun: fiyatı ne belirler, PLA mı PETG mi, dosya nasıl hazırlanır. Atölyemizin üretim deneyiminden kısa rehberler.',
     'lead': 'Teklif istemeden önce en çok sorulan soruları, Kuşadası\'ndaki atölyemizde her gün yaptığımız işlerden yola çıkarak yanıtladık. Kısa, uygulanabilir ve yalnızca kullandığımız yöntemlere dayalı.',
 }

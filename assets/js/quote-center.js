@@ -349,6 +349,7 @@
   });
 
   // Dosyaları müşterinin adıyla açılan Drive klasörüne yükler; klasör bağlantısını döner.
+  // bgYuklemeKodu: sekme başına rastgele kod, yükleme sınırı kişi başına sayılsın diye gönderilir (main.js).
   const uploadFiles = async (files, customer) => {
     const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
     let folder = '';
@@ -359,7 +360,7 @@
       const response = await fetch(uploadEndpoint, {
         method: 'POST',
         body: JSON.stringify({
-          name: file.name, type: file.type, data, ref, customer,
+          name: file.name, type: file.type, data, ref, customer, visitor: window.bgYuklemeKodu?.(),
           last: i === files.length - 1, count: files.length
         })
       });
