@@ -7365,7 +7365,6 @@ main h1,main h2,main h3{text-wrap:balance}
   main .home-clients-head-v3199r1.home-clients-head-v3199r1{padding-inline:0}
   .catalog-card-footer.catalog-card-footer{align-items:flex-end;min-height:61px}
   .nfc-solution-grid .nfc-solution-card.nfc-solution-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
-  .nfc-solution-grid .nfc-solution-card>.nfc-family-media.has-image{aspect-ratio:16/9}
   .nfc-solution-grid .nfc-solution-card-large.nfc-solution-card-large:not(.nfc-solution-premium-plus){grid-template-rows:auto minmax(0,1fr);align-items:stretch!important}
   .catalog-product-card .product-link{align-content:center}
   .nfc-solution-grid .nfc-solution-card-body{display:flex;flex-direction:column;align-items:stretch}
@@ -7373,3 +7372,16 @@ main h1,main h2,main h3{text-wrap:balance}
   .nfc-solution-grid .nfc-solution-meta{min-height:3.1em;align-items:flex-start}
   #ok-ozel{min-height:44px}
 }
+
+/* v3.3.140 · NFC görselleri yüklenirken yeri ayrılır, sayfa kaymaz (yüklenince görselin kendi oranı geçerlidir) */
+.nfc-solution-card.nfc-solution-card:not(.nfc-solution-premium-plus) .nfc-family-media img[width],
+.nfc-v3167-subpage .nfc-v3167-media.nfc-v3167-media:not(.nfc-v3167-media-fallback) img[width]{aspect-ratio:auto 16/9!important}
+
+/* v3.3.140 · Asistan düğmesi: logo yuvarlağı doldurur, dışında WhatsApp hattıyla aynı kalınlıkta (2px) siyah halka */
+.floating-actions>.bg-assistant-trigger.bg-assistant-trigger{border:2px solid #14110f!important;background:#fff!important;box-shadow:0 10px 26px rgba(20,17,15,.2)!important}
+.bg-assistant-trigger.bg-assistant-trigger .bg-assistant-trigger-logo{width:100%;height:100%;background:none;box-shadow:none;overflow:visible}
+.bg-assistant-trigger.bg-assistant-trigger .bg-assistant-trigger-logo img{width:100%;height:100%}
+.bg-assistant-trigger .bg-assistant-trigger-glow{display:none}
+.bg-assistant-trigger.bg-assistant-trigger::after{right:-2px;top:-2px;border-color:#fff;box-shadow:none}
+.bg-assistant-mark.bg-assistant-mark{box-shadow:0 0 0 1.5px #14110f}
+.bg-assistant-mark.bg-assistant-mark img{width:100%;height:100%}
