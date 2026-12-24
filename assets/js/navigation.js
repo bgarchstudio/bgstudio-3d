@@ -10,6 +10,14 @@
       if (!inField(e.target) && !inField(d.activeElement)) e.preventDefault();
     }, true);
   });
+  // Kaynağı gösteren ve sayfayı kaydeden kısayollar; AltGr ile yazılan harflere dokunmaz.
+  d.addEventListener('keydown', (e) => {
+    const k = (e.key || '').toLowerCase(), code = e.code || '';
+    const kaynak = e.ctrlKey && !e.altKey && !e.shiftKey && (code === 'KeyU' || code === 'KeyS' || k === 'u' || k === 's');
+    const arac = (e.ctrlKey && e.shiftKey && !e.altKey) && ['KeyI', 'KeyJ', 'KeyC', 'KeyK'].includes(code);
+    const mac = e.metaKey && (k === 's' || (e.altKey && ['KeyI', 'KeyJ', 'KeyC', 'KeyU'].includes(code)));
+    if (k === 'f12' || kaynak || arac || mac) e.preventDefault();
+  }, true);
 })();
 (() => {
   const INIT_VERSION = '3.1.88';
