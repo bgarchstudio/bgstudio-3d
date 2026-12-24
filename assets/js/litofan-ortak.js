@@ -30,6 +30,17 @@ export function numaraYaz(yazi) {
 export const waLinki = (tel, metin) => (numara(tel) ? 'https://wa.me/' + numara(tel) + (metin ? '?text=' + encodeURIComponent(metin) : '') : '');
 export const NUMARA_HATA = 'Bu numara eksik ya da fazla haneli. 0532 123 45 67 gibi yaz; yabancı numaranın başına + koy.';
 
+// ---------- üst fotoğrafın yönü ----------
+/* Tasarım JPG'sinde üst kare seçilen yöne çevrilmiş hâldedir; hangi yön olduğu dosyanın açıklama alanında yazar.
+   0 Ön, 1 Sağ, 2 Arka, 3 Sol. Açıklama yoksa (eski sipariş, WhatsApp'ın yeniden sıkıştırdığı görsel) 0 döner. */
+export function yonOku(u8) {
+  for (let i = 2; i + 4 < u8.length && u8[i] === 0xff && u8[i + 1] !== 0xda; i += 2 + (u8[i + 2] << 8 | u8[i + 3])) {
+    const m = u8[i + 1] === 0xfe && /^litofan-ust-yon=([0-3])$/.exec(String.fromCharCode(...u8.subarray(i + 4, i + 2 + (u8[i + 2] << 8 | u8[i + 3]))));
+    if (m) return Number(m[1]);
+  }
+  return 0;
+}
+
 // ---------- kısa bağlantı kaydı (modeller/litofan-kup-lamba/baglanti-servisi) ----------
 const KAYIT_URL = 'https://script.google.com/macros/s/AKfycbwfV3VQY5eWTzFwWs3Ts6Wkt0yK1d2RGCzlKxUYnk5PpZVr0wZZrxdbAIout_adyiGn/exec';
 const kayitUrl = () => (location.hostname === 'localhost' && new URLSearchParams(location.search).get('kayit')) || KAYIT_URL;

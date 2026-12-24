@@ -31,7 +31,7 @@ PARTS = {
     5: [('LED kit', 'Tabandaki yuvasına oturur, kablosu arkadan çıkar.'),
         ('Yan fotoğraflar', 'Dört panel, köşe direklerinin arasına yukarıdan kayar.'),
         ('Ara tepsi', 'Yan panellerin üstüne yatar, üst fotoğrafı taşır.'),
-        ('Üst fotoğraf', 'Tepsinin üstüne yatar.'),
+        ('Üst fotoğraf', 'Tepsinin üstüne, seçtiğin yönde yatar.'),
         ('Üst çerçeve', 'Kutu kapağı gibi köşe direklerine geçer, düz çekince kalkar.')],
     4: [('LED kit', 'Tabandaki yuvasına oturur, kablosu arkadan çıkar.'),
         ('Yan fotoğraflar', 'Dört panel, köşe direklerinin arasına yukarıdan kayar.'),
@@ -110,7 +110,8 @@ def body_html(esc, prefix, version, endpoint):
 <p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>
 <p class="ltf-turn" id="ltf-turn"><svg viewBox="0 0 260 46" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8c44 38 200 38 244 0"/><path d="M8 20V8h12M252 20V8h-12"/></svg><span>Sürükle, <i>lambayı </i>çevir</span></p>
-<div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}<span>Işık </span>açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}<span>Işık </span>kapalı</button></div></div>
+<div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}<span>Işık </span>açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}<span>Işık </span>kapalı</button></div>
+<div class="ltf-yon" id="ltf-yon" role="group" aria-labelledby="ltf-yon-ad" hidden><b id="ltf-yon-ad">Üst fotoğrafın yönü</b><div id="ltf-yon-sec"><button type="button" aria-pressed="true">Ön</button><button type="button" aria-pressed="false">Sağ</button><button type="button" aria-pressed="false">Arka</button><button type="button" aria-pressed="false">Sol</button></div></div></div>
 <form class="ltf-panel" id="ltf-form" action="#" novalidate>
 <div class="ltf-steps" id="ltf-steps" role="group" aria-label="Tasarım adımları"><button type="button" aria-current="step">Model</button><button type="button">Fotoğraf <span id="ltf-count">0/5</span></button><button type="button">Gönder</button></div>
 <div class="ltf-scroll">

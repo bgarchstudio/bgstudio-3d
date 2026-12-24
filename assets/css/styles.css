@@ -6299,6 +6299,14 @@ img,svg,video,canvas,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-fit button{border:0;border-radius:10px;min-height:44px;padding:0 8px;background:transparent;color:#d6ccc1;font-family:inherit;font-weight:600;font-size:.875rem;line-height:1.2;cursor:pointer;transition:background-color .15s ease,color .15s ease}
 .ltf-fit button[aria-pressed="true"]{background:var(--l-ink);color:#14110f}
 .ltf-fit p{grid-column:1/-1;margin:4px 8px 6px;font-size:.875rem;line-height:1.45;color:var(--l-mute)}
+/* Üst fotoğrafın yönü: yalnızca üst yüz seçiliyken lambanın üstünde yüzer; lamba o sırada aşağı kayar (litofan-tasarla.js, inset) */
+.ltf-yon{position:absolute;z-index:2;top:16px;left:50%;width:max-content;transform:translateX(-50%);display:flex;align-items:center;gap:16px;padding:4px 4px 4px 20px;border-radius:999px;background:rgba(24,20,17,.95);box-shadow:inset 0 0 0 1px rgba(255,244,230,.1),0 24px 60px -18px rgba(0,0,0,.6);transition:opacity .18s ease-out}
+@starting-style{.ltf-yon{opacity:0}}
+.ltf-yon b{font-weight:600;font-size:.9375rem;line-height:1.25;color:var(--l-ink);white-space:nowrap}
+.ltf-yon div{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.ltf-yon button{border:0;border-radius:999px;min-width:64px;min-height:44px;padding:0 6px;background:transparent;color:#d6ccc1;font-family:inherit;font-weight:600;font-size:.9375rem;line-height:1;cursor:pointer;transition:background-color .2s ease,color .2s ease,transform .12s ease-out}
+.ltf-yon button:active{transform:scale(.97)}
+.ltf-yon button[aria-pressed="true"]{background:var(--l-ink);color:#14110f}
 .ltf-slider{display:grid;grid-template-columns:84px minmax(0,1fr);gap:12px;align-items:center;font-size:.9375rem;color:var(--l-mute)}
 .ltf-slider input{width:100%;min-height:32px;margin:0;accent-color:var(--l-ink)}
 .ltf-row{display:flex;flex-wrap:wrap;gap:0 18px}
@@ -6984,6 +6992,11 @@ input[type=range].nfc-capacity-range{height:44px}
   .ltf-fit button{position:relative;display:inline-block;min-height:34px;padding:0 4px;border-radius:9px;text-transform:capitalize}
   .ltf-fit button::after{content:"";position:absolute;inset:-5px 0}
   .ltf-fit p{display:none}
+  .ltf-stage:not([data-step="2"]) .ltf-yon{display:none}
+  .ltf-yon{top:10px;left:10px;right:10px;width:auto;max-width:520px;margin-inline:auto;transform:none;justify-content:space-between;gap:8px;padding-left:14px;border-radius:18px}
+  .ltf-yon b{font-size:.8125rem;white-space:normal;width:7em}
+  .ltf-yon div{flex:1;max-width:320px}
+  .ltf-yon button{min-width:0;border-radius:14px;font-size:.875rem}
   .ltf-row{grid-area:4/3;margin-top:10px;flex-wrap:nowrap;justify-content:space-between;gap:6px}
   .ltf-fit[hidden]~.ltf-row{grid-column:1/-1;justify-content:flex-start;gap:24px}
   .ltf-link{font-size:.875rem;text-transform:capitalize;text-decoration:none;white-space:nowrap}

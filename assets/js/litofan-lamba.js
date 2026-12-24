@@ -114,6 +114,7 @@ export const innerCount = N => Math.round((P - 2 * BORDER) / (P / (N - 1)));
 // ---------- fotoğraf kadrajı ----------
 // face: { img, zoom, ox, oy, bright, contrast }. ox/oy kare kenarının oranı; sınır dışına taşmaz.
 // zoom 1: fotoğraf kareyi doldurur, taşan kenar kesilir. zoom = fitZoom: fotoğrafın tamamı görünür.
+// yon (yalnızca üst yüz): fotoğraf hangi yüzden bakınca düz görünür; 0 Ön, 1 Sağ, 2 Arka, 3 Sol. Kadraj fotoğrafla birlikte döner.
 export const fitZoom = img => Math.min(img.width, img.height) / Math.max(img.width, img.height);
 export function coverRect(face, px) {
   const s = Math.max(px / face.img.width, px / face.img.height) * face.zoom;
@@ -123,6 +124,11 @@ export function coverRect(face, px) {
   return { dx: (px - dw) / 2 + face.ox * px, dy: (px - dh) / 2 + face.oy * px, dw, dh };
 }
 let work = null, soft = null;
+/* px × px karede bundan sonra çizilenler çeyrek turlarla döner: yon 1'de fotoğrafın altı sağa, 2'de arkaya, 3'te sola bakar. */
+export function cevir(ctx, px, yon = 0) {
+  const c = [1, 0, -1, 0][yon], s = [0, -1, 0, 1][yon], m = px / 2;
+  ctx.setTransform(c, s, -s, c, m - c * m + s * m, m - s * m - c * m);
+}
 /* Kadrajlanmış karenin pikselleri; parlaklık ve kontrast uygulanmış hâliyle. */
 export function facePixels(face, px) {
   work ||= document.createElement('canvas').getContext('2d', { willReadFrequently: true });
@@ -130,6 +136,7 @@ export function facePixels(face, px) {
   work.fillStyle = '#fff'; work.fillRect(0, 0, px, px);
   const r = coverRect(face, px);
   work.imageSmoothingQuality = 'high';
+  cevir(work, px, face.yon);
   if (r.dw < px - 0.5 || r.dh < px - 0.5) {              // boş kalan bantlar: fotoğrafın bulanık devamı
     soft ||= document.createElement('canvas').getContext('2d');
     soft.canvas.width = soft.canvas.height = 6; soft.imageSmoothingQuality = 'high';
@@ -166,7 +173,11 @@ export async function makeSheet(faces) {
   const cv = document.createElement('canvas'); cv.width = SHEET * faces.length; cv.height = SHEET;
   const ctx = cv.getContext('2d');
   faces.forEach((f, i) => ctx.putImageData(facePixels(f, SHEET), i * SHEET, 0));
-  return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('görsel')), 'image/jpeg', 0.92));
+  const jpg = await new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('görsel')), 'image/jpeg', 0.92)), yon = faces[4]?.yon;
+  if (!yon) return jpg;
+  // üst fotoğrafın yönü JPG'nin açıklama alanına yazılır (yonOku okur); kareler zaten çevrilmiş olduğu için yazı kaybolsa da baskı doğrudur
+  const u8 = new Uint8Array(await jpg.arrayBuffer()), yer = u8[3] === 0xe0 ? 4 + (u8[4] << 8 | u8[5]) : 2, not = new TextEncoder().encode(`litofan-ust-yon=${yon}`);
+  return new Blob([u8.subarray(0, yer), new Uint8Array([0xff, 0xfe, 0, not.length + 2]), not, u8.subarray(yer)], { type: 'image/jpeg' });
 }
 
 // ---------- paylaşım verisi ----------
@@ -586,15 +597,17 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   const CENTER = new THREE.Vector3(0, LAMP_SIZE.h * 0.5, 0);
   controls.target.copy(CENTER);
   let dist = 0, w = 0, h = 0;
+  const kay = { x: 0, y: 0, hx: 0, hy: 0 };               // kadrajın kayması: boş kalan alan değişince yerine yumuşakça gider
+  const kaydir = () => camera.setViewOffset(w, h, kay.x, kay.y, w, h);
   function resize() {
     const r = canvas.parentElement.getBoundingClientRect();
     if (!r.width || !r.height) return;
     const { left = 0, right = 0, top = 0, bottom = 0 } = inset();   // yüzen panellerin kapladığı kenarlar
-    w = r.width; h = r.height;
-    renderer.setSize(w, h, false); composer.boyut(w, h);
+    const boy = w !== r.width || h !== r.height; w = r.width; h = r.height;
+    if (boy) { renderer.setSize(w, h, false); composer.boyut(w, h); }
     const fw = Math.max(120, w - left - right), fh = Math.max(120, h - top - bottom);
     camera.aspect = w / h;
-    camera.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h);
+    kay.hx = (right - left) / 2; kay.hy = (bottom - top) / 2; if (boy || calm) { kay.x = kay.hx; kay.y = kay.hy; } kaydir();
     // lamba boş kalan alana sığsın: 215 mm genişlik, 190 mm yükseklik
     const t = Math.tan(camera.fov * Math.PI / 360) * 2;
     const pay = studio ? (embedded ? 1.14 : 1.3) : 1, next = pay * Math.max(215 / t * (h / fh), 225 / t * (h / fw));   // stüdyoda oda da görünsün
@@ -619,7 +632,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   function focus(i) {
     sway = null;
     sph.setFromVector3(camera.position.clone().sub(CENTER));
-    const theta = i < 4 ? i * Math.PI / 2 + 0.34 : sph.theta, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
+    const theta = (i < 4 ? i : 0) * Math.PI / 2 + 0.34, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
     const turn = Math.atan2(Math.sin(theta - sph.theta), Math.cos(theta - sph.theta));
     fly = { theta: sph.theta + turn, phi }; touch();
   }
@@ -649,6 +662,10 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
       camera.position.setFromSpherical(sph).add(CENTER);
       if (Math.abs(Math.sin(fly.theta - sph.theta)) < 0.002 && Math.abs(fly.phi - sph.phi) < 0.002) fly = null;
       touch();
+    }
+    if (kay.x !== kay.hx || kay.y !== kay.hy) {
+      const f = 1 - Math.exp(-dt * 9); for (const e of ['x', 'y']) { kay[e] += (kay['h' + e] - kay[e]) * f; if (Math.abs(kay['h' + e] - kay[e]) < 0.4) kay[e] = kay['h' + e]; }
+      kaydir(); touch();
     }
     if (sway) {                                           // çevrilebildiğini gösterir: yavaşça iki yana bakar, başladığı yere döner
       sway.t ||= now; sway.th ??= sph.setFromVector3(camera.position.clone().sub(CENTER)).theta;

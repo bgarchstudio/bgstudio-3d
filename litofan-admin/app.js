@@ -1,4 +1,5 @@
 /* BG Studio 3D — litofan sipariş uygulaması (telefon). Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
+import * as ortak from '../assets/js/litofan-ortak.js';
 import { servis, cleanOrders, statusIn, finishRecord, mergeStatus, orderKey, DURUM, numara, numaraYaz, waLinki } from '../assets/js/litofan-ortak.js';
 
 {                                                    // yazı alanları dışında sağ tık, basılı tutma menüsü, seçim ve sürükleme kapalı
@@ -78,11 +79,11 @@ async function ac(s) {
   if (statusIn(seen, s) === 'yeni') isaretle(s, { durum: 'acildi', zaman: s.zaman });
   try {
     const d = await sor({ is: 'siparis', id: s.id }); if (acik !== s) return;
-    const im = await createImageBitmap(new Blob([Uint8Array.from(atob(d.veri), c => c.charCodeAt(0))], { type: 'image/jpeg' })); if (acik !== s) return;
+    const u8 = Uint8Array.from(atob(d.veri), c => c.charCodeAt(0)), yon = ortak.yonOku?.(u8), im = await createImageBitmap(new Blob([u8], { type: 'image/jpeg' })); if (acik !== s) return;
     const n = Math.max(1, Math.round(im.width / im.height)); $('d-foto').classList.toggle('four', n === 4);
     $('d-foto').replaceChildren(...['Ön', 'Sağ', 'Arka', 'Sol', 'Üst'].slice(0, n).map((ad, i) => {
       const f = document.createElement('figure'), cv = document.createElement('canvas'), c = document.createElement('figcaption'); cv.width = cv.height = 480;
-      cv.getContext('2d').drawImage(im, i * im.height, 0, im.height, im.height, 0, 0, 480, 480); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${ad} yüzün fotoğrafı`); c.textContent = ad; f.append(cv, c); return f;
+      cv.getContext('2d').drawImage(im, i * im.height, 0, im.height, im.height, 0, 0, 480, 480); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${ad} yüzün fotoğrafı`); c.textContent = i === 4 && yon ? `${ad}, yönü ${['Ön', 'Sağ', 'Arka', 'Sol'][yon]}` : ad; f.append(cv, c); return f;
     })); im.close();
   } catch (e) { if (acik === s) p.textContent = `Fotoğraflar açılamadı: ${neden(e)}.`; }
 }
