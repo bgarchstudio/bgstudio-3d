@@ -76,16 +76,23 @@ def about_extra():
 
 
 # ---------------------------------------------------------------- İletişim
+def _kanal(href, yol, ad, deger):
+    ico = f'<i aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">{yol}</svg></i>'
+    ic = f'{ico}<span><small>{ad}</small><strong>{deger}</strong></span>'
+    if not href:
+        return f'<div>{ic}</div>'
+    dis = ' rel="noopener" target="_blank"' if href.startswith('http') else ''
+    return f'<a href="{href}"{dis}>{ic}<b aria-hidden="true">↗</b></a>'
+
+
+# v3.3.138 — dört kanal yalnız sayfanın üstünde, bir kez yazar.
 CONTACT_CHANNELS = (
-    '<section class="section-pad-sm shell content-v3396"><div class="split-title"><div><p class="eyebrow">İLETİŞİM BİLGİLERİ</p>'
-    '<h2>Bize buradan ulaşabilirsiniz.</h2></div><p>Sipariş ve teklif talepleri WhatsApp üzerinden en hızlı şekilde netleşir. '
-    'Dosya ve uzun açıklamalar için e-posta veya teklif formu da kullanılabilir.</p></div>'
-    '<div class="contact-list-v3396">'
-    f'<a href="{WA}" rel="noopener" target="_blank"><small>WhatsApp</small><strong>0530 246 69 03</strong></a>'
-    f'<a href="mailto:{MAIL}"><small>E-posta</small><strong>{MAIL}</strong></a>'
-    '<a href="https://instagram.com/bgstudio.3dtr" rel="noopener" target="_blank"><small>Instagram</small><strong>@bgstudio.3dtr</strong></a>'
-    '<div><small>Konum</small><strong>Kuşadası, Aydın</strong></div>'
-    '</div></section>'
+    '<div class="iletisim-kanal">'
+    + _kanal(WA, '<path d="M4 20l1.3-4A8 8 0 1 1 8.2 19z"/><path d="M9 8.8c0 3.200 3 6.200 6.200 6.200l.8-1.800-2-1-.9.9a5 5 0 0 1-2.200-2.200l.9-.9-1-2z"/>', 'WhatsApp · en hızlısı', '0530 246 69 03')
+    + _kanal(f'mailto:{MAIL}', '<rect x="3.500" y="5.500" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/>', 'E-posta', MAIL)
+    + _kanal('https://instagram.com/bgstudio.3dtr', '<rect x="4" y="4" width="16" height="16" rx="4.500"/><circle cx="12" cy="12" r="3.600"/><path d="M16.600 7.400h.01"/>', 'Instagram', '@bgstudio.3dtr')
+    + _kanal('', '<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>', 'Konum', 'Kuşadası, Aydın')
+    + '</div>'
 )
 
 CONTACT_BRIEF = [
@@ -105,8 +112,7 @@ CONTACT_QA = [
 
 
 def contact_extra():
-    return (CONTACT_CHANNELS
-            + cards('TALEBE GÖRE', 'İlk mesajda neyi paylaşmalısınız?', 'Bu bilgilerle gelen talepler ilk yanıtta netleşir.', CONTACT_BRIEF)
+    return (cards('TALEBE GÖRE', 'İlk mesajda neyi paylaşmalısınız?', 'Bu bilgilerle gelen talepler ilk yanıtta netleşir.', CONTACT_BRIEF)
             + qa('SIK SORULANLAR', 'İletişim ve sipariş.', CONTACT_QA))
 
 
@@ -142,19 +148,19 @@ def quick_extra():
 
 # ---------------------------------------------------------------- Proje sayfaları
 PROJECT_PROCESS = {
-    'corporate': ('BU TÜR İŞ NASIL İLERLER', 'Logodan seri üretime.', 'Kurumsal ve promosyon ürünlerinde izlediğimiz yol.', [
+    'corporate': ('BU TÜR İŞ NASIL İLERLER', 'Logodan seri üretime.', '', [
         ('Kapsam', 'Adet, ürün tipi, renkler ve ürünün nasıl dağıtılacağı netleştirilir. İşletme logosunu paylaşır.'),
         ('Baskıya uyarlama', 'Logo çok renkli 3D baskıda küçük boyutta da okunacak şekilde hazırlanır; ince çizgi ve küçük yazılar kontrol edilir.'),
         ('Onay ve test', 'Tasarım işletmeye onaya sunulur. Toplu işlerde gerekirse seri üretimden önce test baskısı alınır.'),
         ('Seri üretim ve teslim', 'Ürünler basılır, halka gibi parçaları takılır, kontrol edilip paketlenir. Kuşadası’nda elden, diğer şehirlere kargoyla teslim edilir.'),
     ]),
-    'nfc': ('BU TÜR İŞ NASIL İLERLER', 'Planlamadan panele.', 'NFC ve QR işletme sistemlerinde izlediğimiz yol.', [
+    'nfc': ('BU TÜR İŞ NASIL İLERLER', 'Planlamadan panele.', '', [
         ('Kurulum planı', 'Masa veya stand sayısı ve misafirin yönlendirileceği hesaplar belirlenir: Google, Tripadvisor, Instagram, WhatsApp, menü.'),
         ('Tasarım', 'Stand ya da kart işletmenin logosu ve renkleriyle tasarlanır; QR ve NFC noktaları misafirin kolay ulaşacağı yere yerleştirilir.'),
         ('Üretim ve bağlantı', 'Ürünler 3D baskıyla üretilir. Her NFC ve QR noktası işletmenin hedef bağlantısına tanımlanır.'),
         ('Teslim ve panel', 'Kurulumdan sonra hedefler BG Studio NFC panelinden güncellenebilir ve hangi bağlantının ne kadar açıldığı izlenebilir.'),
     ]),
-    'prototype': ('BU TÜR İŞ NASIL İLERLER', 'Ölçüden çalışan parçaya.', 'Prototip ve yedek parça işlerinde izlediğimiz yol.', [
+    'prototype': ('BU TÜR İŞ NASIL İLERLER', 'Ölçüden çalışan parçaya.', '', [
         ('Parça bilgisi', 'Parçanın fotoğrafları, ölçüleri ve nerede çalışacağı paylaşılır. Kırık parça varsa ölçü için o da kullanılır.'),
         ('Modelleme', 'Parça ölçülere göre dijital olarak modellenir; bağlantı noktaları ve toleranslar kullanım yerine göre ayarlanır.'),
         ('Deneme', 'İlk baskı yerine takılarak denenir. Oturmayan veya zorlanan noktalar varsa model düzeltilip yeniden basılır.'),

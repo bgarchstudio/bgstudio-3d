@@ -7253,3 +7253,79 @@ body.bg-assistant-open .bg-assistant-scrim{opacity:1}
 @media(hover:hover) and (pointer:fine){.case-total .primary-cta:hover{background:#fff;color:#1a1410}}
 @media(max-width:700px){.project-metrics[data-kazanim] .project-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-metrics[data-kazanim] .project-metric-grid article{padding:16px}}
 @media(max-width:860px){.case-total{grid-template-columns:minmax(0,1fr);gap:18px;border-radius:26px}.case-total .primary-cta{width:100%;justify-content:center}}
+
+/* v3.3.138 · Açıklama başlığın yanında değil altında; aynı bilgi bir kez; kartlar ve bölüm araları hizalı */
+main .split-title.split-title{display:flex;flex-direction:column;align-items:flex-start;gap:16px;margin-bottom:clamp(26px,3vw,40px)}
+main .split-title.split-title>p{margin:0;max-width:62ch;text-wrap:pretty}
+main .split-title.split-title h2{margin-bottom:0}
+main .home-section-head.home-section-head{flex-direction:column;align-items:flex-start;gap:16px}
+main .home-clients-head-v3199r1.home-clients-head-v3199r1{grid-template-columns:minmax(0,1fr);gap:16px}
+main .home-clients-head-v3199r1>p:empty{display:none}
+main .home-why-v3196 .home-why-heading.home-why-heading{display:flex;flex-direction:column;align-items:flex-start;gap:0}
+main .home-why-v3196 .home-why-kicker.home-why-kicker{display:contents}
+main .home-why-v3196 .home-why-intro{order:3;margin-top:16px;max-width:62ch}
+@media(min-width:681px){
+  main .split-title.split-title:has(>a){flex-direction:row;align-items:flex-end;justify-content:space-between}
+  main .home-why-v3196 .home-why-heading.home-why-heading h2{max-width:none}
+}
+@media(max-width:680px){main .split-title.split-title>.ghost-cta{padding-inline:0}}
+.project-about{max-width:70ch}
+.project-about h2{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:var(--h2-kart);line-height:1.15;letter-spacing:-.02em;margin:0 0 16px}
+.project-about p{margin:0 0 14px;line-height:1.7;color:var(--ink-soft)}
+.project-body>.project-scope:first-child{margin-top:0;padding-top:0;border-top:0}
+main .project-detail-copy.project-detail-copy h1{letter-spacing:-.022em!important}
+main .cap-card.cap-card{min-height:0}
+main .cap-card.cap-card .cap-no{margin-bottom:0;min-height:46px}
+main>.section-pad.shell+.section-pad.shell:not(.nfc-premium-plus-roadmap),main>.section-pad-sm.shell+.section-pad.shell:not(.nfc-premium-plus-roadmap){padding-top:0}
+main .v3169-dark-cta+.section-pad-sm{padding-top:clamp(64px,7vw,105px)}
+main .v3169-dark-cta .primary-cta{white-space:nowrap;flex-shrink:0}
+main .hero-actions.local-seo-link{display:flex;gap:8px 28px}
+main .ys-links li{max-width:none}
+.nfc-duo-live-card .special-ready-total{margin:14px 0}
+@media(min-width:1000px){
+  main .v3169-about-grid.is-paths:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  main .v3169-about-grid.is-paths:has(>:nth-child(5):last-child)>article{grid-column:span 2;min-height:0}
+  main .v3169-about-grid.is-paths:has(>:nth-child(5):last-child)>article:nth-child(n+4){grid-column:span 3}
+}
+@media(max-width:760px){main .content-v3396 .capability-grid>.cap-card:last-child:nth-child(odd){grid-column:1/-1}}
+@media(min-width:1000px){
+  .project-body:has(>.project-about+.project-scope){display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(40px,6vw,96px);align-items:start}
+  .project-body>.project-about+.project-scope{margin:0;padding:6px 0 0 clamp(24px,3vw,44px);border-top:0;border-left:1px solid var(--line)}
+}
+main .project-metrics.project-metrics h2{font-size:var(--h2-kart);line-height:1.15;letter-spacing:-.02em;text-wrap:balance}
+.iletisim-kanal{border:1px solid var(--line);border-radius:26px;background:#fff;padding:6px clamp(18px,2vw,28px)}
+.iletisim-kanal>*{display:flex!important;align-items:center;gap:16px!important;min-height:76px;color:inherit;text-decoration:none}
+.iletisim-kanal>*+*{border-top:1px solid var(--line)}
+.iletisim-kanal>.has-brand-icon::before{display:none!important;content:none!important}
+.iletisim-kanal i{display:grid;place-items:center;flex:0 0 44px;height:44px;border-radius:14px;background:var(--stone);color:var(--bronze)}
+.iletisim-kanal svg{width:22px;height:22px}
+.iletisim-kanal span{display:grid;gap:2px;min-width:0;flex:1}
+.iletisim-kanal small{font-size:.8125rem;color:var(--ink-soft)}
+.iletisim-kanal strong{font-size:1.0625rem;font-weight:600;overflow-wrap:anywhere}
+.iletisim-kanal b{color:var(--bronze);font-weight:500;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+@media(hover:hover) and (pointer:fine){.iletisim-kanal>a:hover b{transform:translate(2px,-2px)}}
+main .v3169-contact-grid.v3169-contact-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+main .v3169-contact-grid.v3169-contact-grid article{min-height:0}
+@media(max-width:900px){main .v3169-contact-grid.v3169-contact-grid{grid-template-columns:minmax(0,1fr)}main .v3169-contact-grid.v3169-contact-grid h2{margin:14px 0 8px}}
+main .legal-page.shell{max-width:1360px}
+main .legal-page.shell>article{max-width:1050px}
+main .rehber-hub .rehber-hero-inner.rehber-hero-inner{max-width:1360px}
+main .product-detail.product-detail{padding-bottom:30px}
+@media(min-width:1041px){
+  main .ltf-intro.ltf-intro{grid-template-columns:minmax(0,1fr);gap:12px}
+  main .ltf-intro.ltf-intro h1{text-wrap:nowrap}
+  main .ltf-intro.ltf-intro .lead{max-width:90ch}
+  .premium-plus-note-group.premium-plus-note-group{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}
+  main .premium-plus-note-group.premium-plus-note-group p{max-width:none}
+}
+@media(min-width:900px){.nfc-duo-selector.nfc-duo-selector{display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:760px){.nfc-browser-body aside i{overflow-wrap:anywhere;hyphens:auto;min-width:0}.nfc-browser-body aside{min-width:0}}
+main .home-why-v3196 .home-why-heading.home-why-heading{padding-inline:0;margin-inline:0;width:100%;max-width:none}
+@media(min-width:681px){
+  main .home-why-v3196 .home-why-heading.home-why-heading h2>span{display:inline}
+  main .home-why-v3196 .home-why-heading.home-why-heading h2>span+span::before{content:" "}
+  main .home-section-head.home-section-head h2{max-width:none}
+}
+main .custom-grid.custom-grid{grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+main .custom-grid.custom-grid h2{max-width:none;margin:0;font-size:var(--h2);line-height:1.08;letter-spacing:-.025em}
+main .custom-grid.custom-grid .custom-copy{max-width:62ch;margin:0;padding:0}

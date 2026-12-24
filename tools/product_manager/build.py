@@ -613,7 +613,7 @@ def render_managed_case(item, prefix='../'):
     name = esc(item.get('name'))
     headline = esc(item.get('headline') or item.get('name'))
     desc = esc(item.get('description'))
-    tags = ''.join(f'<span>{esc(t)}</span>' for t in (item.get('tags') or []))
+    tags = ''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade([str(x) for x in (item.get('tags') or [])],item.get('name'),item.get('headline'),item.get('category')))
     kicker = esc(item.get('category') or item.get('name'))
     media, media_class = case_media(item, prefix, name)
     theme = managed_case_theme(item, legacy_alternate=False)
@@ -627,7 +627,7 @@ def render_nfc_case(item, prefix='../'):
     name = esc(item.get('name'))
     raw_name = str(item.get('name') or '')
     desc = esc(item.get('description') or item.get('headline'))
-    tags = ''.join(f'<span>{esc(t)}</span>' for t in (item.get('tags') or []))
+    tags = ''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade([str(x) for x in (item.get('tags') or [])],item.get('name'),item.get('headline'),item.get('category')))
     kicker = esc(item.get('category') or 'NFC / QR saha uygulaması')
     media, media_class = case_media(item, prefix, name)
     profile = case_profile(item, prefix, raw_name, 'profil fotoğrafı')
@@ -689,7 +689,7 @@ def render_corporate_case(item, prefix='../'):
     raw_name = str(item.get('name') or '')
     headline = esc(item.get('headline') or item.get('name'))
     desc = esc(item.get('description'))
-    tags = ''.join(f'<span>{esc(t)}</span>' for t in (item.get('tags') or []))
+    tags = ''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade([str(x) for x in (item.get('tags') or [])],item.get('name'),item.get('headline'),item.get('category')))
     media, media_class = case_media(item, prefix, name)
     profile = case_profile(item, prefix, raw_name, 'profil fotoğrafı')
     theme = managed_case_theme(item, legacy_alternate=False)
@@ -706,7 +706,7 @@ def render_home_field_case(item, index, prefix=''):
     raw_name = str(item.get('name') or '')
     headline = esc(item.get('headline') or item.get('name'))
     desc = esc(item.get('description'))
-    tags = ''.join(f'<span>{esc(t)}</span>' for t in (item.get('tags') or [])[:3])
+    tags = ''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade([str(x) for x in (item.get('tags') or [])],item.get('name'),item.get('headline'),item.get('category'))[:3])
     profile = case_profile(item, prefix, raw_name, 'profil görseli')
     card_theme = managed_case_theme(item, legacy_alternate=False)
     theme = ' dark theme-dark' if card_theme == 'dark' else ' theme-light'
@@ -1041,7 +1041,7 @@ def render_home_project_feature(item, index, prefix=''):
     desc = esc(item.get('description') or '')
     category_raw = str(item.get('category') or ('NFC / QR saha uygulaması' if item.get('source_kind') == 'nfc' else 'Kurumsal üretim')).strip()
     category = esc(category_raw)
-    raw_tags = [str(t).strip() for t in (item.get('tags') or []) if str(t).strip()][:3]
+    raw_tags = _etiket_sade([str(t).strip() for t in (item.get('tags') or []) if str(t).strip()], raw_name, item.get('headline'), category_raw)[:3]
     tags = ''.join(f'<span>{esc(t)}</span>' for t in raw_tags)
     link = esc(project_public_url(item, ''))
     media_path = str(item.get('image') or item.get('profile_image') or '').strip()
@@ -1063,11 +1063,8 @@ def render_home_project_feature(item, index, prefix=''):
         if len(facts) >= 2:
             break
     if not facts:
-        facts = [
-            f'<div><small>Proje</small><strong>{index:02d}</strong></div>',
-            f'<div><small>Kategori</small><strong>{category}</strong></div>',
-        ]
-    facts_html = ''.join(facts)
+        facts = []  # v3.3.138 — sıra ve kategori kartın üstünde zaten yazıyor
+    facts_html = '<div class="home-case-study-facts-v3197">' + ''.join(facts) + '</div>' if facts else ''
 
     ref_id = reference_identity(item, item.get('source_slug') if item.get('source_kind') == 'nfc' else item.get('slug'))
     return (
@@ -1076,7 +1073,8 @@ def render_home_project_feature(item, index, prefix=''):
         f'<div class="home-project-body home-case-study-body-v3197">'
         f'<div class="home-project-kicker home-case-study-kicker-v3197"><span>{index:02d}</span><small>{category}</small></div>'
         f'<p class="home-case-study-client-v3197">{name}</p><h3>{headline}</h3><p>{desc}</p>'
-        f'<div class="home-case-study-facts-v3197">{facts_html}</div>'
+        f'{facts_html}'
+        f''
         f'<div class="home-project-tags">{tags}</div>'
         f'<a class="home-project-link" href="{link}">Projeyi incele ↗</a></div></article>'
     )
@@ -2514,7 +2512,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.137'
+SITE_ASSET_VERSION = '3.3.138'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -3942,7 +3940,7 @@ def render_nfc_platform_sections(theme_overrides=None):
         resolve_nfc_items(),
         'NFC + QR REFERANSLARI',
         'NFC + QR sistemimizi kullanan işletmeler.',
-        'BG Studio NFC + QR sistemini kullanan işletmelerden bazıları.',
+        '',
         prefix='../',
         context='nfc',
     )
@@ -4030,7 +4028,7 @@ def _nfc_v3167_premium_plus_page():
         ('10','Gelişmiş modüllerde öncelik','Gelecekteki CRM, sadakat, rezervasyon ve AI modüllerinde Premium Plus kapsamına öncelik verilebilecek.'),
     ]
     cards=''.join(f'<article><span>{n}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></article>' for n,t,d in features)
-    content=f'''<section class="nfc-sub-hero nfc-premium-plus-page-hero theme-{premium_plus_theme}" data-family-key="premium_plus" data-family-theme="{premium_plus_theme}"><div class="shell"><div class="premium-plus-state"><span class="premium-plus-badge">YAKINDA</span><span class="premium-plus-progress">Geliştiriliyor</span><small>Henüz satışta değil</small></div><p class="eyebrow">PREMIUM PLUS</p><h1>Restoran deneyiminin bir sonraki üst katmanı.</h1><p class="lead">Mevcut Akıllı Menü, çoklu dil, ürün içerikleri, 14 alerjen, yaklaşık kalori, Google performansı, müşteri değerlendirme sistemi ve Uzaktan yönetim Standart Restoran paketlerinde devam eder. Premium Plus bunların üzerine yeni CRM, sadakat, rezervasyon ve AI araçları eklemek için geliştiriliyor.</p><div class="hero-actions"><a class="secondary-cta" href="../../nfc-qr/restoran/">Mevcut Restoran Sistemleri ↗</a><span class="primary-cta is-disabled" aria-disabled="true">Premium Plus · Yakında</span></div></div></section><section class="section-pad shell nfc-premium-plus-roadmap theme-{premium_plus_theme}"><div class="split-title"><div><p class="eyebrow">YOL HARİTASI</p><h2>Planlanan Premium Plus modülleri.</h2></div><p>Bu özellikler geliştirme yol haritasıdır. Çıkış tarihi, kesin kapsam ve fiyatlandırma tamamlandığında BG Studio tarafından duyurulacaktır.</p></div><div class="nfc-premium-roadmap-grid">{cards}</div><div class="premium-plus-note-group"><p class="premium-plus-note"><strong>Premium Plus mevcut paket özelliklerini yeniden paketlemez.</strong> Uzaktan yönetim tüm Standart Restoran paketlerinin mevcut kapsamındadır. Premium Plus'ın farkı doğrudan masa siparişi, sipariş notları, Misafir CRM, sadakat, VIP tanıma, segmentasyon, rezervasyon / bekleme listesi, AI upsell ve AI yönetici zekâsıdır.</p><p class="premium-plus-release-note">Çıkış tarihi, kesin özellik kapsamı ve fiyatlandırma tamamlandığında BG Studio tarafından duyurulacaktır.</p></div><div class="nfc-page-cta"><h3>Premium Plus gelişmelerini takip et.</h3><a class="secondary-cta" href="../../nfc-qr/">NFC + QR ana sayfasına dön ↗</a></div></section>'''
+    content=f'''<section class="nfc-sub-hero nfc-premium-plus-page-hero theme-{premium_plus_theme}" data-family-key="premium_plus" data-family-theme="{premium_plus_theme}"><div class="shell"><div class="premium-plus-state"><span class="premium-plus-badge">YAKINDA</span><span class="premium-plus-progress">Geliştiriliyor</span><small>Henüz satışta değil</small></div><p class="eyebrow">PREMIUM PLUS</p><h1>Restoran deneyiminin bir sonraki üst katmanı.</h1><p class="lead">Mevcut Akıllı Menü, çoklu dil, ürün içerikleri, 14 alerjen, yaklaşık kalori, Google performansı, müşteri değerlendirme sistemi ve Uzaktan yönetim Standart Restoran paketlerinde devam eder. Premium Plus bunların üzerine yeni CRM, sadakat, rezervasyon ve AI araçları eklemek için geliştiriliyor.</p><div class="hero-actions"><a class="secondary-cta" href="../../nfc-qr/restoran/">Mevcut Restoran Sistemleri ↗</a><span class="primary-cta is-disabled" aria-disabled="true">Premium Plus · Yakında</span></div></div></section><section class="section-pad shell nfc-premium-plus-roadmap theme-{premium_plus_theme}"><div class="split-title"><div><p class="eyebrow">YOL HARİTASI</p><h2>Planlanan Premium Plus modülleri.</h2></div><p>Bu özellikler geliştirme yol haritasıdır.</p></div><div class="nfc-premium-roadmap-grid">{cards}</div><div class="premium-plus-note-group"><p class="premium-plus-note"><strong>Premium Plus mevcut paket özelliklerini yeniden paketlemez.</strong> Uzaktan yönetim tüm Standart Restoran paketlerinin mevcut kapsamındadır. Premium Plus'ın farkı doğrudan masa siparişi, sipariş notları, Misafir CRM, sadakat, VIP tanıma, segmentasyon, rezervasyon / bekleme listesi, AI upsell ve AI yönetici zekâsıdır.</p><p class="premium-plus-release-note">Çıkış tarihi, kesin özellik kapsamı ve fiyatlandırma tamamlandığında BG Studio tarafından duyurulacaktır.</p></div><div class="nfc-page-cta"><h3>Premium Plus gelişmelerini takip et.</h3><a class="secondary-cta" href="../../nfc-qr/">NFC + QR ana sayfasına dön ↗</a></div></section>'''
     return _nfc_v3167_page('Premium Plus · Yakında | BG Studio NFC', 'Premium Plus; doğrudan masa siparişi, Misafir CRM, sadakat, VIP tanıma, rezervasyon ve AI araçları için geliştirilen BG Studio NFC üst katmanıdır.', 'premium-plus', content)
 
 
@@ -4519,7 +4517,7 @@ def render_corporate_page_v3169(items):
         corporate_marquee_items,
         'KURUMSAL REFERANSLAR',
         'Kurumsal üretim yaptığımız işletmeler.',
-        'Kurumsal üretim yaptığımız işletmelerden bazıları.',
+        '',
         prefix='../',
         context='corporate',
     )
@@ -4868,7 +4866,7 @@ def render_about_page_v3169():
 
 def render_contact_page_v3169():
     page_copy = read_site_content_v3175()['contact']
-    body=f'''<section class="v3169-hero v3169-contact-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p></div><div class="v3169-contact-primary"><a href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20web%20sitenizden%20yaz%C4%B1yorum." rel="noopener" target="_blank"><small>EN HIZLI İLETİŞİM</small><strong>WhatsApp</strong><span>Mesaj gönder ↗</span></a><a href="https://instagram.com/bgstudio.3dtr" rel="noopener" target="_blank"><small>SOSYAL MEDYA</small><strong>@bgstudio.3dtr</strong><span>Instagram'a git ↗</span></a></div></div></section><section class="section-pad shell"><div class="v3169-contact-grid"><article><span>01</span><h2>Kuşadası</h2><p>BG Studio 3D üretim ve elden teslim süreci Kuşadası merkezlidir.</p></article><article><span>02</span><h2>Elden teslim</h2><p>Uygun siparişlerde Kuşadası elden teslim seçeneği bulunur.</p></article><article><span>03</span><h2>Türkiye geneli kargo</h2><p>Gönderime uygun ürün ve üretimler Türkiye geneline kargolanır.</p></article><article><span>04</span><h2>Teklif</h2><p>Özel üretim ve işletme projelerinde kapsamı form üzerinden düzenli şekilde iletebilirsin.</p><a class="text-cta" href="../teklif/">Teklif formuna geç ↗</a></article></div></section>{C3396.contact_extra()}{_faq_schema_v3319(C3396.CONTACT_QA)}<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">İLK MESAJDA</p><h2>İşi hızlı netleştirelim.</h2><p>Ürün / parça türü, adet, yaklaşık ölçü, renk ve varsa görsel veya dosya bilgisini paylaşman teklif sürecini hızlandırır.</p></div><a class="primary-cta" href="../teklif/">Teklif talebi gönder ↗</a></div></section>'''
+    body=f'''<section class="v3169-hero v3169-contact-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p></div>{C3396.CONTACT_CHANNELS}</div></section><section class="section-pad shell"><div class="v3169-contact-grid"><article><span>01</span><h2>Kuşadası’nda elden teslim</h2><p>Üretim Kuşadası’nda yapılır; uygun siparişler elden teslim edilir.</p></article><article><span>02</span><h2>Türkiye geneli kargo</h2><p>Gönderime uygun ürün ve üretimler Türkiye geneline kargolanır.</p></article><article><span>03</span><h2>Teklif</h2><p>Özel üretim ve işletme projelerinde kapsamı form üzerinden düzenli şekilde iletebilirsin.</p><a class="text-cta" href="../teklif/">Teklif formuna geç ↗</a></article></div></section>{C3396.contact_extra()}{_faq_schema_v3319(C3396.CONTACT_QA)}<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">İLK MESAJDA</p><h2>İşi hızlı netleştirelim.</h2><p>Ürün / parça türü, adet, yaklaşık ölçü, renk ve varsa görsel veya dosya bilgisini paylaşman teklif sürecini hızlandırır.</p></div><a class="primary-cta" href="../teklif/">Teklif talebi gönder ↗</a></div></section>'''
     return _editorial_page_shell('İletişim – Kuşadası 3D Baskı ve Özel Üretim | BG Studio 3D','BG Studio 3D iletişim. Kuşadası elden teslim, Türkiye geneli kargo, WhatsApp ve Instagram üzerinden 3D baskı ve özel üretim talepleri.','/iletisim/',body,'contact')
 
 # ==============================================================
@@ -6093,9 +6091,9 @@ def render_project_index(project_items):
         headline=esc(item.get('project_title') or item.get('headline') or item.get('name') or 'Proje')
         desc=esc(item.get('project_summary') if 'project_summary' in item else (item.get('description') or ''))
         sector=esc(_project_sector(item))
-        tags=''.join(f'<span>{esc(t)}</span>' for t in _project_tags(item)[:4])
+        tags=''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade(_project_tags(item),name,headline,_project_kind_label(item))[:4])
         media=_project_media(item,'../','project-index-media')
-        cards.append(f'''<article class="project-index-card" data-project-card data-project-kind="{kind}" data-project-motion><a class="project-index-media-link" href="{esc(_project_slug(item))}/" aria-label="{name} projesini incele">{media}</a><div class="project-index-body"><div class="project-index-meta"><span>{idx:02d}</span><small>{esc(_project_kind_label(item))} · {sector}</small></div><h2>{headline}</h2><p>{desc}</p><div class="project-index-tags">{tags}</div><a class="project-index-link" href="{esc(_project_slug(item))}/">Projeyi incele ↗</a></div></article>''')
+        cards.append(f'''<article class="project-index-card" data-project-card data-project-kind="{kind}" data-project-motion><a class="project-index-media-link" href="{esc(_project_slug(item))}/" aria-label="{name} projesini incele">{media}</a><div class="project-index-body"><div class="project-index-meta"><span>{idx:02d}</span><small>{esc(_project_kind_label(item))}</small></div><h2>{headline}</h2><p>{desc}</p><div class="project-index-tags">{tags}</div><a class="project-index-link" href="{esc(_project_slug(item))}/">Projeyi incele ↗</a></div></article>''')
     filters=[]
     labels=[('all','Tümü'),('nfc','NFC + QR'),('corporate','Kurumsal'),('prototype','Prototip + Parça')]
     for key,label in labels:
@@ -6107,6 +6105,22 @@ def render_project_index(project_items):
     collection_json=json.dumps(collection_schema,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
     body=f'''<script type="application/ld+json" data-schema="project-collection">{collection_json}</script><section class="project-index-hero"><div class="shell project-index-hero-grid"><div><p class="eyebrow">SAHADAN İŞLER</p><h1>Gerçek ihtiyaçlar.<br>Gerçek teslimler.</h1><p class="lead">Restoranlardan kurumsal üretime, NFC sistemlerinden teknik parçalara kadar tamamlanan BG Studio işlerini tek proje arşivinde incele.</p></div><div class="project-index-stat"><span>Tamamlanan proje</span><strong>{len(project_items)}</strong><small>Restoran, kurumsal ve prototip işlerinden oluşan arşiv.</small></div></div></section><section class="section-pad shell"><div class="project-filterbar" aria-label="Proje filtreleri">{''.join(filters)}<div class="project-result-count"><strong data-project-count>{len(project_items)}</strong> proje gösteriliyor</div></div><div class="project-index-grid" data-project-grid>{''.join(cards)}</div><div class="project-empty" data-project-empty hidden>Bu filtrede yayınlanmış proje bulunmuyor.</div></section><section class="project-index-cta"><div class="shell"><div><p class="eyebrow">SIRADAKİ PROJE</p><h2>Senin işletmen veya parçan olabilir.</h2><p>Kurumsal üretim, özel parça, prototip veya NFC + QR sistemi için kapsamı gönder.</p></div><a class="primary-cta" href="../teklif/" data-project-index-quote>Teklif Al ↗</a></div></section>'''
     return _project_page_shell('Projeler – Kuşadası 3D Baskı ve NFC İşleri | BG Studio 3D','BG Studio 3D proje arşivi: Kuşadası ve çevresinde sahadan işler, kurumsal üretimler, NFC + QR kurulumları ve prototip parça çalışmaları.','/projeler/',body,'../')
+
+
+def _proje_metni(description):
+    """v3.3.138 — Üst bölüme ilk paragraf, kalanı proje detayına: aynı metin sayfada iki kez yazılmaz."""
+    parts=[x.strip() for x in re.split(r'\n+',description) if x.strip()]
+    if len(parts)==1:
+        sent=re.split(r'(?<=[.!?])\s+(?=[A-ZÇĞİÖŞÜ])',parts[0])
+        if len(sent)>=3: parts=[' '.join(sent[:2]),' '.join(sent[2:])]
+    return (parts[0] if parts else description),parts[1:]
+
+
+def _etiket_sade(tags,*gorunen):
+    """v3.3.138 — Sayfada zaten yazan ya da başka etiketin içinde geçen etiketi göstermez."""
+    k=lambda x:str(x or '').replace('İ','i').replace('I','ı').lower().strip()
+    yazili=' | '.join(k(x) for x in gorunen); hepsi=[k(x) for x in tags]
+    return [x for i,x in enumerate(tags) if k(x) not in yazili and not any(j!=i and hepsi[i] in y and (hepsi[i]!=y or j<i) for j,y in enumerate(hepsi))]
 
 
 def render_project_detail(item, project_items):
@@ -6122,22 +6136,23 @@ def render_project_detail(item, project_items):
     system=str(item.get('project_system') if 'project_system' in item else _project_optional(item,'system','project_system','sistem')).strip()
     delivery=str(item.get('project_delivery') if 'project_delivery' in item else _project_optional(item,'delivery','project_delivery','teslim')).strip()
     result=str(item.get('project_result') if 'project_result' in item else _project_optional(item,'result','project_result','sonuc')).strip()
-    facts=[('Müşteri',name),('Sektör',sector)]
+    lead,detay=_proje_metni(description)
+    facts=[('Proje' if _project_kind(item)=='prototype' else 'Müşteri',name)]
+    if sector.casefold()!=str(kind_label).casefold(): facts.append(('Sektör',sector))
     if quantity: facts.append(('Üretilen adet',quantity))
     if system: facts.append(('Sistem',system))
     if delivery: facts.append(('Teslim',delivery))
     if item.get('project_installation'): facts.append(('Kurulum',str(item.get('project_installation'))))
-    facts_html=''.join(f'<article><span>{esc(k)}</span><strong>{esc(v)}</strong></article>' for k,v in facts if v)
-    tags=''.join(f'<span>{esc(t)}</span>' for t in _project_tags(item))
+    facts_html=''.join(f'<article><span>{esc(k)}</span><strong>{esc(v)}</strong></article>' for k,v in facts if v) if len(facts)>1 else ''
+    tags=''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade(_project_tags(item),name,sector,kind_label,headline))
     story=[]
     if _project_kind(item) == 'nfc':
         need = solution = ''  # v3.3.41 — İhtiyaç / çözüm anlatımı NFC + QR projelerinde gösterilmez.
     if need: story.append(('01','İhtiyaç',need))
     if solution: story.append((f'{len(story)+1:02d}','BG Studio çözümü',solution))
     if result: story.append((f'{len(story)+1:02d}','Sonuç',result))
-    if not story:
-        story.append(('01','Proje özeti',description))
     story_html=''.join(f'<article class="project-story-card"><span>{num}</span><h2>{esc(title)}</h2><p>{esc(value)}</p></article>' for num,title,value in story)
+    detay_html=('<div class="project-about"><h2>Proje detayı</h2>'+''.join(f'<p>{esc(x)}</p>' for x in detay)+'</div>') if detay else ''
     metrics_html=KZ.proje(item.get('source_slug') or item.get('slug'))   # v3.3.137 — sayılar NFC sisteminden
     media=_project_media(item,'../../','project-detail-media',eager=True)
     gallery=_project_gallery(item)
@@ -6162,7 +6177,7 @@ def render_project_detail(item, project_items):
     breadcrumb_schema={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'},{'@type':'ListItem','position':2,'name':'Projeler','item':BASE_URL+'/projeler/'},{'@type':'ListItem','position':3,'name':name,'item':project_url}]}
     schema_json=json.dumps(schema,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
     breadcrumb_json=json.dumps(breadcrumb_schema,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
-    body=f'''<script type="application/ld+json" data-schema="project">{schema_json}</script><script type="application/ld+json" data-schema="breadcrumb">{breadcrumb_json}</script><section class="project-detail-hero" data-project-detail data-project-slug="{esc(slug)}" data-project-kind="{esc(kind)}" data-project-name="{esc(name)}"><div class="shell project-detail-grid"><div class="project-detail-copy"><nav class="project-breadcrumb" aria-label="İçerik yolu"><a href="../../projeler/">Projeler</a><span>/</span><b>{esc(name)}</b></nav><p class="eyebrow">{esc(kind_label if str(kind_label).casefold() == str(sector).casefold() else f'{kind_label} · {sector}')}</p><h1>{esc(headline)}</h1><p class="lead">{esc(description)}</p><div class="hero-actions"><a class="primary-cta" data-project-quote href="{offer}">Benzer proje için teklif al ↗</a><a class="secondary-cta" data-project-service href="{service}">İlgili hizmeti incele ↗</a></div></div>{media}</div></section><section class="project-facts-wrap"><div class="shell project-facts">{facts_html}</div></section><section class="section-pad shell"><div class="project-story-grid">{story_html}</div>{('<div class="project-scope"><p class="eyebrow">UYGULAMA KAPSAMI</p><div class="project-scope-tags">'+tags+'</div></div>') if tags else ''}</section>{C3396.project_extra(kind)}{gallery_html}{metrics_html}<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">BENZER PROJELER</p><h2>Aynı üretim alanından başka işler.</h2></div><a class="ghost-cta" href="../../projeler/">Tüm projeler ↗</a></div><div class="project-related-grid">{related_html}</div></section><section class="project-detail-cta"><div class="shell"><div><p class="eyebrow">BENZER BİR İHTİYAÇ MI VAR?</p><h2>Kapsamı gönder, üretim yolunu netleştirelim.</h2></div><a class="primary-cta" data-project-quote href="{offer}">Teklif Al ↗</a></div></section>'''
+    body=f'''<script type="application/ld+json" data-schema="project">{schema_json}</script><script type="application/ld+json" data-schema="breadcrumb">{breadcrumb_json}</script><section class="project-detail-hero" data-project-detail data-project-slug="{esc(slug)}" data-project-kind="{esc(kind)}" data-project-name="{esc(name)}"><div class="shell project-detail-grid"><div class="project-detail-copy"><nav class="project-breadcrumb" aria-label="İçerik yolu"><a href="../../projeler/">Projeler</a><span>/</span><b>{esc(name)}</b></nav><p class="eyebrow">{esc(kind_label)}</p><h1>{esc(headline)}</h1><p class="lead">{esc(lead)}</p><div class="hero-actions"><a class="primary-cta" data-project-quote href="{offer}">Benzer proje için teklif al ↗</a><a class="secondary-cta" data-project-service href="{service}">İlgili hizmeti incele ↗</a></div></div>{media}</div></section>{f'<section class="project-facts-wrap"><div class="shell project-facts">{facts_html}</div></section>' if facts_html else ''}<section class="section-pad shell project-body">{f'<div class="project-story-grid">{story_html}</div>' if story_html else ''}{detay_html}{('<div class="project-scope"><p class="eyebrow">UYGULAMA KAPSAMI</p><div class="project-scope-tags">'+tags+'</div></div>') if tags else ''}</section>{C3396.project_extra(kind)}{gallery_html}{metrics_html}<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">BENZER PROJELER</p><h2>Aynı üretim alanından başka işler.</h2></div><a class="ghost-cta" href="../../projeler/">Tüm projeler ↗</a></div><div class="project-related-grid">{related_html}</div></section><section class="project-detail-cta"><div class="shell"><div><p class="eyebrow">BENZER BİR İHTİYAÇ MI VAR?</p><h2>Kapsamı gönder, üretim yolunu netleştirelim.</h2></div><a class="primary-cta" data-project-quote href="{offer}">Teklif Al ↗</a></div></section>'''
     project_title_context={'nfc':'NFC + QR Projesi','prototype':'Prototip + Parça','corporate':'Kurumsal Üretim'}.get(kind,'Proje')
     seo_title=str(item.get('project_seo_title') or compact_serp_title(name, project_title_context)).strip()
     seo_description=clip_seo_text(item.get('project_seo_description') or description,160)

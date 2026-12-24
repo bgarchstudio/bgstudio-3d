@@ -90,9 +90,9 @@ def proje(slug):
     yorum, okutma = s['fark'] > 0, s['okutma'] >= EN_AZ_OKUTMA
     kutu = lambda ad, deger, etiket, tur, acik: f'<article data-k-{tur}{_gizli(acik)}><strong data-k="{ad}">{deger}</strong><span>{etiket}</span></article>'
     return (f'<section class="section-pad-sm shell"><div class="project-metrics" data-kazanim="{html.escape(anahtar(slug))}"><div><p class="eyebrow">PANEL VERİSİ</p>'
-            '<h2>BG Studio NFC ile kazandıkları.</h2><p>Sayılar BG Studio NFC sisteminden otomatik güncellenir. Başlangıç, işletmenin sisteme geçtiği günkü Google yorum sayısıdır.</p></div>'
+            '<h2>BG Studio NFC’ye geçtikten sonra.</h2><p>Sayılar BG Studio NFC sisteminden otomatik güncellenir. Başlangıç, işletmenin sisteme geçtiği günkü Google yorum sayısıdır.</p></div>'
             '<div class="project-metric-grid">'
-            + kutu('fark', '+' + tr(s['fark']), 'Kazanılan Google yorumu', 'yorum', yorum)
+            + kutu('fark', '+' + tr(s['fark']), 'Yeni Google yorumu', 'yorum', yorum)
             + kutu('okutma', tr(s['okutma']), 'Toplam okutma', 'okutma', okutma)
             + kutu('bas', tr(s['bas']), 'Başlangıçtaki yorum', 'yorum', yorum)
             + kutu('simdi', tr(s['simdi']), 'Bugünkü yorum', 'yorum', yorum)
