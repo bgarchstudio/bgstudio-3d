@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { dokunusAyir, ekranKutusu } from './litofan-dokun.js';
 
 const HALF = 58, P = 100, BASE = 16, TOP = BASE + 92, BV = 0.6;
 
@@ -21,14 +22,16 @@ function plate(h, { hole = 0, half = HALF, seat = false } = {}) {       // yatay
   g.rotateX(-Math.PI / 2); g.translate(0, BV, 0); return g;              // çizimdeki +y arkaya (-z) bakar
 }
 
-/* photo(i): i. yüzün kare tuvali. root: [data-ltf-montaj]. Dönen nesne: refresh(i), model(n) */
-export function mountAssembly(root, { photo, count }) {
+/* photo(i): i. yüzün kare tuvali. root: [data-ltf-montaj]. Söz verir: { refresh(i), model(n) }. Kurulum parça parça yapılır, sayfa kayarken donmaz. */
+export async function mountAssembly(root, { photo, count }) {
+  const nefes = () => new Promise(r => setTimeout(r));
   const q = s => root.querySelector(s), canvas = q('canvas'), range = q('input[type="range"]'), play = q('[data-play]');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(2, devicePixelRatio)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = true;
+  renderer.setPixelRatio(Math.min(matchMedia('(pointer: coarse)').matches ? 1.75 : 2, devicePixelRatio)); renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.autoUpdate = false;      // gölge yalnızca parçalar oynayınca yenilenir
   const scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(renderer), room = new RoomEnvironment();
-  scene.environment = pm.fromScene(room, 0.04).texture; scene.environmentIntensity = 0.55; room.dispose(); pm.dispose();
+  await nefes(); scene.environment = pm.fromScene(room, 0.04).texture; scene.environmentIntensity = 0.55; room.dispose(); pm.dispose(); await nefes();
   const key = new THREE.DirectionalLight(0xfff4e6, 2.3); key.position.set(-190, 420, 260); key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048); key.shadow.normalBias = 0.8; key.shadow.radius = 5;
   Object.assign(key.shadow.camera, { left: -200, right: 200, top: 260, bottom: -200, near: 50, far: 900 }); scene.add(key);
@@ -36,7 +39,7 @@ export function mountAssembly(root, { photo, count }) {
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
   const camera = new THREE.PerspectiveCamera(30, 1, 10, 3000), controls = new OrbitControls(camera, canvas);
   controls.enableZoom = controls.enablePan = false; controls.enableDamping = !calm.matches; controls.rotateSpeed = 0.7;
-  controls.minPolarAngle = 0.5; controls.maxPolarAngle = Math.PI * 0.49; canvas.style.touchAction = 'pan-y';
+  controls.minPolarAngle = 0.5; controls.maxPolarAngle = Math.PI * 0.49;
 
   const mat = (color, roughness = 0.72) => new THREE.MeshStandardMaterial({ color, roughness });
   const dark = mat(0x3b3430), white = mat(0xffffff, 0.5), paper = mat(0xf4f0e8, 0.55);
@@ -54,7 +57,7 @@ export function mountAssembly(root, { photo, count }) {
   for (let i = 0; i < 5; i++) {
     const g = new THREE.Group(), tex = new THREE.CanvasTexture(photo(i)); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
     const m = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, emissive: 0xffc07a, emissiveMap: tex, emissiveIntensity: 0 });
-    put(g, box, paper); put(g, face, m, 0, 0, 1.56).castShadow = false; faces.push({ tex, m });
+    put(g, box, paper); put(g, face, m, 0, 0, 1.56).castShadow = false; faces.push({ tex, m }); renderer.initTexture(tex); await nefes();
     if (i < 4) { const t = new THREE.Group(); g.position.set(0, BASE - 4 + P / 2, 51.8); t.rotation.y = i * Math.PI / 2; t.add(g); sides.add(t); }
     else { g.rotation.x = -Math.PI / 2; g.position.y = TOP + 7.1; top.add(g); }
   }
@@ -75,7 +78,8 @@ export function mountAssembly(root, { photo, count }) {
     }
     controls.target.set(0, mid, 0); camera.position.copy(controls.target).addScaledVector(dir, d); camera.lookAt(controls.target);
   }
-  const steps = () => [...q(`ol[data-model="${n}"]`).querySelectorAll('button')];
+  const adimlar = { 4: [...root.querySelectorAll('ol[data-model="4"] button')], 5: [...root.querySelectorAll('ol[data-model="5"] button')] };
+  let son = '';
   function apply() {
     const set = SETS[n], len = set.length;
     for (const [o] of [...SETS[5], ...SETS[4]]) o.visible = false;
@@ -86,9 +90,11 @@ export function mountAssembly(root, { photo, count }) {
     });
     for (const f of faces) f.m.emissiveIntensity = 0.55 * ease((t - 0.94) / 0.06);     // son parça oturunca ışık yanar
     const cur = Math.max(0, Math.min(len - 1, Math.ceil(t * len - 1e-6) - 1));
-    steps().forEach((b, i) => { b.classList.toggle('is-done', t * len >= i + 1 - 1e-6); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-    range.value = t; range.setAttribute('aria-valuetext', `${Math.floor(t * len + 1e-6)} / ${len} parça yerinde`);
-    play.textContent = run ? 'Durdur' : t > 0.999 ? 'Baştan oynat' : 'Montajı oynat'; dirty = true;
+    renderer.shadowMap.needsUpdate = true; dirty = true; range.value = t;
+    const hal = [n, cur, Math.floor(t * len + 1e-6), run ? 1 : 0, t > 0.999].join(); if (hal === son) return; son = hal;      // sayfa her karede yeniden dizilmesin
+    adimlar[n].forEach((b, i) => { b.classList.toggle('is-done', t * len >= i + 1 - 1e-6); if (i === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    range.setAttribute('aria-valuetext', `${Math.floor(t * len + 1e-6)} / ${len} parça yerinde`);
+    play.textContent = run ? 'Durdur' : t > 0.999 ? 'Baştan oynat' : 'Montajı oynat';
   }
   const stop = () => { cancelAnimationFrame(run); run = 0; };
   function go(to, ms) {
@@ -114,10 +120,13 @@ export function mountAssembly(root, { photo, count }) {
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
     dirty = true;
   }
+  const nokta = [-HALF, HALF].flatMap(x => [0, 1].flatMap(y => [-HALF, HALF].map(z => new THREE.Vector3(x, y, z))));
+  dokunusAyir(canvas, controls, () => { nokta.forEach((p, i) => { p.y = (i >> 1) % 2 * height; }); return ekranKutusu(nokta, camera, canvas.clientWidth, canvas.clientHeight, v); });
   size();
   new ResizeObserver(size).observe(canvas); controls.addEventListener('change', () => { dirty = true; });
   new IntersectionObserver(e => { seen = e.at(-1).isIntersecting; }).observe(canvas);
   model(n);
+  frameAll(); await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 4000))]);
   renderer.setAnimationLoop(() => { if (!seen) return; controls.update(); if (dirty) { dirty = false; frameAll(); renderer.render(scene, camera); } });
   requestAnimationFrame(() => requestAnimationFrame(() => root.classList.add('is-ready')));
   // bölüm ilk kez iyice görününce bir kez kendiliğinden oynar (hareket azaltma açıksa oynamaz)

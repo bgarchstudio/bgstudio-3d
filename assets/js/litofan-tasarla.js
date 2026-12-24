@@ -2,6 +2,7 @@
    Fotoğraflar tarayıcıda işlenir. "Gönder" denince kareler tek JPG olarak teklif formuyla aynı
    özel Drive klasörüne yüklenir ve WhatsApp mesajı hazırlanır. O JPG Litofan Stüdyo'ya bırakılınca sipariş açılır. */
 import { FINE, rawLight, heightGrid, innerCount, luminance, facePixels, fitZoom, createLamp, makeSheet, sheetName, randomCode, numara, numaraYaz, NUMARA_HATA, servis } from './litofan-lamba.js';
+import * as dokun from './litofan-dokun.js';
 
 const root = document.querySelector('[data-litofan]');
 const $ = id => document.getElementById('ltf-' + id);
@@ -19,6 +20,7 @@ const say = (text, bad = false) => { if (text) $('status').textContent = text; e
 // ---------- lamba ----------
 const wide = matchMedia('(min-width: 901px)');
 let lamp = null, assembly = null, lit = null;
+const eksik = new Set();                                 // montaj sahnesi kurulurken değişen yüzler; kurulunca tazelenir
 const slow = setTimeout(() => { $('loading').hidden = false; }, 6000);        // yavaş bağlantıda neden dönmediğini söyle
 const rest = () => new Promise(r => setTimeout(r));                          // ağır işlerin arasında dokunuşlara sıra gelsin
 // Hazır fotoğraf görünürken sayfa önce kullanılabilir olur; 3B sahne ondan sonra kurulur.
@@ -28,7 +30,7 @@ function build() { try {
   const o = root.dataset.oda, uc = 'DecompressionStream' in window;
   lamp = createLamp($('canvas'), {
     studio: uc, room: uc ? { geo: o + 'sahne.bin', isik: o + 'gun.webp', aksam: o + 'aksam.webp', masa: o + 'masa.webp' } : root.dataset.room,
-    wood: root.dataset.wood, embedded: true,
+    wood: root.dataset.wood, embedded: true, dokun,
     inset: () => wide.matches ? { left: 412, bottom: 64 } : { bottom: 66 },
   });
 } catch (err) {
@@ -39,7 +41,7 @@ function paint(i) {
   if (!lamp) return;
   const n = innerCount(FINE), f = own ? faces[i] : samples[i];
   lamp.setHeights(i, heightGrid(i, f?.img ? luminance(f, n) : null, n, FINE, 0.7));
-  assembly?.refresh(i);
+  if (assembly) assembly.refresh(i); else eksik.add(i);
 }
 
 // ---------- montaj bölümü: yaklaşınca yüklenir, seçilen fotoğrafları ve modeli kullanır ----------
@@ -57,9 +59,13 @@ function watchAssembly() {
   const el = document.querySelector('[data-ltf-montaj]'); if (!el) return;
   const near = new IntersectionObserver(async e => {
     if (!e.at(-1).isIntersecting) return; near.disconnect();
-    try { assembly = (await import('./litofan-montaj.js')).mountAssembly(el, { photo: facePhoto, count }); }
+    await new Promise(r => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 2500 }) : setTimeout(r, 200));
+    try {
+      const { mountAssembly } = await import('./litofan-montaj.js'), ilk = count; eksik.clear();
+      assembly = await mountAssembly(el, { photo: facePhoto, count }); eksik.forEach(i => assembly.refresh(i)); if (count !== ilk) assembly.model(count);
+    }
     catch (err) { console.warn('[Litofan] montaj', err); el.classList.add('is-static'); }      // çizilmiş görsel ve parça listesi kalır
-  }, { rootMargin: '120px 0px' });
+  }, { rootMargin: '900px 0px' });
   near.observe(el);
 }
 const paintAll = async () => { for (let i = 0; i < 5; i++) { paint(i); await rest(); } };

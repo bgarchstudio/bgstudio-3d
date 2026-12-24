@@ -5,11 +5,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js';
-import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
-import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
 export * from './litofan-ortak.js';
 
@@ -79,17 +75,16 @@ export function rawLight(N, f) {
 /* 5 yüz için N×N aydınlanma haritası. 1 = referans (görünen alanın en loş %20'lik dilimi). */
 export function lightMap(N) {
   if (lightCache.has(N)) return lightCache.get(N);
-  const st = P / (N - 1), maps = [], inner = [];
+  const st = P / (N - 1), maps = [], inner = new Float32Array(5 * N * N); let adet = 0;
   for (let f = 0; f < 5; f++) {
     const m = rawLight(N, f).slice();
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       const u = c * st, v = r * st;
-      if (u > BORDER && u < P - BORDER && v > BORDER && v < P - BORDER) inner.push(m[r * N + c]);
+      if (u > BORDER && u < P - BORDER && v > BORDER && v < P - BORDER) inner[adet++] = m[r * N + c];
     }
     maps.push(m);
   }
-  inner.sort((a, b) => a - b);
-  const ref = inner[Math.floor(inner.length * 0.2)];
+  const ref = inner.subarray(0, adet).sort()[Math.floor(adet * 0.2)];
   for (const m of maps) for (let i = 0; i < m.length; i++) m[i] /= ref;
   lightCache.set(N, maps);
   return maps;
@@ -99,13 +94,20 @@ export function lightMap(N) {
    balance 0–1: LED dağılımını dengeleme gücü. */
 export function heightGrid(face, lum, n, N, balance) {
   const h = new Float32Array(N * N).fill(T_MAX), st = P / (N - 1);
-  const b = Math.round(BORDER / st), light = lightMap(N)[face];
-  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-    const k = (b + r) * N + (b + c), e = light[k];
-    const m = balance > 0 && e > 1 ? Math.pow(1 / e, balance) : 1;
-    h[k] = thickness(lum ? lum[r * n + c] : 0.85, m);
+  const b = Math.round(BORDER / st), ust = tavan(face, N, balance), lo = Math.pow(T_THICK, G), s = -1 / (G * K);
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {           // thickness() ile aynı formül; kuvvet ve logaritma birleşik
+    const k = (b + r) * N + (b + c), t = s * Math.log(lo + (lum ? lum[r * n + c] : 0.85) * (ust[k] - lo));
+    h[k] = Math.min(T_MAX, Math.max(T_MIN, t));
   }
   return h;
+}
+const tavanlar = new Map();
+function tavan(face, N, balance) {                        // her noktada izin verilen en yüksek geçiş (gamma uzayında); fotoğrafa bağlı değil, bir kez hesaplanır
+  const ad = `${face} ${N} ${balance} ${K}`; if (tavanlar.has(ad)) return tavanlar.get(ad);
+  if (tavanlar.size > 40) tavanlar.clear();
+  const light = lightMap(N)[face], d = new Float64Array(N * N);
+  for (let k = 0; k < d.length; k++) d[k] = Math.pow(T_THIN * (balance > 0 && light[k] > 1 ? Math.pow(1 / light[k], balance) : 1), G);
+  tavanlar.set(ad, d); return d;
 }
 export const innerCount = N => Math.round((P - 2 * BORDER) / (P / (N - 1)));
 
@@ -313,41 +315,73 @@ ${DOKU_GLSL}
         if (uYansi > 0.0 && k > 0.0) {                                                                    // odanın kendi yansıması, oda kutusuna göre düzeltilmiş
           vec3 r = reflect(-V, n), q0 = vec3(-${ODA.x}.0, -${MASA_H}.0, -${ODA.z}.0), q1 = vec3(${ODA.x}.0, ${ODA.h - MASA_H}.0, ${ODA.z}.0);
           vec3 m = max((q0 - vP) / r, (q1 - vP) / r); vec3 yon = vP + r * max(0.0, min(m.x, min(m.y, m.z))) - vec3(0.0, 160.0, 0.0);
-          vec3 S = textureLod(tKup, yon, puruz * 8.0).rgb * uYansi; float nv = max(0.0, dot(n, V)), gol = min(1.0, dot(E, vec3(0.3333)) * 4.0 / max(0.05, uYansi));
+          vec3 S = textureLod(tKup, yon, max(0.0, puruz * 8.0 - 1.0)).rgb * uYansi; float nv = max(0.0, dot(n, V)), gol = min(1.0, dot(E, vec3(0.3333)) * 4.0 / max(0.05, uYansi));
           if (g == 6) L = c * (S * 1.3 + E * 0.25); else L += S * (f0 + (1.0 - puruz) * (1.0 - f0) * pow(1.0 - nv, 5.0)) * k * gol;
         }
         gl_FragColor = vec4(L * min(1.0, 1.2 / max(L.r, max(L.g, L.b))), 1.0);                                              // parlak abajur kenarı tırtıklanmasın
       }`,
   }));
-  mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
+  mesh.frustumCulled = false; mesh.visible = false; mesh.renderOrder = 2; scene.add(mesh);      // en son çizilir: lambanın ve masanın arkasında kalan yer hiç boyanmaz
   return {
     mesh, u, hazirKup: false,
     setLevel(gece) {                                       // 0 gündüz, 1 akşam; uIsik masanın pişmiş oda ışığıdır
       u.uIsik.value = ODA_ISIK * (1 - 0.93 * gece); u.uGun.value = ODA_ISIK * (1 - gece) ** 1.5; u.uAk.value = AKSAM_ISIK * gece; if (this.hazirKup) u.uYansi.value = ODA_ISIK * (1 - 0.93 * gece);
     },
-    cevre(renderer) {                                     // odanın küp görüntüsü: hem lambadaki hem zemindeki yansımalar buradan gelir
-      const s = new THREE.Scene(), rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
+    async cevre(renderer, nefes) {                                     // odanın küp görüntüsü: hem lambadaki hem zemindeki yansımalar buradan gelir
+      const s = new THREE.Scene(), rt = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
       const kam = new THREE.CubeCamera(20, 9000, rt), gun = u.uGun.value, ak = u.uAk.value; kam.position.set(0, 160, 0); u.uGun.value = 1; u.uAk.value = u.uYansi.value = 0;
       s.add(mesh); kam.update(renderer, s); scene.add(mesh); u.uGun.value = gun; u.uAk.value = ak; u.tKup.value = rt.texture; this.hazirKup = true;
-      const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(rt.texture).texture; pm.dispose();
+      await nefes(); const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(rt.texture).texture; pm.dispose();
     },
   };
 }
 const ODA_ISIK = 1.7, AKSAM_ISIK = 3.4;
 
-// Son dokunuş: köşeler hafif koyulaşır, renk geçişlerindeki basamaklar ince taneyle erir
-const FinishShader = {
-  uniforms: { tDiffuse: { value: null } },
-  vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-  fragmentShader: `uniform sampler2D tDiffuse; varying vec2 vUv;
-    float h(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-    void main(){
-      vec3 c = texture2D(tDiffuse, vUv).rgb; vec2 p = (vUv - 0.5) * 1.15;
-      c *= 1.0 - 0.3 * smoothstep(0.12, 0.62, dot(p, p));
-      c += (h(gl_FragCoord.xy) + h(gl_FragCoord.xy + 71.7) - 1.0) * 1.6 / 255.0;
-      gl_FragColor = vec4(c, 1.0);
-    }`,
-};
+/* Çizim hattı: sahne bir kez kenar yumuşatmalı çizilir, parıltı yarı boyda hesaplanır, kalan her şey tek geçişte birleşir
+   (parıltı, renk eşlemesi, köşelerin hafif koyulaşması ve renk basamaklarını eriten ince tane). Ara katmanlar yumuşatmasızdır.
+   hizli: lamba dönerken kullanılan küçük hedef; yalnızca cihaz zorlanırsa kurulur, durunca tam çözünürlük çizilir. */
+function createCizici(renderer, scene, camera, kose) {
+  const hedefYap = () => new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }), hedef = hedefYap();
+  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0, 0.6, 0.8), q = bloom.fsQuad;
+  const son = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false, uniforms: { tSahne: { value: null }, tParilti: { value: bloom.renderTargetsHorizontal[0].texture }, uKose: { value: kose } },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 1.0, 1.0); }',
+    fragmentShader: `uniform sampler2D tSahne, tParilti; uniform float uKose; varying vec2 vUv;
+      float hs(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      void main(){
+        vec4 p = texture2D(tParilti, vUv); gl_FragColor = vec4(texture2D(tSahne, vUv).rgb + p.rgb * p.a, 1.0);
+        #include <tonemapping_fragment>
+        #include <colorspace_fragment>
+        if (uKose > 0.0) {
+          vec2 m = (vUv - 0.5) * 1.15; gl_FragColor.rgb *= 1.0 - uKose * smoothstep(0.12, 0.62, dot(m, m));
+          gl_FragColor.rgb += (hs(gl_FragCoord.xy) + hs(gl_FragCoord.xy + 71.7) - 1.0) * 1.6 / 255.0;
+        }
+      }`,
+  });
+  let kucuk = null, gx = 4, gy = 4;
+  const gec = (m, h) => { q.material = m; renderer.setRenderTarget(h); q.render(renderer); };
+  function parilti(doku) {                                // UnrealBloomPass'in adımları, sahneye geri yazmadan
+    bloom.highPassUniforms.tDiffuse.value = doku; bloom.highPassUniforms.luminosityThreshold.value = bloom.threshold; gec(bloom.materialHighPassFilter, bloom.renderTargetBright);
+    let giris = bloom.renderTargetBright;
+    for (let i = 0; i < bloom.nMips; i++) {
+      const m = bloom.separableBlurMaterials[i], u = m.uniforms;
+      u.colorTexture.value = giris.texture; u.direction.value = UnrealBloomPass.BlurDirectionX; gec(m, bloom.renderTargetsHorizontal[i]);
+      u.colorTexture.value = bloom.renderTargetsHorizontal[i].texture; u.direction.value = UnrealBloomPass.BlurDirectionY; gec(m, bloom.renderTargetsVertical[i]);
+      giris = bloom.renderTargetsVertical[i];
+    }
+    const c = bloom.compositeMaterial.uniforms; c.bloomStrength.value = bloom.strength; c.bloomRadius.value = bloom.radius; c.bloomTintColors.value = bloom.bloomTintColors;
+    gec(bloom.compositeMaterial, bloom.renderTargetsHorizontal[0]);
+  }
+  return {
+    hedef, bloom, son, olcek: 1,
+    boyut(w, h) { gx = Math.max(1, Math.floor(w * renderer.getPixelRatio())); gy = Math.max(1, Math.floor(h * renderer.getPixelRatio())); hedef.setSize(gx, gy); bloom.setSize(gx, gy); this.hizlan(this.olcek); },
+    hizlan(k) { this.olcek = k; if (k >= 1) return; kucuk ||= hedefYap(); kucuk.setSize(Math.round(gx * k), Math.round(gy * k)); },
+    render(hareketli) {
+      const h = hareketli && this.olcek < 1 ? kucuk : hedef;
+      renderer.setRenderTarget(h); renderer.render(scene, camera); parilti(h.texture); son.uniforms.tSahne.value = h.texture; gec(son, null);
+    },
+  };
+}
 
 /* Ürün çekimi düzeni: ceviz masa, arkada bulanık oda, yandan gün ışığı.
    Işık açıkken oda kararır (stüdyoda akşam olur); masaya düşen ışık dört panelin kendisinden (RectAreaLight) gelir.
@@ -355,14 +389,15 @@ const FinishShader = {
    intro: ışık kapalı başlar, kısa süre sonra yanar. onFace: kameraya dönük yüz değişince çağrılır.
    studio: room = { geo, isik, aksam, masa } üç boyutlu oda (geometri, gündüz ve akşam ışık haritası, masa üstünün ışığı); lamba, zemine basan dört ayaklı ahşap sehpada durur.
    embedded: sayfa içinde durur (lamba kadrajda biraz daha büyüktür); tekerlek ve dikey parmak hareketi sayfayı kaydırmaya devam eder. */
-export function createLamp(canvas, { room, wood, studio = false, intro = false, embedded = false, inset = () => ({}), onFace } = {}) {
+export function createLamp(canvas, { room, wood, studio = false, intro = false, embedded = false, inset = () => ({}), onFace, dokun } = {}) {
   RectAreaLightUniformsLib.init();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+  renderer.setPixelRatio(Math.min(embedded && matchMedia('(pointer: coarse)').matches ? 1.75 : 2, window.devicePixelRatio));
   renderer.toneMapping = THREE.NeutralToneMapping;        // fotoğrafın orta tonlarını değiştirmez
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.autoUpdate = false;                  // ışık ve lamba yerinde durur; gölge yalnızca model değişince yeniden çizilir
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x14110f);
   const camera = new THREE.PerspectiveCamera(studio ? 40 : 27, 1, 20, 9000);
@@ -376,12 +411,16 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   controls.addEventListener('change', touch);
   const loader = new THREE.TextureLoader(), waits = [];
   const texture = (url, use) => { if (url) waits.push(loader.loadAsync(url).then(use, () => {})); };   // doku gelmezse sade renkle devam
+  const buyuk = (url, use) => waits.push((async () => {   // büyük görsel arka planda açılır; ana iş parçacığı donmaz
+    const im = await createImageBitmap(await (await fetch(url)).blob(), { colorSpaceConversion: 'none', premultiplyAlpha: 'none' });
+    const t = new THREE.Texture(im); t.flipY = false; t.needsUpdate = true; use(t);
+  })().catch(() => loader.loadAsync(url).then(t => { t.flipY = false; use(t); }, () => {})));
   const oda = studio ? createRoom(scene) : null;
   if (studio) {
     waits.push(odaVerisi(room.geo).then(g => { oda.mesh.geometry = g; oda.mesh.visible = true; oda.hazir = true; }, h => console.warn('Oda yüklenemedi', h)));
     texture(room.masa, t => { oda.u.tMasa.value = t; touch(); });
-    texture(room.aksam, t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; oda.u.tAksam.value = t; oda.u.uBoy2.value = t.image.width; touch(); });
-    texture(room.isik, t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; oda.u.tIsik.value = t; oda.u.uBoy.value = t.image.width; touch(); });
+    buyuk(room.aksam, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; oda.u.tAksam.value = t; oda.u.uBoy2.value = t.image.width; touch(); });
+    buyuk(room.isik, t => { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; oda.u.tIsik.value = t; oda.u.uBoy.value = t.image.width; touch(); });
   } else texture(room, t => {
     t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
     scene.background = t; scene.environment = t; touch();
@@ -401,13 +440,13 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   const tableGeo = new THREE.ExtrudeGeometry(disc, { depth: 16, bevelSize: 4, bevelThickness: 4, bevelSegments: 5, curveSegments: 128 });
   tableGeo.rotateX(-Math.PI / 2); tableGeo.translate(0, -20, 0);
   const tableMat = new THREE.MeshStandardMaterial({ color: 0x5a3b28, roughness: 0.42 });
-  texture(wood, t => {
+  (oda && wood ? buyuk : texture)(wood, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
     t.repeat.setScalar(1 / 380); t.anisotropy = renderer.capabilities.getMaxAnisotropy();
     if (oda) { oda.u.tAhsap.value = t; touch(); return; }  // stüdyoda masanın damarı çizimle üretilir, yakından da keskin kalır
     tableMat.map = t; tableMat.bumpMap = t; tableMat.bumpScale = 0.18; tableMat.color.set(0xb7a698); tableMat.needsUpdate = true; touch();
   });
-  const table = new THREE.Mesh(tableGeo, tableMat); table.receiveShadow = true; scene.add(table);
+  const table = new THREE.Mesh(tableGeo, tableMat); table.receiveShadow = true; table.renderOrder = 1; scene.add(table);
   if (studio) tableMat.onBeforeCompile = sh => {          // çizimle üretilen ceviz, saten yüzey
     // oda ışığı ve lambanın masadaki gölgesi pişirilmiş haritadan gelir; masayı ayrıca yalnızca panellerin kendi ışığı aydınlatır
     sh.uniforms.tMasa = oda.u.tMasa; sh.uniforms.uIsik = oda.u.uIsik; const C = THREE.ShaderChunk;
@@ -472,7 +511,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
     m => { m.rotation.y = -Math.PI / 2; m.position.set(-SLOT_C, panelY, 0); },
     m => { m.rotation.x = -Math.PI / 2; m.position.set(0, TOP_Y, 0); },
   ];
-  const TEX = 768;
+  const TEX = 768, tam = 255 / Math.pow(EMIT, 1 / 2.2), GAMA = Uint8ClampedArray.from({ length: 4097 }, (_, i) => tam * Math.pow(i / 4096 * EMIT, 1 / 2.2));
   const panels = place.map((fn, i) => {
     const cv = document.createElement('canvas'); cv.width = cv.height = TEX;
     const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
@@ -484,34 +523,45 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
       const a = i * Math.PI / 2; area.position.set(Math.sin(a) * (HALF + 1), panelY, Math.cos(a) * (HALF + 1));
       area.lookAt(Math.sin(a) * 500, panelY, Math.cos(a) * 500); scene.add(area);
     }
-    return { mesh, mat, tex, cv, area, n: 0, mean: 0 };
+    return { mesh, mat, tex, cv, area, n: 0, mean: 0, yon: null };
   });
   const small = document.createElement('canvas');
 
   // h: N×N kalınlık (mm), satır 0 = panelin üstü
   function setHeights(i, h) {
     const p = panels[i], N = Math.round(Math.sqrt(h.length)), e = lightMap(N)[i];
-    if (p.n !== N) { p.mesh.geometry.dispose(); p.mesh.geometry = new THREE.PlaneGeometry(P, P, N - 1, N - 1); p.n = N; }
-    const pos = p.mesh.geometry.attributes.position;
-    for (let k = 0; k < pos.count; k++) pos.setZ(k, h[k] - T_MIN);
-    pos.needsUpdate = true; p.mesh.geometry.computeVertexNormals();
+    // kabartmanın ayrıntısı yön dokusundadır (her ölçü noktası); ağ seyrektir, yalnızca gerçek derinliği verir
+    const a = N === FINE ? 5 : 1, S = (N - 1) / a + 1, st = P / (N - 1);
+    if (p.n !== N) {
+      p.mesh.geometry.dispose(); p.mesh.geometry = new THREE.PlaneGeometry(P, P, S - 1, S - 1); p.n = N; p.yon?.dispose();
+      const t = p.yon = new THREE.DataTexture(new Uint16Array(N * N * 4), N, N, THREE.RGBAFormat, THREE.HalfFloatType);
+      t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 4;
+      p.mat.normalMap = t; p.mat.normalMapType = THREE.ObjectSpaceNormalMap; p.mat.needsUpdate = true;
+    }
+    const pos = p.mesh.geometry.attributes.position, yon = p.yon.image.data, yari = THREE.DataUtils.toHalfFloat;
+    for (let r = 0; r < S; r++) for (let c = 0; c < S; c++) pos.setZ(r * S + c, h[r * a * N + c * a] - T_MIN);
+    pos.needsUpdate = true; p.yon.needsUpdate = true; renderer.shadowMap.needsUpdate = true;
+    for (let r = 0; r < N; r++) for (let c = 0, o = (N - 1 - r) * N * 4; c < N; c++, o += 4) {      // doku alttan yukarı okunur
+      const k = r * N + c, x = (h[c ? k - 1 : k] - h[c < N - 1 ? k + 1 : k]) / (2 * st), y = (h[r < N - 1 ? k + N : k] - h[r ? k - N : k]) / (2 * st), b = 0.5 / Math.sqrt(x * x + y * y + 1);
+      yon[o] = yari(0.5 + x * b); yon[o + 1] = yari(0.5 + y * b); yon[o + 2] = yari(0.5 + b); yon[o + 3] = 15360;
+    }
     const im = new ImageData(N, N); let sum = 0;
     for (let k = 0; k < N * N; k++) {
       // görünen parlaklık = panelden geçen ışık × o noktaya düşen LED ışığı
       const lin = transmission(h[k]) / T_THIN * Math.min(e[k], 2.6); sum += lin;
-      im.data[k * 4] = im.data[k * 4 + 1] = im.data[k * 4 + 2] = 255 * Math.pow(Math.min(1, lin / EMIT), 1 / 2.2);
+      im.data[k * 4] = im.data[k * 4 + 1] = im.data[k * 4 + 2] = GAMA[Math.min(4096, lin / EMIT * 4096 + 0.5 | 0)];
       im.data[k * 4 + 3] = 255;
     }
     p.mean = sum / (N * N);
     small.width = small.height = N; small.getContext('2d').putImageData(im, 0, 0);
     const c = p.cv.getContext('2d'); c.imageSmoothingQuality = 'high'; c.drawImage(small, 0, 0, TEX, TEX);
-    p.tex.needsUpdate = true; apply();
+    p.tex.needsUpdate = true; renderer.initTexture(p.tex); renderer.initTexture(p.yon); apply();      // karta şimdi yüklensin, ilk kareye yığılmasın
   }
 
   // üst: true = fotoğraflı kapak, false = kapalı kapak
   let hasTop = true;
   function setTop(on) {
-    hasTop = on; capPhoto.visible = on; capClosed.visible = !on; panels[4].mesh.visible = on; touch();
+    renderer.shadowMap.needsUpdate = true; hasTop = on; capPhoto.visible = on; capClosed.visible = !on; panels[4].mesh.visible = on; touch();
   }
 
   // --- ışık durumu: level 0 (kapalı) → 1 (açık) ---
@@ -529,11 +579,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
     }
     bloom.strength = (studio ? 0.28 : 0.16) * level; touch();
   }
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
-  composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0, 0.6, 0.8);
-  composer.addPass(bloom); composer.addPass(new OutputPass());
-  if (studio) composer.addPass(new ShaderPass(FinishShader));
+  const composer = createCizici(renderer, scene, camera, studio ? 0.3 : 0), bloom = composer.bloom;
   function setLed(on) { target = on ? 1 : 0; if (calm) level = gece = target; apply(); }
 
   // --- kamera ---
@@ -545,7 +591,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
     if (!r.width || !r.height) return;
     const { left = 0, right = 0, top = 0, bottom = 0 } = inset();   // yüzen panellerin kapladığı kenarlar
     w = r.width; h = r.height;
-    renderer.setSize(w, h, false); composer.setSize(w, h);
+    renderer.setSize(w, h, false); composer.boyut(w, h);
     const fw = Math.max(120, w - left - right), fh = Math.max(120, h - top - bottom);
     camera.aspect = w / h;
     camera.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h);
@@ -566,18 +612,24 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   let fly = null, facing = -1;
   const sph = new THREE.Spherical();
   controls.addEventListener('start', () => { fly = null; });
+  if (dokun) {
+    const kose = [-HALF, HALF].flatMap(x => [0, LAMP_SIZE.h].flatMap(y => [-HALF, HALF].map(z => new THREE.Vector3(x, y, z)))), v = new THREE.Vector3();
+    dokun.dokunusAyir(canvas, controls, () => dokun.ekranKutusu(kose, camera, w, h, v));
+  }
   function focus(i) {
     sph.setFromVector3(camera.position.clone().sub(CENTER));
     const theta = i < 4 ? i * Math.PI / 2 + 0.34 : sph.theta, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
     const turn = Math.atan2(Math.sin(theta - sph.theta), Math.cos(theta - sph.theta));
     fly = { theta: sph.theta + turn, phi }; touch();
   }
-  // zayıf ekran kartında ve eski telefonda çözünürlük kendiliğinden iner; çevirme akıcı kalır
+  // cihaz zorlanırsa önce yalnızca hareket sırasında çözünürlük iner (durunca tam netlik), yetmezse genel çözünürlük de iner
   let ardarda = 0, yavas = 0, oran = renderer.getPixelRatio();
-  function hizaBak(ara) {                                 // tek tük takılma sayılmaz; art arda 25 kare/sn altı gerekir
-    yavas = ara > 40 ? yavas + 1 : Math.max(0, yavas - 1);
-    if (yavas < 8 || oran <= 0.8) return;
-    yavas = 0; oran = Math.max(0.8, oran * 0.78); renderer.setPixelRatio(oran); composer.setPixelRatio(oran); touch();
+  function hizaBak(ara) {                                 // tek tük takılma sayılmaz; art arda 30 kare/sn altı gerekir
+    yavas = ara > 36 ? yavas + 1 : Math.max(0, yavas - 1);
+    if (yavas < 6) return;
+    yavas = 0;
+    if (composer.olcek > 0.5) composer.hizlan(composer.olcek * 0.75);
+    else if (oran > 0.8) { oran = Math.max(0.8, oran * 0.78); renderer.setPixelRatio(oran); composer.boyut(w, h); touch(); }
   }
   let last = performance.now(), loaded = false;
   renderer.setAnimationLoop(now => {
@@ -600,7 +652,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
     controls.update();
     if (!loaded || dirty <= 0) { ardarda = 0; return; }   // dokular gelmeden yarım sahne çizilmez
     if (ardarda++ > 0) hizaBak(ara);
-    dirty--; composer.render();
+    composer.render(--dirty > 0);
     if (onFace && !fly) {
       sph.setFromVector3(camera.position.clone().sub(CENTER));
       const f = hasTop && sph.phi < 0.72 ? 4 : ((Math.round(sph.theta / (Math.PI / 2)) % 4) + 4) % 4;
@@ -609,12 +661,21 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   });
   apply();
   let chosen = false;                                     // kullanıcı düğmeye bastıysa açılış ışığı karışmaz
+  // gölgelendiriciler ilk kullanımdan önce arka planda hazırlanır; sayfa donmaz
+  const derle = async (s, hedef, isiklar = null) => {
+    try { renderer.setRenderTarget(hedef); const is = renderer.compileAsync(s, camera, isiklar); renderer.setRenderTarget(null); await Promise.race([is, new Promise(r => setTimeout(r, 6000))]); } catch { renderer.setRenderTarget(null); }
+  };
+  const nefes = () => new Promise(r => setTimeout(r));
+  const tekli = m => { const s = new THREE.Scene(); s.add(new THREE.Mesh(contact.geometry, m)); return s; };
+  const sirayla = async isler => { const l = []; for (const f of isler) { await nefes(); l.push(f()); } await Promise.all(l); };      // her biri ayrı parça: arada dokunuşa sıra gelir
+  const on = sirayla([oda && (() => derle(tekli(oda.mesh.material), composer.hedef)), () => derle(tekli(composer.son), null),
+    ...[bloom.materialHighPassFilter, bloom.compositeMaterial, ...bloom.separableBlurMaterials].map(m => () => derle(tekli(m), bloom.renderTargetBright))].filter(Boolean));
   const ready = Promise.all(waits).then(async () => {
-    if (oda?.hazir) { oda.cevre(renderer); apply(); }      // yansımalar aynı odadan gelir
-    try {                                                  // gölgelendiriciler ilk kareden önce arka planda hazırlansın; sayfa donmasın
-      renderer.setRenderTarget(composer.renderTarget1); const derle = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
-      await Promise.race([derle, new Promise(r => setTimeout(r, 6000))]);
-    } catch { renderer.setRenderTarget(null); }
+    await on;
+    for (const t of oda ? [oda.u.tIsik.value, oda.u.tAksam.value, oda.u.tAhsap.value] : []) if (t) { renderer.initTexture(t); await nefes(); }
+    if (oda?.hazir) { await oda.cevre(renderer, nefes); apply(); await nefes(); }      // yansımalar aynı odadan gelir
+    const tur = new Map(); scene.traverse(m => { if (m.isMesh && !tur.has(m.material)) tur.set(m.material, m); });
+    await sirayla([...tur.values()].map(m => () => derle(m, composer.hedef, scene)));
     loaded = true; touch(); if (intro) setTimeout(() => { if (!chosen) setLed(true); }, 1100); });
   return { setHeights, setLed: on => { chosen = true; setLed(on); }, setTop, focus, resize, ready };
 }

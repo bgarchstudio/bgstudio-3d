@@ -1,6 +1,11 @@
 /* BG Studio 3D — litofan sipariş uygulaması (telefon). Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
 import { servis, cleanOrders, statusIn, finishRecord, mergeStatus, orderKey, DURUM, numara, numaraYaz, waLinki } from '../assets/js/litofan-ortak.js';
 
+{                                                    // yazı alanları dışında sağ tık, basılı tutma menüsü, seçim ve sürükleme kapalı
+  const yazi = e => e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])');
+  for (const t of ['contextmenu', 'selectstart', 'dragstart']) document.addEventListener(t, e => { if (!yazi(e)) e.preventDefault(); }, true);
+}
+
 const $ = id => document.getElementById(id);
 const kutu = await caches.open('litofan-ayar');             // service worker da buradan okur
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);

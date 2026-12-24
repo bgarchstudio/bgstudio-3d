@@ -1,7 +1,7 @@
 """v3.3.116 — Fotoğraflı litofan lamba tasarım sayfası (/litofan-lamba/)."""
 
 TITLE = 'Kişiye Özel Fotoğraflı Litofan Gece Lambası | BG Studio 3D'
-PRICES = {5: 1099, 4: 949}                                  # TL, kargo hariç; değişince sayfa, ürün kartı, şema ve asistan birlikte değişir
+PRICES = {5: 1499, 4: 1299}                                  # TL, kargo hariç; değişince sayfa, ürün kartı, şema ve asistan birlikte değişir
 
 
 def tl(value):
@@ -98,8 +98,7 @@ def body_html(esc, prefix, version, endpoint):
         for m, items in PARTS.items())
     urls = [f'{prefix}assets/js/litofan-lamba.js', f'{prefix}assets/js/litofan-ortak.js', cdn + 'build/three.module.js'] + [cdn + 'examples/jsm/' + m for m in (
         'controls/OrbitControls.js', 'geometries/RoundedBoxGeometry.js', 'lights/RectAreaLightUniformsLib.js',
-        'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
-        'postprocessing/OutputPass.js', 'postprocessing/ShaderPass.js')]
+        'postprocessing/UnrealBloomPass.js', 'postprocessing/Pass.js')]
     preload = ''.join(f'<link rel="modulepreload" fetchpriority="low" href="{u}">' for u in urls)    # önce sayfa ve hazır fotoğraf, sonra 3B
     return f'''<div class="ltf">
 <section class="ltf-intro shell">
@@ -107,7 +106,7 @@ def body_html(esc, prefix, version, endpoint):
 <p class="lead">4 ya da 5 fotoğrafını yükle, küp litofan (lithophane) lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını WhatsApp’tan gönder. {esc(PRICE_LINE)}; kargo alıcıya ait.</p>
 </section>
 <section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-oda="{img}oda/" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
-<div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
+<div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Sürükleyerek her yöne çevir."></canvas>
 <p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>
 <div class="ltf-led" role="group" aria-label="Lamba ışığı"><button type="button" id="ltf-on" aria-pressed="true">{_BULB}Işık açık</button><button type="button" id="ltf-off" aria-pressed="false">{_SUN}Işık kapalı</button></div></div>
@@ -136,7 +135,7 @@ def body_html(esc, prefix, version, endpoint):
 <section class="ltf-build shell" aria-labelledby="ltf-build-title" data-ltf-montaj>
 <div class="ltf-build-head"><h2 id="ltf-build-title">Lamban nasıl birleşiyor?</h2>
 <p>Parçalar birbirine geçer; yapıştırıcı ve vida yok.</p></div>
-<div class="ltf-build-view"><img src="{img}montaj.webp" width="1600" height="1000" alt="Lambanın parçaları üst üste ayrılmış hâlde: taban, LED kit, yan fotoğraflar, ara tepsi, üst fotoğraf ve üst çerçeve" loading="lazy" decoding="async"><canvas role="img" aria-label="Lamba parçalarının 3B montajı. Yana sürükleyerek çevir."></canvas></div>
+<div class="ltf-build-view"><img src="{img}montaj.webp" width="1600" height="1000" alt="Lambanın parçaları üst üste ayrılmış hâlde: taban, LED kit, yan fotoğraflar, ara tepsi, üst fotoğraf ve üst çerçeve" loading="lazy" decoding="async"><canvas role="img" aria-label="Lamba parçalarının 3B montajı. Sürükleyerek her yöne çevir."></canvas></div>
 <div class="ltf-build-side"><div class="ltf-build-pick" role="group" aria-label="Gösterilen model"><button type="button" data-pick="5" aria-pressed="true">5 fotoğraf</button><button type="button" data-pick="4" aria-pressed="false">4 fotoğraf</button></div>
 {parts}
 <div class="ltf-build-ctrl"><label for="ltf-build-t"><span>Ayrık</span><span>Birleşik</span></label><input id="ltf-build-t" type="range" min="0" max="1" step="0.001" value="0" aria-label="Montaj ilerlemesi">
