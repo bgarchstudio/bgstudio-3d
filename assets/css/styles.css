@@ -7329,3 +7329,47 @@ main .home-why-v3196 .home-why-heading.home-why-heading{padding-inline:0;margin-
 main .custom-grid.custom-grid{grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
 main .custom-grid.custom-grid h2{max-width:none;margin:0;font-size:var(--h2);line-height:1.08;letter-spacing:-.025em}
 main .custom-grid.custom-grid .custom-copy{max-width:62ch;margin:0;padding:0}
+
+/* v3.3.139 · Masaüstü menüsü kaydırmasız: Üretim iki sütun, zemin opak (alttaki yazı görünmez) */
+@media(min-width:1041px){
+  .main-nav .nav-submenu-rich.nav-submenu-rich{max-height:calc(100dvh - 132px);background:#fff!important}
+  .main-nav #nav-production.nav-submenu-rich{width:744px;min-width:744px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px!important}
+  .main-nav #nav-production>.nav-rich-head{grid-column:1/-1}
+}
+
+/* v3.3.139 · Hizalama ve metin denetimi (tools/denetim/denetim.py bulguları) */
+/* NFC hesaplayıcı: "Tüm fiyatları göster" açılınca kutu ekrandan taşmasın, tablo kendi içinde kaysın */
+.nfc-capacity-lab>*,.nfc-capacity-lab-copy>*{min-width:0}
+@media(max-width:1100px){.nfc-capacity-lab.nfc-capacity-lab{grid-template-columns:minmax(0,1fr)}}
+/* Kart sırası: bağlantılar ve düğmeler aynı çizgide */
+@media(min-width:761px){
+main .v3169-about-grid.is-paths>article{display:flex;flex-direction:column;align-items:flex-start}
+main .v3169-about-grid.is-paths>article>.text-cta{margin-top:auto;min-height:0;flex:none}
+main .v3169-about-grid.is-paths>article>p{margin-bottom:14px}
+}
+@media(min-width:901px){.related-card h3{min-height:2lh}}
+/* Katalog: fiyat çizgisi bir sıradaki tüm kartlarda aynı yükseklikte */
+.catalog-product-card:not([hidden]):not([aria-hidden="true"]){display:flex;flex-direction:column}
+.catalog-product-card>.product-image{flex:none}
+.catalog-product-card>.product-card-body{flex:1 1 auto}
+.project-facts article{align-content:start}
+/* Sonuç başlığının yanında yazı durmasın */
+main .hb-head.hb-head{flex-direction:column;align-items:flex-start;justify-content:flex-start}
+/* Okuma satırı en çok ~75 harf */
+main .legal-page.shell>article p,main .legal-page.shell>article li,main .rehber-body p,main .rehber-body li,main .project-about p,main .premium-plus-note.premium-plus-note{max-width:66ch}
+main .premium-plus-note-group.premium-plus-note-group p{max-width:72ch}
+/* Başlık son satırında tek kelime kalmasın */
+main h1,main h2,main h3{text-wrap:balance}
+.yqr-card-foot{font-size:.75rem}
+@media(max-width:760px){
+  main .home-clients-head-v3199r1.home-clients-head-v3199r1{padding-inline:0}
+  .catalog-card-footer.catalog-card-footer{align-items:flex-end;min-height:61px}
+  .nfc-solution-grid .nfc-solution-card.nfc-solution-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
+  .nfc-solution-grid .nfc-solution-card>.nfc-family-media.has-image{aspect-ratio:16/9}
+  .nfc-solution-grid .nfc-solution-card-large.nfc-solution-card-large:not(.nfc-solution-premium-plus){grid-template-rows:auto minmax(0,1fr);align-items:stretch!important}
+  .catalog-product-card .product-link{align-content:center}
+  .nfc-solution-grid .nfc-solution-card-body{display:flex;flex-direction:column;align-items:stretch}
+  .nfc-solution-grid .nfc-solution-card-body>a:last-child{margin-top:auto}
+  .nfc-solution-grid .nfc-solution-meta{min-height:3.1em;align-items:flex-start}
+  #ok-ozel{min-height:44px}
+}

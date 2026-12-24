@@ -60,9 +60,9 @@ def compare_rows(quick_price, quick_renewal):
         ('Google yorum standı', 'Yalnızca Google yorumu toplamak isteyenler', None,
          [('Fiyat', f"{_tl(PRICES['qr'])} ya da {_tl(PRICES['nfc'])}, tek ödeme"), ('Bağlantı', '1, doğrudan Google yorum'), ('Panel ve açılış takibi', 'Yok'), ('Memnuniyet soruları', 'Yok')]),
         ('Hızlı Bağlantı Standı', 'Yorumun yanında Instagram, WhatsApp, IBAN isteyenler', '../hizli-baglanti/',
-         [('Fiyat', quick), ('Bağlantı', '1 ile 6 arası, standart 3'), ('Panel ve açılış takibi', 'Var, bağlantı bağlantı'), ('Memnuniyet soruları', 'Yok')]),
+         [('Fiyat', quick), ('Bağlantı', '1 ile 6 arası, standart 3'), ('Panel ve açılış takibi', 'Var, her bağlantı ayrı'), ('Memnuniyet soruları', 'Yok')]),
         ('Premium Feedback', 'Önce memnuniyeti ölçmek isteyen restoran ve kafeler', '../feedback/',
-         [('Fiyat', 'Masa sayısına göre, sayfasında'), ('Bağlantı', 'Duo 2, Trio 3'), ('Panel ve açılış takibi', 'Var, stand stand'), ('Memnuniyet soruları', 'Var, ardından Google')]),
+         [('Fiyat', 'Masa sayısına göre, sayfasında'), ('Bağlantı', 'Duo 2, Trio 3'), ('Panel ve açılış takibi', 'Var, her stand ayrı'), ('Memnuniyet soruları', 'Var, ardından Google')]),
     ]
 
 

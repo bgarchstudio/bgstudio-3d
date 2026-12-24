@@ -1931,7 +1931,8 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
       nfcLink.insertAdjacentElement('afterend', prototypeLink);
     }
     if (!prototypeLink) return;
-    prototypeLink.textContent = 'Prototip & Parça Üretim';
+    // v3.3.139 — açıklamalı menü satırına dokunma: düz yazı, açıklamayı ve oku siliyordu.
+    if (!prototypeLink.querySelector('.nav-rich-copy')) prototypeLink.textContent = 'Prototip & Parça Üretim';
 
     // Active state is also repaired from the URL so static pages cannot drift visually.
     const path = window.location.pathname.replace(/index\.html$/, '');

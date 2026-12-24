@@ -2050,7 +2050,7 @@ def render_card(p, prefix='', catalog=False, catalog_index=0):
             f'<a class="product-image" href="{href}">{badge_markup}<img alt="{name}" decoding="async" height="{h}" loading="lazy" src="{img}" width="{w}"{responsive_attrs}/></a>\n'
             f'<div class="product-card-body"><span class="catalog-card-category">{label}</span>'
             f'<h3><a href="{href}">{name}</a></h3>'
-            f'<div class="catalog-card-footer"><span class="catalog-card-price">{price_markup}</span>'
+            f'<div class="catalog-card-footer"><span class="catalog-card-price">{price_markup.replace(" başlayan fiyatlarla"," başlayan")}</span>'
             f'<a class="product-link" href="{href}" aria-label="{name} ürününü incele">İncele ↗</a></div>'
             f'</div>\n</article>'
         )
@@ -2512,7 +2512,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.138'
+SITE_ASSET_VERSION = '3.3.139'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
