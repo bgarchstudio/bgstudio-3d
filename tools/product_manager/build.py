@@ -2521,7 +2521,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.131'
+SITE_ASSET_VERSION = '3.3.132'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2818,6 +2818,7 @@ def _bg_assistant_payload(prefix=''):
         'business': {
             'brand': 'BG Studio',
             'brand_3d': 'BG Studio 3D',
+            'website': 'https://3d.bgstudio.com.tr (sayfa adresleri yalnızca bu alan adıyla yazılır)',
             'brand_architecture': 'BG Studio Architecture',
             'location': 'Kuşadası, Aydın',
             'founder': {
@@ -2833,6 +2834,9 @@ def _bg_assistant_payload(prefix=''):
             'pricing_rule': 'Hazır ürünlerde sitedeki güncel fiyat geçerlidir. Özel üretim, prototip, kurumsal ve kapsamı değişen işlerde ölçü/adet/detaya göre teklif hazırlanır.',
         },
         'products': product_rows,
+        # Hediye bulucunun kuralları: s neyi sever, k en çok kime, a kime daha olur, f fiyat, o kişiye özel, n öne çıkan
+        'gifts': [{'name': c['name'], 'href': c['href'], 'price': c['price'], 'f': c['value'], 's': c['loves'], 'k': c['who'], 'a': c['also'], 'o': c['personal'], 'n': c['featured'], 'why': c['why']}
+                  for c in _gift_cards(prefix)],
         'nfc': {
             'year': str(pricing.get('year') or '2026'),
             'definition': 'NFC, uyumlu telefonun standa veya etikete çok yaklaştırılmasıyla bağlantı ya da dijital içeriği temassız açan kısa menzilli iletişim teknolojisidir.',
@@ -4689,8 +4693,8 @@ def render_litofan_page_v33116():
     return _editorial_page_shell(LT.TITLE, LT.DESCRIPTION, LT.PATH, body, 'litofan')
 
 
-def render_gift_page_v33127():
-    prefix = '../'
+def _gift_cards(prefix):
+    """Hediye bulucu sayfası ile asistan aynı listeyi kullanır; kural tek yerde (hediye_v33127.GIFTS)."""
     cards = []
     for p in load_products():
         if not p.get('active', True):
@@ -4711,6 +4715,12 @@ def render_gift_page_v33127():
     cards.append({'slug': 'litofan-lamba', 'name': 'Fotoğraflı Gece Lambası', 'price': format_try(min(LT.PRICES.values())) + '’den başlar', 'value': min(LT.PRICES.values()), 'personal': 1, 'featured': 1,
                   'href': prefix + 'litofan-lamba/', 'img': prefix + raw, 'srcset': f'{prefix}assets/images/litofan/ev-acik-720.webp 720w, {prefix}{raw} 1200w',
                   'loves': 'ozel ev', 'who': 'es anne baba', 'also': 'arkadas ben', 'why': '4 ya da 5 fotoğrafınız küp lambanın yüzlerinde; sitede tasarlayıp ışığını yakın.'})
+    return cards
+
+
+def render_gift_page_v33127():
+    prefix = '../'
+    cards = _gift_cards(prefix)
     schema = '<script type="application/ld+json" data-schema="itemlist">' + json.dumps({
         '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': BASE_URL + HB.PATH, 'url': BASE_URL + HB.PATH, 'name': 'Hediye bulucu', 'inLanguage': 'tr-TR', 'description': HB.DESCRIPTION,
         'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(cards), 'itemListElement': [{'@type': 'ListItem', 'position': i, 'name': c['name'], 'url': BASE_URL + '/' + c['href'][3:]} for i, c in enumerate(cards, 1)]},

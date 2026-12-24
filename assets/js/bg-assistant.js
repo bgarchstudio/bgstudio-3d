@@ -192,6 +192,7 @@
   // V3.3.131: litofan lamba ürün listesinde değil, kendi tasarım sayfasında satılır.
   const isPhotoLamp = query => hasAny(query, ['litofan','litofon','litophane','lithophane'])
     || (hasAny(query, ['foto','resim']) && hasAny(query, ['lamba','ışık küp','ışıklı küp']));
+  const answerNamesLamp = text => hasAny(text, ['litofan','lithophane','fotoğraflı gece lamba','fotoğraflı lamba']);
   const photoLampAction = () => makeAction('Fotoğraflı litofan lamba', data.links?.photo_lamp);
   const topicOf = query => isPhotoLamp(query) ? 'photoLamp' : (Object.keys(topicWords).find(key => hasAny(query, topicWords[key])) || '');
 
@@ -212,6 +213,7 @@
         const name = fold(product?.name || '');
         return name && normalized.includes(name);
       })
+      .sort((a, b) => normalized.indexOf(fold(a.name)) - normalized.indexOf(fold(b.name)))
       .slice(0, 3);
   };
 
@@ -255,6 +257,92 @@
   const isQuoteOnly = query => hasAny(query, ['teklif']) && !topicOf(query) && !isNfcIntent(query) && !productMatches(query).length
     && !hasAny(query, ['özel üretim','kişiye özel','prototip','parça','yedek','kurumsal','toptan','logolu','mimar']);
 
+  // V3.3.132: hediye tarifi. Kime, neyi sever ve bütçe cümleden (gerekirse önceki mesajlardan) okunur;
+  // ürünler hediye bulucunun kurallarıyla seçilir (data.gifts, kaynağı tools/product_manager/hediye_v33127.py).
+  const giftWho = [
+    ['es', /\b(es(im|ime|imin|i|ine)|sevgili\w*|kiz arkadas\w*|erkek arkadas\w*|karim(a|in)?|kocam(a|in)?|nisanli\w*|hanimim\w*|partner\w*)\b/],
+    ['is', /\b((is|ofis|mesai) arkadas\w*|patron\w*|mudur\w*|ogretmen\w*|hocam\w*|meslektas\w*)\b/],
+    ['anne', /\b(anne\w*|babaanne\w*|teyze\w*|halam\w*|kaynana\w*|kayinvalide\w*|yenge\w*)\b/],
+    ['baba', /\b(baba(?!anne)\w*|dede\w*|amca\w*|dayi\w*|kayinpeder\w*|eniste\w*)\b/],
+    ['cocuk', /\b(cocu[kg]\w*|bebe[kg]\w*|oglum\w*|oglan\w*|kizim(a|in)?|yegen\w*|torun\w*|(\d|1[0-7]) ?yas\w*)\b/],
+    ['arkadas', /\b(arkadas\w*|kardes\w*|abi(m|me|min)|agabey\w*|abla\w*|kuzen\w*|komsu\w*|dost(um|uma|umun)|kanka\w*)\b/],
+    ['ben', /\b(kendim|kendime)\b/]
+  ];
+  const giftLove = [
+    ['bakim', /makyaj|kozmetik|\bcilt|\bbakim|\btaki(lar\w*|si|yi)?\b|\byuzuk|\bkupe|guzellik/],
+    ['hayvan', /\bkedi|\bkopek|hayvan|\bkus(lar\w*|u)?\b|tavsan/],
+    ['yol', /\baraba|\barac|otomobil|motosiklet|\bmotor(u|cu|a)?\b|surucu|sofor/],
+    ['oyun', /oyun|gamer|konsol|playstation|xbox|marvel|batman|iron man|kahraman|anime/],
+    ['duzen', /duzen|\bofis(?! arkadas)|calisma masa|\bmasasi/],
+    ['ozel', /kisiye ozel|isimli|ismi yaz|\bfoto|anlamli|unutulmaz|duygusal/],
+    ['ev', /romantik|\bev(i|ini|ine|im|ime)?\b|dekor|\blamba|cicek|\bsus/],
+    ['kucuk', /\bkucuk|\bufak|\bminik/]
+  ];
+  const giftWord = /hediye|dogum gun|yil ?donum|(sevgili|anne|baba|ogretmen)ler gun|(anne|baba)lar gun|yilbasi/;
+  const giftAsk = /\b(seviyor|sever|alabilirim|alsam|alayim|alinir|oner\w*|surpriz\w*)\b/;
+  const giftBudget = text => {
+    const number = value => Number(String(value).replace(/\./g, ''));
+    const found = [...text.matchAll(/(\d{1,3}(?:\.\d{3})+|\d{2,5}) ?(?:tl|lira|₺)/g)].map(m => number(m[1]));
+    const loose = text.match(/butce\D{0,16}(\d{1,3}(?:\.\d{3})+|\d{2,5})/);
+    if (loose) found.push(number(loose[1]));
+    const thousand = text.match(/(?:\b(\d{1,2}) ?)?\bbin ?(?:tl|lira)/);
+    if (thousand) found.push(Number(thousand[1] || 1) * 1000);
+    return found.length ? Math.max(...found) : 0;
+  };
+  const readGift = text => {
+    const folded = fold(text);
+    return {
+      who: giftWho.find(([, pattern]) => pattern.test(folded))?.[0] || '',
+      love: giftLove.find(([, pattern]) => pattern.test(folded))?.[0] || '',
+      budget: giftBudget(folded), gift: giftWord.test(folded), ask: giftAsk.test(folded),
+      other: /\bbaska|\bfarkli|\bdiger/.test(folded)
+    };
+  };
+  const giftOf = (query, history = []) => {
+    if (!(data.gifts || []).length || topicOf(query) || hasAny(query, ['nfc','restoran','feedback','kurumsal','toptan','logolu','adet','personel','teklif'])) return null;
+    const now = readGift(query), asked = fold(query);
+    const fresh = now.gift || (now.who && now.ask);
+    const past = (history || []).filter(item => item?.role === 'user').slice(-4).map(item => readGift(item.content)).reverse();
+    const start = past.findIndex(item => item.gift || (item.who && item.ask));
+    if (!fresh) {
+      const follows = now.who || now.love || now.budget || now.other || now.ask || /\b(ucuz|pahali|evet|olur|esnek|farketmez|fark etmez)/.test(asked);
+      if (start < 0 || !follows || (data.products || []).some(item => asked.includes(fold(item.name)))) return null;
+    }
+    const wish = { ...now };
+    for (const item of start < 0 ? [] : past.slice(0, start + 1)) {      // yeniden eskiye; kişi değiştiyse eski ilgi taşınmaz
+      if (wish.who && item.who && item.who !== wish.who) break;
+      wish.who ||= item.who; wish.love ||= item.love; wish.budget ||= item.budget;
+    }
+    return wish;
+  };
+  // hediye-bulucu.js içindeki seçimle aynı kural
+  const giftPicks = (wish, history = [], count = 6) => {
+    if (!wish?.who || wish.who === 'cocuk') return [];
+    const has = (item, key, value) => item[key].split(' ').includes(value);
+    const suits = (item, key) => has(item, key, wish.who) || (wish.love && has(item, key, `${wish.who}:${wish.love}`));
+    const score = item => (wish.love && has(item, 's', wish.love) ? 100 : 0) + (suits(item, 'k') ? 10 : 0) + (wish.love === 'ozel' ? 0 : item.o * 2) + item.n
+      - (!wish.love && (has(item, 's', 'oyun') || has(item, 's', 'yol')) ? 20 : 0);      // ilgi söylenmediyse oyun ve araba ürünü öne geçmez
+    const said = wish.other ? fold((history || []).filter(item => item?.role === 'assistant').map(item => item.content).join(' ')) : '';
+    const fit = data.gifts.filter(item => (suits(item, 'k') || suits(item, 'a')) && (!wish.budget || item.f <= wish.budget) && !(said && said.includes(fold(item.name))))
+      .sort((a, b) => score(b) - score(a) || b.f - a.f);
+    const exact = wish.love ? fit.filter(item => has(item, 's', wish.love)) : fit;
+    return (exact.length ? exact : fit).slice(0, count);
+  };
+  const nearGifts = wish => giftPicks({ ...wish, budget: 0, other: false }, [], 60).sort((a, b) => a.f - b.f).slice(0, 3);
+  const giftLink = wish => {
+    const base = data.links?.gift_finder;
+    if (!wish.who || wish.who === 'cocuk') return makeAction('Hediye bulucu', base);
+    const step = wish.budget ? ([1500, 1000, 500, 250].find(value => value <= wish.budget) || 250) : 0;
+    const query = new URLSearchParams({ kime: wish.who, ...(wish.love ? { sever: wish.love } : {}), butce: wish.budget >= 3500 ? 0 : step });
+    return makeAction('Hediye bulucuda gör', `${base}?${query}`);
+  };
+  const giftAction = item => makeAction(`${item.name} · ${item.price}`, item.href);
+  const giftActions = (wish, history, answerText) => {
+    const lamp = answerNamesLamp(answerText) ? data.gifts.filter(item => item.href === data.links?.photo_lamp) : [];
+    const named = [...lamp, ...answerProductMatches(answerText)].slice(0, 3);
+    return [...(named.length ? named : giftPicks(wish, history).slice(0, 3)).map(giftAction), giftLink(wish)];
+  };
+
   const contextualActions = (query, intent = '', history = [], answerText = '') => {
     const links = data.links || {};
     const effective = effectiveQuery(query, history);
@@ -273,6 +361,9 @@
     }
 
     if (isQuoteOnly(query)) return [makeAction('Teklif oluştur', links.quote)];
+
+    const gift = giftOf(query, history);
+    if (gift) return giftActions(gift, history, answerText);
 
     const topic = topicOf(query) || (isNfcIntent(query) || productMatches(query).length ? '' : topicOf(effective));
     if (topic === 'photoLamp') {
@@ -327,23 +418,31 @@
     if (currentIntent === 'product' || hasAny(effective, ['ürün','urun','bul','arıyorum','ariyorum','öner','oner','lamba','stand','anahtarlık','anahtarlik','tutucu','kask','dekor'])) {
       const mentioned = answerProductMatches(answerText);
       const matches = mentioned.length ? mentioned : productMatches(effective);
-      const lamp = isPhotoLamp(answerText) || hasAny(query, ['gece lamba']) ? [photoLampAction()] : [];
+      const lamp = answerNamesLamp(answerText) || hasAny(query, ['gece lamba']) ? [photoLampAction()] : [];
       if (lamp.length || matches.length) return [...lamp, ...productActions(matches)].slice(0, 3);
       if (current) return [makeAction('Ürün sayfası', current.href)];
       return [makeAction('Ürünleri gör', links.products)];
     }
 
-    return [];
+    return productActions(answerProductMatches(answerText));
   };
 
   // V3.3.130: yapay zekâ bu sitenin sayfa yolunun önüne bazen ana siteyi (bgstudio.com.tr) yazıyor, o adres açılmıyor.
   // Yalnızca bu sitede gerçekten bulunan yollar düzeltilir; ana sitenin kendi adresi olduğu gibi kalır.
+  // V3.3.132: bazen de hiç var olmayan bir adres uyduruyor (bgstudio3d.com); BG Studio adlı yabancı adresler bu siteye çevrilir.
   const ownPaths = () => new Set([...Object.values(data.links || {}), ...(data.products || []).map(item => item.href)]
     .filter(path => String(path || '').startsWith('/')).map(path => path.replace(/\/+$/, '')));
   const fixSiteLinks = text => {
-    const paths = ownPaths();
-    return text.replace(/https?:\/\/(?:www\.)?bgstudio\.com\.tr(\/[\w\-/]+)/gi, (url, path) =>
-      paths.has(path.replace(/\/+$/, '')) ? `https://3d.bgstudio.com.tr${path}` : url);
+    const paths = ownPaths(), site = 'https://3d.bgstudio.com.tr';
+    const known = path => path && paths.has(path.replace(/\/+$/, ''));
+    return text
+      .replace(/(?<![\w@.\-/])(?:https?:\/\/)?((?:[\w-]+\.)*bg-?studio(?:-?3d)?\.(?:com\.tr|com|net|org|tr))((?:\/[\w-]+)*\/?)/gi, (url, host, path) => {
+        const name = host.toLowerCase().replace(/^www\./, '');
+        if (name === '3d.bgstudio.com.tr') return url;
+        if (name.endsWith('bgstudio.com.tr')) return name === 'bgstudio.com.tr' && known(path) ? site + path : url;
+        return known(path) ? site + path : `${site}/`;
+      })
+      .replace(/(^|[\s(])(\/[a-z0-9-]+(?:\/[a-z0-9-]+)*\/)(?=$|[\s).,;!?])/gim, (all, before, path) => known(path) ? `${before}${site}${path}` : all);
   };
 
   const cleanAssistantText = text => fixSiteLinks(String(text || ''))
@@ -366,7 +465,7 @@
 
     // Selam yalnızca tam kelimeyse ve yanında bir soru yoksa selamlanır ("masa", "sayfa" içindeki "sa" selam değildir).
     const greeting = /(^|\s)(merhaba|selam|selamlar|hey|sa|gunaydin|iyi aksamlar|naber)(\s|$)/.test(fold(query).replace(/[^a-z0-9\s]/g, ' '));
-    if (greeting && !hasAny(query, [...domainWords, 'teklif', 'sipariş']) && !topicOf(query)) {
+    if (greeting && !hasAny(query, [...domainWords, 'teklif', 'sipariş']) && !topicOf(query) && !giftOf(query, history)) {
       return { text: 'Merhaba 👋 Buradayım. Ürün, NFC + QR, 3D baskı, malzeme, özel üretim, prototip, kurumsal üretim veya teklif hakkında sorabilirsin.', actions: [] };
     }
     if (hasAny(query, ['berkant gökbel','berkant gokbel','kurucu kim','sahibi kim','bg studio sahibi','bg studio kurucusu','bgstudio sahibi','bgstudio kurucusu'])) {
@@ -393,6 +492,18 @@
     if (topic === 'photoLamp' || (!topic && !isQuoteOnly(query) && !isNfcIntent(query) && !productMatches(query).length && topicOf(effective) === 'photoLamp')) {
       const price = String(svc.photo_lamp || '').match(/5 fotoğraflı lamba .*?alıcıya ait\./)?.[0] || '';
       return { text: `Fotoğraflı litofan lambanı kendi sayfasında tasarlıyorsun: 4 ya da 5 fotoğrafını yükle, ışıklı hâlini gör, tasarımını WhatsApp’tan gönder. ${price} Teslim süresini WhatsApp’tan yazıyoruz.`.replace(/\s+/g, ' '), actions: contextualActions(query, '', history) };
+    }
+    const gift = giftOf(query, history);
+    if (gift) {
+      const picks = giftPicks(gift, history).slice(0, 3);
+      const near = picks.length ? [] : nearGifts(gift).slice(0, 2);
+      const rows = list => list.map(item => `• ${item.name} (${item.price}): ${item.why}`).join('\n');
+      const text = picks.length
+        ? `${gift.budget ? `${formatTl(gift.budget)} bütçeyle şunları` : 'Şunları'} öneririm:\n${rows(picks)}`
+        : gift.who === 'cocuk' ? 'Çocuklar için ayrı bir listemiz yok, ürünlerin yaş uygunluğu da belirtilmemiş. Hediye bulucudan bakabilir ya da yaşını WhatsApp’tan yazabilirsin.'
+          : near.length ? `Bu bütçeye uyan hediye yok, en yakınları:\n${rows(near)}`
+            : 'Kime alacağını, neyi sevdiğini ve yaklaşık bütçeni yazarsan uygun hediyeleri çıkarırım.';
+      return { text, actions: near.length ? [...near.map(giftAction), giftLink(gift)] : giftActions(gift, history, '') };
     }
     if (isQuoteOnly(query)) {
       return { text: 'Teklif formunda ne istediğini kısaca yazıp fotoğraf veya dosyanı ekleyebilirsin; talebin WhatsApp’tan bize ulaşır.', actions: contextualActions(query, '', history) };
@@ -535,16 +646,36 @@
     }))
   ]));
 
+  // Hediye sorusunda yapay zekâya bütün katalog değil, hediye bulucunun bu kişi için seçtikleri gider.
+  const giftContext = (message, history) => {
+    const wish = giftOf(message, history);
+    if (!wish) return null;
+    const picks = giftPicks(wish, history), catalog = compactCatalog();
+    if (picks.length) return {
+      products: picks.map(item => ({ ...(catalog.find(row => row.href === item.href) || {}), name: item.name, price: item.price, href: item.href, usage_info: item.why })),
+      note: 'Müşteri hediye arıyor. products listesi hediye bulucunun bu kişi, ilgi ve bütçe için seçtikleridir, sıra önceliktir. Yalnızca bu listeden 2 ya da 3 ürün öner, adlarını ve fiyatlarını aynen yaz, başka ürün adı yazma.'
+    };
+    const near = nearGifts(wish);
+    if (near.length) return {
+      products: near.map(item => ({ name: item.name, price: item.price, href: item.href, usage_info: item.why })),
+      note: 'Müşteri hediye arıyor ama bütçesine uyan ürün yok. Bunu tek cümleyle söyle, products listesindeki en yakın fiyatlı 1 ya da 2 ürünü adını ve fiyatını aynen yazarak öner.'
+    };
+    return { products: catalog, note: wish.who === 'cocuk'
+      ? 'Müşteri bir çocuk için hediye arıyor. Ürünlerin yaş uygunluğu belirtilmemiş; bunu kısaca söyle. Önerdiğin ürünlerin adlarını ve fiyatlarını aynen yaz.'
+      : 'Müşteri hediye arıyor. Kime alacağı belli değilse kime, neyi sevdiği ve bütçesini tek cümlede sor.' };
+  };
+
   const askOpenAI = async (message, priorHistory = []) => {
+    const gift = giftContext(message, priorHistory);
     const payload = {
       message,
       history: priorHistory.slice(-12).map(item => ({ role: item.role, content: clip(item.content, 900) })),
       page: { path: window.location.pathname, title: document.title },
       context: {
         business: data.business || {},
-        products: compactCatalog(),
+        products: gift ? gift.products : compactCatalog(),
         nfc: data.nfc || {},
-        services: data.services || {},
+        services: gift ? { ...data.services, gift_request: gift.note } : (data.services || {}),
         references: compactReferences(),
         faq: data.faq || [],
         delivery: data.delivery || {},
