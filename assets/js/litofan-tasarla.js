@@ -170,7 +170,7 @@ function kucuk(f) {
 let tur = 0;
 $('yon').addEventListener('click', () => {                // her basışta saat yönünde çeyrek tur
   const f = faces[4]; f.yon = (f.yon + 3) % 4; $('yon').firstElementChild.style.transform = `rotate(${++tur * 90}deg)`;
-  kucuk(f); changed(); render(); paint(4); lamp?.focus(4);
+  kucuk(f); changed(); render(); paint(4);               // lamba durduğu yerde kalır, yalnızca görsel döner
 });
 function changed() { sent = null; if (!sending) say(''); }
 

@@ -632,7 +632,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   function focus(i) {
     sway = null;
     sph.setFromVector3(camera.position.clone().sub(CENTER));
-    const theta = (i < 4 ? i : 0) * Math.PI / 2 + 0.34, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
+    const theta = i < 4 ? i * Math.PI / 2 + 0.34 : sph.theta, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
     const turn = Math.atan2(Math.sin(theta - sph.theta), Math.cos(theta - sph.theta));
     fly = { theta: sph.theta + turn, phi }; touch();
   }
