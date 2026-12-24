@@ -94,14 +94,14 @@ def _panel(esc):
 
 
 def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=None):
-    """cases: [(ad, tür, okutma, yorum artışı, görsel, proje adresi)]; image(raw, alt, sizes, eager) -> <img>"""
+    """cases: [(ad, tür, okutma, yorum artışı, görsel, proje adresi, NFC kısa adı, artış)]; image(raw, alt, sizes, eager) -> <img>"""
     links = ''.join(f'<li><i>{ic}</i><h3>{esc(n)}</h3><p>{esc(a)}</p><p><b>Panelde</b> {esc(b)}</p></li>' for ic, n, a, b in LINKS)
     learn = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in LEARN)
     where = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in d['where'])
     real = ''.join(
-        f'<a class="ys-case" href="{esc(url)}">{image(img, f"{name} için üretilen NFC standı", "(max-width:900px) 92vw, 44vw", False)}'
-        f'<span><strong>{esc(name)}</strong><small>{esc(kind)}</small></span><span class="ys-case-n"><span><b>{esc(scans)}</b> toplam okutma</span><span><b>{esc(grow)}</b> Google yorumu</span></span></a>'
-        for name, kind, scans, grow, img, url in cases)
+        f'<a class="ys-case" href="{esc(url)}" data-kazanim="{esc(key)}">{image(img, f"{name} için üretilen NFC standı", "(max-width:900px) 92vw, 44vw", False)}'
+        f'<span><strong>{esc(name)}</strong><small>{esc(kind)}</small></span><span class="ys-case-n"><span><b data-k="fark">{esc(grow)}</b> Google yorumu</span><span><b data-k="okutma">{esc(scans)}</b> toplam okutma</span></span></a>'
+        for name, kind, scans, grow, img, url, key, _ in cases)
     compare = ''.join(
         f'<article><h3>{esc(n)}</h3><p>{esc(who)}</p><dl>' + ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows) + '</dl>'
         + (f'<a class="text-cta" href="{href}">İncele ↗</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön ↑</a>') + '</article>'
@@ -125,7 +125,7 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
 <p>Bu bölüm Google yorum standını değil, panelli BG Studio NFC sistemlerini anlatır. Orada her dokunuş işletme panelinize düşer; Google, Instagram, WhatsApp ve IBAN ayrı ayrı sayılır.</p><ul>{learn}</ul></div>
 {_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; hangi açılışın yoruma ya da ödemeye döndüğünü göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
 <section class="section-pad shell ys-links"><div class="split-title"><div><h2>Hızlı Bağlantı Standı’na neler sığar?</h2></div><p>Bir standda 6 bağlantıya kadar çıkabilirsiniz. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz. <a href="../hizli-baglanti/">Hızlı Bağlantı Standı’nı inceleyin</a>.</p></div><ul>{links}</ul></section>
-<section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>BG Studio NFC kullanan işletmelerden.</h2></div><p>İki restoranın BG Studio NFC kayıtları. Google yorumu, kurulumdan sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div></section>
+<section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>BG Studio NFC kullanan işletmelerden.</h2></div><p>İki işletmenin BG Studio NFC kayıtları. Google yorumu, sisteme geçtikten sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div></section>
 {faq_block}
 <section class="v3169-dark-cta"><div class="shell"><div><h2>İşletmenizin adını ve stand adedini yazın.</h2><p>{esc(PRICE_LINE)}. Google işletme profilinizin adını yazmanız yeterli.</p></div><a class="primary-cta" href="{esc(order_link("nfc"))}" rel="noopener" target="_blank">WhatsApp’tan stand iste ↗</a></div></section>
 </div>'''

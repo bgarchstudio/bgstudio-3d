@@ -3267,3 +3267,28 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   }, { rootMargin: '900px 0px' });
   io.observe(box);
 })();
+
+/* v3.3.137 · İşletmelerin kazandığı Google yorumu ve okutma: sayfadaki yazılı sayı yedektir, güncel sayı NFC sisteminden gelir. */
+(() => {
+  const items = [...document.querySelectorAll('[data-kazanim]')], total = document.querySelector('[data-kazanim-toplam]');
+  if ((!items.length && !total) || !window.fetch) return;
+  const fmt = n => new Intl.NumberFormat('tr-TR').format(n);
+  const ok = n => Number.isInteger(n) && n >= 0;
+  const put = (root, key, text) => root.querySelectorAll(`[data-k="${key}"]`).forEach(el => { if (el.textContent !== text) el.textContent = text; });
+  const show = (root, key, on) => root.querySelectorAll(`[data-k-${key}]`).forEach(el => { el.hidden = !on; });
+  fetch('https://nfc.bgstudio.com.tr/kazanim.json').then(r => (r.ok ? r.json() : null)).then(data => {
+    const all = (data && data.isletmeler) || {};
+    items.forEach(root => {
+      const row = all[root.dataset.kazanim];
+      if (!row || !ok(row.bas) || !ok(row.simdi) || !ok(row.okutma)) return;
+      const gain = row.simdi - row.bas;
+      put(root, 'fark', `+${fmt(Math.max(0, gain))}`); put(root, 'bas', fmt(row.bas)); put(root, 'simdi', fmt(row.simdi)); put(root, 'okutma', fmt(row.okutma));
+      show(root, 'yorum', gain > 0); show(root, 'okutma', row.okutma >= 50);
+    });
+    if (!total) return;
+    const rows = total.dataset.kazanimToplam.split(',').map(key => all[key]);
+    if (rows.some(row => !row || !ok(row.bas) || !ok(row.simdi))) return;
+    const gains = rows.map(row => row.simdi - row.bas).filter(n => n > 0);
+    put(total, 'toplam', `+${fmt(gains.reduce((a, b) => a + b, 0))}`); put(total, 'adet', String(gains.length));
+  }).catch(() => {});
+})();

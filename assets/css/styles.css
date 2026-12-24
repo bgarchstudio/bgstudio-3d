@@ -6681,7 +6681,7 @@ input[type=range].nfc-capacity-range{height:44px}
 /* Tek kalan kart yarım satır bırakmaz: görsel solda, yazı sağda tam genişlik */
 @media(min-width:1041px){
   main *:is(.case-grid,.reference-grid)>.case-card.has-media:last-child:nth-child(odd):not(:only-child),main .nfc-solution-grid>.nfc-solution-card.dark:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}
-  main *:is(.case-grid,.reference-grid)>.case-card.has-media:last-child:nth-child(odd):not(:only-child)>.case-media{height:100%}
+  main *:is(.case-grid,.reference-grid)>.case-card.has-media:last-child:nth-child(odd):not(:only-child)>.case-media{height:100%;width:100%;min-width:0;aspect-ratio:auto}
   main *:is(.case-grid,.reference-grid)>.case-card.has-media:last-child:nth-child(odd):not(:only-child)>.case-media img{height:100%;object-fit:cover}
   main *:is(.case-grid,.reference-grid)>.case-card.has-media:last-child:nth-child(odd):not(:only-child)>.case-body{justify-content:center}
 }
@@ -7231,3 +7231,25 @@ body.bg-assistant-open .bg-assistant-scrim{opacity:1}
   .ltf-build:not(.is-static){height:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"view head" "view side";grid-template-rows:auto 1fr;gap:10px 20px}
   .ltf-build:not(.is-static) .ltf-build-view{position:sticky;top:77px;height:calc(100svh - 89px);align-self:start}
 }
+
+/* v3.3.137 · İşletmelerin BG Studio NFC ile kazandığı yorum (sayılar NFC sisteminden) */
+.case-gain{margin:14px 0 16px;padding-top:14px;border-top:1px solid color-mix(in srgb,currentColor 14%,transparent)}
+.case-gain .case-stats{margin:0!important;padding:0;border:0}
+.case-gain .case-stats span{opacity:1}
+.case-gain .case-stats b{color:var(--ink)!important}
+[data-card-theme="dark"] .case-gain .case-stats b{color:#f4f3f1!important}
+.case-gain b,.case-path span,.case-total b,.project-metrics strong{font-variant-numeric:lining-nums tabular-nums}
+.project-metric-grid:has([data-k-okutma][hidden]) article:first-child{grid-column:1/-1}
+.case-gain [hidden],.project-metrics [hidden]{display:none!important}
+.case-gain .case-path{margin:8px 0 0!important;font-size:.875rem!important;line-height:1.5;opacity:1}
+.case-total{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:clamp(20px,3vw,44px);margin-top:20px;padding:clamp(24px,3vw,38px) clamp(22px,3.4vw,44px);border-radius:30px;background:#1a1410;color:#f4f3f1}
+.case-total p,.case-total h3{margin:0}
+.case-total-n b{display:block;font:500 clamp(3.4rem,6vw,5rem)/1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums tabular-nums;color:#e0a565}
+.case-total-n span{display:block;margin-top:8px;font-size:.9375rem;color:#cbbcad}
+.case-total h3{font:500 clamp(1.6rem,2.6vw,2.2rem)/1.15 "Playfair Display",Georgia,serif;color:inherit;text-wrap:balance}
+.case-total div p{margin-top:10px;max-width:56ch;font-size:.9375rem;line-height:1.55;color:#cbbcad}
+.case-total .primary-cta{background:#f4f3f1;color:#1a1410;border-color:#f4f3f1}
+.case-total .primary-cta:focus-visible{outline:3px solid #e0a565;outline-offset:3px}
+@media(hover:hover) and (pointer:fine){.case-total .primary-cta:hover{background:#fff;color:#1a1410}}
+@media(max-width:700px){.project-metrics[data-kazanim] .project-metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.project-metrics[data-kazanim] .project-metric-grid article{padding:16px}}
+@media(max-width:860px){.case-total{grid-template-columns:minmax(0,1fr);gap:18px;border-radius:26px}.case-total .primary-cta{width:100%;justify-content:center}}

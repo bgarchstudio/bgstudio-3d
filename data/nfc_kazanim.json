@@ -1,0 +1,39 @@
+{
+ "isletmeler": {
+  "circolo": {
+   "bas": 211,
+   "okutma": 398,
+   "simdi": 459
+  },
+  "istavrit-restaurant": {
+   "bas": 80,
+   "okutma": 115,
+   "simdi": 92
+  },
+  "koala-petshop": {
+   "bas": 1,
+   "okutma": 107,
+   "simdi": 7
+  },
+  "luckyland": {
+   "bas": 62,
+   "okutma": 4,
+   "simdi": 66
+  },
+  "planet-yucca": {
+   "bas": 1487,
+   "okutma": 143,
+   "simdi": 1553
+  },
+  "yenipazar-pidecisi": {
+   "bas": 1922,
+   "okutma": 69,
+   "simdi": 2017
+  },
+  "yusuf-sef": {
+   "bas": 2,
+   "okutma": 449,
+   "simdi": 9
+  }
+ }
+}

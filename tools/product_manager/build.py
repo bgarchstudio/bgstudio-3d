@@ -15,6 +15,7 @@ CORPORATE_DATA = ROOT / 'data' / 'corporate_references.json'
 COLORS_DATA = ROOT / 'data' / 'colors.json'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from storage import ensure_initialized, get_collection, set_collection, export_to_repo
+import kazanim_v33137 as KZ
 import content_v3396 as C3396
 import rehber_v33104 as R33104
 import hediye_v33127 as HB
@@ -634,15 +635,7 @@ def render_nfc_case(item, prefix='../'):
     klass = managed_case_class(theme, media_class)
     identity = f'<div class="case-identity">{profile}<span class="case-type">{kicker}</span></div>'
     project_link = f'<a class="case-project-link" href="{esc(project_public_url(item, prefix))}">Proje detayını gör ↗</a>'
-    stats = ''
-    pm = item.get('project_metrics') if isinstance(item.get('project_metrics'), dict) else {}
-    if pm.get('total_scans'):
-        parts = [f'<span><b>{esc(pm.get("total_scans"))}</b> okutma</span>']
-        if pm.get('google_review_growth'):
-            parts.append(f'<span><b>{esc(pm.get("google_review_growth"))}</b> Google yorumu</span>')
-        elif pm.get('menu_opens'):
-            parts.append(f'<span><b>{esc(pm.get("menu_opens"))}</b> menü açılışı</span>')
-        stats = '<p class="case-stats">' + '<i></i>'.join(parts) + '</p>'
+    stats = KZ.kart(item.get('slug'))   # v3.3.137 — sayılar NFC sisteminden
     body = f'<div class="case-body">{identity}<h3>{name}</h3><p>{desc}</p>{stats}<div class="case-meta">{tags}</div>{project_link}</div>'
     return f'<article class="{klass}" id="referans-{reference_identity(item)}" data-reference-key="referans-{reference_identity(item)}" {reference_attrs(item)} data-card-theme="{theme}">{media}{body}</article>'
 
@@ -2521,12 +2514,12 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.136'
+SITE_ASSET_VERSION = '3.3.137'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
 # 'unsafe-inline' stays for the async-CSS onload handlers and inline style attributes.
-CSP_V33109 = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob:; connect-src 'self' blob: data: https://ai.bgstudio.com.tr https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://bgstudio.com.tr; worker-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
+CSP_V33109 = "default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://*.google-analytics.com https://*.googletagmanager.com; media-src 'self' blob:; connect-src 'self' blob: data: https://ai.bgstudio.com.tr https://nfc.bgstudio.com.tr https://script.google.com https://*.googleusercontent.com https://cdn.jsdelivr.net https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src https://bgstudio.com.tr; worker-src 'self' blob:; form-action 'self'; object-src 'none'; base-uri 'self'; upgrade-insecure-requests"
 REFERRER_V33109 = 'strict-origin-when-cross-origin'
 ROBOTS_INDEX_V33105 = 'index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1'
 # Teklif formu dosyaları → Google Drive (tools/upload-drive/Code.gs). Boşsa dosyalar WhatsApp'a elle eklenir.
@@ -3472,7 +3465,7 @@ def rebuild_nfc_platform_sections(html_text, theme_overrides=None):
     return html_text
 
 
-def render_nfc_reference_section(cards_html):
+def render_nfc_reference_section(cards_html, total_html=''):
     """Return the entire NFC field-reference section from canonical panel data.
 
     V3.1.42 intentionally does not trust the cards already present in
@@ -3486,18 +3479,18 @@ def render_nfc_reference_section(cards_html):
         'Aşağıdaki örnekler sahada uygulanan kurulumlardan seçildi.</p></div>'
         '<div class="case-grid case-grid-managed"><!-- CONTENT_MANAGER:NFC_START -->\n'
         + cards_html +
-        '\n<!-- CONTENT_MANAGER:NFC_END --></div></div></section>'
+        '\n<!-- CONTENT_MANAGER:NFC_END --></div>' + total_html + '</div></section>'
     )
 
 
-def rebuild_nfc_reference_section(html_text, cards_html):
+def rebuild_nfc_reference_section(html_text, cards_html, total_html=''):
     """Rebuild public NFC field references as the first content block of the NFC page.
 
     V3.1.61 keeps the hero first, proof-of-work second and Stand Şeması third on the NFC page. The platform renderer
     recreates a dedicated slot on every build, so stale pages cannot push the
     managed reference cards back to the bottom.
     """
-    section = render_nfc_reference_section(cards_html)
+    section = render_nfc_reference_section(cards_html, total_html)
 
     managed_pattern = re.compile(
         r'<section\b[^>]*class="[^"]*custom-band[^"]*"[^>]*>.*?'
@@ -4660,10 +4653,11 @@ def render_review_stand_page_v33109():
     faq = d['faq'][:1] + RS.EXTRA_FAQ + d['faq'][1:]
     cases = []                                            # yayınlı proje kayıtlarındaki gerçek sayılar; kayıt yoksa kart da yok
     for item in load_managed_content(NFC_DATA):
-        pm = item.get('project_metrics') if isinstance(item.get('project_metrics'), dict) else {}
+        s = KZ.sayilar(item.get('slug'))
         img = f"assets/images/references/{item.get('slug')}.webp"
-        if pm.get('total_scans') and pm.get('google_review_growth') and (ROOT / img).exists():
-            cases.append((item.get('name'), item.get('category'), pm['total_scans'], pm['google_review_growth'], img, project_public_url(item, '../../')))
+        if s and s['fark'] > 0 and s['okutma'] >= KZ.EN_AZ_OKUTMA and (ROOT / img).exists():
+            cases.append((item.get('name'), item.get('category'), KZ.tr(s['okutma']), '+' + KZ.tr(s['fark']), img, project_public_url(item, '../../'), KZ.anahtar(item.get('slug')), s['fark']))
+    cases.sort(key=lambda c: -c[7])                       # v3.3.137 — en çok yorum kazanan iki işletme
 
     def image(raw, alt, sizes, eager):
         w, h = _asset_dimensions_v3324(raw) or (1600, 900)
@@ -6079,41 +6073,6 @@ def _project_quantity(item):
     return _project_optional(item, 'quantity', 'delivered_quantity', 'produced_quantity', 'stand_count')
 
 
-def _project_metrics(item):
-    # v3.3.41 — NFC taraması / menü açılışı / feedback / Google yönlendirmesi yalnızca NFC + QR projelerine ait.
-    if _project_kind(item) != 'nfc':
-        return []
-    has_override = 'project_metrics' in item
-    raw = item.get('project_metrics') if has_override and isinstance(item.get('project_metrics'), dict) else (item.get('metrics') if isinstance(item.get('metrics'), dict) else {})
-    aliases = [
-        ('Google yorum artışı', ('google_review_growth',)),
-        ('Toplam okutma', ('total_scans',)),
-        ('NFC okutma', ('nfc_scans','nfc_scan','scans')),
-        ('QR okutma', ('qr_scans',)),
-        ('Menü açılışı', ('menu_opens','menu_views','menu_clicks')),
-        ('Değerlendirme', ('feedback_count','feedbacks','reviews')),
-        ('Google yönlendirmesi', ('google_redirects','google_clicks','google_transfers')),
-        ('Instagram açılışı', ('instagram_opens',)),
-    ]
-    out=[]
-    for label, keys in aliases:
-        value = None
-        for key in keys:
-            if key in raw and raw.get(key) not in (None,''):
-                value = raw.get(key); break
-            if not has_override and key in item and item.get(key) not in (None,''):
-                value = item.get(key); break
-        if value in (None,''):
-            continue
-        try:
-            if float(value) < 0:
-                continue
-        except Exception:
-            pass
-        out.append((label, str(value)))
-    return out
-
-
 def _project_tags(item):
     values = item.get('project_tags') if 'project_tags' in item else item.get('tags')
     return [str(x).strip() for x in (values or []) if str(x).strip()]
@@ -6179,10 +6138,7 @@ def render_project_detail(item, project_items):
     if not story:
         story.append(('01','Proje özeti',description))
     story_html=''.join(f'<article class="project-story-card"><span>{num}</span><h2>{esc(title)}</h2><p>{esc(value)}</p></article>' for num,title,value in story)
-    metrics=_project_metrics(item)
-    metrics_html=''
-    if metrics:
-        metrics_html='<section class="section-pad-sm shell"><div class="project-metrics"><div><p class="eyebrow">PANEL VERİSİ'+((" · "+esc(str(item.get("project_metrics_date"))).upper()) if item.get("project_metrics_date") else "")+'</p><h2>Sahadan gerçek kullanım.</h2><p>BG Studio NFC panelinden, kurulumdan bu yana toplam veriler.'+((" Google yorum sayısı: "+esc(str(((item.get("project_metrics") or {}).get("google_review_range")) or ""))+".") if isinstance(item.get("project_metrics"),dict) and item["project_metrics"].get("google_review_range") else "")+'</p></div><div class="project-metric-grid">'+''.join(f'<article><strong>{esc(v)}</strong><span>{esc(k)}</span></article>' for k,v in metrics)+'</div></div></section>'
+    metrics_html=KZ.proje(item.get('source_slug') or item.get('slug'))   # v3.3.137 — sayılar NFC sisteminden
     media=_project_media(item,'../../','project-detail-media',eager=True)
     gallery=_project_gallery(item)
     gallery_html=''
@@ -6531,7 +6487,7 @@ def build_site(nfc_family_theme_overrides=None):
     # V3.1.42: rebuild the *entire* reference section from persistent AppData.
     # This prevents any future static nfc-qr/index.html patch from downgrading
     # the live reference list to an older subset.
-    nfc_html = rebuild_nfc_reference_section(nfc_html, nfc_cards)
+    nfc_html = rebuild_nfc_reference_section(nfc_html, nfc_cards, KZ.toplam([x.get('slug') for x in nfc_items], '../'))
     # V3.1.67 main flow: Hero -> Sahadan İşler -> Stand Şeması -> solution hub.
     nfc_html = ensure_nfc_v3167_stand_schema_after_references(nfc_html)
     validate_nfc_reference_output(nfc_html, nfc_items)

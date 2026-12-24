@@ -125,7 +125,6 @@
   }
 
   function current() { return state.items.find(x => x.id === state.activeId) || null; }
-  function metric(item, key) { return item?.metrics?.[key] ?? ''; }
 
   function renderEditor() {
     const editor = $('#bgProjectEditor'); if (!editor) return;
@@ -166,9 +165,7 @@
           <label class="file-btn gallery-add">+ Galeri görseli ekle<input id="pa_gallery_files" type="file" accept="image/*" multiple hidden></label>
         </section>
 
-        ${isNfc ? `<section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Gerçek metrikler</b><span>Boş bıraktığın değerler sitede görünmez.</span></div>
-          <div class="bg-project-admin-grid four"><label>NFC taraması<input id="pa_nfc_scans" type="number" min="0" value="${escapeHtml(metric(item,'nfc_scans'))}"></label><label>Menü açılışı<input id="pa_menu_opens" type="number" min="0" value="${escapeHtml(metric(item,'menu_opens'))}"></label><label>Feedback<input id="pa_feedback_count" type="number" min="0" value="${escapeHtml(metric(item,'feedback_count'))}"></label><label>Google yönlendirmesi<input id="pa_google_redirects" type="number" min="0" value="${escapeHtml(metric(item,'google_redirects'))}"></label></div>
-        </section>` : ''}
+        ${isNfc ? `<section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Okutma ve Google yorumu</b><span>Sayılar BG Studio NFC sisteminden otomatik gelir, buradan girilmez.</span></div></section>` : ''}
 
         <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>SEO</b><span>Boş bırakılırsa proje başlığı ve özeti otomatik değerlendirilir.</span></div>
           <label>SEO title<input id="pa_seo_title" maxlength="180" value="${escapeHtml(item.seo_title)}"></label><label>SEO description<textarea id="pa_seo_description" rows="3" maxlength="220">${escapeHtml(item.seo_description)}</textarea></label>
@@ -234,7 +231,6 @@
   function field(id) { return String($(`#${id}`)?.value ?? '').trim(); }
   // Gizlenen alanlar formda yoksa mevcut değer korunur; kayıtta boşla ezilmez.
   function keepField(id, fallback) { return $(`#${id}`) ? field(id) : (fallback ?? ''); }
-  function numField(id) { const v = field(id); return v === '' ? '' : Number(v); }
   function payloadFromForm() {
     const item = current();
     return {
@@ -245,7 +241,6 @@
         client: field('pa_client'), title: field('pa_title'), summary: field('pa_summary'), sector: field('pa_sector'),
         need: keepField('pa_need', item.need), solution: keepField('pa_solution', item.solution), quantity: field('pa_quantity'), system: field('pa_system'), delivery: field('pa_delivery'), result: field('pa_result'),
         tags: field('pa_tags').split(',').map(x => x.trim()).filter(Boolean),
-        metrics: $('#pa_nfc_scans') ? { nfc_scans:numField('pa_nfc_scans'), menu_opens:numField('pa_menu_opens'), feedback_count:numField('pa_feedback_count'), google_redirects:numField('pa_google_redirects') } : (item.metrics || {}),
         seo_title: field('pa_seo_title'), seo_description: field('pa_seo_description'), cover_image: item.cover_image || ''
       },
       cover_file: state.coverFile,
