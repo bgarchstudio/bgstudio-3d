@@ -43,7 +43,7 @@ def body_html(esc, prefix='../../', asset_version=''):
 <section class="yqr-hero shell">
 <nav class="nfc-breadcrumb" aria-label="Konum"><a href="{prefix}nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum QR Oluşturucu</b></nav>
 <h1>Google yorum QR kodunu ücretsiz oluştur.</h1>
-<p class="lead">İşletmenin Google yorum bağlantısını yapıştır; QR kodun ve masaya koyabileceğin kart anında hazır. Üyelik yok, bağlantın hiçbir yere gönderilmez.</p>
+<p class="lead">İşletmenin Google yorum bağlantısını yapıştır; QR kodun ve masaya koyabileceğin Google yorum kartı anında hazır. Üyelik yok, bağlantın hiçbir yere gönderilmez.</p>
 <div class="yqr-tool">
 <form class="yqr-form" action="#" onsubmit="return false" novalidate>
 <div class="yqr-field"><label for="yqr-link">Google yorum bağlantın</label>
