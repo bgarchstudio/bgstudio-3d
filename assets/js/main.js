@@ -1429,6 +1429,8 @@ if (quoteForm) {
     const leadPayload = { method:'quote_form_whatsapp', lead_type:data.get('talep_turu')||'unknown', nfc_package:ctx?.pkg?.name||undefined, page_location:canonicalUrl };
     trackEvent('quote_request', leadPayload);
     trackEvent('generate_lead', leadPayload);
+    // Mesajı quote-center.js gönderir (dosyaları Drive'a yükleyip bağlantısını ekler). O dosya yüklenemediyse burası devreye girer.
+    if (quoteForm.dataset.quoteCenter === 'hazir') return;
     window.open('https://wa.me/905302466903?text=' + encodeURIComponent(lines.join('\n')), '_blank', 'noopener');
   });
 }

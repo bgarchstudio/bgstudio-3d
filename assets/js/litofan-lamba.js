@@ -209,7 +209,8 @@ export async function decodeShare(hash) {
 
 // ---------- 3B sahne ----------
 /* Stüdyo odası: gerçek üç boyutlu geometri (duvar, zemin, konsol, koltuk, perde, kitaplık…). Şekiller ve oda ışığı
-   modeller/litofan-kup-lamba/oda/sahne.py ile üretilir; ışık bir haritaya pişirilmiştir, burada yalnızca çizilir.
+   modeller/litofan-kup-lamba/oda/sahne.py ile üretilir. İki ışık haritası vardır: gündüz (oda aydınlık, lamba kapalı) ve
+   akşam (odanın ışıkları sönük, pencerede alacakaranlık, duvarlara vuran ışık lambanın kendisinden); arada geçiş yapılır.
    Kamera dolaşınca her eşya kendi yerinde kalır. Birim mm; masa tablası y = 0, oda zemini y = -MASA_H.
    Köşe grupları: 0 ahşap, 1 sıva, 2 düz, 3 ışık, 4 abajur, 5 kumaş, 6 metal, 7 yaprak, 8 halı. */
 const MASA_H = 700, ODA = { x: 2900, z: 2800, h: 2700 };
@@ -238,66 +239,101 @@ async function odaVerisi(url) {
   koy('normal', N, 3); koy('renk', C, 4); g.setIndex(new THREE.BufferAttribute(sutun(b.t * 3, 4), 1));
   return g;
 }
+// Yüzey ayrıntısı: odadaki eşyalar ve masa aynı gürültüyü kullanır
+const DOKU_GLSL = `
+      float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float gur(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y) - 0.5; }
+      float ince(vec2 p){ vec2 w = fwidth(p); return smoothstep(0.8, 0.25, max(w.x, w.y)); }              // piksele sığmayan ayrıntı titremeden söner
+      float ig(vec2 p){ return gur(p) * ince(p); }`;
+/* Masanın ceviz tablası (mm): üç tahta yan yana yapıştırılmış, her biri kütüğün başka yerinden kesilmiş. Yıllık halkalar koni
+   gibi kesildiği için ortada sivrilen kemerler, kenarda düz damar çıkar; üstüne lifler ve kısa koyu gözenekler biner.
+   Dönen değer: rgb renk (doğrusal), a gözenek (0–1). */
+const CEVIZ_GLSL = `
+      vec4 ceviz(vec3 d){                                    // d: tabla içindeki nokta; yandan da aynı kütüğün damarı görünür
+        vec2 p = d.xz;
+        float t = floor((p.y + 74.0) / 148.0), o = t * 7.31 + 2.7; vec2 q = vec2(p.x + 311.0 * t, p.y + 74.0 - 148.0 * t - 74.0);
+        q.y += 9.0 * gur(vec2(q.x / 210.0, o)) + 5.0 * gur(q / vec2(120.0, 46.0) + o) + 1.6 * gur(q / vec2(46.0, 13.0) + o);
+        float m = (t == 0.0 ? 13.0 : t < 0.0 ? 58.0 : -66.0), y = q.y + m, egim = (t == 0.0 ? 0.20 : 0.09);
+        float R = length(vec2(y, 72.0 + egim * (q.x + 120.0) - d.y)) + 0.7 * gur(q / vec2(70.0, 4.0) + o), a = R / 4.3 + 1.1 * gur(vec2(R / 21.0, o)), f = fract(a), w = fwidth(a), yl = y + 1.37 * d.y;
+        float gec = smoothstep(0.30, 0.90, f) * (1.0 - smoothstep(0.93, 1.0, f)); gec = mix(gec, 0.36, smoothstep(0.35, 0.9, w));            // halkanın koyulaşan geç odunu
+        float yil = 0.5 + 0.9 * gur(vec2(floor(a) * 1.7, o)), lif = ig(vec2(q.x / 26.0, yl / 0.42)) + 0.8 * ig(vec2(q.x / 60.0, yl / 1.3 + 7.0)), bant = gur(vec2(q.x / 420.0, y / 17.0 + o)) + 0.5 * gur(vec2(q.x / 160.0, y / 6.0));
+        vec2 g = vec2(q.x / 7.5 + 13.0 * h1(vec2(floor(yl / 0.5), o)), yl / 0.5); vec2 gi = floor(g), gf = fract(g);                       // gözenekler: damar boyunca kısa çizikler
+        float goz = step(0.84 - 0.16 * gec, h1(gi + o)) * smoothstep(0.0, 0.25, gf.x) * smoothstep(0.75, 0.45, gf.x) * smoothstep(0.5, 0.12, abs(gf.y - 0.5)) * ince(g);
+        float k = clamp(0.42 + 0.27 * gec * (0.6 + yil) + 0.62 * bant, 0.0, 1.0);
+        vec3 c = mix(vec3(0.128, 0.073, 0.044), vec3(0.036, 0.020, 0.0135), k); c = mix(c, c * vec3(1.10, 0.98, 0.90), clamp(0.5 + 1.6 * gur(q / vec2(300.0, 40.0) + 9.0), 0.0, 1.0));
+        c *= (1.0 + 0.34 * lif) * (1.0 - 0.48 * goz) * mix(0.86, 1.10, h1(vec2(t, 3.7))); float ek = abs(fract((p.y + 74.0) / 148.0 + 0.5) - 0.5) * 148.0; c *= 1.0 - 0.42 * smoothstep(max(0.35, fwidth(p.y)), 0.0, ek);
+        return vec4(c, goz);
+      }`;
 function createRoom(scene) {
-  const u = { tIsik: { value: null }, tMasa: { value: null }, tAhsap: { value: null }, tKup: { value: null }, uIsik: { value: 1 }, uYansi: { value: 0 }, uBoy: { value: 4096 } };
+  const u = { tIsik: { value: null }, tAksam: { value: null }, tMasa: { value: null }, tAhsap: { value: null }, tKup: { value: null }, uIsik: { value: 1 }, uGun: { value: 1 }, uAk: { value: 0 }, uYansi: { value: 0 }, uBoy: { value: 4096 }, uBoy2: { value: 2048 } };
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({
     side: THREE.DoubleSide, uniforms: u,
     vertexShader: `attribute vec2 uvIsik; attribute vec4 renk; varying vec3 vP, vN; varying vec2 vU, vL; flat varying vec4 vC;
       void main(){ vP = position; vN = normal; vU = uv; vL = uvIsik; vC = renk; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform sampler2D tIsik, tAhsap; uniform samplerCube tKup; uniform float uIsik, uYansi, uBoy;
+    fragmentShader: `uniform sampler2D tIsik, tAksam, tAhsap; uniform samplerCube tKup; uniform float uGun, uAk, uYansi, uBoy, uBoy2;
       varying vec3 vP, vN; varying vec2 vU, vL; flat varying vec4 vC;
-      float h1(vec2 p){ vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
-      float gur(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y) - 0.5; }
-      float ince(vec2 p){ vec2 w = fwidth(p); return smoothstep(0.8, 0.25, max(w.x, w.y)); }              // piksele sığmayan ayrıntı titremeden söner
-      vec3 al(vec2 q){ vec3 c = texture2D(tIsik, q).rgb; return pow(c, vec3(2.8)) * vec3(5.6, 6.0, 6.6); }                     // beyaz dengesi: her şey turuncuya kaymasın
-      vec3 isik(vec2 q){                                                                                  // iki kez yumuşatılmış okuma: harita noktaları seçilmez
-        vec2 p = q * uBoy - 0.5, i = floor(p), f = p - i;
+${DOKU_GLSL}
+      vec3 al(sampler2D t, vec2 q){ return pow(texture2D(t, q).rgb, vec3(2.8)); }
+      vec3 isik(sampler2D h, vec2 q, float boy){                                                          // iki kez yumuşatılmış okuma: harita noktaları seçilmez
+        vec2 p = q * boy - 0.5, i = floor(p), f = p - i;
         vec2 w0 = (1.0 - f) * (1.0 - f) * (1.0 - f) / 6.0, w1 = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, w3 = f * f * f / 6.0, w2 = 1.0 - w0 - w1 - w3;
-        vec2 a = w0 + w1, b = w2 + w3, s = (i - 0.5 + w1 / a) / uBoy, t = (i + 1.5 + w3 / b) / uBoy;
-        return (al(s) * a.x + al(vec2(t.x, s.y)) * b.x) * a.y + (al(vec2(s.x, t.y)) * a.x + al(t) * b.x) * b.y;
+        vec2 a = w0 + w1, b = w2 + w3, s = (i - 0.5 + w1 / a) / boy, t = (i + 1.5 + w3 / b) / boy;
+        return (al(h, s) * a.x + al(h, vec2(t.x, s.y)) * b.x) * a.y + (al(h, vec2(s.x, t.y)) * a.x + al(h, t) * b.x) * b.y;
+      }
+      float kabart(vec3 n, float h, float s){                                                             // dokunun kabartması: yandan-üstten gelen ışıkta aydınlanan ve gölgede kalan yanı
+        vec3 x = dFdx(vP), y = dFdy(vP), a = cross(y, n), b = cross(n, x); float d = dot(x, a);
+        vec3 m = normalize(abs(d) * n - s * sign(d) * (dFdx(h) * a + dFdy(h) * b) + 1e-9 * n); return clamp(1.0 + 1.15 * dot(m - n, normalize(vec3(0.45, 0.80, 0.30))), 0.55, 1.4);
       }
       void main(){
         int g = int(vC.a + 0.5); vec3 c = vC.rgb, n = normalize(vN), V = normalize(cameraPosition - vP); if (dot(n, V) < 0.0) n = -n;
-        vec3 E = isik(vL), ek = vec3(0.0); float puruz = 0.6, f0 = 0.03, k = 0.5;
+        vec3 E = vec3(0.0), ek = vec3(0.0); if (uGun > 0.0) E += isik(tIsik, vL, uBoy) * vec3(5.6, 6.0, 6.6) * uGun; if (uAk > 0.0) E += isik(tAksam, vL, uBoy2) * uAk; float puruz = 0.6, f0 = 0.03, k = 0.5;
         if (g == 0) {
           vec3 d = texture2D(tAhsap, vec2(vU.x / 0.55, vU.y / 1.1)).rgb; bool zemin = vP.y < ${(-MASA_H + 6).toFixed(1)};
-          c *= mix(vec3(0.40, 0.20, 0.098), d * vec3(1.0), zemin ? 0.55 : 0.75); c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.78); puruz = zemin ? 0.30 : 0.42; f0 = 0.04; k = 1.0;
+          c *= mix(vec3(0.40, 0.20, 0.098), d * vec3(1.0), zemin ? 0.55 : 0.75); c = mix(vec3(dot(c, vec3(0.3, 0.6, 0.1))), c, 0.78); c *= 1.0 + 0.30 * ig(vU * vec2(1900.0, 30.0)) + 0.22 * ig(vU * vec2(620.0, 14.0)); puruz = zemin ? 0.30 : 0.42; f0 = 0.04; k = 1.0;
         } else if (g == 1) {
           vec2 p = abs(n.x) > 0.5 ? vP.zy : abs(n.y) > 0.5 ? vP.xz : vP.xy;
           c *= 1.0 + 0.02 * gur(p / 420.0) + 0.06 * gur(p / 5.0) * ince(p / 5.0) + 0.05 * gur(p / 17.0) * ince(p / 17.0); k = 0.0;
         } else if (g == 5) {
-          vec2 p = vU * 420.0; float o = ince(p); c *= 1.0 + 0.16 * o * sin(p.x * 3.14159) * sin(p.y * 3.14159) + 0.14 * gur(vU * vec2(700.0, 60.0)) * ince(vU * vec2(700.0, 60.0)) + 0.14 * gur(vU * vec2(60.0, 700.0)) * ince(vU * vec2(60.0, 700.0));
+          // keten: atkı ve çözgü iplikleri, yer yer kalınlaşan iplik, havın bulutlanması
+          vec2 p = vU * 1000.0; vec2 a = vec2(p.x / 1.5, p.y / 26.0), b = vec2(p.x / 26.0, p.y / 1.5); float atki = ig(a) + 0.35 * ig(vec2(p.x / 2.3, p.y / 34.0) + 5.0), cozgu = ig(b) + 0.35 * ig(vec2(p.x / 34.0, p.y / 2.3) + 9.0);
+          float orgu = 0.5 * sin(p.x * 2.6) * sin(p.y * 2.6) * ince(p * 0.83), hav = ig(mat2(0.8, 0.6, -0.6, 0.8) * p / 4.6) + 0.8 * ig(mat2(0.6, 0.8, -0.8, 0.6) * p / 12.0);
+          c *= vec3(1.03, 1.0, 0.95) * (1.0 + 0.17 * (atki + cozgu) + 0.14 * orgu + 0.10 * hav + 0.05 * gur(p / 90.0)); c *= kabart(n, 0.40 * (atki + cozgu) + 0.20 * orgu + 0.24 * hav, 1.0);
           float t = 1.0 - max(0.0, dot(n, V)); c *= 1.0 + 0.35 * t * t * t; k = 0.0;                      // kumaşın kenarda açılan havı
         } else if (g == 8) {
-          vec2 p = vP.xz / 11.0; float s = 0.5 + 0.5 * sin(length(vP.xz) / 11.0 * 6.28318); c *= 0.90 + 0.16 * s * ince(p) + 0.34 * gur(p * 1.4) * ince(p * 1.4) + 0.12 * gur(vP.xz / 120.0); k = 0.0;
+          // el dokuması halı: düğüm düğüm ilmek, sıraları hafif dalgalı
+          vec2 p = vP.xz, q = vec2(p.x + 5.0 * gur(p / 60.0), p.y / 1.0 + 5.0 * gur(p.yx / 60.0)); float ilmek = ig(q / 5.2) + 0.7 * ig(q / 9.5 + 3.0), sira = 0.5 * sin(length(q) * 0.42) * ince(q * 0.13);
+          c *= 0.95 + 0.30 * ilmek + 0.05 * sira + 0.16 * gur(p / 38.0) * ince(p / 38.0) + 0.12 * gur(p / 170.0); c *= kabart(n, 2.6 * ilmek + 0.8 * sira, 1.0); k = 0.0;
         } else if (g == 7) { c *= 1.0 + 0.5 * gur(vU * vec2(14.0, 50.0)); puruz = 0.38; f0 = 0.04; k = 1.0; }
         else if (g == 4) { c *= 1.0 + 0.10 * gur(vU * vec2(500.0, 40.0)) * ince(vU * vec2(500.0, 40.0)) + 0.10 * gur(vU * vec2(40.0, 500.0)) * ince(vU * vec2(40.0, 500.0));
-          float y = clamp(vU.y / 0.30, 0.0, 1.0); ek = c * vec3(1.0, 0.78, 0.54) * (0.95 + 0.75 * exp(-pow((y - 0.45) * 2.6, 2.0))); k = 0.0; }
-        else if (g == 3) { gl_FragColor = vec4(vec3(1.0, 0.74, 0.48) * 2.6 * uIsik, 1.0); return; }
+          float y = clamp(vU.y / 0.30, 0.0, 1.0); ek = c * vec3(1.0, 0.78, 0.54) * (0.95 + 0.75 * exp(-pow((y - 0.45) * 2.6, 2.0))) * uGun; k = 0.0; }
+        else if (g == 3) { gl_FragColor = vec4(vec3(1.0, 0.74, 0.48) * 2.6 * uGun + 0.02 * uAk * vec3(1.0, 0.9, 0.8), 1.0); return; }
         else if (g == 6) { puruz = 0.32; }
         else { puruz = 0.45; k = 0.8; }
         vec3 L = c * E + ek;
         if (uYansi > 0.0 && k > 0.0) {                                                                    // odanın kendi yansıması, oda kutusuna göre düzeltilmiş
           vec3 r = reflect(-V, n), q0 = vec3(-${ODA.x}.0, -${MASA_H}.0, -${ODA.z}.0), q1 = vec3(${ODA.x}.0, ${ODA.h - MASA_H}.0, ${ODA.z}.0);
           vec3 m = max((q0 - vP) / r, (q1 - vP) / r); vec3 yon = vP + r * max(0.0, min(m.x, min(m.y, m.z))) - vec3(0.0, 160.0, 0.0);
-          vec3 S = textureLod(tKup, yon, puruz * 8.0).rgb; float nv = max(0.0, dot(n, V)), gol = min(1.0, dot(E, vec3(0.3333)) * 4.0);
-          if (g == 6) L = c * (S * 1.3 + E * 0.25); else L += S * (f0 + (1.0 - puruz) * (1.0 - f0) * pow(1.0 - nv, 5.0)) * k * gol * uYansi;
+          vec3 S = textureLod(tKup, yon, puruz * 8.0).rgb * uYansi; float nv = max(0.0, dot(n, V)), gol = min(1.0, dot(E, vec3(0.3333)) * 4.0 / max(0.05, uYansi));
+          if (g == 6) L = c * (S * 1.3 + E * 0.25); else L += S * (f0 + (1.0 - puruz) * (1.0 - f0) * pow(1.0 - nv, 5.0)) * k * gol;
         }
-        L *= uIsik; gl_FragColor = vec4(L * min(1.0, 1.2 / max(L.r, max(L.g, L.b))), 1.0);                                              // parlak abajur kenarı tırtıklanmasın
+        gl_FragColor = vec4(L * min(1.0, 1.2 / max(L.r, max(L.g, L.b))), 1.0);                                              // parlak abajur kenarı tırtıklanmasın
       }`,
   }));
   mesh.frustumCulled = false; mesh.visible = false; scene.add(mesh);
   return {
-    mesh, u, setLevel(level) { u.uIsik.value = ODA_ISIK * (1 - 0.42 * level); },
+    mesh, u, hazirKup: false,
+    setLevel(gece) {                                       // 0 gündüz, 1 akşam; uIsik masanın pişmiş oda ışığıdır
+      u.uIsik.value = ODA_ISIK * (1 - 0.93 * gece); u.uGun.value = ODA_ISIK * (1 - gece) ** 1.5; u.uAk.value = AKSAM_ISIK * gece; if (this.hazirKup) u.uYansi.value = ODA_ISIK * (1 - 0.93 * gece);
+    },
     cevre(renderer) {                                     // odanın küp görüntüsü: hem lambadaki hem zemindeki yansımalar buradan gelir
       const s = new THREE.Scene(), rt = new THREE.WebGLCubeRenderTarget(512, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter });
-      const kam = new THREE.CubeCamera(20, 9000, rt), eski = u.uIsik.value; kam.position.set(0, 160, 0); u.uIsik.value = 1; u.uYansi.value = 0;
-      s.add(mesh); kam.update(renderer, s); scene.add(mesh); u.uIsik.value = eski; u.tKup.value = rt.texture; u.uYansi.value = 1;
+      const kam = new THREE.CubeCamera(20, 9000, rt), gun = u.uGun.value, ak = u.uAk.value; kam.position.set(0, 160, 0); u.uGun.value = 1; u.uAk.value = u.uYansi.value = 0;
+      s.add(mesh); kam.update(renderer, s); scene.add(mesh); u.uGun.value = gun; u.uAk.value = ak; u.tKup.value = rt.texture; this.hazirKup = true;
       const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromCubemap(rt.texture).texture; pm.dispose();
     },
   };
 }
-const ODA_ISIK = 1.7;
+const ODA_ISIK = 1.7, AKSAM_ISIK = 3.4;
 
 // Son dokunuş: köşeler hafif koyulaşır, renk geçişlerindeki basamaklar ince taneyle erir
 const FinishShader = {
@@ -314,10 +350,10 @@ const FinishShader = {
 };
 
 /* Ürün çekimi düzeni: ceviz masa, arkada bulanık oda, yandan gün ışığı.
-   Işık açıkken oda kararır; masaya düşen ışık dört panelin kendisinden (RectAreaLight) gelir.
+   Işık açıkken oda kararır (stüdyoda akşam olur); masaya düşen ışık dört panelin kendisinden (RectAreaLight) gelir.
    room: 2:1 bulanık oda görseli, wood: ahşap dokusu (adres ya da data: URL).
    intro: ışık kapalı başlar, kısa süre sonra yanar. onFace: kameraya dönük yüz değişince çağrılır.
-   studio: room = { geo, isik, masa } üç boyutlu oda (geometri, ışık haritası, masa üstünün ışığı); lamba, zemine basan dört ayaklı ahşap sehpada durur.
+   studio: room = { geo, isik, aksam, masa } üç boyutlu oda (geometri, gündüz ve akşam ışık haritası, masa üstünün ışığı); lamba, zemine basan dört ayaklı ahşap sehpada durur.
    embedded: sayfa içinde durur; tekerlek ve dikey parmak hareketi sayfayı kaydırmaya devam eder. */
 export function createLamp(canvas, { room, wood, studio = false, intro = false, embedded = false, inset = () => ({}), onFace } = {}) {
   RectAreaLightUniformsLib.init();
@@ -344,6 +380,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   if (studio) {
     waits.push(odaVerisi(room.geo).then(g => { oda.mesh.geometry = g; oda.mesh.visible = true; oda.hazir = true; }, h => console.warn('Oda yüklenemedi', h)));
     texture(room.masa, t => { oda.u.tMasa.value = t; touch(); });
+    texture(room.aksam, t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; oda.u.tAksam.value = t; oda.u.uBoy2.value = t.image.width; touch(); });
     texture(room.isik, t => { t.flipY = false; t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; oda.u.tIsik.value = t; oda.u.uBoy.value = t.image.width; touch(); });
   } else texture(room, t => {
     t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace;
@@ -366,17 +403,18 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   const tableMat = new THREE.MeshStandardMaterial({ color: 0x5a3b28, roughness: 0.42 });
   texture(wood, t => {
     t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.MirroredRepeatWrapping;
-    t.repeat.setScalar(studio ? 1 / 520 : 1 / 380); t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    if (oda) oda.u.tAhsap.value = t;
-    tableMat.map = t; tableMat.bumpMap = t; tableMat.bumpScale = studio ? 0.06 : 0.18; tableMat.color.set(0xb7a698); tableMat.needsUpdate = true; touch();
+    t.repeat.setScalar(1 / 380); t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    if (oda) { oda.u.tAhsap.value = t; touch(); return; }  // stüdyoda masanın damarı çizimle üretilir, yakından da keskin kalır
+    tableMat.map = t; tableMat.bumpMap = t; tableMat.bumpScale = 0.18; tableMat.color.set(0xb7a698); tableMat.needsUpdate = true; touch();
   });
   const table = new THREE.Mesh(tableGeo, tableMat); table.receiveShadow = true; scene.add(table);
-  if (studio) tableMat.onBeforeCompile = sh => {          // ceviz damarı yumuşak, saten yüzey
+  if (studio) tableMat.onBeforeCompile = sh => {          // çizimle üretilen ceviz, saten yüzey
     // oda ışığı ve lambanın masadaki gölgesi pişirilmiş haritadan gelir; masayı ayrıca yalnızca panellerin kendi ışığı aydınlatır
     sh.uniforms.tMasa = oda.u.tMasa; sh.uniforms.uIsik = oda.u.uIsik; const C = THREE.ShaderChunk;
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vDunya;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvDunya = position;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDunya; uniform sampler2D tMasa; uniform float uIsik;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb = mix(vec3(0.118, 0.074, 0.050), diffuseColor.rgb * vec3(0.90, 1.0, 1.12), 0.45);')
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vDunya; uniform sampler2D tMasa; uniform float uIsik;' + DOKU_GLSL + CEVIZ_GLSL)
+      .replace('#include <map_fragment>', 'vec4 agac = ceviz(vDunya); diffuseColor.rgb = agac.rgb;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = clamp(0.40 + 0.25 * agac.a + 0.10 * gur(vDunya.xz / vec2(60.0, 9.0)), 0.2, 1.0);')
       .replace('#include <lights_fragment_begin>', C.lights_fragment_begin.replaceAll('NUM_DIR_LIGHTS', '0'))
       .replace('#include <lights_fragment_maps>', C.lights_fragment_maps.replace('iblIrradiance += getIBLIrradiance( geometryNormal );', '') + `
         vec3 mE = pow(texture2D(tMasa, vDunya.xz / 460.0 * vec2(1.0, -1.0) + 0.5).rgb, vec3(2.2)) * vec3(1.87, 2.0, 2.2) * uIsik; float golge = min(1.0, dot(mE, vec3(0.3333)) / (0.85 * uIsik)); mE *= golge;
@@ -478,24 +516,25 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
 
   // --- ışık durumu: level 0 (kapalı) → 1 (açık) ---
   let level = embedded && !intro ? 1 : 0, target = intro ? 0 : 1;
-  const mix = (a, b) => a + (b - a) * level;
+  let gece = level;                                       // stüdyoda oda, lambadan biraz sonra ve yumuşakça kararır
+  const mix = (a, b) => a + (b - a) * level, oda_ = (a, b) => a + (b - a) * gece;
   function apply() {
-    key.intensity = mix(studio ? 1.5 : 2.6, 0.04); rim.intensity = mix(0.7, studio ? 0.9 : 0.12);
-    scene.environmentIntensity = studio ? mix(1.5, 0.35) : mix(1.5, 0.32); oda?.setLevel(level);
+    key.intensity = mix(studio ? 1.5 : 2.6, 0.04); rim.intensity = studio ? oda_(0.7, 0.10) : mix(0.7, 0.12);
+    scene.environmentIntensity = studio ? oda_(1.5, 0.12) : mix(1.5, 0.32); oda?.setLevel(gece);
     scene.backgroundIntensity = mix(1.5, 0.75);
     contact.material.opacity = studio ? mix(0.7, 0.6) : mix(0.75, 0.55);
     for (const p of panels) {
       p.mat.emissiveIntensity = EMIT * 1.25 * level;
       if (p.area) p.area.intensity = 11 * p.mean * level;
     }
-    bloom.strength = (studio ? 0.24 : 0.16) * level; touch();
+    bloom.strength = (studio ? 0.28 : 0.16) * level; touch();
   }
   const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { type: THREE.HalfFloatType, samples: 4 }));
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(4, 4), 0, 0.6, 0.8);
   composer.addPass(bloom); composer.addPass(new OutputPass());
   if (studio) composer.addPass(new ShaderPass(FinishShader));
-  function setLed(on) { target = on ? 1 : 0; if (calm) level = target; apply(); }
+  function setLed(on) { target = on ? 1 : 0; if (calm) level = gece = target; apply(); }
 
   // --- kamera ---
   const CENTER = new THREE.Vector3(0, LAMP_SIZE.h * 0.5, 0);
@@ -536,9 +575,10 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   let last = performance.now(), loaded = false;
   renderer.setAnimationLoop(now => {
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
-    if (level !== target) {
-      level += (target - level) * (1 - Math.exp(-dt * 6));
+    if (level !== target || gece !== target) {
+      level += (target - level) * (1 - Math.exp(-dt * 6)); gece += (target - gece) * (1 - Math.exp(-dt * 3));
       if (Math.abs(target - level) < 0.003) level = target;
+      if (Math.abs(target - gece) < 0.003) gece = target;
       apply();
     }
     if (fly) {

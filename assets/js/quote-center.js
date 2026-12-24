@@ -370,6 +370,7 @@
     return folder;
   };
 
+  form.dataset.quoteCenter = 'hazir';       // WhatsApp'ı yalnızca bu dosya açar; main.js ölçümü yapar
   form.addEventListener('submit', async event => {
     event.preventDefault();
     setStatus('');
@@ -391,7 +392,7 @@
     ];
 
     visibleValueRows().forEach(([label, value]) => {
-      if (!label || label === 'Talep türü') return;
+      if (!label || ['Talep türü', 'talep_turu', 'dosya_ozeti'].includes(label)) return;
       lines.push(`${label}: ${value}`);
     });
 
@@ -428,8 +429,10 @@
       popup.opener = null;
       popup.location.href = url;
     } else {
-      const opened = window.open(url, '_blank', 'noopener,noreferrer');
-      if (!opened) window.location.href = url;
+      // 'noopener' ile window.open her zaman null döner ve bu sayfa da WhatsApp'a giderdi; bağ açıldıktan sonra koparılır.
+      const opened = window.open(url, '_blank');
+      if (opened) opened.opener = null;
+      else window.location.href = url;
     }
     if (files && uploadEndpoint && !folderUrl) {
       setStatus('Dosyalar gönderilemedi; WhatsApp açıldığında dosyaları sohbete ekleyebilirsin.', 'error');
