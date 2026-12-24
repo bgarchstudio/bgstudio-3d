@@ -134,16 +134,30 @@
     }) || null;
   };
 
+  // V3.3.131: ürün kartı yalnızca anlamlı kelime eşleşince çıkar. Bağlaç, soru eki ve her üründe geçen kelimeler sayılmaz;
+  // kelimeler parça parça değil, Türkçe ek payı bırakılarak kökten karşılaştırılır (lambanı = lambası).
+  const fillerWords = new Set(('acaba adet adres adresi adresini alabilir almak ama ancak arada ariyorum aslinda bana baska bile bir biraz biri birsey bize boyle bu bul bulur bunlar bunu bunun cok daha '
+    + 'degil diye eder en fiyat fiyati formu formun formunun gibi gore hakkinda hangi hazir hem hepsi icin ile ilgili ise istiyorum iyi kac kadar kisiye lazim lira link linki linkini mi misin misiniz mu musun musunuz '
+    + 'nasil ne neden nedir nerede olan olarak olsun olur oner onerir ozel satin sayfa sayfasi sayfasinin sey siparis site sitesi size sizin sizde studio su tam teklif tl uretim urun urunler urunu var ve veya verir vermek yada yapar yapiyor yazar yok').split(' '));
+  const wordTokens = value => tokens(value).filter(word => word.length > 2 && !fillerWords.has(word));
+  const sameWord = (a, b) => {
+    if (a === b) return true;
+    const limit = Math.min(a.length, b.length);
+    if (limit < 4) return false;
+    let shared = 0;
+    while (shared < limit && a[shared] === b[shared]) shared += 1;
+    return shared >= 4 && shared >= limit * .7;
+  };
   const scoreProduct = (product, query) => {
-    const q = fold(query), qTokens = tokens(query);
-    const name = fold(product.name), category = fold(product.category), description = fold(product.description);
+    const q = fold(query), qTokens = [...new Set(wordTokens(query))];
+    const name = fold(product.name), nameWords = wordTokens(product.name), categoryWords = wordTokens(product.category), descriptionWords = wordTokens(product.description);
     let score = 0;
     if (name && q.includes(name)) score += 18;
     if (product.slug && q.includes(fold(product.slug))) score += 12;
     qTokens.forEach(token => {
-      if (name.includes(token)) score += 4;
-      if (category.includes(token)) score += 2;
-      if (description.includes(token)) score += 1;
+      if (nameWords.some(word => sameWord(word, token))) score += 4;
+      if (categoryWords.some(word => sameWord(word, token))) score += 2;
+      if (descriptionWords.some(word => sameWord(word, token))) score += 1;
     });
     if (hasAny(query, ['kişiselleştir', 'kisisellestir', 'isimli', 'özel isim']) && product.personalizable) score += 3;
     return score;
@@ -151,7 +165,8 @@
 
   const productMatches = query => (data.products || [])
     .map(product => ({ product, score: scoreProduct(product, query) }))
-    .filter(item => item.score >= 3).sort((a,b) => b.score - a.score).slice(0,3).map(item => item.product);
+    .filter(item => item.score >= 3).sort((a,b) => b.score - a.score)
+    .filter((item, _, list) => item.score >= list[0].score * .6).slice(0,3).map(item => item.product);
   const productActions = products => products.map(product => makeAction(`${product.name} · ${product.price}`, product.href));
 
   const domainWords = [
@@ -170,11 +185,15 @@
     model: ['maket','vaziyet','jüri','juri'],
     material: ['petg','pla mı','pla mi','pla ile','pla nedir','pla veya','hangi malzeme','malzeme','reçine','recine','naylon','abs '],
     file: ['stl','3mf','obj dosya','dosya hazırla','dosya hazirla','dosyam','dosya gönder','dosya gonder','stl stüdyo','stl studyo'],
-    priceHow: ['fiyat nasıl','fiyat nasil','neye göre','neye gore','fiyatı ne belirler','fiyati ne belirler','gram'],
+    priceHow: ['fiyat nasıl','fiyat nasil','neye göre','neye gore','fiyatı ne belirler','fiyati ne belirler','kaç gram','gramaj','gram başı'],
     returns: ['iade','değişim','degisim','hasarlı','hasarli','kırık geldi','kirik geldi'],
     delivery: ['kargo','teslim','elden','söke','soke','didim','selçuk','selcuk','gönderim','gonderim']
   };
-  const topicOf = query => Object.keys(topicWords).find(key => hasAny(query, topicWords[key])) || '';
+  // V3.3.131: litofan lamba ürün listesinde değil, kendi tasarım sayfasında satılır.
+  const isPhotoLamp = query => hasAny(query, ['litofan','litofon','litophane','lithophane'])
+    || (hasAny(query, ['foto','resim']) && hasAny(query, ['lamba','ışık küp','ışıklı küp']));
+  const photoLampAction = () => makeAction('Fotoğraflı litofan lamba', data.links?.photo_lamp);
+  const topicOf = query => isPhotoLamp(query) ? 'photoLamp' : (Object.keys(topicWords).find(key => hasAny(query, topicWords[key])) || '');
 
   const effectiveQuery = (query, history = []) => {
     const clean = String(query || '').trim();
@@ -210,9 +229,9 @@
     return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(number)} TL`;
   };
 
-  const isNfcIntent = query => hasAny(query, [
+  const isNfcIntent = query => (hasAny(query, ['masa']) && !hasAny(query, ['lamba','masaüst','masa alt','bardak','tutucu'])) || hasAny(query, [
     'nfc','qr','restoran','dijital menü','dijital menu','feedback',
-    'google yorum','yorum sistemi','masa','başlangıç paket','baslangic paket',
+    'google yorum','yorum sistemi','başlangıç paket','baslangic paket',
     'profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti',
     'feedback duo','feedback trio'
   ]);
@@ -232,6 +251,10 @@
     }) || null;
   };
 
+  // Yalnızca teklif soruluyorsa (ürün, NFC, özel üretim gibi bir konu adı geçmiyorsa) teklif sayfası verilir.
+  const isQuoteOnly = query => hasAny(query, ['teklif']) && !topicOf(query) && !isNfcIntent(query) && !productMatches(query).length
+    && !hasAny(query, ['özel üretim','kişiye özel','prototip','parça','yedek','kurumsal','toptan','logolu','mimar']);
+
   const contextualActions = (query, intent = '', history = [], answerText = '') => {
     const links = data.links || {};
     const effective = effectiveQuery(query, history);
@@ -249,7 +272,13 @@
       ];
     }
 
+    if (isQuoteOnly(query)) return [makeAction('Teklif oluştur', links.quote)];
+
     const topic = topicOf(query) || (isNfcIntent(query) || productMatches(query).length ? '' : topicOf(effective));
+    if (topic === 'photoLamp') {
+      const extra = hasAny(query, [...topicWords.returns, ...topicWords.delivery]) ? [makeAction('Teslimat / İade', links.delivery)] : [];
+      return [photoLampAction(), ...extra];
+    }
     if (topic === 'figure') return [makeAction('Fotoğraftan 3D figür', links.figure), makeAction('Teklif oluştur', `${links.quote}?tur=ozel`)];
     if (topic === 'reviewStand') return [makeAction('Google yorum standı fiyatları', links.review_stand), makeAction('WhatsApp', links.whatsapp)];
     if (topic === 'model') return [makeAction('Mimari maket', links.model), makeAction('Teklif oluştur', links.quote)];
@@ -298,7 +327,8 @@
     if (currentIntent === 'product' || hasAny(effective, ['ürün','urun','bul','arıyorum','ariyorum','öner','oner','lamba','stand','anahtarlık','anahtarlik','tutucu','kask','dekor'])) {
       const mentioned = answerProductMatches(answerText);
       const matches = mentioned.length ? mentioned : productMatches(effective);
-      if (matches.length) return productActions(matches);
+      const lamp = isPhotoLamp(answerText) || hasAny(query, ['gece lamba']) ? [photoLampAction()] : [];
+      if (lamp.length || matches.length) return [...lamp, ...productActions(matches)].slice(0, 3);
       if (current) return [makeAction('Ürün sayfası', current.href)];
       return [makeAction('Ürünleri gör', links.products)];
     }
@@ -334,7 +364,9 @@
     const asksPrice = hasAny(effective, ['fiyat','fiyatı','fiyati','kaç tl','kac tl','kaç para','kac para','ücret','ucret','ne kadar','kaça','kaca']);
     const refersCurrent = hasAny(effective, ['bu ürün','bu urun','bunun','şu ürün','su urun']);
 
-    if (hasAny(query, ['merhaba','selam','selamlar','hey','sa','günaydın','gunaydin','iyi akşamlar','iyi aksamlar','naber'])) {
+    // Selam yalnızca tam kelimeyse ve yanında bir soru yoksa selamlanır ("masa", "sayfa" içindeki "sa" selam değildir).
+    const greeting = /(^|\s)(merhaba|selam|selamlar|hey|sa|gunaydin|iyi aksamlar|naber)(\s|$)/.test(fold(query).replace(/[^a-z0-9\s]/g, ' '));
+    if (greeting && !hasAny(query, [...domainWords, 'teklif', 'sipariş']) && !topicOf(query)) {
       return { text: 'Merhaba 👋 Buradayım. Ürün, NFC + QR, 3D baskı, malzeme, özel üretim, prototip, kurumsal üretim veya teklif hakkında sorabilirsin.', actions: [] };
     }
     if (hasAny(query, ['berkant gökbel','berkant gokbel','kurucu kim','sahibi kim','bg studio sahibi','bg studio kurucusu','bgstudio sahibi','bgstudio kurucusu'])) {
@@ -358,6 +390,13 @@
     }
     const svc = data.services || {};
     const topic = topicOf(query);
+    if (topic === 'photoLamp' || (!topic && !isQuoteOnly(query) && !isNfcIntent(query) && !productMatches(query).length && topicOf(effective) === 'photoLamp')) {
+      const price = String(svc.photo_lamp || '').match(/5 fotoğraflı lamba .*?alıcıya ait\./)?.[0] || '';
+      return { text: `Fotoğraflı litofan lambanı kendi sayfasında tasarlıyorsun: 4 ya da 5 fotoğrafını yükle, ışıklı hâlini gör, tasarımını WhatsApp’tan gönder. ${price} Teslim süresini WhatsApp’tan yazıyoruz.`.replace(/\s+/g, ' '), actions: contextualActions(query, '', history) };
+    }
+    if (isQuoteOnly(query)) {
+      return { text: 'Teklif formunda ne istediğini kısaca yazıp fotoğraf veya dosyanı ekleyebilirsin; talebin WhatsApp’tan bize ulaşır.', actions: contextualActions(query, '', history) };
+    }
     if (topic === 'figure') {
       return { text: 'Fotoğraftan kişiye özel 3D figür yapıyoruz: fotoğrafı gönderiyorsun, figürü modelleyip PLA ile basıyoruz. Fiyat, renk ve süre figürün boyutuna ve ayrıntısına göre teklifte netleşir. En iyi sonuç için yüzün net göründüğü, önden ve yandan çekilmiş fotoğraflar gönder.', actions: contextualActions(query, '', history) };
     }
@@ -423,9 +462,9 @@
     if (current && (refersCurrent || (asksPrice && matches.length === 0))) {
       return { text: `${current.name} için sitedeki güncel fiyat ${current.price}.`, actions: [makeAction('Ürün sayfası', current.href), makeAction('WhatsApp', links.whatsapp)] };
     }
-    if (matches.length && (asksPrice || hasAny(query, ['ürün','urun','bul','arıyorum','ariyorum','lamba','stand','anahtarlık','anahtarlik','tutucu','kask','dekor']))) {
+    if (matches.length && !hasAny(query, ['kurumsal','toptan','prototip','özel üretim']) && (asksPrice || hasAny(query, ['ürün','urun','bul','arıyorum','ariyorum','lamba','stand','anahtarlık','anahtarlik','tutucu','kask','dekor']))) {
       const first = matches[0];
-      return { text: matches.length === 1 ? `${first.name} eşleşiyor. Güncel site fiyatı ${first.price}.` : `Katalogda soruna yakın ${matches.length} seçenek buldum.`, actions: productActions(matches) };
+      return { text: matches.length === 1 ? `${first.name} eşleşiyor. Güncel site fiyatı ${first.price}.` : `Katalogda soruna yakın ${matches.length} seçenek buldum.`, actions: [...(hasAny(query, ['gece lamba']) ? [photoLampAction()] : []), ...productActions(matches)].slice(0, 3) };
     }
     if (hasAny(query, ['özel üretim','ozel uretim','kişiye özel','kisiye ozel','bana özel','bana ozel','model yaptır','tasarım yaptır'])) {
       return { text: data.services?.custom_production || 'Özel üretimde fikir, görsel, ölçü veya mevcut parçadan ilerleyebiliriz.', actions: [makeAction('Özel üretimi incele', links.custom), makeAction('Teklif oluştur', `${links.quote}?tur=ozel-uretim`)] };

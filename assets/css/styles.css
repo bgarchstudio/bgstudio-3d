@@ -5422,6 +5422,17 @@ span.bg-card-icon.bg-card-icon svg{display:block;margin:0}
 .home-hero-v3191 .home-spatial-visual-status{display:none!important}
 .home-hero-v3191 .home-spatial-control strong{color:rgba(255,255,255,.78)!important}
 .home-hero-v3191 .home-spatial-control.is-active strong{color:#fff!important}
+/* V3.3.131: oklar görselin tam altında, ortada ve sabit aralıkta durur (sahne kutusunun köşesine bağlı değildir). 1.05: seçili görselin perspektifle büyümesi. */
+@media(min-width:681px){
+.home-hero-v3191 .home-spatial-visual{container-type:inline-size;--hs-gorsel:min(560px,74cqw);--hs-pay:0px}
+.home-hero-v3191 .home-spatial-stage-controls{top:calc((100% - var(--hs-pay))/2 + var(--hs-gorsel)*.525 + 20px)!important;bottom:auto!important;left:50%!important;right:auto!important;transform:translateX(-50%)}
+.home-hero-v3191 .home-spatial-stage-controls button{width:44px;height:44px}
+}
+@media(min-width:681px) and (max-width:1100px){
+.home-hero-v3191 .home-spatial-visual{--hs-gorsel:min(540px,68cqw);--hs-pay:64px;min-height:684px}
+.home-hero-v3191 .home-spatial-slides{bottom:var(--hs-pay)}
+}
+@media(min-width:681px) and (max-width:760px){.home-hero-v3191 .home-spatial-visual{--hs-gorsel:min(84vw,390px);min-height:534px}}
 @media(max-width:680px){.home-hero-v3191 .home-spatial-stage-controls{display:none!important}}
 
 /* ==========================================================
