@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.126",
+  "asset_version": "3.3.127",
   "generated_at": "2026-12-24",
   "summary": {
-    "physical_html_pages": 91,
-    "canonical_indexable_pages": 88,
+    "physical_html_pages": 93,
+    "canonical_indexable_pages": 90,
     "noindex_pages": 3,
-    "index_html_aliases": 90,
-    "sitemap_urls": 88,
+    "index_html_aliases": 92,
+    "sitemap_urls": 90,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -37,6 +37,16 @@
       "route": "/hakkimizda/",
       "url": "https://3d.bgstudio.com.tr/hakkimizda/",
       "canonical": "https://3d.bgstudio.com.tr/hakkimizda/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "hediye-bulucu/index.html",
+      "route": "/hediye-bulucu/",
+      "url": "https://3d.bgstudio.com.tr/hediye-bulucu/",
+      "canonical": "https://3d.bgstudio.com.tr/hediye-bulucu/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -137,6 +147,16 @@
       "route": "/mimari-maket-3d-baski/",
       "url": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/",
       "canonical": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "mimari-maket-3d-baski/olcek-hesaplayici/index.html",
+      "route": "/mimari-maket-3d-baski/olcek-hesaplayici/",
+      "url": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/olcek-hesaplayici/",
+      "canonical": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/olcek-hesaplayici/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -937,6 +957,12 @@
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
+      "url": "https://3d.bgstudio.com.tr/hediye-bulucu/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/hediye-bulucu/",
+      "source_file": "hediye-bulucu/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
       "url": "https://3d.bgstudio.com.tr/iletisim/index.html",
       "canonical": "https://3d.bgstudio.com.tr/iletisim/",
       "source_file": "iletisim/index.html",
@@ -994,6 +1020,12 @@
       "url": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/index.html",
       "canonical": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/",
       "source_file": "mimari-maket-3d-baski/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/olcek-hesaplayici/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/mimari-maket-3d-baski/olcek-hesaplayici/",
+      "source_file": "mimari-maket-3d-baski/olcek-hesaplayici/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {

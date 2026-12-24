@@ -12,7 +12,13 @@
 - [Mimari maket 3D baskı](https://3d.bgstudio.com.tr/mimari-maket-3d-baski/): Mimar kurucu tarafından maket üretimi
 - [Kurumsal üretim](https://3d.bgstudio.com.tr/kurumsal/): Logolu promosyon, masaüstü ürün ve toplu üretim
 - [NFC + QR işletme sistemleri](https://3d.bgstudio.com.tr/nfc-qr/): Restoran menü standı, Google yorum ve hızlı bağlantı standları
-- [Google yorum standı](https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/): Tek başına satılan NFC Google yorum standı, QR isteğe bağlı
+- [Google yorum standı](https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/): İşletmenin Google yorum ekranını açan tek hedefli stand; yalnızca QR 990 TL, QR + NFC 1.490 TL, tek ödeme, panel yok, kargo alıcıya ait
+
+## Ücretsiz araçlar
+
+- [Hediye bulucu](https://3d.bgstudio.com.tr/hediye-bulucu/): Kime, neyi sever ve bütçe seçimine göre katalogdan hediye önerisi
+- [Maket ölçek hesaplayıcı](https://3d.bgstudio.com.tr/mimari-maket-3d-baski/olcek-hesaplayici/): Gerçek ölçüden 1/50, 1/100, 1/200, 1/500 ve 1/1000 maket ölçüsü
+- [Google yorum QR oluşturucu](https://3d.bgstudio.com.tr/nfc-qr/google-yorum-qr/): Yorum bağlantısından QR kod ve yazdırılabilir masa kartı
 
 ## Ürünler ve işler
 

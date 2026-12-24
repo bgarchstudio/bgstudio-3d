@@ -32,13 +32,27 @@ COMPARE = [
 ]
 
 
-def body_html(esc, prefix='../../', asset_version=''):
+def quick_features(q):
+    """Hızlı Bağlantı Standı'nın kendi sayfasındaki özellikler; tutarlar panel ayarından gelir."""
+    return [
+        ('Tek standda 6 bağlantıya kadar', 'Standart stand 3 bağlantılıdır: Google yorum, Instagram, WhatsApp, web sitesi, TikTok, menü ya da IBAN.'),
+        ('Dokundurunca açılır', 'Her bağlantının kendi NFC noktası var. Müşteri uygulama indirmez.'),
+        ('İsterseniz QR da eklenir', f'NFC’si olmayan telefonlar okutarak açar. Bağlantı başına {q["qr"]}.'),
+        ('Bağlantı değişir, stand kalır', 'Hedefler panelden güncellenir, yeniden basmak gerekmez.'),
+        ('Panelde sayılar', 'Her bağlantının kaç kez açıldığını görürsünüz.'),
+        ('IBAN tek dokunuşla kopyalanır', 'Hesaplarınızı kendi panelinizden yönetirsiniz.'),
+    ]
+
+
+def body_html(esc, prefix='../../', asset_version='', quick=None):
     rows = ''.join(
         f'<tr><th scope="row">{esc(a)}</th><td><span class="yqr-no">{_X}{esc(b)}</span></td>'
         f'<td><span class="yqr-yes">{_V}{esc(c)}</span></td></tr>' for a, b, c in COMPARE)
     faq = ''.join(
         f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>'
         for i, (q, a) in enumerate(FAQ))
+    quick = quick or {}
+    feats = ''.join(f'<li>{_V}<span><b>{esc(a)}</b>{esc(b)}</span></li>' for a, b in quick_features(quick))
     return f'''<div class="yqr" data-review-qr>
 <section class="yqr-hero shell">
 <nav class="nfc-breadcrumb" aria-label="Konum"><a href="{prefix}nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum QR Oluşturucu</b></nav>
@@ -77,10 +91,11 @@ def body_html(esc, prefix='../../', asset_version=''):
 <section class="yqr-next shell" aria-labelledby="yqr-next-title">
 <h2 id="yqr-next-title">Kâğıt kart masada kaybolur. Stand kalır.</h2>
 <p>QR kodun hazır. Müşterinin gözü önünde durması ve dokunarak da açılması için onu işletmene özel bir standa dönüştürelim.</p>
-<div class="yqr-stand"><div class="yqr-stand-copy"><h3>NFC’li Google yorum standı</h3>
-<p>Telefon standa dokununca yorum ekranı açılır; NFC’si olmayan telefonlar için QR da eklenir. İşletmen için 3D tasarlanıp Kuşadası’ndaki atölyemizde üretilir.</p>
-<div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/google-yorum-standi/">Standı incele</a></div></div>
-<div class="yqr-stand-art"><img src="{prefix}assets/images/nfc/products/quick-stand.webp" alt="BG Studio 3D baskı NFC stand örneği" loading="lazy" decoding="async" width="1600" height="900"></div></div>
+<div class="yqr-stand"><div class="yqr-stand-art"><img src="{prefix}assets/images/references/koala-petshop.webp" alt="Koala Petshop için üretilen, Instagram, Google ve WhatsApp noktalı Hızlı Bağlantı Standı ve QR kartı" loading="lazy" decoding="async" width="1600" height="900"></div>
+<div class="yqr-stand-copy"><h3>Hızlı Bağlantı Standı</h3><p>Google yorumun yanında öteki bağlantılarınızı da tek standda toplar. İşletmeniz için 3D tasarlanıp Kuşadası’ndaki atölyemizde üretilir.</p>
+<ul class="yqr-feats">{feats}</ul>
+<div class="yqr-buy"><p><b>{esc(quick.get("price", ""))}</b><span>3 bağlantılı stand. Yıllık yenileme {esc(quick.get("renewal", ""))}.</span></p><div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/hizli-baglanti/">Fiyatı hesapla</a></div></div></div></div>
+<div class="yqr-plain"><div><h3>Yalnızca Google yorumu yeterli mi?</h3><p>Tek hedefli Google yorum standı: QR’lı 990 TL, QR + NFC’li 1.490 TL. Tek ödeme, yıllık ücret ve panel yok.</p></div><a class="secondary-cta" href="{prefix}nfc-qr/google-yorum-standi/#fiyat">Seçenekleri gör</a></div>
 <div class="yqr-compare"><table><caption class="sr-only">Ücretsiz QR ile BG Studio NFC karşılaştırması</caption>
 <thead><tr><th scope="col">Özellik</th><th scope="col">Ücretsiz QR</th><th scope="col">BG Studio NFC</th></tr></thead><tbody>{rows}</tbody></table>
 <div class="yqr-compare-foot"><p>Her müşteriye aynı Google butonu gösterilir; yalnızca memnun olanı yoruma yönlendirmeyiz. Bu, Google’ın kurallarına uygun çalışmanın yoludur.</p><a class="primary-cta" href="{prefix}nfc-qr/">BG Studio NFC paketlerini incele ↗</a></div></div>

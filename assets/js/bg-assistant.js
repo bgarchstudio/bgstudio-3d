@@ -247,7 +247,7 @@
 
     const topic = topicOf(query) || (isNfcIntent(query) || productMatches(query).length ? '' : topicOf(effective));
     if (topic === 'figure') return [makeAction('Fotoğraftan 3D figür', links.figure), makeAction('Teklif oluştur', `${links.quote}?tur=ozel`)];
-    if (topic === 'reviewStand') return [makeAction('Google yorum standı', links.review_stand), makeAction('NFC teklifi al', `${links.quote}?tur=nfc`)];
+    if (topic === 'reviewStand') return [makeAction('Google yorum standı fiyatları', links.review_stand), makeAction('WhatsApp', links.whatsapp)];
     if (topic === 'model') return [makeAction('Mimari maket', links.model), makeAction('Teklif oluştur', links.quote)];
     if (topic === 'material') return [makeAction('PLA mı PETG mi?', links.guide_material)];
     if (topic === 'file') return [makeAction('Dosya hazırlama', links.guide_file), makeAction('Dosya yükle (STL Stüdyo)', links.quote)];
@@ -348,7 +348,7 @@
       return { text: 'Fotoğraftan kişiye özel 3D figür yapıyoruz: fotoğrafı gönderiyorsun, figürü modelleyip PLA ile basıyoruz. Fiyat, renk ve süre figürün boyutuna ve ayrıntısına göre teklifte netleşir. En iyi sonuç için yüzün net göründüğü, önden ve yandan çekilmiş fotoğraflar gönder.', actions: contextualActions(query, '', history) };
     }
     if (topic === 'reviewStand') {
-      return { text: 'NFC Google yorum standında müşteri telefonunu dokundurur ve işletmenin Google yorum ekranı açılır; uygulama gerekmez. İstersen QR kod da eklenir, böylece NFC olmayan telefonlar kamerayla aynı ekrana ulaşır. Stand işletmeye özel üretildiği için fiyat teklifle verilir.', actions: contextualActions(query, '', history) };
+      return { text: svc.google_review_stand || 'Google yorum standı: yalnızca QR’lı 990 TL, QR + NFC’li 1.490 TL. Tek ödeme, yıllık ücret yok.', actions: contextualActions(query, '', history) };
     }
     if (topic === 'model') {
       return { text: 'STL, 3MF veya OBJ dosyandan kütle, cephe, vaziyet ve iç mekân maketi basıyoruz. Süre ve fiyat maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra netleşir; jüri veya sunum tarihin varsa ona göre planlarız.', actions: contextualActions(query, '', history) };

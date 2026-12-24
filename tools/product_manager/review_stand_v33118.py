@@ -1,4 +1,5 @@
-"""v3.3.118 — NFC Google yorum standı sayfası (/nfc-qr/google-yorum-standi/).
+"""v3.3.118 — Google yorum standı sayfası (/nfc-qr/google-yorum-standi/).
+Stand BG Studio NFC dışında satılan düz bir üründür: tek hedef (Google yorum), tek ödeme, panel yok.
 Panelle ilgili her cümle BG Studio NFC panelinde olan bir özelliktir; örnek paneldeki sayılar örnek veridir."""
 
 _G = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.8h3.6c2-1.9 3.2-4.7 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.8c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.600 6.600 0 0 1 0-4.200V7.100H2.100a11 11 0 0 0 0 9.800l3.700-2.800z"/><path fill="#EA4335" d="M12 5.400c1.600 0 3.100.600 4.200 1.600l3.200-3.200A11 11 0 0 0 2.100 7.100l3.700 2.800C6.700 7.300 9.100 5.400 12 5.400z"/></svg>'
@@ -7,6 +8,25 @@ _WA = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11
 _CIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">%s</svg>'
 _BANK = _CIZ % '<path d="M4 10h16L12 4 4 10zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>'
 _WEB = _CIZ % '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/>'
+
+PRICES = {'qr': 990, 'nfc': 1490}                       # tek kaynak: sayfa, şema, sık sorulanlar, asistan ve llms.txt buradan okur
+_tl = lambda n: f'{n:,}'.replace(',', '.') + ' TL'
+PRICE_LINE = f"Yalnızca QR’lı stand {_tl(PRICES['qr'])}, QR + NFC’li stand {_tl(PRICES['nfc'])}. Tek ödeme, yıllık ücret yok"
+_WA_ORDER = 'https://wa.me/905302466903?text='
+
+
+def order_link(kind):
+    from urllib.parse import quote
+    name = 'QR’lı' if kind == 'qr' else 'QR + NFC’li'
+    return _WA_ORDER + quote(f'Merhaba BG Studio 3D, {name} Google yorum standı ({_tl(PRICES[kind])}) istiyorum.\nİşletmemin adı: \nStand adedi: ')
+
+
+_QR_ART = _CIZ % '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500M20 14v3M14 20h2.500M19.500 19.500h.5"/>'
+_NFC_ART = _CIZ % '<rect x="3" y="3" width="10" height="18" rx="2.500"/><path d="M7 18h2M16 9.500a4 4 0 0 1 0 5M18.700 7a8 8 0 0 1 0 10"/>'
+OPTIONS = [
+    ('qr', 'Yalnızca QR', 'Müşteri telefonunun kamerasıyla okutur, Google yorum ekranınız açılır.', [_QR_ART]),
+    ('nfc', 'QR + NFC', 'Müşteri telefonunu dokundurur ya da QR’ı okutur. NFC’si olmayan telefon da açar.', [_QR_ART, _NFC_ART]),
+]
 
 LINKS = [
     (_G, 'Google yorum', 'Yorum yazma ekranı doğrudan açılır.', 'Ekranın kaç kez açıldığı. Profiliniz bağlandığında puanınız, yorum sayınız ve en yeni yorumlarınız da tek ekranda.'),
@@ -33,22 +53,24 @@ LEARN = [
     ('Haftalık rapor', 'Haftanın özeti panelde hazır olur.'),
 ]
 
-COMPARE = [
-    ('Google yorum standı', 'Yalnızca yorum toplamak isteyenler', None,
-     [('Bağlantı', '1, doğrudan Google yorum'), ('Açılış takibi', 'Var'), ('Memnuniyet soruları', 'Yok')]),
-    ('Hızlı Bağlantı Standı', 'Yorumun yanında Instagram, WhatsApp, IBAN isteyenler', '../hizli-baglanti/',
-     [('Bağlantı', '1 ile 6 arası, standart 3'), ('Açılış takibi', 'Bağlantı bağlantı'), ('Memnuniyet soruları', 'Yok')]),
-    ('Premium Feedback', 'Önce memnuniyeti ölçmek isteyen restoran ve kafeler', '../feedback/',
-     [('Bağlantı', 'Duo 2, Trio 3'), ('Açılış takibi', 'Stand stand'), ('Memnuniyet soruları', 'Var, ardından Google')]),
-]
+def compare_rows(quick_price, quick_renewal):
+    """Hızlı Bağlantı fiyatı panel ayarından gelir; burada elle yazılmaz."""
+    quick = (_tl(quick_price) if quick_price else 'Sayfasında') + (f', yıllık yenileme {_tl(quick_renewal)}' if quick_renewal else '')
+    return [
+        ('Google yorum standı', 'Yalnızca Google yorumu toplamak isteyenler', None,
+         [('Fiyat', f"{_tl(PRICES['qr'])} ya da {_tl(PRICES['nfc'])}, tek ödeme"), ('Bağlantı', '1, doğrudan Google yorum'), ('Panel ve açılış takibi', 'Yok'), ('Memnuniyet soruları', 'Yok')]),
+        ('Hızlı Bağlantı Standı', 'Yorumun yanında Instagram, WhatsApp, IBAN isteyenler', '../hizli-baglanti/',
+         [('Fiyat', quick), ('Bağlantı', '1 ile 6 arası, standart 3'), ('Panel ve açılış takibi', 'Var, bağlantı bağlantı'), ('Memnuniyet soruları', 'Yok')]),
+        ('Premium Feedback', 'Önce memnuniyeti ölçmek isteyen restoran ve kafeler', '../feedback/',
+         [('Fiyat', 'Masa sayısına göre, sayfasında'), ('Bağlantı', 'Duo 2, Trio 3'), ('Panel ve açılış takibi', 'Var, stand stand'), ('Memnuniyet soruları', 'Var, ardından Google')]),
+    ]
+
 
 EXTRA_FAQ = [
-    ('Kaç kişinin açtığını görebilir miyim?', 'Evet. BG Studio NFC panelinde her bağlantının kaç kez açıldığı, açılışın NFC ile mi QR ile mi geldiği, gün, saat ve cihaz dağılımı görünür.'),
-    ('Kimin yorum yazdığını da görür müyüm?', 'Google profiliniz bağlandığında en yeni yorumlar yazanın adı ve puanıyla panelde görünür. Yalnızca hangi stand açılışının hangi yoruma döndüğü bilinmez; Google bu bilgiyi vermez. IBAN’da da sayfanın açılışı sayılır, ödeme yapılıp yapılmadığı bilinmez.'),
-    ('Bağlantım değişirse yeni stand mı gerekir?', 'Hayır. Hedef bağlantı uzaktan güncellenir, stand aynı kalır.'),
+    ('Kaç kişinin açtığını görebilir miyim?', 'Bu standda panel yoktur; stand müşteriyi doğrudan Google yorum ekranınıza götürür. Açılışları, saatleri ve bağlantıları görmek isterseniz panelli BG Studio NFC sistemlerinden Hızlı Bağlantı Standı ya da Premium Feedback uygundur.'),
+    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', 'Bu stand tek hedef içindir: Google yorum. Birden fazla bağlantı için Hızlı Bağlantı Standı var; bir standda 6 bağlantıya kadar çıkar.'),
 ]
 
-QUOTE = '../../teklif/?tur=nfc&amp;paket=hizli-stand'
 
 
 def _num(n):
@@ -71,7 +93,7 @@ def _panel(esc):
             f'<fieldset class="ys-tabs"><legend>Dönem</legend>{radios}</fieldset>{panes}</div>')
 
 
-def body_html(esc, d, cases, faq_block, image):
+def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=None):
     """cases: [(ad, tür, okutma, yorum artışı, görsel, proje adresi)]; image(raw, alt, sizes, eager) -> <img>"""
     links = ''.join(f'<li><i>{ic}</i><h3>{esc(n)}</h3><p>{esc(a)}</p><p><b>Panelde</b> {esc(b)}</p></li>' for ic, n, a, b in LINKS)
     learn = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in LEARN)
@@ -82,22 +104,28 @@ def body_html(esc, d, cases, faq_block, image):
         for name, kind, scans, grow, img, url in cases)
     compare = ''.join(
         f'<article><h3>{esc(n)}</h3><p>{esc(who)}</p><dl>' + ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows) + '</dl>'
-        + (f'<a class="text-cta" href="{href}">İncele ↗</a>' if href else f'<a class="text-cta" href="{QUOTE}">Teklif al ↗</a>') + '</article>'
-        for n, who, href, rows in COMPARE)
+        + (f'<a class="text-cta" href="{href}">İncele ↗</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön ↑</a>') + '</article>'
+        for n, who, href, rows in compare_rows(quick_price, quick_renewal))
+    options = ''.join(
+        f'<article class="ys-opt is-{k}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
+        f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'
+        for k, n, t, art in OPTIONS)
     return f'''<div class="ys">
 <section class="ys-hero shell"><div><nav class="nfc-breadcrumb" aria-label="Konum"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>
 <h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>
-<div class="hero-actions"><a class="primary-cta" href="{QUOTE}">Stand için teklif al ↗</a><a class="secondary-cta" href="#takip">Panelde ne görürsünüz? ↓</a></div></div>
+<div class="hero-actions"><a class="primary-cta" href="#fiyat">Fiyatları gör ↓</a><a class="secondary-cta" href="#karsilastir">Hangi stand size göre? ↓</a></div></div>
 <figure>{image("assets/images/references/koala-petshop.webp", "Koala Petshop için üretilen, Instagram, Google ve WhatsApp noktalı beyaz NFC standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
+<section class="section-pad-sm shell ys-buy" id="fiyat"><div class="split-title"><div><h2>İki seçenek, tek ödeme.</h2></div><p>Stand yalnızca Google yorum ekranınızı açar. Yıllık ücret, üyelik ya da panel yok. Kargo ücreti alıcıya ait; Kuşadası’nda elden teslim alabilirsiniz.</p></div>
+<div class="ys-opts">{options}</div><p class="ys-fine">Yukarıdaki fotoğraf Koala Petshop için üretilen üç bağlantılı standdır; Google yorum standında tek hedef bulunur.</p></section>
 <section class="section-pad-sm shell ys-why"><h2>Yorum yazacak müşteriyi yolda kaybetmeyin.</h2>
 <div class="ys-paths"><div><h3>Stand yokken</h3><ol><li>Google’ı açar</li><li>İşletmenizin adını arar</li><li>Doğru profili bulur</li><li>Yorum bölümüne iner</li><li>Yorumunu yazar</li></ol></div>
-<div class="is-stand"><h3>Stand varken</h3><ol><li>Telefonunu dokundurur</li><li>Yorumunu yazar</li></ol><p>Uygulama indirmez, işletmenizi aramaz. NFC’si olmayan telefon için standa QR eklenir.</p></div></div></section>
-<section class="shell ys-track" id="takip"><div class="ys-track-card"><div class="ys-track-copy"><h2>Kaç kişi açtı? Panelinizde görün.</h2>
-<p>Her dokunuş işletme panelinize düşer. Google’ı kaç kişi açtı, Instagram’a, WhatsApp duyuru kanalına, IBAN’a kaç kişi geçti; hepsi ayrı ayrı.</p><ul>{learn}</ul></div>
-{_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; hangi açılışın yoruma ya da ödemeye döndüğünü göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
-<section class="section-pad shell ys-links"><div class="split-title"><div><h2>Aynı standa başka bağlantılar da sığar.</h2></div><p>Yalnızca Google yorumuyla başlayabilir ya da bir standda 6 bağlantıya kadar çıkabilirsiniz. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz.</p></div><ul>{links}</ul></section>
-<section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>Masalarda çalışan standlardan.</h2></div><p>İki restoranın BG Studio NFC kayıtları. Google yorumu, kurulumdan sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div><ul class="ys-where">{where}</ul></section>
+<div class="is-stand"><h3>Stand varken</h3><ol><li>QR’ı okutur ya da dokundurur</li><li>Yorumunu yazar</li></ol><p>Uygulama indirmez, işletmenizi aramaz. Dokundurarak açma, NFC’li seçenekte bulunur.</p></div></div><ul class="ys-where">{where}</ul></section>
 <section class="section-pad-sm shell" id="karsilastir"><div class="split-title"><div><h2>Hangi stand size göre?</h2></div><p>Önce kâğıt bir kartla denemek isterseniz <a href="../google-yorum-qr/">ücretsiz Google yorum QR oluşturucumuzu</a> kullanabilirsiniz.</p></div><div class="ys-compare">{compare}</div></section>
+<section class="shell ys-track" id="takip"><div class="ys-track-card"><div class="ys-track-copy"><h2>Kaç kişi açtı, görmek isterseniz: BG Studio NFC.</h2>
+<p>Bu bölüm Google yorum standını değil, panelli BG Studio NFC sistemlerini anlatır. Orada her dokunuş işletme panelinize düşer; Google, Instagram, WhatsApp ve IBAN ayrı ayrı sayılır.</p><ul>{learn}</ul></div>
+{_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; hangi açılışın yoruma ya da ödemeye döndüğünü göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
+<section class="section-pad shell ys-links"><div class="split-title"><div><h2>Hızlı Bağlantı Standı’na neler sığar?</h2></div><p>Bir standda 6 bağlantıya kadar çıkabilirsiniz. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz. <a href="../hizli-baglanti/">Hızlı Bağlantı Standı’nı inceleyin</a>.</p></div><ul>{links}</ul></section>
+<section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>BG Studio NFC kullanan işletmelerden.</h2></div><p>İki restoranın BG Studio NFC kayıtları. Google yorumu, kurulumdan sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div></section>
 {faq_block}
-<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TEKLİF</p><h2>İşletmenizin adını ve stand adedini yazın.</h2><p>Google işletme profilinizin adı, kaç stand istediğiniz ve logonuz varsa logonuz, teklifi hızlandırır.</p></div><a class="primary-cta" href="{QUOTE}">Stand için teklif al ↗</a></div></section>
+<section class="v3169-dark-cta"><div class="shell"><div><h2>İşletmenizin adını ve stand adedini yazın.</h2><p>{esc(PRICE_LINE)}. Google işletme profilinizin adını yazmanız yeterli.</p></div><a class="primary-cta" href="{esc(order_link("nfc"))}" rel="noopener" target="_blank">WhatsApp’tan stand iste ↗</a></div></section>
 </div>'''

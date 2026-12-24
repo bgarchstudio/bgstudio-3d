@@ -50,14 +50,14 @@ FIGURE = {
 
 REVIEW_STAND = {
     'path': '/nfc-qr/google-yorum-standi/',
-    'title': 'NFC Google Yorum Standı | BG Studio 3D',
-    'description': 'NFC Google yorum standı: telefon dokunur, yorum ekranı açılır. Kaç kişinin açtığını panelden görün. İşletmenize özel 3D üretim, Türkiye geneli kargo.',
+    'title': 'Google Yorum Standı Fiyatı: QR ve NFC | BG Studio 3D',
+    'description': 'Google yorum standı: QR’lı 990 TL, QR + NFC’li 1.490 TL. Tek ödeme, yıllık ücret yok. Müşteri okutur ya da dokundurur, yorum ekranı açılır.',
     'eyebrow': 'GOOGLE YORUM STANDI',
-    'h1': 'Telefonu dokundur, Google’da yorum bırak.',
-    'lead': 'Müşteriniz telefonunu standa dokundurur; işletmenizin Google yorum ekranı açılır. İsterseniz standa QR kod da eklenir. Google yorum kartı gibi elden ele dolaşmaz, kasada ya da masada durur. Stand tek başına satılır ve işletmeniz için 3D olarak tasarlanıp üretilir. Hazır pleksi üzerine yapıştırılmış bir etiket değildir.',
-    'service_name': 'NFC Google Yorum Standı',
-    'service_type': 'NFC Google yorum standı üretimi',
-    'service_desc': 'İşletmenin Google yorum ekranını NFC ile (isteğe bağlı QR ile de) açan, işletmeye özel 3D tasarlanıp üretilen masa ve kasa standı.',
+    'h1': 'Okut ya da dokundur, Google’da yorum bırak.',
+    'lead': 'Müşteriniz standdaki QR’ı okutur ya da NFC’li modelde telefonunu dokundurur; işletmenizin Google yorum ekranı açılır. Stand işletmeniz için 3D olarak tasarlanıp üretilir. QR’lı 990 TL, QR + NFC’li 1.490 TL; tek ödeme.',
+    'service_name': 'Google Yorum Standı',
+    'service_type': 'QR ve NFC’li Google yorum standı üretimi',
+    'service_desc': 'İşletmenin Google yorum ekranını QR ile ya da QR + NFC ile açan, işletmeye özel 3D tasarlanıp üretilen masa ve kasa standı.',
     'how': [
         ('Dokun', 'NFC özellikli telefonlarda müşteri telefonu standa yaklaştırır; uygulama kurmadan bağlantı açılır.'),
         ('Okut', 'Standa QR kod eklendiyse NFC\'si kapalı ya da olmayan telefonlar QR kodu kamerayla okutur. QR isteğe bağlıdır.'),
@@ -74,8 +74,8 @@ REVIEW_STAND = {
         ('Resepsiyon', 'Kuaför, klinik, ofis ve otel resepsiyonunda işlem bittiğinde kolayca uzanılan yerde durur.'),
     ],
     'faq': [
-        ('Google yorum standı fiyatı ne kadar?', 'Stand işletmeye özel tasarlanıp üretildiği için fiyatı teklifte veriyoruz. Birden fazla bağlantı istiyorsanız fiyatı sayfasında yazan Hızlı Bağlantı Standı\'na da bakabilirsiniz.'),
-        ('NFC olmayan telefonlarda çalışır mı?', 'Standa QR kod eklendiğinde evet: NFC\'si olmayan ya da kapalı telefonlar QR kodu kamerayla okutarak aynı yorum ekranına ulaşır. QR, teklifte isteğe bağlı olarak eklenir.'),
+        ('Google yorum standı fiyatı ne kadar?', 'Yalnızca QR’lı stand 990 TL, QR + NFC’li stand 1.490 TL. İkisi de tek ödemedir; yıllık yenileme ücreti yoktur. Kargo ücreti alıcıya aittir.'),
+        ('NFC olmayan telefonlarda çalışır mı?', 'Evet. İki seçenekte de QR kod bulunur; NFC\'si olmayan ya da kapalı telefonlar QR kodu kamerayla okutarak aynı yorum ekranına ulaşır.'),
         ('Müşterinin uygulama indirmesi gerekir mi?', 'Hayır. NFC dokunuşu ve QR kod, telefonun kendi özellikleriyle bağlantıyı açar.'),
         ('Stand Google yorum sayısını garanti eder mi?', 'Hayır. Stand yorum bırakmayı kolaylaştırır; yorum yazıp yazmamak müşterinin kararıdır. Google da yorum karşılığında indirim veya hediye verilmesine izin vermez.'),
         ('Türkiye geneline gönderiyor musunuz?', 'Evet. Kuşadası\'nda elden teslim seçeneği var; Türkiye\'nin her yerine kargoyla gönderiyoruz.'),

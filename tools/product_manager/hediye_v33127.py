@@ -1,0 +1,104 @@
+"""v3.3.127 — Hediye bulucu (/hediye-bulucu/).
+Ürün adı, fiyatı ve görseli ürün kaydından gelir; burada yalnızca "kime / neyi sever" eşleştirmesi ve kısa gerekçe durur.
+Gerekçeler ürün kaydındaki bilgiden yazıldı. Eşleştirmesi olmayan yeni ürün, kategorisine göre kendiliğinden listeye girer."""
+
+PATH = '/hediye-bulucu/'
+TITLE = 'Hediye Bulucu: Bütçene Göre Hediye Önerileri | BG Studio 3D'
+DESCRIPTION = 'Kime alacağını, neyi sevdiğini ve bütçeni seç; 3D baskı hediye önerilerini fiyatıyla gör. Kişiye özel, dekoratif, masaüstü ve küçük hediyeler.'
+
+WHO = [('es', 'Eşim ya da sevgilim'), ('anne', 'Annem'), ('baba', 'Babam'), ('arkadas', 'Arkadaşım'), ('is', 'İş arkadaşım'), ('ben', 'Kendim')]
+LOVES = [('ozel', 'Kişiye özel şeyleri'), ('ev', 'Evini süslemeyi'), ('oyun', 'Oyunları ve kahramanları'), ('yol', 'Araba ve motosikleti'),
+         ('duzen', 'Masasını düzenli tutmayı'), ('bakim', 'Kendine bakmayı'), ('hayvan', 'Hayvanları'), ('kucuk', 'Küçük sürprizleri')]
+BUDGET = [('250', '250 TL’ye kadar'), ('500', '500 TL’ye kadar'), ('1000', '1.000 TL’ye kadar'), ('1500', '1.500 TL’ye kadar'), ('0', 'esnek')]
+DEFAULT = ('es', 'ozel', '1500')
+
+# slug: (neyi sever, kime, gerekçe). None: hediye olarak önerilmez.
+GIFTS = {
+    'arac-koku-difuzoru': ('yol', 'baba arkadas ben', 'Klima ızgarasına takılır, fan görünümlü.'),
+    'ataturk-imzasi': ('ev', 'baba anne is', 'İstenen ölçüde, siyah ya da beyaz.'),
+    'cerceveli-dalga-lamba': ('ev', 'es anne ben', 'Katmanlı dalga formu, LED aydınlatmalı.'),
+    'dekoratif-kus-obje': ('ev hayvan', 'anne arkadas', 'Modern çizgili, rafta tek başına durur.'),
+    'dekoratif-lale': ('ev kucuk', 'es anne', 'Solmayan lale; tekli ya da set halinde.'),
+    'dekoratif-mirket-obje': ('hayvan ev kucuk', 'arkadas is', 'Minimal mirket formu, üçlü set seçeneği var.'),
+    'dekoratif-mumluk': ('ev', 'anne es', 'Yapay pilli mumu içinde gelir.'),
+    'dekoratif-tavsan-obje': ('hayvan ev kucuk', 'es arkadas', 'Kalp detaylı, zarif çizgili.'),
+    'havuz-icecek-tutucu': ('kucuk', 'arkadas ben', 'İçeceği su üstünde taşır; yaz hediyesi.'),
+    'heykel-bust-masa-lambasi': ('ev', 'es ben', 'Katmanlı heykel formu, sıcak ışık.'),
+    'kask-askiligi': ('yol', 'baba arkadas ben', 'Kask, mont ve anahtar tek noktada.'),
+    'kisiye-ozel-miknatisli-acacak': ('ozel kucuk', 'arkadas is baba', '58 mm mıknatıslı açacak, istediğiniz tasarımla.'),
+    'renkli-masa-lambasi': ('ev', 'anne arkadas es', 'Farklı renklerde, sıcak ışıklı.'),
+    'spiral-masa-lambasi': ('ev', 'es anne ben', 'Heykelsi spiral form, gün beyazı ışık.'),
+    'kisiye-ozel-gaming-stand': ('oyun ozel duzen', 'arkadas es ben', 'Kulaklık ve kontrolcü standı, üstünde ismi yazar.'),
+    'iron-man-eli-masa-lambasi': ('oyun', 'arkadas es ben', 'Avucundan ışık veren masa lambası.'),
+    'futbol-takimi-logolu-anahtarlik': ('kucuk', 'baba arkadas is', 'Dört takım seçeneği var.'),
+    'batman-katmanli-yuz-dekor': ('oyun', 'ben arkadas', 'Duvarda gölge yapan katmanlı yüz.'),
+    'masa-alti-bardak-tutucu': ('duzen oyun', 'ben arkadas', 'Masa altına vidalanır, bardağı klavyeden uzak tutar.'),
+    'flexi-kopekbaligi-anahtarlik': ('hayvan kucuk', 'arkadas is', 'Eklemli gövdesi elde oynar.'),
+    'masaustu-telefon-tutucu-stand': ('duzen', 'is baba anne', 'Telefonu masada dik tutar.'),
+    'dis-macunu-tup-sikacagi': None,
+    'cok-bolmeli-masaustu-organizer': ('bakim duzen', 'es anne', 'Fırça, kalem ve takılar için bölmeli.'),
+    'drenajli-lavabo-duzenleyici': None,
+    'iplerle-asili-insan-figuru-dekor': ('ev', 'es ben arkadas', 'Elden sarkan figür; sohbet başlatır.'),
+    'kaktus-kulaklik-saat-standi': ('duzen oyun', 'es arkadas ben', 'Kulaklık, saat ve takı için kaktüs stand.'),
+    'hayvaninizin-ismine-ozel-mama-kuregi': ('hayvan ozel', 'arkadas anne ben', 'Üstünde kedisinin ya da köpeğinin adı yazar.'),
+    'kisiye-ozel-plaka-anahtarlik': ('yol ozel kucuk', 'baba es arkadas', 'Kendi plakası ve adıyla hazırlanır.'),
+    '3-bolmeli-kumanda-duzenleyici': ('duzen', 'baba anne', 'Üç kumandayı tek yerde toplar.'),
+    'xiaomi-smart-band-8-pro-9-pro-sarj-standi': ('duzen', 'ben is', 'Smart Band 8 Pro ve 9 Pro kullananlar için.'),
+    'makyaj-pamugu-pamuklu-cubuk-organizer': ('bakim', 'es anne arkadas', 'Pamuk ve çubuk için iki ayrı hazne.'),
+    'kedili-kitap-ayraci': ('kucuk hayvan', 'arkadas es is', 'Sayfaların arasından bakan kedi.'),
+    'sonsuzluk-kupu-fidget-oyuncak': ('oyun kucuk', 'is arkadas ben', 'Masa başında elde katlanıp açılır.'),
+    'taki-aksesuar-tepsisi': ('bakim duzen kucuk', 'es anne arkadas', 'Yüzük, küpe ve kolye için; tekli ya da set.'),
+    'arac-guneslik-gozluk-tutucu': ('yol', 'baba is', 'Gözlüğü güneşliğe sabitler.'),
+    '3-lu-dis-fircasi-dis-macunu-standi': None,
+    'kemal-ataturk-imzali-anahtarlik': ('kucuk', 'baba anne is', 'Atatürk imzası formunda.'),
+    'kisiye-ozel-telefon-standi-anahtarlik': ('ozel duzen kucuk', 'is arkadas', 'Anahtarlık, açılınca telefon standı olur.'),
+    'doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati': ('bakim', 'es arkadas ben', 'Suyla doldurulup dondurulur, tekrar kullanılır.'),
+    '3-bolmeli-gunluk-ilac-kutusu': None,
+    'cizgili-dekor-tepsi-seti': ('ev', 'anne es', 'Tepsi, vazo, kapaklı kutu ve ev mumluk bir arada.'),
+    'kitsune-kurt-maske-boyanabilir': ('oyun', 'ben arkadas', 'Beyaz gelir, kendi renkleriyle boyar.'),
+}
+BY_CATEGORY = {'aydinlatma': 'ev', 'dekoratif-duvar': 'ev', 'gaming-masaustu': 'oyun duzen', 'ev-duzen': 'duzen', 'taki-makyaj': 'bakim', 'hediye-kisiye-ozel': 'kucuk',
+               'anahtarlik-aksesuar': 'kucuk', 'oyun-oyuncak': 'oyun', 'pet-urunleri': 'hayvan'}
+
+FAQ = [
+    ('Hediye ne zaman hazır olur?', 'Hazır katalog ürünleri sipariş onayından sonra genellikle 1–3 iş gününde üretilip kargoya verilir. Kişiye özel ürünlerde süre tasarıma göre değişir; belirli bir güne yetişmesi gerekiyorsa siparişte tarihi yazın.'),
+    ('Kargo ücreti fiyata dâhil mi?', 'Hayır. Kargo ücreti teslimat sırasında alıcı tarafından ödenir. Kuşadası’nda elden teslim alabilirsiniz.'),
+    ('Üstüne isim yazdırabilir miyim?', '“Kişiye özel” etiketi olan ürünlerde evet. İsim, plaka ya da fotoğrafı siparişte iletirsiniz. Kişiye özel üretilen ürünler iade kapsamında değildir.'),
+    ('Çok sayıda hediye gerekiyorsa?', 'İş yeri, düğün ya da etkinlik için adetli üretim yapıyoruz. Adet ve logoyu kurumsal üretim sayfasından gönderin.'),
+]
+
+
+def _chips(esc, key, legend, items, chosen):
+    return (f'<div class="hb-panel" id="hb-{key}" role="group" aria-label="{esc(legend)}">'
+            + ''.join(f'<button type="button" data-v="{k}" aria-pressed="{"true" if k == chosen else "false"}">{esc(t[:1].upper() + t[1:])}</button>' for k, t in items) + '</div>')
+
+
+def body_html(esc, cards, prefix, asset_version):
+    """cards: [{slug,name,price,value,personal,featured,href,img,srcset,loves,who,why}]"""
+    W, L, B = dict(WHO), dict(LOVES), dict(BUDGET)
+    who, love, budget = DEFAULT
+    limit = float(budget)
+    fits = lambda c: love in c['loves'].split() and c['value'] <= limit
+    cards = sorted(cards, key=lambda c: (not fits(c), -(who in c['who'].split()), -c['personal'], -c['value']))
+    items = ''
+    for i, c in enumerate(cards):
+        items += (f'<li data-s="{esc(c["loves"])}" data-k="{esc(c["who"])}" data-f="{c["value"]:g}" data-o="{c["personal"]}" data-n="{c["featured"]}"{" hidden" if i > 8 else ""}>'
+                  f'<a href="{esc(c["href"])}"><img src="{esc(c["img"])}" srcset="{esc(c["srcset"])}" sizes="(max-width:760px) 46vw, (max-width:1100px) 30vw, 24vw" width="1000" height="760" alt="{esc(c["name"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
+                  f'<span class="hb-text"><strong>{esc(c["name"])}</strong><small>{esc(c["why"])}</small></span><span class="hb-foot"><b>{esc(c["price"])}</b>{"<em>Kişiye özel</em>" if c["personal"] else ""}</span></a></li>')
+    word = lambda key, text: f'<button type="button" class="hb-word" data-key="{key}" aria-controls="hb-{key}" aria-expanded="{"true" if key == "kime" else "false"}">{esc(text)}</button>'
+    faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in FAQ)
+    return f'''<div class="hb" data-hediye>
+<section class="hb-hero"><div class="shell"><h1>Hediye bulucu</h1><p class="hb-hint">Altı çizili yerlere dokunup değiştirin, öneriler hemen yenilenir.</p>
+<p class="hb-say"><span>{word("kime", W[who])} için hediye arıyorum.</span> <span>{word("sever", L[love])} <span data-hb-verb>seviyor</span>.</span> <span>Bütçem {word("butce", B[budget])}.</span></p>
+<div class="hb-panels">{_chips(esc, "kime", "Kime alıyorsunuz?", WHO, who)}{_chips(esc, "sever", "Neyi sever?", LOVES, love)}{_chips(esc, "butce", "Bütçe", BUDGET, budget)}</div></div></section>
+<section class="hb-results shell" aria-labelledby="hb-status"><div class="hb-head"><h2 id="hb-status" role="status" aria-live="polite">Size uygun hediyeler</h2><p>Fiyatlar tekli üründür, kargo alıcıya ait.</p></div>
+<noscript><style>.hb-list li[hidden]{{display:block!important}}.hb-panels{{display:none}}</style></noscript>
+<ul class="hb-list">{items}</ul>
+<div class="hb-more"><p>İçinize sinen çıkmadı mı? Kime aldığınızı yazın, birlikte bulalım.</p><a class="primary-cta" data-hb-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan sorun</a><a class="secondary-cta" href="{prefix}urunler/">Tüm ürünleri görün</a></div></section>
+<section class="hb-own shell"><h2>Listede yoksa sıfırdan yaparız.</h2><ul>
+<li><a href="{prefix}litofan-lamba/"><strong>Fotoğraflarından gece lambası</strong><span>4 ya da 5 fotoğraf yükleyin, lambayı 3B görün.</span></a></li>
+<li><a href="{prefix}kisiye-ozel-3d-figur/"><strong>Fotoğraftan 3D figür</strong><span>Sevdiğiniz birinin ya da hayvanınızın figürü; fiyatı teklifle.</span></a></li>
+<li><a href="{prefix}ozel-uretim/"><strong>Aklınızdaki fikir</strong><span>Eskiz, fotoğraf ya da ölçüden özel üretim.</span></a></li>
+<li><a href="{prefix}kurumsal/"><strong>Adetli hediye</strong><span>İş yeri, düğün ve etkinlik için logolu üretim.</span></a></li></ul></section>
+<section class="hb-faq shell"><h2>Sık sorulanlar</h2><div>{faq}</div></section></div>
+<script defer src="{prefix}assets/js/hediye-bulucu.js?v={asset_version}"></script>'''

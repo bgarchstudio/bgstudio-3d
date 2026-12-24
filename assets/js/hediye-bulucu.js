@@ -1,0 +1,73 @@
+/* Hediye bulucu: cümledeki üç boşluk seçimi belirler, kartlar sayfada hazırdır; burada yalnızca sıralanıp süzülür. */
+(() => {
+  const root = document.querySelector('[data-hediye]');
+  if (!root) return;
+  const list = root.querySelector('.hb-list');
+  const cards = [...list.children];
+  const words = [...root.querySelectorAll('.hb-word')];
+  const panels = words.map(w => document.getElementById(w.getAttribute('aria-controls')));
+  const status = document.getElementById('hb-status');
+  const wa = root.querySelector('[data-hb-wa]');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const has = (el, key, v) => el.dataset[key].split(' ').includes(v);
+  const chosen = i => panels[i].querySelector('[aria-pressed="true"]');
+  const tl = n => n.toLocaleString('tr-TR') + ' TL';
+  const lower = t => t.charAt(0).toLocaleLowerCase('tr') + t.slice(1);
+  const verb = root.querySelector('[data-hb-verb]');
+
+  const open = i => {
+    panels.forEach((p, n) => { p.hidden = n !== i; });
+    words.forEach((w, n) => w.setAttribute('aria-expanded', String(n === i)));
+  };
+
+  const pick = (i, button) => {
+    panels[i].querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    const text = button.textContent;
+    words[i].textContent = i === 2 && button.dataset.v === '0' ? lower(text) : text;
+  };
+
+  const show = animate => {
+    const [who, love, limit] = [0, 1, 2].map(i => chosen(i).dataset.v);
+    const max = Number(limit) || Infinity;
+    verb.textContent = who === 'ben' ? 'seviyorum' : 'seviyor';
+    const price = c => Number(c.dataset.f);
+    const score = c => (has(c, 's', love) ? 100 : 0) + (has(c, 'k', who) ? 10 : 0) + (love === 'ozel' ? 0 : Number(c.dataset.o) * 2) + Number(c.dataset.n);
+    const inside = cards.filter(c => price(c) <= max).sort((a, b) => score(b) - score(a) || price(b) - price(a));
+    const exact = inside.filter(c => has(c, 's', love)).length;
+    const visible = inside.slice(0, inside.length < 9 ? 5 : 9);          // bir büyük + dörderli sıralar, boş köşe kalmaz
+    const rest = cards.filter(c => !visible.includes(c));
+    visible.forEach(c => { c.hidden = false; });
+    rest.forEach(c => { c.hidden = true; });
+    list.append(...visible, ...rest);
+
+    const shown = Math.min(exact, visible.length);
+    if (!exact) {
+      const near = cards.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
+      status.textContent = near ? `Bu bütçede tam uyan yok; en yakını ${tl(price(near))}` : 'Bu bütçeye uyan hediyeler';
+    } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${shown} hediye tam uyuyor, kalanlar aynı bütçeden`;
+
+    const say = root.querySelector('.hb-say').textContent.replace(/\s+/g, ' ').trim();
+    wa.href = 'https://wa.me/905302466903?text=' + encodeURIComponent('Merhaba BG Studio 3D, hediye bulucudan yazıyorum. ' + say);
+    const url = new URL(location.href);
+    url.searchParams.set('kime', who); url.searchParams.set('sever', love); url.searchParams.set('butce', limit);
+    if (animate) history.replaceState(null, '', url);
+    if (animate && !calm.matches) visible.forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: n * 30, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
+  };
+
+  words.forEach((w, i) => w.addEventListener('click', () => open(i)));
+  panels.forEach((p, i) => p.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    pick(i, b); show(true);
+    // Fareyle ya da dokunarak seçince sıradaki soruya geçilir; klavyede odak yerinden oynamaz.
+    if (e.detail && i < 2) open(i + 1);
+  }));
+
+  const q = new URLSearchParams(location.search);
+  ['kime', 'sever', 'butce'].forEach((k, i) => {
+    const b = [...panels[i].children].find(x => x.dataset.v === q.get(k));
+    if (b) pick(i, b);
+  });
+  open(0);
+  show(false);
+})();
