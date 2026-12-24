@@ -6688,7 +6688,7 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-model label{position:relative;cursor:pointer;min-width:0}
 .ltf-model input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
 .ltf-model span{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--l-fill);box-shadow:inset 0 0 0 1px var(--l-line);transition:box-shadow .15s ease}
-.ltf-model b{font-weight:600}.ltf-model small{color:var(--l-mute);font-size:.82rem}
+.ltf-model b{font-weight:600}.ltf-model small{color:var(--l-mute);font-size:.82rem}.ltf-model em{font-style:normal;font-weight:650;font-size:.98rem;font-variant-numeric:tabular-nums;margin-top:3px;white-space:nowrap}
 .ltf-model input:checked+span{box-shadow:inset 0 0 0 1.5px var(--l-ink)}
 .ltf-faces{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
 .ltf-faces button{border:0;padding:0 0 7px;border-radius:12px;overflow:hidden;background:var(--l-fill);box-shadow:inset 0 0 0 1px var(--l-line);color:var(--l-mute);font-family:inherit;font-weight:500;font-size:.82rem;line-height:1.2;cursor:pointer}

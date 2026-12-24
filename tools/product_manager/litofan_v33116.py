@@ -1,13 +1,30 @@
 """v3.3.116 — Fotoğraflı litofan lamba tasarım sayfası (/litofan-lamba/)."""
 
 TITLE = 'Kişiye Özel Fotoğraflı Litofan Gece Lambası | BG Studio 3D'
-DESCRIPTION = ('4 ya da 5 fotoğrafınla küp litofan (lithophane) gece lambası. Sitede tasarla, ışığını yakıp '
-               '3B gör, WhatsApp’tan sipariş ver. Türkiye’nin her yerine kargo.')
+PRICES = {5: 1099, 4: 949}                                  # TL, kargo hariç; değişince sayfa, ürün kartı, şema ve asistan birlikte değişir
+
+
+def tl(value):
+    return f'{value:,}'.replace(',', '.') + ' TL'
+
+
+PRICE_LINE = f'5 fotoğraflı lamba {tl(PRICES[5])}, 4 fotoğraflı {tl(PRICES[4])}'
+DESCRIPTION = (f'4 ya da 5 fotoğrafınla küp litofan (lithophane) gece lambası, {tl(min(PRICES.values()))}’den başlayan fiyatla. '
+               'Sitede tasarla, ışığını yakıp 3B gör, WhatsApp’tan sipariş ver.')
 PATH = '/litofan-lamba/'
+
+# Ürünler sayfasındaki kart; ayrı ürün sayfası açılmaz, karta basan tasarım sayfasına gider
+CATALOG_ITEM = {
+    'name': 'Fotoğraflı Litofan Gece Lambası', 'slug': 'litofan-lamba', 'page_path': 'litofan-lamba/', 'category': 'aydinlatma',
+    'card_description': 'Kendi 4 ya da 5 fotoğrafınla küp litofan (lithophane) lamba. Sitede tasarla, ışığını yakıp gör.',
+    'main_image': 'assets/images/litofan/ev-acik.webp', 'main_image_width': 1200, 'main_image_height': 800,
+    'price_value': str(min(PRICES.values())), 'price_text': f'{tl(min(PRICES.values()))}’den başlayan', 'material_ids': ['pla'],
+    'tags': ['Fotoğraflı lamba', 'Hediye', 'Gece lambası', 'Küp lamba'], 'features': ['LED, USB ile çalışır'], 'personalizable': True, 'sort_order': 2,
+}
 
 STEPS = [
     ('Tasarla', 'Modeli seç, fotoğraflarını yerleştir ve lambayı ışıklı, ışıksız hâliyle gör.'),
-    ('Gönder', 'Tasarımın sipariş koduyla bize ulaşır. Fiyatı ve teslim süresini WhatsApp’tan yazarız.'),
+    ('Gönder', 'Tasarımın sipariş koduyla bize ulaşır. Teslim süresini WhatsApp’tan yazarız.'),
     ('Üretelim', 'Onayından sonra panelleri ve gövdeyi basar, lambanı hazırlarız.'),
 ]
 PARTS = {
@@ -29,13 +46,13 @@ SPECS = [
 ]
 FAQ = [
     ('Nasıl sipariş veririm?',
-     'Fotoğraflarını bu sayfada yerleştir, adını ve WhatsApp numaranı yaz, “Tasarımı WhatsApp’tan gönder” düğmesine bas. Tasarımın bir sipariş koduyla bize ulaşır; fiyatı ve teslim süresini WhatsApp’tan yazarız.'),
+     'Fotoğraflarını bu sayfada yerleştir, adını ve WhatsApp numaranı yaz, “Tasarımı WhatsApp’tan gönder” düğmesine bas. Tasarımın bir sipariş koduyla bize ulaşır; teslim süresini WhatsApp’tan yazarız.'),
     ('Fotoğrafım yatay ya da dikey, sorun olur mu?',
      'Olmaz. Lambadaki paneller kare; istersen fotoğraf kareyi doldurur ve görünecek bölümü sürükleyerek seçersin, istersen tamamı görünür ve boş kalan kısım fotoğrafın bulanık devamıyla dolar.'),
     ('Hangi fotoğraflar daha iyi çıkar?',
      'Yüzlerin yakın ve net olduğu, aydınlık çekilmiş fotoğraflar. Çok karanlık ya da çok kalabalık karelerde ayrıntı kaybolur.'),
     ('Fiyat ve teslim süresi ne kadar?',
-     'Tasarımını gönderdiğinde ikisini de WhatsApp’tan yazarız. Sen onaylamadan üretime başlamayız.'),
+     f'{PRICE_LINE}. Kargo ücreti alıcıya aittir. Teslim süresini tasarımını gönderdiğinde WhatsApp’tan yazarız; sen onaylamadan üretime başlamayız.'),
     ('Lambayı nereye gönderiyorsunuz?',
      'Türkiye’nin her yerine kargoyla. Kargo ücreti alıcıya aittir ve kargo firmasına göre değişir. Kuşadası’nda elden teslim alabilirsin.'),
     ('Fotoğraf renkli mi görünür?',
@@ -71,7 +88,7 @@ def body_html(esc, prefix, version, endpoint):
     kucuk = ''.join(f'<img src="{img}ornek-{i}.webp" width="80" height="80" alt="" loading="lazy" decoding="async">' for i in range(1, 6))
     figures = (                                             # adımların görselleri: kadraj, giden mesaj, yanan lamba
         f'<div class="ltf-fig is-crop" aria-hidden="true"><img src="{img}ornek-3.webp" width="768" height="768" alt="" loading="lazy" decoding="async"><i></i><div class="ltf-strip">{kucuk}</div></div>',
-        f'<div class="ltf-fig is-chat" aria-hidden="true"><div class="ltf-msg"><div class="ltf-strip">{kucuk}</div><p>5 fotoğraflı lamba<br>Tasarım kodu: LT-7K4M</p></div><p class="ltf-msg is-us">Tasarımın ulaştı. Fiyatı ve teslim süresini buradan yazacağız.</p></div>',
+        f'<div class="ltf-fig is-chat" aria-hidden="true"><div class="ltf-msg"><div class="ltf-strip">{kucuk}</div><p>5 fotoğraflı lamba<br>Tasarım kodu: LT-7K4M</p></div><p class="ltf-msg is-us">Tasarımın ulaştı. Teslim süresini buradan yazacağız.</p></div>',
         f'<div class="ltf-fig" aria-hidden="true"><img src="{img}yakin.webp" width="1100" height="915" alt="" loading="lazy" decoding="async"></div>')
     steps = ''.join(f'<li>{fig}<h3>{esc(a)}</h3><p>{esc(b)}</p></li>' for (a, b), fig in zip(STEPS, figures))
     cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/'
@@ -87,7 +104,7 @@ def body_html(esc, prefix, version, endpoint):
     return f'''<div class="ltf">
 <section class="ltf-intro shell">
 <h1>Kişiye özel fotoğraflı gece lambanı tasarla</h1>
-<p class="lead">4 ya da 5 fotoğrafını yükle, küp litofan (lithophane) lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını gönder; fiyatı ve teslim süresini WhatsApp’tan yazalım.</p>
+<p class="lead">4 ya da 5 fotoğrafını yükle, küp litofan (lithophane) lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını WhatsApp’tan gönder. {esc(PRICE_LINE)}; kargo alıcıya ait.</p>
 </section>
 <section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
 <div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
@@ -97,8 +114,8 @@ def body_html(esc, prefix, version, endpoint):
 <form class="ltf-panel" id="ltf-form" action="#" novalidate>
 <div class="ltf-scroll">
 <fieldset class="ltf-model"><legend>Model</legend>
-<label><input type="radio" name="ltf-model" value="5" checked><span><b>5 fotoğraf</b><small>4 yan ve üst</small></span></label>
-<label><input type="radio" name="ltf-model" value="4"><span><b>4 fotoğraf</b><small>Üstü kapalı</small></span></label></fieldset>
+<label><input type="radio" name="ltf-model" value="5" data-price="{tl(PRICES[5])}" checked><span><b>5 fotoğraf</b><small>4 yan ve üst</small><em>{tl(PRICES[5])}</em></span></label>
+<label><input type="radio" name="ltf-model" value="4" data-price="{tl(PRICES[4])}"><span><b>4 fotoğraf</b><small>Üstü kapalı</small><em>{tl(PRICES[4])}</em></span></label></fieldset>
 <div class="ltf-photos"><h2 id="ltf-photos-title">Fotoğraflar</h2>
 <div class="ltf-faces" id="ltf-faces" role="group" aria-labelledby="ltf-photos-title"></div>
 <div class="ltf-drop" id="ltf-drop"><div class="ltf-drop-in"><img src="{prefix}assets/brand/bgstudio3d-logo-tam.webp" width="264" height="336" alt="" decoding="async"><b>Fotoğraflarını ekle</b><p>Birden fazla seçebilirsin; Ön yüzden başlayarak sırayla yerleşir. <span>Sürükleyip buraya da bırakabilirsin.</span></p></div><button type="button" class="ltf-btn" id="ltf-pick">Fotoğraf seç</button></div>

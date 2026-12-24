@@ -230,7 +230,7 @@ $('form').addEventListener('submit', async e => {
   }
   if (name.length < 2) { say('Tasarımını adınla kaydedelim: adını yaz.', true); $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
   const tel = numara($('phone').value);
-  if (!tel) { say($('phone').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; fiyatı ve teslim süresini oradan yazacağız.', true); $('phone').setAttribute('aria-invalid', 'true'); $('phone').focus(); return; }
+  if (!tel) { say($('phone').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; teslim süresini oradan yazacağız.', true); $('phone').setAttribute('aria-invalid', 'true'); $('phone').focus(); return; }
   const tab = window.open('about:blank', '_blank');       // tıklama anında açılır; yükleme bitince WhatsApp'a gider
   sending = true; $('submit').disabled = true; $('submit').textContent = 'Gönderiliyor…'; say('Tasarımın yükleniyor, bu birkaç saniye sürebilir.');
   let blob = null;
@@ -238,9 +238,9 @@ $('form').addEventListener('submit', async e => {
     if (!sent) { blob = await makeSheet(used()); sent = { folder: await upload(blob, name, tel) }; }
   } catch (err) { console.warn('[Litofan] yükleme', err); sent = null; }
   const lines = ['Merhaba BG Studio, litofan lambamı sitenizde tasarladım.', '', `Ad: ${name}`, `Telefon: ${numaraYaz(tel)}`,
-    `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, `Tasarım kodu: ${code}`];
+    `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, `Fiyat: ${document.querySelector('input[name="ltf-model"]:checked').dataset.price} (kargo hariç)`, `Tasarım kodu: ${code}`];
   if (sent) lines.push(`Tasarım dosyası: ${sent.folder}`); else lines.push('Tasarım dosyasını bu sohbete ekliyorum.');
-  lines.push('', 'Fiyat ve teslim süresini öğrenebilir miyim?');
+  lines.push('', 'Teslim süresini öğrenebilir miyim?');
   const url = WA + encodeURIComponent(lines.join('\n'));
   if (!sent && blob) save(blob, name, tel);
   if (tab && !tab.closed) { tab.opener = null; tab.location.href = url; } else location.href = url;

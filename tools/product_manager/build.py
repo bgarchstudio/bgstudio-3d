@@ -19,6 +19,7 @@ import content_v3396 as C3396
 import rehber_v33104 as R33104
 import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
+import litofan_v33116 as LT
 ensure_initialized()
 BASE_URL = 'https://3d.bgstudio.com.tr'
 CATEGORY_LABELS = {
@@ -1453,7 +1454,7 @@ def render_homepage_v3163(active, featured, field_items):
           <img src="assets/images/litofan/ev-kapali.webp" srcset="assets/images/litofan/ev-kapali-720.webp 720w, assets/images/litofan/ev-kapali.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="" loading="lazy" decoding="async">
           <img src="assets/images/litofan/ev-acik.webp" srcset="assets/images/litofan/ev-acik-720.webp 720w, assets/images/litofan/ev-acik.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="Yüzlerinde fotoğraf olan küp litofan lamba, ahşap masada" loading="lazy" decoding="async">
         </div>
-        <div class="hdene-copy"><div><h3>Fotoğraflı gece lambası</h3><p>Fotoğraflarını yükle, litofan lambanı 3B çevir, ışığını yakıp söndür. Beğendiğin tasarımı bize WhatsApp’tan gönder.</p></div><a class="hdene-btn" href="litofan-lamba/">Lambanı tasarla</a></div>
+        <div class="hdene-copy"><div><h3>Fotoğraflı gece lambası</h3><p>Fotoğraflarını yükle, litofan lambanı 3B çevir, ışığını yakıp söndür. {esc(LT.PRICE_LINE)}.</p></div><a class="hdene-btn" href="litofan-lamba/">Lambanı tasarla</a></div>
       </article>
       <article class="hdene-card is-qr home-motion" data-home-motion>
         <div class="hdene-qr" aria-hidden="true"><div><b>İşletmenin adı</b><span>Deneyimini Google’da paylaşır mısın?</span><img src="assets/images/google-yorum-qr-ornek.svg" width="33" height="33" alt="" loading="lazy" decoding="async"></div></div>
@@ -2008,9 +2009,7 @@ def render_card(p, prefix='', catalog=False, catalog_index=0):
     price_markup = card_price_html(p)
     desc = esc(raw_desc)
     img = esc(prefix + p['main_image'])
-    href = esc(prefix + 'urunler/' + p['slug'] + '/')
-    if prefix == '../':
-        href = esc('../urunler/' + p['slug'] + '/')
+    href = esc(prefix + (p.get('page_path') or 'urunler/' + p['slug'] + '/'))
     search = ' '.join([
         raw_label, raw_price, raw_name, str(raw_desc),
         ' '.join(str(x) for x in (p.get('tags') or [])),
@@ -2512,7 +2511,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.122'
+SITE_ASSET_VERSION = '3.3.123'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2856,7 +2855,7 @@ def _bg_assistant_payload(prefix=''):
             'file_preparation': 'Kabul edilen dosyalar STL, 3MF ve OBJ; 3MF ölçü birimini ve çok parçayı birlikte taşıdığı için tercih edilir. Ölçü milimetre olmalı, model kapalı olmalı. Geçme parçalarda genel olarak 0,2–0,4 mm boşluk bırakılır. Küçük dosya hataları baskı öncesinde düzeltilir; kapsamlı onarım veya yeniden modelleme teklifte belirtilir. Dosya yoksa fotoğraf, ölçü veya eskizden modelleme yapılıp üretimden önce onaya sunulur.',
             'stl_studio': 'Teklif sayfasındaki STL Stüdyo aracına dosya yüklenince yaklaşık gram ve baskı süresi görülebilir; bu kesin fiyat değildir.',
             'photo_figure': 'Fotoğraftan kişiye özel 3D figür ve biblo yapılır: müşteri fotoğraf gönderir, figür modellenir ve PLA ile basılır. Fiyat, renk ve süre figürün boyutuna, ayrıntısına ve modelleme ihtiyacına göre teklifte belirlenir; hazır fiyat veya süre söyleme. En iyi sonuç için yüzün net göründüğü, iyi ışıkta, mümkünse önden ve yandan fotoğraflar; tüm vücut figürü için boydan bir fotoğraf da istenir. Kişiye özel üretildiği için iade kapsamında değildir; detaylar baskıdan önce birlikte netleştirilir.',
-            'photo_lamp': 'Fotoğraflı litofan lamba (/litofan-lamba/): müşteri sayfada 4 ya da 5 fotoğrafını yükler, küp lambayı 3B ve ışıklı görür, tasarımını WhatsApp ile gönderir. Dış ölçü 116 × 116 × 119 mm. Yatay ve dikey fotoğraf olur; kareye kırpılır ya da tamamı görünür. Fiyat ve teslim süresi WhatsApp’tan yazılır; hazır fiyat veya süre söyleme.',
+            'photo_lamp': 'Fotoğraflı litofan lamba (/litofan-lamba/): müşteri sayfada 4 ya da 5 fotoğrafını yükler, küp lambayı 3B ve ışıklı görür, tasarımını WhatsApp ile gönderir. Dış ölçü 116 × 116 × 119 mm. Yatay ve dikey fotoğraf olur; kareye kırpılır ya da tamamı görünür. ' + LT.PRICE_LINE + '; kargo ücreti alıcıya ait. Teslim süresi WhatsApp’tan yazılır; süre söyleme.',
             'google_review_qr': 'Ücretsiz Google yorum QR oluşturucu (/nfc-qr/google-yorum-qr/): işletme Google yorum bağlantısını yapıştırır, QR kodu ve yazdırılabilir masa kartı tarayıcıda ücretsiz oluşur; üyelik yok, bağlantı hiçbir yere gönderilmez. QR sabittir, bağlantı değişirse yeniden basılır. Dokunarak açılan kalıcı çözüm için NFC Google yorum standı önerilir.',
             'google_review_stand': 'NFC Google yorum standı: müşteri telefonunu dokundurur, işletmenin Google yorum ekranı açılır. Uygulama indirmek gerekmez. İsteğe bağlı QR kod eklenirse NFC olmayan telefonlar da kamerayla aynı ekrana ulaşır. Stand işletmeye özel tasarlanıp üretildiği için fiyatı teklifle verilir; birden fazla bağlantı isteyenler fiyatı sayfada yazan Hızlı Bağlantı Standı na bakabilir. Stand yorum sayısını garanti etmez; Google yorum karşılığı indirim veya hediye verilmesine izin vermez.',
             'architectural_model': 'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyasından kütle, cephe, vaziyet ve iç mekân maketleri. Kurucu mimardır. Süre maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra verilir; jüri veya sunum tarihi varsa ona göre planlanır. Fiyatı malzeme miktarı, baskı süresi ve montaj işçiliği belirler. En çok mat beyaz ve açık gri kullanılır; peyzaj, cam veya vurgu için farklı renkler olabilir. Baskı alanından büyük maketler parçalara bölünüp birleştirilir. Baskıya hazır olmayan dosyalar birlikte düzenlenir.',
@@ -4620,11 +4619,26 @@ def render_review_qr_page_v33115():
     return _nfc_v3167_page(RQ.TITLE, RQ.DESCRIPTION, 'google-yorum-qr', body)
 
 
+def _lamp_product_schema(LT):
+    """İki modelin fiyatı. Teslim süresi siparişte yazıldığı için şemaya süre konmaz; puan ve yorum da yok."""
+    url = BASE_URL + LT.PATH
+    policy = offer_policies_v3384({'personalizable': True})['hasMerchantReturnPolicy']
+    data = {
+        '@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product', 'name': 'Kişiye özel fotoğraflı litofan gece lambası',
+        'description': LT.DESCRIPTION, 'url': url, 'sku': 'litofan-lamba', 'category': 'Aydınlatma', 'material': 'PLA',
+        'brand': {'@type': 'Brand', 'name': 'BG Studio 3D', 'url': BASE_URL},
+        'image': [f'{BASE_URL}/assets/images/litofan/{x}' for x in ('ev-acik.webp', 'yakin.webp', 'ev-kapali.webp')],
+        'offers': [{'@type': 'Offer', 'name': f'{n} fotoğraflı lamba', 'priceCurrency': 'TRY', 'price': str(v), 'availability': 'https://schema.org/InStock',
+                    'itemCondition': 'https://schema.org/NewCondition', 'url': url, 'seller': {'@id': BASE_URL + '/#organization'},
+                    'hasMerchantReturnPolicy': policy} for n, v in LT.PRICES.items()],
+    }
+    return '<script type="application/ld+json" data-schema="product">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
+
+
 def render_litofan_page_v33116():
-    import litofan_v33116 as LT
     body = (_service_schema_v3319('Kişiye özel fotoğraflı litofan gece lambası', 'Fotoğraflı litofan (lithophane) lamba üretimi', LT.PATH, LT.DESCRIPTION,
                                   {'image': [f'{BASE_URL}/assets/images/litofan/{x}' for x in ('ev-acik.webp', 'ev-kapali.webp', 'isik-testi.webp')]})
-            + _faq_schema_v3319(LT.FAQ)
+            + _lamp_product_schema(LT) + _faq_schema_v3319(LT.FAQ)
             + LT.body_html(esc, '../', SITE_ASSET_VERSION, QUOTE_UPLOAD_ENDPOINT))
     return _editorial_page_shell(LT.TITLE, LT.DESCRIPTION, LT.PATH, body, 'litofan')
 
@@ -6236,7 +6250,7 @@ def sync_audit_fixes_v3326():
         # Ürünlere bakan müşteri lambayı da görsün: katalog başlığının altında tasarım aracına giden şerit.
         if html_path == ROOT / 'urunler' / 'index.html':
             strip = ('<!-- LITOFAN_SERIT --><a class="catalog-lamp shell" href="../litofan-lamba/"><img src="../assets/images/litofan/ev-acik-720.webp" width="720" height="480" alt="" decoding="async">'
-                     '<span><strong>Fotoğraflarından gece lambası</strong><small>Fotoğraflarını yükle, lambanı 3B gör, siparişini WhatsApp’tan ver.</small></span>'
+                     '<span><strong>Fotoğraflarından gece lambası</strong><small>Fotoğraflarını yükle, lambanı 3B gör. ' + esc(LT.PRICE_LINE) + '.</small></span>'
                      '<b>Lambanı tasarla</b></a><!-- /LITOFAN_SERIT -->')
             updated = re.sub(r'<!-- LITOFAN_SERIT -->.*?<!-- /LITOFAN_SERIT -->', '', updated, flags=re.S)
             updated = updated.replace('<section class="catalog shell">', strip + '<section class="catalog shell">', 1)
@@ -6260,24 +6274,26 @@ def build_site(nfc_family_theme_overrides=None):
     site_copy = website_copy_settings()
     catalog_intro = esc(site_copy.get('catalog_intro') or default_website_copy()['catalog_intro'])
     cat = re.sub(r'(<section\s+class="catalog-hero\s+shell">.*?<h1>Atölyeden çıkanlar\.</h1><p>).*?(</p>)', lambda m: m.group(1) + catalog_intro + m.group(2), cat, count=1, flags=re.S)
-    cards = '\n'.join(render_card(p, '../', catalog=True, catalog_index=index) for index, p in enumerate(active, 1))
+    # lamba kendi sayfasında tasarlanır; katalogda kartı, sayısı ve fiyat sırası öteki ürünler gibi
+    katalog = sorted([*active, LT.CATALOG_ITEM], key=lambda x: int(x.get('sort_order') or 9999))
+    cards = '\n'.join(render_card(p, '../', catalog=True, catalog_index=index) for index, p in enumerate(katalog, 1))
     cat = replace_between(cat, '<!-- PRODUCT_MANAGER:CATALOG_START -->', '<!-- PRODUCT_MANAGER:CATALOG_END -->', cards)
 
     # V3.1.64: premium catalog controls remain fully data-driven.
     present_categories = list(CATEGORY_ORDER)
     present_categories += sorted(
-        {p.get('category') for p in active if p.get('category') and p.get('category') not in present_categories},
+        {p.get('category') for p in katalog if p.get('category') and p.get('category') not in present_categories},
         key=lambda c: category_label({'category': c})
     )
     category_counts = {category: 0 for category in present_categories}
-    for product in active:
+    for product in katalog:
         category = product.get('category')
         if category:
             category_counts[category] = category_counts.get(category, 0) + 1
 
     filter_buttons = [
         f'<button aria-pressed="true" class="filter-btn active" data-filter="all" type="button">'
-        f'<span class="filter-label">Tümü</span><span class="filter-count" aria-label="{len(active)} ürün">{len(active)}</span></button>'
+        f'<span class="filter-label">Tümü</span><span class="filter-count" aria-label="{len(katalog)} ürün">{len(katalog)}</span></button>'
     ]
     filter_buttons += [
         f'<button aria-pressed="false" class="filter-btn" data-filter="{esc(category)}" type="button">'
@@ -6287,7 +6303,7 @@ def build_site(nfc_family_theme_overrides=None):
     filter_html = '<div aria-label="Ürün kategorileri" class="filter-row catalog-category-row" role="group">' + ''.join(filter_buttons) + '</div>'
 
     material_map = {}
-    for product in active:
+    for product in katalog:
         for key, label in catalog_materials(product):
             material_map[key] = label
     global_material_order = [str(item.get('id') or '') for item in load_materials()]
@@ -6296,8 +6312,8 @@ def build_site(nfc_family_theme_overrides=None):
     material_options = ['<option value="">Tüm malzemeler</option>'] + [
         f'<option value="{esc(key)}">{esc(material_map[key])}</option>' for key in material_order
     ]
-    featured_count = sum(1 for product in active if product.get('featured'))
-    personalizable_count = sum(1 for product in active if catalog_personalizable(product))
+    featured_count = sum(1 for product in katalog if product.get('featured'))
+    personalizable_count = sum(1 for product in katalog if catalog_personalizable(product))
     controls_html = (
         '<div class="catalog-tools catalog-tools-v3164" data-catalog-controls="">'
         '<label class="catalog-search" for="product-search"><span>Ürün ara</span>'
@@ -6313,7 +6329,7 @@ def build_site(nfc_family_theme_overrides=None):
         f'<button aria-pressed="false" class="catalog-toggle" data-catalog-flag="featured" type="button">Öne çıkanlar <span class="filter-count">{featured_count}</span></button>'
         f'<button aria-pressed="false" class="catalog-toggle" data-catalog-flag="personalizable" type="button">Kişiselleştirilebilir <span class="filter-count">{personalizable_count}</span></button>'
         '</div>'
-        f'<div class="catalog-result-line"><p aria-live="polite" class="catalog-count" id="catalog-count" role="status">{len(active)} ürün gösteriliyor</p>'
+        f'<div class="catalog-result-line"><p aria-live="polite" class="catalog-count" id="catalog-count" role="status">{len(katalog)} ürün gösteriliyor</p>'
         '<button class="catalog-reset" data-catalog-reset="" hidden type="button">Filtreleri temizle</button></div>'
         '</div>'
     )
