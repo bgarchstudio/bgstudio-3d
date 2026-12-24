@@ -23,6 +23,7 @@ import olcek_v33127 as OK
 import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
 import litofan_v33116 as LT
+import isimli_v33143 as IS
 ensure_initialized()
 BASE_URL = 'https://3d.bgstudio.com.tr'
 CATEGORY_LABELS = {
@@ -2512,7 +2513,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.142'
+SITE_ASSET_VERSION = '3.3.143'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4751,13 +4752,19 @@ def render_scale_page_v33127():
     return _editorial_page_shell(OK.TITLE, OK.DESCRIPTION, OK.PATH, schema + _faq_schema_v3319(OK.FAQ) + OK.body_html(esc, '../../', SITE_ASSET_VERSION), 'scale', prefix='../../')
 
 
+def _isimli_page_v33143(k):
+    s = IS.SAYFA[k]
+    return IS.robots(_editorial_page_shell(s['title'], s['aciklama'], s['yol'], IS.body_html(esc, '../', SITE_ASSET_VERSION, QUOTE_UPLOAD_ENDPOINT, k, ROOT), 'isimli'))
+
+
 def write_service_pages_v33109():
     for render, rel in ((render_gift_page_v33127, 'hediye-bulucu'),
                         (render_scale_page_v33127, 'mimari-maket-3d-baski/olcek-hesaplayici'),
                         (render_figure_page_v33109, 'kisiye-ozel-3d-figur'),
                         (render_review_stand_page_v33109, 'nfc-qr/google-yorum-standi'),
                         (render_review_qr_page_v33115, 'nfc-qr/google-yorum-qr'),
-                        (render_litofan_page_v33116, 'litofan-lamba')):
+                        (render_litofan_page_v33116, 'litofan-lamba'),
+                        *((lambda k=k: _isimli_page_v33143(k), IS.SAYFA[k]['yol'].strip('/')) for k in IS.SAYFA)):
         path = ROOT / rel / 'index.html'
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(render(), encoding='utf-8')

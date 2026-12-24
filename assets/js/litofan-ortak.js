@@ -66,7 +66,7 @@ export function splitCustomer(ad) {
   const m = /^(.+) · (\d{8,15})$/.exec(ad);
   return m ? { ad: m[1], tel: m[2] } : { ad, tel: '' };
 }
-export const DURUM = { yeni: 'Yeni', acildi: 'Açıldı', zip: 'ZIP alındı', bitti: 'Tamamlandı' };
+export const DURUM = { yeni: 'Yeni', acildi: 'Açıldı', zip: 'Dosya alındı', bitti: 'Tamamlandı' };
 export const orderKey = (kod, ad) => `${kod} ${ad}`;
 /* Servisin listesi: ad ve telefon ayrılır; yeniden gönderimde numara değişmişse servis ikisini de verir, en yenisi kalır. */
 export function cleanOrders(list) {

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Litofan Siparişleri · BG Studio 3D</title>
+<title>BG Studio 3D Siparişleri</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#14110f">
-<meta name="apple-mobile-web-app-title" content="Litofan">
+<meta name="apple-mobile-web-app-title" content="BG Studio 3D">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob:; connect-src https://script.google.com https://*.googleusercontent.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="ikon-48.png?v=3" sizes="48x48">
@@ -96,6 +96,10 @@ dialog[open]::backdrop{opacity:1}
 .photos canvas{width:100%;aspect-ratio:1;display:block;border-radius:14px;background:var(--panel)}
 .photos figcaption{font-size:.88rem;color:var(--muted);margin-top:5px}
 .photos p{grid-column:1/-1;align-self:center;text-align:center}
+.photos figure.tek{grid-column:1/-1}.photos .tek img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:14px;background:var(--panel)}
+.bilgi{grid-column:1/-1;margin:0;display:grid}
+.bilgi div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:10px 4px;font-variant-numeric:tabular-nums}.bilgi div+div{border-top:1px solid var(--line)}
+.bilgi dt{color:var(--muted)}.bilgi dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:10px}
 .sheet>p:last-child{font-size:.94rem;text-align:center}
 /* kamera */
@@ -116,9 +120,9 @@ dialog[open]::backdrop{opacity:1}
 <main>
 <section class="giris" id="giris" hidden aria-labelledby="giris-b">
 <div class="lamba" aria-hidden="true"><img src="lamba-kapali.webp" width="1000" height="1000" alt=""><img src="lamba-acik.webp" width="1000" height="1000" alt=""></div>
-<div class="giris-bas"><h1 id="giris-b">Litofan siparişleri</h1><p>Telefonunu stüdyoya bağla, yeni sipariş gelince haberin olsun.</p></div>
+<div class="giris-bas"><h1 id="giris-b">BG Studio 3D siparişleri</h1><p>Telefonunu stüdyoya bağla, yeni sipariş gelince haberin olsun.</p></div>
 <p id="giris-durum" role="status" aria-live="polite"></p>
-<ol><li>Bilgisayarında Litofan Stüdyo’yu aç.</li><li>“Telefona kur” düğmesine bas.</li><li>Çıkan kareyi buradan okut.</li></ol>
+<ol><li>Bilgisayarında BG Studio 3D’yi aç.</li><li>“Telefona kur” düğmesine bas.</li><li>Çıkan kareyi buradan okut.</li></ol>
 <button type="button" class="btn main" id="okut">Kareyi okut</button>
 </section>
 
@@ -145,10 +149,10 @@ dialog[open]::backdrop{opacity:1}
 <div class="two" id="d-tel"><a class="btn main" id="d-wa" target="_blank" rel="noopener">WhatsApp’tan yaz</a><a class="btn" id="d-ara">Ara</a></div>
 <p id="d-telsiz" hidden>Bu siparişte telefon numarası yok.</p>
 <button type="button" class="btn" id="d-bitir"></button>
-<p>Baskı dosyalarını bilgisayardaki stüdyodan indir.</p>
+<p>Baskı dosyasını bilgisayardaki BG Studio 3D’den indir.</p>
 </div></dialog>
 <dialog id="tara" class="tara" aria-labelledby="tara-b"><video id="tara-v" muted playsinline aria-hidden="true"></video><div class="cerceve" aria-hidden="true"></div>
 <div class="tara-ust"><h2 id="tara-b">Kareyi okut</h2><p id="tara-p" role="status" aria-live="polite"></p></div><button type="button" class="btn" id="tara-kapat">Vazgeç</button></dialog>
-<script type="module" src="app.js?v=20261224e"></script>
+<script type="module" src="app.js?v=20261224f"></script>
 </body>
 </html>

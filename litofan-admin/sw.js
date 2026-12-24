@@ -1,4 +1,4 @@
-/* BG Studio 3D — litofan sipariş uygulaması: yalnız bildirim. Sayfa açılışlarına karışmaz ("fetch" dinleyicisi yok).
+/* BG Studio 3D — sipariş uygulaması (litofan lamba ve isme özel ürünler): yalnız bildirim. Sayfa açılışlarına karışmaz ("fetch" dinleyicisi yok).
    Bildirimin içi boş gelir; siparişler cihazdaki anahtarla burada okunur. */
 import { servis, cleanOrders, statusIn, randomCode } from '../assets/js/litofan-ortak.js';
 

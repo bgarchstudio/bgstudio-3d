@@ -1,5 +1,5 @@
 {
-  "id": "/litofan-admin/", "name": "BG Studio Litofan Siparişleri", "short_name": "Litofan", "lang": "tr",
+  "id": "/litofan-admin/", "name": "BG Studio 3D Siparişleri", "short_name": "BG Studio 3D", "lang": "tr",
   "start_url": "/litofan-admin/", "scope": "/litofan-admin/", "display": "standalone",
   "background_color": "#14110f", "theme_color": "#14110f",
   "icons": [

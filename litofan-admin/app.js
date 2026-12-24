@@ -1,5 +1,6 @@
-/* BG Studio 3D — litofan sipariş uygulaması (telefon). Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
+/* BG Studio 3D — sipariş uygulaması (telefon): litofan lamba ve isme özel ürünler. Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
 import * as ortak from '../assets/js/litofan-ortak.js';
+import { URUNLER, urunAyir, tasarimOku, satirlar } from '../assets/js/isimlik-ortak.js';
 import { servis, cleanOrders, statusIn, finishRecord, mergeStatus, orderKey, DURUM, numara, numaraYaz, waLinki } from '../assets/js/litofan-ortak.js';
 
 {                                                    // yazı alanları dışında sağ tık, basılı tutma menüsü, seçim ve sürükleme kapalı
@@ -36,10 +37,11 @@ navigator.serviceWorker?.addEventListener('message', e => { if (e.data !== 'dene
 // ---------- liste ----------
 const saat = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }), tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' });
 const zaman = ms => new Date(ms).toDateString() === new Date().toDateString() ? `bugün ${saat.format(ms)}` : `${tarih.format(ms)} ${saat.format(ms)}`;
+const urunAdi = m => { const t = m ? URUNLER[m].ek : 'litofan lamba'; return t[0].toLocaleUpperCase('tr') + t.slice(1); };
 function satir(s) {
   const li = document.createElement('li'), b = document.createElement('button'), d = statusIn(seen, s);
   const [ad, alt, em] = ['b', 'small', 'em'].map(t => document.createElement(t));
-  b.type = 'button'; b.className = 'row'; b.dataset.durum = d; ad.textContent = s.ad; alt.textContent = `${s.kod}, ${zaman(s.zaman)}`; em.textContent = DURUM[d];
+  b.type = 'button'; b.className = 'row'; b.dataset.durum = d; const { kisi, model } = urunAyir(s.ad); ad.textContent = kisi; alt.textContent = `${urunAdi(model)}, ${zaman(s.zaman)}`; em.textContent = DURUM[d];
   b.append(ad, alt, em); b.addEventListener('click', () => ac(s)); li.append(b); return li;
 }
 function ciz() {
@@ -69,30 +71,38 @@ async function yenile() {
 }
 
 // ---------- sipariş ----------
+/* isme özel ürün: müşterinin gördüğü ürün görseli ve basılacak bilgiler */
+async function tasarimGoster(u8, model, acikMi) {
+  const t = tasarimOku(u8), f = document.createElement('figure'), im = new Image(), dl = document.createElement('dl'); f.className = 'tek'; dl.className = 'bilgi';
+  im.alt = `${urunAdi(model)} önizlemesi`; im.src = URL.createObjectURL(new Blob([u8], { type: 'image/jpeg' })); try { await im.decode(); } finally { URL.revokeObjectURL(im.src); } if (!acikMi()) return;
+  if (t) dl.append(...satirlar(t.d, id => id === t.d.govde ? t.renk.govde.name : t.renk.harf.name).map(([a, v]) => { const x = document.createElement('div'), k = document.createElement('dt'), y = document.createElement('dd'); k.textContent = a; y.textContent = v; x.append(k, y); return x; }));
+  f.append(im); $('d-foto').classList.remove('four'); $('d-foto').replaceChildren(f, dl);
+}
 async function ac(s) {
   acik = s; const tel = numara(s.tel);
-  $('d-ad').textContent = s.ad; $('d-alt').textContent = `${s.kod}, ${zaman(s.zaman)}${tel ? `, ${numaraYaz(tel).replace(/ /g, '\u00a0')}` : ''}`;
+  const { kisi, model } = urunAyir(s.ad); $('d-ad').textContent = kisi; $('d-alt').textContent = `${urunAdi(model)}, ${s.kod}, ${zaman(s.zaman)}${tel ? `, ${numaraYaz(tel).replace(/ /g, '\u00a0')}` : ''}`;
   $('d-tel').hidden = !tel; $('d-telsiz').hidden = Boolean(tel);
-  if (tel) { $('d-wa').href = waLinki(tel, `Merhaba ${s.ad.split(' ')[0]}, sitemizden gönderdiğiniz litofan lamba tasarımı (${s.kod}) bize ulaştı.`); $('d-ara').href = `tel:+${tel}`; }
+  if (tel) { $('d-wa').href = waLinki(tel, `Merhaba ${s.ad.split(' ')[0]}, sitemizden gönderdiğiniz ${model ? URUNLER[model].ad.toLocaleLowerCase('tr') : 'litofan lamba'} tasarımı (${s.kod}) bize ulaştı.`); $('d-ara').href = `tel:+${tel}`; }
   $('d-bitir').textContent = statusIn(seen, s) === 'bitti' ? 'Bekleyenlere geri al' : 'Tamamlandı olarak işaretle';
-  const p = document.createElement('p'); p.textContent = 'Fotoğraflar yükleniyor…'; $('d-foto').replaceChildren(p); $('detay').showModal();
+  const p = document.createElement('p'); const ne = model ? 'Tasarım' : 'Fotoğraflar'; p.textContent = `${ne} yükleniyor…`; $('d-foto').replaceChildren(p); $('detay').showModal();
   if (statusIn(seen, s) === 'yeni') isaretle(s, { durum: 'acildi', zaman: s.zaman });
   try {
     const d = await sor({ is: 'siparis', id: s.id }); if (acik !== s) return;
-    const u8 = Uint8Array.from(atob(d.veri), c => c.charCodeAt(0)), yon = ortak.yonOku?.(u8), im = await createImageBitmap(new Blob([u8], { type: 'image/jpeg' })); if (acik !== s) return;
+    const u8 = Uint8Array.from(atob(d.veri), c => c.charCodeAt(0)); if (model) return await tasarimGoster(u8, model, () => acik === s);
+    const yon = ortak.yonOku?.(u8), im = await createImageBitmap(new Blob([u8], { type: 'image/jpeg' })); if (acik !== s) return;
     const n = Math.max(1, Math.round(im.width / im.height)); $('d-foto').classList.toggle('four', n === 4);
     $('d-foto').replaceChildren(...['Ön', 'Sağ', 'Arka', 'Sol', 'Üst'].slice(0, n).map((ad, i) => {
       const f = document.createElement('figure'), cv = document.createElement('canvas'), c = document.createElement('figcaption'); cv.width = cv.height = 480;
       cv.getContext('2d').drawImage(im, i * im.height, 0, im.height, im.height, 0, 0, 480, 480); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${ad} yüzün fotoğrafı`); c.textContent = i === 4 && yon ? `${ad}, çevrilmiş` : ad; f.append(cv, c); return f;
     })); im.close();
-  } catch (e) { if (acik === s) p.textContent = `Fotoğraflar açılamadı: ${neden(e)}.`; }
+  } catch (e) { if (acik === s) p.textContent = `${ne} açılamadı: ${neden(e)}.`; }
 }
 $('d-kapat').addEventListener('click', () => $('detay').close());
 $('detay').addEventListener('click', e => { if (e.target === $('detay')) $('detay').close(); });
 $('detay').addEventListener('close', () => { acik = null; setTimeout(() => { if (!acik) $('d-foto').replaceChildren(); }, 300); });   // kapanırken içerik kaybolmasın
 $('d-bitir').addEventListener('click', () => {
   const s = acik, bitti = statusIn(seen, s) !== 'bitti'; isaretle(s, finishRecord(seen, s, bitti)); $('detay').close();
-  say(`${s.ad} siparişi ${bitti ? 'tamamlandı' : 'bekleyenlere geri alındı'}.`);
+  say(`${urunAyir(s.ad).kisi} siparişi ${bitti ? 'tamamlandı' : 'bekleyenlere geri alındı'}.`);
 });
 $('biten-d').addEventListener('click', () => { const a = $('biten').hidden; $('biten').hidden = !a; $('biten-d').setAttribute('aria-expanded', String(a)); });
 $('yenile').addEventListener('click', yenile);
@@ -159,7 +169,7 @@ async function tara() {
     while (acikMi) {
       const m = await oku(v); if (!acikMi) return; const k = KARE.exec(m || '')?.[1];
       if (k) { d.classList.add('buldu'); navigator.vibrate?.(40); await bekle(250); d.close(); if (await baglan(k)) yenile(); return; }
-      if (m) yaz('Bu başka bir kare. Litofan Stüdyo’da “Telefona kur”a basınca çıkanı okut.');
+      if (m) yaz('Bu başka bir kare. BG Studio 3D’de “Telefona kur”a basınca çıkanı okut.');
       await bekle(140);
     }
   } catch (e) {

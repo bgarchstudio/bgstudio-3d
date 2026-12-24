@@ -1,12 +1,12 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.142",
+  "asset_version": "3.3.143",
   "generated_at": "2026-12-24",
   "summary": {
-    "physical_html_pages": 93,
+    "physical_html_pages": 96,
     "canonical_indexable_pages": 90,
-    "noindex_pages": 3,
-    "index_html_aliases": 92,
+    "noindex_pages": 6,
+    "index_html_aliases": 95,
     "sitemap_urls": 90,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
@@ -17,6 +17,16 @@
       "route": "/404.html",
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "bebek-dogum-harfi/index.html",
+      "route": "/bebek-dogum-harfi/",
+      "url": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
+      "canonical": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
       "robots": "noindex,follow",
       "indexable": false,
       "in_sitemap": false,
@@ -71,6 +81,26 @@
       "indexable": true,
       "in_sitemap": true,
       "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "isimli-kalemlik/index.html",
+      "route": "/isimli-kalemlik/",
+      "url": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "isimli-taki-standi/index.html",
+      "route": "/isimli-taki-standi/",
+      "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
     },
     {
       "file": "kisiye-ozel-3d-figur/index.html",
@@ -945,6 +975,12 @@
   ],
   "aliases": [
     {
+      "url": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
+      "source_file": "bebek-dogum-harfi/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
       "url": "https://3d.bgstudio.com.tr/gizlilik/index.html",
       "canonical": "https://3d.bgstudio.com.tr/gizlilik/",
       "source_file": "gizlilik/index.html",
@@ -972,6 +1008,18 @@
       "url": "https://3d.bgstudio.com.tr/index.html",
       "canonical": "https://3d.bgstudio.com.tr/",
       "source_file": "index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/isimli-kalemlik/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
+      "source_file": "isimli-kalemlik/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
+      "source_file": "isimli-taki-standi/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
@@ -1503,6 +1551,36 @@
       "route": "/404.html",
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "bebek-dogum-harfi/index.html",
+      "route": "/bebek-dogum-harfi/",
+      "url": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
+      "canonical": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "isimli-kalemlik/index.html",
+      "route": "/isimli-kalemlik/",
+      "url": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
+      "robots": "noindex,follow",
+      "indexable": false,
+      "in_sitemap": false,
+      "expected_treatment": "noindex"
+    },
+    {
+      "file": "isimli-taki-standi/index.html",
+      "route": "/isimli-taki-standi/",
+      "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
+      "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
       "robots": "noindex,follow",
       "indexable": false,
       "in_sitemap": false,

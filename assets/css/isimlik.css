@@ -1,0 +1,140 @@
+/* BG Studio 3D — isme özel ürünlerin tasarım alanı. Bütün kurallar .isk altındadır, siteye başka etkisi yoktur. */
+@font-face{font-family:"Anton Isimlik";src:url("../fonts/anton-isimlik.woff2") format("woff2");font-display:swap}
+.isk{--i-ink:var(--ink,#1b1714);--i-soft:#5f5348;--i-line:rgba(40,28,18,.14);--i-fill:#f3f0eb;--i-sahne:#e4dfd7;--i-ease:cubic-bezier(.23,1,.32,1);
+  color:var(--i-ink);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.isk{padding-bottom:72px}
+.isk [hidden]{display:none!important}
+.isk-urunler{display:flex;gap:4px;width:max-content;max-width:100%;margin-top:28px;padding:4px;border-radius:999px;background:var(--i-fill)}
+.isk-urunler a{display:grid;place-items:center;min-height:44px;padding:0 20px;border-radius:999px;color:var(--i-ink);font-weight:600;font-size:.9375rem;line-height:1;white-space:nowrap;text-decoration:none;transition:background-color .15s ease}
+.isk-urunler a[aria-current]{background:#fff;box-shadow:0 1px 2px rgba(40,28,18,.12),0 0 0 1px rgba(40,28,18,.06)}
+.isk-bas{padding:28px 0 32px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 48px;align-items:end}
+.isk-bas h1,.isk-bas h2{margin:0;font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:clamp(2.3rem,4.4vw,3.7rem);line-height:1.08;letter-spacing:-.025em;text-wrap:balance}
+.isk-bas p{margin:0 0 6px;font-size:1.0625rem;line-height:1.6;color:var(--i-soft);max-width:52ch;text-wrap:pretty}
+
+.isk-arac{display:grid;grid-template-columns:392px minmax(0,1fr);height:clamp(620px,calc(100svh - 120px),760px);border-radius:28px;overflow:clip;background:#fff;box-shadow:0 0 0 1px var(--i-line);scroll-margin-top:100px}
+.isk-sahne{position:relative;grid-column:2;grid-row:1;min-width:0;overflow:hidden;background:radial-gradient(120% 90% at 42% 34%,#f1ede7 0%,var(--i-sahne) 58%,#d5cec4 100%)}
+.isk-sahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;opacity:0;transition:opacity .4s var(--i-ease)}
+.isk-sahne canvas:active{cursor:grabbing}
+.isk.is-ready .isk-sahne canvas{opacity:1}
+.isk-sahne canvas:focus-visible{outline:2px solid var(--i-ink);outline-offset:-6px;border-radius:24px}
+.isk-yuk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;width:max-content;max-width:min(320px,82%);text-align:center;font-size:.9375rem;line-height:1.5;color:var(--i-soft)}
+.isk-ornek{position:absolute;right:20px;top:20px;margin:0;padding:8px 14px;border-radius:999px;background:#fff;font-size:.875rem;line-height:1.3;color:var(--i-ink)}
+.isk-ipucu{position:absolute;left:24px;top:28px;margin:0;font-size:.9375rem;color:var(--i-soft);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .25s ease}
+.isk.is-ready .isk-ipucu{opacity:1}.isk .isk-ipucu.is-done{opacity:0}
+
+.isk-ikili{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:999px;background:#fff}
+.isk-ikili button{border:0;border-radius:999px;min-height:44px;padding:0 20px;background:transparent;color:var(--i-ink);font-family:inherit;font-weight:600;font-size:.9375rem;line-height:1;white-space:nowrap;cursor:pointer;transition:background-color .15s ease,color .15s ease,transform .14s var(--i-ease)}
+.isk-ikili button[aria-pressed="true"]{background:var(--i-ink);color:#fff}
+.isk-ikili button:active{transform:scale(.97)}
+.isk-ic{position:absolute;left:50%;bottom:20px;transform:translateX(-50%)}
+.isk:not(.is-ready) .isk-ic{visibility:hidden}
+
+.isk-panel{grid-column:1;grid-row:1;margin:0;min-height:0;display:flex;flex-direction:column;font-size:.9375rem;line-height:1.4}
+.isk-kaydir{flex:1;min-height:0;overflow-y:auto;padding:24px 24px 20px;display:grid;gap:26px;align-content:start;scrollbar-width:thin;scrollbar-color:rgba(40,28,18,.25) transparent}
+.isk fieldset{border:0;margin:0;padding:0;min-width:0}
+.isk-etiket{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0 0 10px;padding:0;font-weight:600;font-size:.9375rem;line-height:1.3;color:var(--i-ink);width:100%}
+.isk-etiket span{font-weight:400;color:var(--i-soft);font-variant-numeric:tabular-nums}
+
+.isk-model{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.isk-model label{position:relative;cursor:pointer;min-width:0}
+.isk-model input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.isk-model span{display:grid;gap:10px;padding:14px;border-radius:14px;background:var(--i-fill);box-shadow:inset 0 0 0 1px transparent;transition:box-shadow .15s ease,background-color .15s ease}
+.isk-model svg{width:64px;height:40px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round}
+.isk-model svg .d{fill:currentColor;stroke:none}
+.isk-model b{font-weight:600;line-height:1.25}
+.isk-model input:checked+span{background:#fff;box-shadow:inset 0 0 0 2px var(--i-ink)}
+.isk-model input:focus-visible+span{outline:2px solid var(--i-ink);outline-offset:3px}
+
+.isk-ad input{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;display:block;width:100%;height:76px;padding:0 18px;border:0;border-radius:14px;background:var(--i-fill);box-shadow:inset 0 0 0 1px var(--i-line);color:var(--i-ink);caret-color:var(--brown,#8a4e0e);font-family:"Anton Isimlik",Impact,sans-serif;font-size:2.25rem;line-height:1;letter-spacing:.02em;transition:box-shadow .15s ease,background-color .15s ease}
+.isk-ad input::placeholder{color:#73675b;opacity:1}
+.isk-ad input::selection{background:#e6cfae;color:var(--i-ink)}
+.isk-ad input:focus{outline:0;background:#fff;box-shadow:inset 0 0 0 2px var(--i-ink)}
+.isk-ad input[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #a8321f}
+.isk-not{margin:8px 0 0;min-height:2.7em;font-size:.875rem;line-height:1.35;color:var(--i-soft)}
+.isk-not.is-bad{color:#a8321f}
+.isk-ad{margin-bottom:-12px}
+.isk-taki .isk-ad input,.isk-bebek .isk-ad input{font-family:"BG Imza","Playfair Display",Georgia,serif;font-size:1.875rem;line-height:1.5;letter-spacing:0}
+.isk-taki .isk-ad,.isk-bebek .isk-ad{margin-bottom:0}.isk-taki .isk-ad .isk-not,.isk-bebek .isk-ad .isk-not{min-height:1.35em}
+.isk-ikiser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px}
+.isk-alan{min-width:0}
+.isk-alan .isk-etiket{margin-bottom:6px}
+.isk-bilgi .isk-alan .isk-etiket{font-weight:400;color:var(--i-soft)}
+.isk-kutu{display:block;width:100%;min-width:0;height:48px;margin:0;padding:0 14px;border:0;border-radius:12px;background-color:var(--i-fill);box-shadow:inset 0 0 0 1px var(--i-line);color:var(--i-ink);font:inherit;font-size:1rem;font-variant-numeric:tabular-nums;-webkit-user-select:text;user-select:text;-webkit-appearance:none;appearance:none;transition:box-shadow .15s ease,background-color .15s ease}
+select.isk-kutu{padding-right:34px;text-overflow:ellipsis;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%231b1714' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.500 1.500 4.500 4.500 4.500-4.500'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center}
+.isk-kutu::placeholder{color:#73675b;opacity:1}
+.isk-kutu:focus{outline:0;background-color:#fff;box-shadow:inset 0 0 0 2px var(--i-ink)}
+.isk-kutu[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #a8321f}
+.isk-secenek{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:4px;border-radius:14px;background:var(--i-fill)}
+.isk-secenek label{position:relative;cursor:pointer}
+.isk-secenek input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.isk-secenek span{display:grid;place-items:center;min-height:44px;border-radius:10px;font-weight:600;font-size:.875rem;transition:background-color .15s ease}
+.isk-secenek input:checked+span{background:#fff;box-shadow:0 1px 2px rgba(40,28,18,.12),0 0 0 1px rgba(40,28,18,.06)}
+.isk-secenek input:focus-visible+span{outline:2px solid var(--i-ink);outline-offset:2px}
+.isk-not[data-isk="renk-not"],.isk-not[data-isk="bilgi-not"],.isk-not[data-isk="sigma"]{min-height:0}
+.isk-kaydir>.isk-not{margin:-12px 0 0}
+
+.isk-sekme{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border-radius:14px;background:var(--i-fill)}
+.isk-sekme button{border:0;border-radius:10px;min-height:54px;padding:7px 10px;background:transparent;color:var(--i-ink);font-family:inherit;text-align:left;display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:10px;align-items:center;cursor:pointer;transition:background-color .15s ease,box-shadow .15s ease}
+.isk-sekme button[aria-pressed="true"]{background:#fff;box-shadow:0 1px 2px rgba(40,28,18,.12),0 0 0 1px rgba(40,28,18,.06)}
+.isk-sekme i{grid-row:1/3;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.14);transition:background-color .3s ease}
+.isk-sekme b{font-weight:600;font-size:.9375rem;line-height:1.25}
+.isk-sekme small{font-size:.8125rem;line-height:1.3;color:var(--i-soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.isk-renkler{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px 0;margin-top:14px}
+.isk-renkler label{position:relative;display:grid;place-items:center;height:48px;cursor:pointer}
+.isk-renkler input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.isk-renkler span{width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1);transition:transform .16s var(--i-ease)}
+.isk-renkler .is-acik{box-shadow:inset 0 0 0 1px rgba(0,0,0,.24)}
+.isk-renkler .isk-ayni{background:linear-gradient(135deg,#fff calc(50% - 1px),var(--i-ink) 0 calc(50% + 1px),#fff 0);box-shadow:inset 0 0 0 1px rgba(0,0,0,.34)}
+.isk-renkler input:checked+span{outline:2px solid var(--i-ink);outline-offset:3px}
+.isk-renkler input:focus-visible+span{outline:3px solid var(--brown,#8a4e0e);outline-offset:3px}
+.isk-renkler input:active+span{transform:scale(.92)}
+.isk-renkler input:disabled{cursor:not-allowed}.isk-renkler input:disabled+span{opacity:.22}
+
+.isk-son{padding:16px 24px 20px;box-shadow:0 -1px 0 var(--i-line);display:grid;gap:12px}
+.isk-son p{margin:0;font-size:.875rem;line-height:1.45;color:var(--i-soft)}
+.isk-son .isk-olcu{font-size:.9375rem;font-weight:600;color:var(--i-ink);font-variant-numeric:tabular-nums}
+.isk-gonder{width:100%;border:0;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:999px;background:var(--i-ink);color:#fff;font-weight:650;font-size:1rem;line-height:1.2;text-decoration:none;transition:background-color .15s ease,transform .14s var(--i-ease)}
+.isk-gonder svg{width:20px;height:20px;flex:none;fill:currentColor}
+.isk-gonder:active{transform:scale(.98)}.isk-gonder:disabled{opacity:.6;cursor:progress}
+.isk-kim .isk-etiket{margin-bottom:6px;font-size:.875rem}
+.isk-son .isk-durum a{color:inherit;text-underline-offset:3px}.isk-son .isk-durum.is-bad{color:#a8321f}
+.isk button:focus-visible,.isk a:focus-visible{outline:2px solid var(--i-ink);outline-offset:3px}
+@media(hover:hover) and (pointer:fine){
+  .isk-gonder:hover{background:#3a332d}
+  .isk-model label:hover input:not(:checked)+span{box-shadow:inset 0 0 0 1px rgba(40,28,18,.28)}
+  .isk-renkler label:hover span{transform:scale(1.08)}
+}
+/* masaüstünde form kendi boyunda uzar, 3B görünüm yanında sabit kalır; renkler ve sipariş alanı kaydırma kutusuna saklanmaz */
+@media(min-width:901px){.isk-arac{height:auto;background:linear-gradient(90deg,#fff 392px,#dcd6cc 392px)}.isk-sahne{position:sticky;top:92px;align-self:start;height:clamp(560px,calc(100svh - 120px),760px)}.isk-kaydir{overflow:visible}}
+@media(min-width:901px) and (max-width:1120px){.isk-arac{background:linear-gradient(90deg,#fff 348px,#dcd6cc 348px)}}
+@media(min-width:901px) and (max-width:1120px){.isk-arac{grid-template-columns:348px minmax(0,1fr)}.isk-kaydir{padding-inline:18px}.isk-son{padding-inline:18px}}
+@media(min-width:901px) and (max-height:800px){.isk-kaydir{gap:14px;padding-block:16px 10px}.isk-model span{padding:10px 14px;gap:4px}.isk-model svg{height:30px}.isk-ad input{height:64px}.isk-renkler label{height:44px}}
+
+@media(max-width:900px){
+  .floating-actions{transition:opacity .2s ease}
+  .isk-ekranda .floating-actions{opacity:0;visibility:hidden;pointer-events:none}
+  .isk-urunler{width:100%;margin-top:20px}.isk-urunler a{flex:1;padding:0 8px;font-size:.875rem}
+  .isk-bas{grid-template-columns:minmax(0,1fr);padding:22px 0 20px;gap:12px}
+  .isk-bas p{font-size:1rem;margin:0}
+  .isk-arac{height:auto;grid-template-columns:minmax(0,1fr);border-radius:24px}
+  /* ürün yukarıda sabit kalır: isim yazarken ve renk seçerken sonucu görürsün */
+  .isk-sahne{grid-column:1;grid-row:1;position:sticky;top:var(--isk-ust,70px);z-index:1;height:clamp(250px,42svh,400px);border-radius:24px 24px 0 0}
+  .isk-panel{grid-row:2;position:relative}
+  .isk.is-yaziyor .isk-sahne{height:200px}.isk.is-yaziyor .isk-ic,.isk.is-yaziyor .isk-ipucu{visibility:hidden}
+  .isk-ad input,.isk-kutu,.isk-gonder{scroll-margin-top:calc(var(--isk-ust,70px) + 246px)}
+  .isk-bebek .isk-sahne{height:clamp(280px,46svh,440px)}
+  .isk-kaydir{overflow:visible;padding:20px 16px 18px;gap:22px}
+  .isk-son{padding:16px 16px 18px}
+  .isk-ic{bottom:12px}.isk-ic button{padding:0 16px}
+  .isk-ipucu{left:16px;top:20px;font-size:.875rem}
+  .isk-ornek{right:12px;top:12px}
+  .isk-model span{grid-template-columns:auto minmax(0,1fr);align-items:center;padding:12px}
+  .isk-model svg{width:44px;height:30px}
+}
+@media(max-width:380px){.isk-model span{grid-template-columns:1fr}}
+@media(max-width:900px) and (max-height:480px) and (orientation:landscape){
+  .isk-arac{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .isk-sahne{grid-column:1;height:calc(100svh - 84px);align-self:start;border-radius:24px 0 0 24px}
+  .isk-panel{grid-column:2;grid-row:1}.isk-arac{scroll-margin-top:78px}
+}
+@media(prefers-reduced-motion:reduce){.isk *{transition-duration:.01ms!important}}
