@@ -7320,6 +7320,7 @@ input[type=range].nfc-capacity-range{height:44px}
 @media(min-width:901px) and (max-width:1500px){.ltf-send{padding-right:74px}}
 @media(min-width:901px) and (max-width:1240px){.ltf-send{grid-template-columns:minmax(0,1fr) auto}.ltf-status{grid-column:1/-1}}
 @media(max-width:900px){.ltf-who{gap:10px}.ltf-send .ltf-btn{margin-top:10px}.ltf-turn{left:auto;right:12px;bottom:34px;width:auto;transform:none}.ltf-turn svg{display:none}.ltf-turn span{margin:0;padding:15px 14px}}
+@media(max-width:480px){.ltf-turn{left:16px;right:auto;bottom:92px}.ltf-turn span{padding:9px 14px}}
 @media(prefers-reduced-transparency:reduce){.ltf-turn span{background:#1b1714}}
 
 /* v3.3.129 — duyuru şeridi bağlantıları şerit boyunca basılabilir; teklif formu yanındaki KVKK satırı */

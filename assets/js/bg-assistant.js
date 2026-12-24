@@ -306,7 +306,17 @@
     return [];
   };
 
-  const cleanAssistantText = text => String(text || '')
+  // V3.3.130: yapay zekâ bu sitenin sayfa yolunun önüne bazen ana siteyi (bgstudio.com.tr) yazıyor, o adres açılmıyor.
+  // Yalnızca bu sitede gerçekten bulunan yollar düzeltilir; ana sitenin kendi adresi olduğu gibi kalır.
+  const ownPaths = () => new Set([...Object.values(data.links || {}), ...(data.products || []).map(item => item.href)]
+    .filter(path => String(path || '').startsWith('/')).map(path => path.replace(/\/+$/, '')));
+  const fixSiteLinks = text => {
+    const paths = ownPaths();
+    return text.replace(/https?:\/\/(?:www\.)?bgstudio\.com\.tr(\/[\w\-/]+)/gi, (url, path) =>
+      paths.has(path.replace(/\/+$/, '')) ? `https://3d.bgstudio.com.tr${path}` : url);
+  };
+
+  const cleanAssistantText = text => fixSiteLinks(String(text || ''))
     .replace(/\*\*(.*?)\*\*/g, '$1')
     .replace(/__(.*?)__/g, '$1')
     .replace(/`([^`]+)`/g, '$1')
