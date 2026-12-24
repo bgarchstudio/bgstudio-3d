@@ -83,7 +83,7 @@ async function ac(s) {
     const n = Math.max(1, Math.round(im.width / im.height)); $('d-foto').classList.toggle('four', n === 4);
     $('d-foto').replaceChildren(...['Ön', 'Sağ', 'Arka', 'Sol', 'Üst'].slice(0, n).map((ad, i) => {
       const f = document.createElement('figure'), cv = document.createElement('canvas'), c = document.createElement('figcaption'); cv.width = cv.height = 480;
-      cv.getContext('2d').drawImage(im, i * im.height, 0, im.height, im.height, 0, 0, 480, 480); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${ad} yüzün fotoğrafı`); c.textContent = i === 4 && yon ? `${ad}, yönü ${['Ön', 'Sağ', 'Arka', 'Sol'][yon]}` : ad; f.append(cv, c); return f;
+      cv.getContext('2d').drawImage(im, i * im.height, 0, im.height, im.height, 0, 0, 480, 480); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', `${ad} yüzün fotoğrafı`); c.textContent = i === 4 && yon ? `${ad}, çevrilmiş` : ad; f.append(cv, c); return f;
     })); im.close();
   } catch (e) { if (acik === s) p.textContent = `Fotoğraflar açılamadı: ${neden(e)}.`; }
 }

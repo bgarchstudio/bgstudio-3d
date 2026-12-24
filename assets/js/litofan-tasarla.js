@@ -145,7 +145,7 @@ function render() {
   $('pick').textContent = left === count ? 'Fotoğraf seç' : `Kalan ${left} fotoğrafı seç`;
   $('sample').hidden = own;
   $('yon').hidden = active !== 4 || !f.img;
-  [...$('yon-sec').children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === f.yon))); yerAc();
+  yerAc();
   if (f.img) {
     $('zoom').min = fitZoom(f.img);
     for (const k of ['zoom', 'bright', 'contrast']) $(k).value = f[k];
@@ -167,10 +167,11 @@ function kucuk(f) {
   const cv = document.createElement('canvas'), ctx = cv.getContext('2d'); cv.width = cv.height = 120;
   ctx.translate(60, 60); ctx.rotate(-f.yon * Math.PI / 2); ctx.drawImage(f.mini, -60, -60); f.url = cv.toDataURL('image/jpeg', 0.85);
 }
-[...$('yon-sec').children].forEach((b, yon) => b.addEventListener('click', () => {
-  const f = faces[4]; if (f.yon !== yon) { f.yon = yon; kucuk(f); changed(); render(); paint(4); }
-  lamp?.focus(4);
-}));
+let tur = 0;
+$('yon').addEventListener('click', () => {                // her basışta saat yönünde çeyrek tur
+  const f = faces[4]; f.yon = (f.yon + 3) % 4; $('yon').firstElementChild.style.transform = `rotate(${++tur * 90}deg)`;
+  kucuk(f); changed(); render(); paint(4); lamp?.focus(4);
+});
 function changed() { sent = null; if (!sending) say(''); }
 
 async function shrink(file) {
@@ -303,7 +304,7 @@ $('form').addEventListener('submit', async e => {
     if (!sent) { blob = await makeSheet(used()); sent = { folder: await upload(blob, name, tel) }; }
   } catch (err) { console.warn('[Litofan] yükleme', err); sent = null; }
   const lines = ['Merhaba BG Studio, litofan lambamı sitenizde tasarladım.', '', `Ad: ${name}`, `Telefon: ${numaraYaz(tel)}`,
-    `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, ...(count === 5 ? [`Üst fotoğrafın yönü: ${NAMES[faces[4].yon]}`] : []), `Fiyat: ${document.querySelector('input[name="ltf-model"]:checked').dataset.price} (kargo hariç)`, `Tasarım kodu: ${code}`];
+    `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, `Fiyat: ${document.querySelector('input[name="ltf-model"]:checked').dataset.price} (kargo hariç)`, `Tasarım kodu: ${code}`];
   if (sent) lines.push(`Tasarım dosyası: ${sent.folder}`); else lines.push('Tasarım dosyasını bu sohbete ekliyorum.');
   lines.push('', 'Teslim süresini öğrenebilir miyim?');
   const url = WA + encodeURIComponent(lines.join('\n'));
