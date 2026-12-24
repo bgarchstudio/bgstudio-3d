@@ -22,7 +22,7 @@ async function haber() {
       await self.navigator.setAppBadge?.(yeni.length);
     }
   } catch { /* okunamadı: genel metin gösterilir, bildirim yine gelir */ }
-  await self.registration.showNotification(title, { body, icon: '/litofan-admin/ikon-192.png', badge: '/litofan-admin/ikon-rozet.png', tag: 'litofan', renotify: true, data: { t: Date.now() } });
+  await self.registration.showNotification(title, { body, icon: '/litofan-admin/ikon-192.png?v=2', badge: '/litofan-admin/ikon-rozet.png?v=2', tag: 'litofan', renotify: true, data: { t: Date.now() } });
   for (const c of await pages()) c.postMessage(dene ? 'dene' : 'yenile');
 }
 self.addEventListener('push', e => e.waitUntil(haber()));

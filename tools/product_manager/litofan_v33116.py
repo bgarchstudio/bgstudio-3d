@@ -101,7 +101,7 @@ def body_html(esc, prefix, version, endpoint):
 <label><input type="radio" name="ltf-model" value="4"><span><b>4 fotoğraf</b><small>Üstü kapalı</small></span></label></fieldset>
 <div class="ltf-photos"><h2 id="ltf-photos-title">Fotoğraflar</h2>
 <div class="ltf-faces" id="ltf-faces" role="group" aria-labelledby="ltf-photos-title"></div>
-<div class="ltf-drop" id="ltf-drop"><button type="button" class="ltf-btn" id="ltf-pick">Fotoğraf seç</button><p id="ltf-drop-text">Birden fazla seçebilirsin; sırayla yerleşir.</p></div>
+<div class="ltf-drop" id="ltf-drop"><div class="ltf-drop-in"><img src="{prefix}assets/brand/bgstudio3d-logo-tam.webp" width="264" height="336" alt="" decoding="async"><b>Fotoğraflarını ekle</b><p>Birden fazla seçebilirsin; Ön yüzden başlayarak sırayla yerleşir. <span>Sürükleyip buraya da bırakabilirsin.</span></p></div><button type="button" class="ltf-btn" id="ltf-pick">Fotoğraf seç</button></div>
 <div class="ltf-edit" id="ltf-edit" hidden>
 <div class="ltf-fit" id="ltf-fit" role="group" aria-label="Fotoğrafın kareye yerleşimi"><button type="button" id="ltf-fill" aria-pressed="true">Kareyi doldur</button><button type="button" id="ltf-whole" aria-pressed="false">Tamamı görünsün</button><p id="ltf-fit-text"></p></div>
 <canvas id="ltf-crop" width="560" height="560" tabindex="0" role="img" aria-label="Kadraj. Sürükleyerek ya da ok tuşlarıyla kaydır."></canvas>

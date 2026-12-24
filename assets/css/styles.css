@@ -6694,9 +6694,25 @@ img,svg,video,canvas{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-faces button{border:0;padding:0 0 7px;border-radius:12px;overflow:hidden;background:var(--l-fill);box-shadow:inset 0 0 0 1px var(--l-line);color:var(--l-mute);font-family:inherit;font-weight:500;font-size:.82rem;line-height:1.2;cursor:pointer}
 .ltf-faces span{display:grid;place-items:center;aspect-ratio:1;margin-bottom:6px;background:#0f0d0b center/cover no-repeat;font-size:1.2rem;color:var(--l-mute)}
 .ltf-faces button[aria-pressed="true"]{outline:2px solid var(--l-ink);outline-offset:-1px;color:var(--l-ink)}
-.ltf-drop{border:1.5px dashed rgba(236,234,230,.28);border-radius:14px;padding:18px;text-align:center;margin-bottom:12px}
-.ltf-drop p{margin:10px 0 0;font-size:.84rem;color:var(--l-mute)}
-.ltf-drop.is-small{border:0;padding:0}.ltf-drop.is-small p{display:none}.ltf-drop.is-small .ltf-btn{width:100%}
+/* Boşken alan panelin kalan yüksekliğini doldurur; fotoğraf eklenince yalnızca düğme kalır */
+.ltf-scroll{grid-template-rows:auto 1fr}
+.ltf-photos{display:flex;flex-direction:column;min-width:0}
+.ltf-drop{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;border:1.5px dashed rgba(27,23,20,.32);border-radius:14px;background:#f4f1ec;padding:24px 20px;text-align:center;transition:border-color .15s ease,background-color .15s ease}
+.ltf-drop[hidden]{display:none}
+.ltf-drop img{display:block;width:104px;height:auto;margin:0 auto 18px}
+.ltf-drop b{display:block;font-weight:600;font-size:1.05rem;line-height:1.3;color:#1b1714}
+.ltf-drop p{margin:6px auto 0;max-width:30ch;font-size:.88rem;line-height:1.5;color:#5a5048;text-wrap:pretty}
+.ltf-drop:not(.is-small) .ltf-btn{background:#1b1714;color:#f4f1ec}
+@media(hover:hover) and (pointer:fine){.ltf-drop:not(.is-small) .ltf-btn:hover:not(:disabled){background:#3a332d}}
+.ltf-stage.is-over .ltf-drop:not(.is-small){border-color:#a8651a;background:#fbe9cf}
+@media(hover:none){.ltf-drop p span{display:none}}
+/* Düğme her yükseklikte kaydırmadan görünsün: önce logo yana geçer, çok kısa ekranda yalnızca düğme ve yazı kalır */
+@media(min-width:901px){.ltf-scroll{container-type:size}
+@container (max-height:609px){.ltf-drop:not(.is-small){gap:16px;padding:18px}.ltf-drop img{width:92px;margin-bottom:14px}.ltf-drop p span{display:none}}
+@container (max-height:549px){.ltf-drop:not(.is-small){gap:14px;padding:16px}.ltf-drop-in{display:grid;grid-template-columns:64px minmax(0,1fr);column-gap:16px;align-items:center;align-content:center;text-align:left}.ltf-drop img{width:64px;margin:0;grid-row:1/3}.ltf-drop b{align-self:end}.ltf-drop p{margin:4px 0 0;align-self:start;font-size:.84rem;line-height:1.4}.ltf-drop p span{display:none}}
+@container (max-height:424px){.ltf-drop:not(.is-small){gap:10px;justify-content:flex-start}.ltf-drop .ltf-btn{order:-1}.ltf-drop-in{display:block;text-align:center}.ltf-drop img,.ltf-drop b{display:none}.ltf-drop p{margin:0 auto}}
+}
+.ltf-drop.is-small{flex:none;border:0;background:none;padding:0;margin-bottom:12px}.ltf-drop.is-small .ltf-drop-in{display:none}.ltf-drop.is-small .ltf-btn{width:100%}
 .ltf-btn{border:0;border-radius:999px;min-height:46px;padding:0 22px;background:var(--l-ink);color:#14110f;font-family:inherit;font-weight:650;font-size:.95rem;line-height:1.2;cursor:pointer;transition:background-color .15s ease,transform .12s ease-out}
 .ltf-btn:active{transform:scale(.97)}
 .ltf-btn:disabled{opacity:.6;cursor:progress}
