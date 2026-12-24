@@ -35,7 +35,7 @@
       <div class="bg-project-admin-backdrop" data-project-close></div>
       <section class="bg-project-admin-shell" role="dialog" aria-modal="true" aria-labelledby="bgProjectAdminTitle">
         <header class="bg-project-admin-header">
-          <div><p>BG STUDIO 3D · V3.1.74</p><h2 id="bgProjectAdminTitle">Proje / Case Study Yönetimi</h2><span>Projeler sayfasındaki içerik, sıralama, görseller, metrikler ve SEO burada yönetilir.</span></div>
+          <div><p>BG STUDIO 3D · V3.1.74</p><h2 id="bgProjectAdminTitle">Proje / Case Study Yönetimi</h2><span>Projeler sayfasındaki içerik, sıralama, görseller ve SEO burada yönetilir.</span></div>
           <div class="bg-project-admin-head-actions"><a href="/projeler/" target="_blank" rel="noopener">Projeleri aç ↗</a><button type="button" data-project-close aria-label="Kapat">×</button></div>
         </header>
         <div class="bg-project-admin-layout">
