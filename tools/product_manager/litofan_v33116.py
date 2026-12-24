@@ -99,14 +99,14 @@ def body_html(esc, prefix, version, endpoint):
     urls = [f'{prefix}assets/js/litofan-lamba.js', f'{prefix}assets/js/litofan-ortak.js', cdn + 'build/three.module.js'] + [cdn + 'examples/jsm/' + m for m in (
         'controls/OrbitControls.js', 'geometries/RoundedBoxGeometry.js', 'lights/RectAreaLightUniformsLib.js',
         'postprocessing/EffectComposer.js', 'postprocessing/RenderPass.js', 'postprocessing/UnrealBloomPass.js',
-        'postprocessing/OutputPass.js')]
+        'postprocessing/OutputPass.js', 'postprocessing/ShaderPass.js')]
     preload = ''.join(f'<link rel="modulepreload" fetchpriority="low" href="{u}">' for u in urls)    # önce sayfa ve hazır fotoğraf, sonra 3B
     return f'''<div class="ltf">
 <section class="ltf-intro shell">
 <h1>Kişiye özel fotoğraflı gece lambanı tasarla</h1>
 <p class="lead">4 ya da 5 fotoğrafını yükle, küp litofan (lithophane) lambanı çevir, ışığını yakıp söndür. Beğendiğinde tasarımını WhatsApp’tan gönder. {esc(PRICE_LINE)}; kargo alıcıya ait.</p>
 </section>
-<section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
+<section class="ltf-stage" id="tasarla" aria-label="Lamba tasarım aracı" data-litofan data-upload-endpoint="{esc(endpoint)}" data-oda="{img}oda/" data-room="{img}oda.webp" data-wood="{img}ceviz.webp" data-samples="{img}ornek-1.webp {img}ornek-2.webp {img}ornek-3.webp {img}ornek-4.webp {img}ornek-5.webp">
 <div class="ltf-view"><picture class="ltf-poster"><source media="(max-width:900px)" srcset="{img}sahne-dar.webp" width="1200" height="1200"><img src="{img}sahne.webp" width="2808" height="1440" alt="Yüzlerinde fotoğraf olan küp litofan gece lambası, ışığı açık" fetchpriority="high" loading="eager" decoding="sync"></picture><canvas id="ltf-canvas" role="img" aria-label="Lambanın 3B önizlemesi. Yana sürükleyerek çevir."></canvas>
 <p class="ltf-loading" id="ltf-loading" role="status" hidden>3B görünüm yükleniyor…</p>
 <p class="ltf-chip" id="ltf-sample">Örnek fotoğraflarla gösteriliyor</p>

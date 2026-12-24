@@ -354,7 +354,7 @@ const FinishShader = {
    room: 2:1 bulanık oda görseli, wood: ahşap dokusu (adres ya da data: URL).
    intro: ışık kapalı başlar, kısa süre sonra yanar. onFace: kameraya dönük yüz değişince çağrılır.
    studio: room = { geo, isik, aksam, masa } üç boyutlu oda (geometri, gündüz ve akşam ışık haritası, masa üstünün ışığı); lamba, zemine basan dört ayaklı ahşap sehpada durur.
-   embedded: sayfa içinde durur; tekerlek ve dikey parmak hareketi sayfayı kaydırmaya devam eder. */
+   embedded: sayfa içinde durur (lamba kadrajda biraz daha büyüktür); tekerlek ve dikey parmak hareketi sayfayı kaydırmaya devam eder. */
 export function createLamp(canvas, { room, wood, studio = false, intro = false, embedded = false, inset = () => ({}), onFace } = {}) {
   RectAreaLightUniformsLib.init();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -551,9 +551,9 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
     camera.setViewOffset(w, h, (right - left) / 2, (bottom - top) / 2, w, h);
     // lamba boş kalan alana sığsın: 215 mm genişlik, 190 mm yükseklik
     const t = Math.tan(camera.fov * Math.PI / 360) * 2;
-    const pay = studio ? 1.3 : 1, next = pay * Math.max(215 / t * (h / fh), 225 / t * (h / fw));   // stüdyoda oda da görünsün
+    const pay = studio ? (embedded ? 1.14 : 1.3) : 1, next = pay * Math.max(215 / t * (h / fh), 225 / t * (h / fw));   // stüdyoda oda da görünsün
     const dir = camera.position.clone().sub(CENTER);
-    if (!dist) dir.set(0.56, studio ? 0.22 : 0.25, 0.9);
+    if (!dist) dir.set(0.56, studio ? (embedded ? 0.36 : 0.22) : 0.25, 0.9);
     const k = dist ? dir.length() / dist : 1;
     dist = next; camera.position.copy(CENTER).addScaledVector(dir.normalize(), next * k);
     controls.minDistance = next * 0.55; controls.maxDistance = next * 1.5;
@@ -568,13 +568,20 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   controls.addEventListener('start', () => { fly = null; });
   function focus(i) {
     sph.setFromVector3(camera.position.clone().sub(CENTER));
-    const theta = i < 4 ? i * Math.PI / 2 + 0.34 : sph.theta, phi = i < 4 ? (studio ? 1.36 : 1.24) : 0.5;
+    const theta = i < 4 ? i * Math.PI / 2 + 0.34 : sph.theta, phi = i < 4 ? (studio ? (embedded ? 1.27 : 1.36) : 1.24) : 0.5;
     const turn = Math.atan2(Math.sin(theta - sph.theta), Math.cos(theta - sph.theta));
     fly = { theta: sph.theta + turn, phi }; touch();
   }
+  // zayıf ekran kartında ve eski telefonda çözünürlük kendiliğinden iner; çevirme akıcı kalır
+  let ardarda = 0, yavas = 0, oran = renderer.getPixelRatio();
+  function hizaBak(ara) {                                 // tek tük takılma sayılmaz; art arda 25 kare/sn altı gerekir
+    yavas = ara > 40 ? yavas + 1 : Math.max(0, yavas - 1);
+    if (yavas < 8 || oran <= 0.8) return;
+    yavas = 0; oran = Math.max(0.8, oran * 0.78); renderer.setPixelRatio(oran); composer.setPixelRatio(oran); touch();
+  }
   let last = performance.now(), loaded = false;
   renderer.setAnimationLoop(now => {
-    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    const ara = now - last, dt = Math.min(0.05, ara / 1000); last = now;
     if (level !== target || gece !== target) {
       level += (target - level) * (1 - Math.exp(-dt * 6)); gece += (target - gece) * (1 - Math.exp(-dt * 3));
       if (Math.abs(target - level) < 0.003) level = target;
@@ -591,7 +598,8 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
       touch();
     }
     controls.update();
-    if (!loaded || dirty <= 0) return;                    // dokular gelmeden yarım sahne çizilmez
+    if (!loaded || dirty <= 0) { ardarda = 0; return; }   // dokular gelmeden yarım sahne çizilmez
+    if (ardarda++ > 0) hizaBak(ara);
     dirty--; composer.render();
     if (onFace && !fly) {
       sph.setFromVector3(camera.position.clone().sub(CENTER));
@@ -602,7 +610,7 @@ export function createLamp(canvas, { room, wood, studio = false, intro = false, 
   apply();
   let chosen = false;                                     // kullanıcı düğmeye bastıysa açılış ışığı karışmaz
   const ready = Promise.all(waits).then(async () => {
-    if (oda?.hazir) oda.cevre(renderer);                  // yansımalar aynı odadan gelir
+    if (oda?.hazir) { oda.cevre(renderer); apply(); }      // yansımalar aynı odadan gelir
     try {                                                  // gölgelendiriciler ilk kareden önce arka planda hazırlansın; sayfa donmasın
       renderer.setRenderTarget(composer.renderTarget1); const derle = renderer.compileAsync(scene, camera); renderer.setRenderTarget(null);
       await Promise.race([derle, new Promise(r => setTimeout(r, 6000))]);

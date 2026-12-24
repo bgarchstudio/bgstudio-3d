@@ -24,8 +24,11 @@ const rest = () => new Promise(r => setTimeout(r));                          // 
 // Hazır fotoğraf görünürken sayfa önce kullanılabilir olur; 3B sahne ondan sonra kurulur.
 const idle = new Promise(r => { const go = () => window.requestIdleCallback ? requestIdleCallback(r, { timeout: 1500 }) : setTimeout(r, 200); if (document.readyState === 'complete') go(); else addEventListener('load', go, { once: true }); });
 function build() { try {
+  // Litofan Stüdyo'daki odanın aynısı; geometriyi açamayan eski tarayıcıda bulanık oda görseliyle devam eder
+  const o = root.dataset.oda, uc = 'DecompressionStream' in window;
   lamp = createLamp($('canvas'), {
-    room: root.dataset.room, wood: root.dataset.wood, embedded: true,
+    studio: uc, room: uc ? { geo: o + 'sahne.bin', isik: o + 'gun.webp', aksam: o + 'aksam.webp', masa: o + 'masa.webp' } : root.dataset.room,
+    wood: root.dataset.wood, embedded: true,
     inset: () => wide.matches ? { left: 412, bottom: 64 } : { bottom: 66 },
   });
 } catch (err) {
