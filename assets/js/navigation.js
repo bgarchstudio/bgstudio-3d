@@ -47,6 +47,11 @@
       const headerRect = header.getBoundingClientRect();
       const viewportWidth = document.documentElement.clientWidth || window.innerWidth;
       const submenuTop = Math.round(headerRect.bottom + 8);
+      // Üst bar bulanık zeminliyken (backdrop-filter) sabit menü ekrana göre değil bara göre konumlanır;
+      // bar yukarı kaydığında aradaki fark kadar düzelt.
+      const headerStyle = getComputedStyle(header);
+      const insideHeader = [headerStyle.backdropFilter, headerStyle.webkitBackdropFilter, headerStyle.filter, headerStyle.transform].some((value) => value && value !== 'none');
+      const originTop = insideHeader ? Math.round(headerRect.top) : 0;
 
       groups.forEach((group) => {
         const toggle = group.querySelector(':scope > .nav-group-toggle');
@@ -63,7 +68,7 @@
         );
         const bridge = Math.max(8, Math.ceil(submenuTop - toggleRect.bottom));
 
-        group.style.setProperty('--submenu-viewport-top', `${submenuTop}px`);
+        group.style.setProperty('--submenu-viewport-top', `${submenuTop - originTop}px`);
         group.style.setProperty('--submenu-viewport-left', `${Math.round(safeCenter)}px`);
         group.style.setProperty('--submenu-hover-bridge', `${bridge}px`);
       });
@@ -154,6 +159,18 @@
       syncDesktopSubmenuOffsets();
     });
     window.addEventListener('scroll', requestHeaderState, { passive: true });
+    // V3.3.124: duyuru şeridi sayfayla kaydığı için menünün alt kenarı değişir; açılır menü onu izler.
+    let headerBottom = header.getBoundingClientRect().bottom, bottomRaf = 0;
+    window.addEventListener('scroll', () => {
+      if (bottomRaf) return;
+      bottomRaf = requestAnimationFrame(() => {
+        bottomRaf = 0;
+        const next = header.getBoundingClientRect().bottom;
+        if (Math.abs(next - headerBottom) < 1) return;
+        headerBottom = next;
+        syncDesktopSubmenuOffsets();
+      });
+    }, { passive: true });
     window.addEventListener('resize', syncDesktopSubmenuOffsets, { passive: true });
     window.addEventListener('load', syncDesktopSubmenuOffsets, { once: true });
 
