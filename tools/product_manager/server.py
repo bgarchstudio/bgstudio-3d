@@ -2192,7 +2192,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({'ok': True, 'settings': read_site_settings(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/nfc-site-settings':
             settings = read_site_settings()
-            return self.send_json({'ok': True, 'nfc_site': settings.get('nfc_site') or default_site_settings()['nfc_site'], 'website_copy': settings.get('website_copy') or default_site_settings()['website_copy'], 'nfc_media': settings.get('nfc_media') or default_site_settings()['nfc_media'], 'root': str(ROOT), 'storage': storage_status()})
+            return self.send_json({'ok': True, 'nfc_site': settings.get('nfc_site') or default_site_settings()['nfc_site'], 'website_copy': settings.get('website_copy') or default_site_settings()['website_copy'], 'google_auto': bool(build_module.google_yorum_url()), 'nfc_media': settings.get('nfc_media') or default_site_settings()['nfc_media'], 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/backups':
             return self.send_json({'ok': True, 'backups': list_backups()})
         if u.path == '/api/preflight':

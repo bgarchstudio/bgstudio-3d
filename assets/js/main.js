@@ -3246,3 +3246,24 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   window.addEventListener('load', () => later(300));
   later(600);
 })();
+
+/* v3.3.136 — Google puanı ve yorum sayısı işletme profilinden gelir (tools/google-yorum). Bölüm ekrana yaklaşınca bir kez sorulur;
+   servis yanıt vermezse ya da değer geçersizse sayfadaki son sayı kalır. */
+(() => {
+  const box = document.querySelector('[data-google-yorum]');
+  if (!box || !('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver(async es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    io.disconnect();
+    try {
+      const { puan, sayi } = await (await fetch(box.dataset.googleYorum, { signal: AbortSignal.timeout(12000) })).json();
+      if (!(puan >= 1 && puan <= 5) || !Number.isInteger(sayi) || sayi < 1) return;
+      const yazi = puan.toFixed(1).replace('.', ','), stars = box.querySelector('.review-stars-v3328');
+      box.querySelector('.review-score-v3328').textContent = yazi;
+      box.querySelector('.review-count-v3328').textContent = `${sayi.toLocaleString('tr-TR')} Google yorumu`;
+      stars.setAttribute('aria-label', `5 üzerinden ${yazi} yıldız`);
+      stars.style.setProperty('--rating-pct', `${Math.round(puan * 200) / 10}%`);
+    } catch { /* sayfadaki sayı kalır */ }
+  }, { rootMargin: '900px 0px' });
+  io.observe(box);
+})();
