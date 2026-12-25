@@ -3,7 +3,7 @@
 Sipariş, litofan lambayla aynı yoldan gelir (assets/js/isimlik-tasarla.js).
 FIYAT boşken fiyat yazılmaz ve Google'a ürün fiyatı verilmez; sayı yazılınca kartta, sayfada, sorularda ve şemada birlikte çıkar.
 YAYINDA False iken sayfalar üretilir ama arama motorlarına kapalıdır; menüde, ana sayfada, ürünler sayfasında ve site haritasında yer almaz.
-Görseller tasarım sayfasındaki 3B modelin kendisinden, Blender'da çekildi (taslaklar/isimli-urunler/gorsel-araclari).
+Görseller tasarım sayfasındaki 3B modelin Blender çekiminden, Gemini'de sahnelendi (taslaklar/isimli-urunler/gorsel-araclari/foto_koy.py).
 """
 import json
 import re
@@ -22,7 +22,7 @@ SAYFA = {
         aciklama='Kutunun önü isminin harflerinden oluşan kişiye özel kalemlik. Adını yaz, rengini seç, 3B çevirip gör, WhatsApp’tan sipariş ver.',
         giris='Kutunun önünü isminin harfleri kaplar, üstünden de biraz taşar. Adını yaz, rengini seç, her yönden bak.',
         kart='Önü isminin harflerinden oluşan masa kalemliği.', yer='ADINI YAZ', buyuk='characters', ic=('Dolu', 'Boş'), sekme='Harfler',
-        foto=('Bebek mavisi, DENIZ yazılı isimli kalemlik; içinde kalem, cetvel ve fırçalar', 'Sarı üzerine siyah harflerle EMRE yazılı isimli kalemlik'),
+        foto=('Bebek mavisi, DENIZ yazılı isimli kalemlik; içinde kalemler, makas ve cetvel', 'Sarı üzerine siyah harflerle EMRE yazılı isimli kalemlik'),
         ozellik=('Kalemliğin ayrıntıları', [('Harfler boydan boya', 'İsim kutunun üzerine yazılmaz; ön yüzü harflerin kendisi oluşturur.'), ('Boyu isme göre', '3 harfte 12 cm, 4 harfte 15 cm, 5 harfte 18,5 cm, 6 harfte 21,5 cm, 7 ve 8 harfte 24 cm.'), ('Bölmeli', '4 harfe kadar 3, 5 ve 6 harfte 4, daha uzun isimlerde 5 göz.'), ('Tek ya da iki renk', 'Harfler gövdeyle aynı renkte olabilir ya da öne çıkan ikinci bir renkte.')]),
         olcu=[('Genişlik', '12–24 cm, harf sayısına göre'), ('Derinlik', '7,8 cm'), ('Yükseklik', '7,9 cm'), ('İsim', 'En çok 8 karakter')],
         soru=[('Türkçe harf yazabilir miyim?', 'Yazabilirsin; harfler düz basılır: AYŞE, AYSE olur. Yazarken önizlemede aynen görürsün.'), ('Uzun isimler sığar mı?', 'En çok 8 karakter sığar. Daha uzun isimlerde kısaltma ya da lakap güzel durur.')]),
@@ -32,7 +32,7 @@ SAYFA = {
         aciklama='İsmin kabartma yazılı, iki katlı ve 7 gözlü makyaj organizeri. Fırça, ruj ve maskaranı düzenle; adını yaz, rengini seç, 3B gör.',
         giris='Arkada fırçalar, önde rujlar ve küçük şeyler. İsmin tam ortada kabartma. Adını yaz, rengini seç, her yönden bak.',
         kart='Fırçalar arkada, rujlar önde, ismin ortada.', yer='ADINI YAZ', buyuk='characters', ic=('Dolu', 'Boş'), sekme='Harfler',
-        foto=('Pembe, SELIN yazılı isimli makyaj organizeri; fırçalar, rujlar ve ojelerle dolu', 'Kırık beyaz üzerine altın harflerle NAZ yazılı makyaj organizeri'),
+        foto=('Pembe, SELIN yazılı isimli makyaj organizeri; içinde fırçalar, rujlar ve oje', 'Kırık beyaz üzerine altın harflerle NAZ yazılı makyaj organizeri'),
         ozellik=('Organizerin ayrıntıları', [('İki kat, 7 göz', 'Arkada uzun fırçalar için 3 derin göz, önde ruj, oje ve küçük ürünler için 4 göz.'), ('Kabartma isim', 'İsim arka katın ortasında durur, önü dolunca da okunur.'), ('Masada da işe yarar', 'Kalem, not kâğıdı ve ataş için çalışma masasında da kullanılır.'), ('Tek ya da iki renk', 'İsim gövdeyle aynı renkte ya da ikinci bir renkte basılır.')]),
         olcu=[('Genişlik', '20 cm'), ('Derinlik', '11,2 cm'), ('Yükseklik', '10 cm, ön kat 4,6 cm'), ('İsim', 'En çok 8 karakter')],
         soru=[('Türkçe harf yazabilir miyim?', 'Yazabilirsin; harfler düz basılır: GÜL, GUL olur. Yazarken önizlemede aynen görürsün.'), ('Fırçalar ve makyaj ürünleri dahil mi?', 'Hayır. Görsellerdeki ürünler nasıl kullanıldığını göstermek için; sana organizer gelir.')]),
@@ -111,7 +111,7 @@ ADIMLAR = ('<ol class="ozk-adim"><li><b>İsmini yaz</b>Her harfte model yeniden 
 def hub_html(prefix, version):
     return (f'<link rel="stylesheet" href="{prefix}assets/css/isimlik.css?v={version}">'
             f'<section class="shell ozk ozk-ust"><div class="ozk-bas"><h1>{HUB["h1"]}</h1><p>{HUB["giris"]}</p></div></section>'
-            f'<section class="shell ozk" style="padding-top:0">{kartlar(prefix, baslik="h2")}<p class="ozk-kaynak">Görseller, basılacak 3B modellerden hazırlandı.</p></section>'
+            f'<section class="shell ozk" style="padding-top:0">{kartlar(prefix, baslik="h2")}<p class="ozk-kaynak">Görseller, basılacak 3B modellerden yapay zekâyla sahnelendi.</p></section>'
             f'<section class="shell ozk" aria-labelledby="ozk-nasil"><h2 id="ozk-nasil">Nasıl tasarlanıyor?</h2>{ADIMLAR}</section>')
 
 
@@ -133,8 +133,8 @@ def alt_html(esc, k, prefix, renk_sayisi):
     ozellik = ''.join(f'<li><b>{a}</b>{b}</li>' for a, b in s['ozellik'][1])
     olcu = ''.join(f'<div><dt>{a}</dt><dd>{b}</dd></div>' for a, b in s['olcu'] + [('Malzeme', 'PLA, 3D baskı'), ('Renk', f'{renk_sayisi} renk')])
     faq = ''.join(f'<details{" open" if i == 0 else ""}><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for i, (q, a) in enumerate(sorular(k)))
-    return f'''<section class="shell ozk" aria-label="Ürün görselleri"><div class="ozk-iki"><figure>{foto_html(k, 0, prefix, "(max-width:760px) 94vw, 60vw", 'loading="lazy" ')}</figure><figure>{foto_html(k, 1, prefix, "(max-width:760px) 94vw, 38vw", 'loading="lazy" ')}</figure></div>
-<p class="ozk-kaynak">Görseller, basılacak 3B modelden hazırlandı; içindekiler dahil değildir.</p></section>
+    return f'''<section class="shell ozk" aria-label="Ürün görselleri"><div class="ozk-iki"><figure>{foto_html(k, 0, prefix, "(max-width:760px) 94vw, 48vw", 'loading="lazy" ')}</figure><figure>{foto_html(k, 1, prefix, "(max-width:760px) 94vw, 48vw", 'loading="lazy" ')}</figure></div>
+<p class="ozk-kaynak">Görseller, basılacak 3B modelden yapay zekâyla sahnelendi; içindekiler ve çevresindeki eşyalar dahil değildir.</p></section>
 <section class="shell ozk ozk-bilgi"><div><h2>{s["ozellik"][0]}</h2><ul>{ozellik}</ul></div>
 <div><h2>Ölçü ve malzeme</h2><dl>{olcu}</dl><p>Kuru ya da hafif nemli bezle sil. PLA ısıyla yumuşar; kaloriferin üstüne ve güneşte kalan arabaya koyma. Kişiye özel üretildiği için <a href="{prefix}teslimat-iade/">kişiye özel ürün koşulları</a> geçerlidir.</p></div></section>
 <section class="shell ozk ozk-soru"><h2>Sık sorulanlar</h2><div class="ltf-faq">{faq}</div></section>
