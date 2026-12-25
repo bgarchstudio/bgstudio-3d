@@ -6,11 +6,10 @@ YAYINDA False iken sayfalar üretilir ama arama motorlarına kapalıdır; menüd
 Görseller tasarım sayfasındaki 3B modelin kendisinden, Blender'da çekildi (taslaklar/isimli-urunler/gorsel-araclari).
 """
 import json
-import os
 import re
 from pathlib import Path
 
-YAYINDA = os.environ.get('ISIMLI_YAYIN') == '1'      # yayına açmak için: YAYINDA = True
+YAYINDA = True      # 25.12.2026'da kullanıcının onayıyla açıldı
 # TL, kargo hariç; kullanıcı 25.12.2026'da belirledi. Harf sayısına göre değişen üründe [(en çok kaç harf, fiyat), ...], tek fiyatta sayı, bilinmiyorsa None.
 FIYAT = {'kalemlik': [(3, 799), (5, 899), (8, 999)], 'organizer': 899, 'taki': 999, 'bebek': 1999}
 
@@ -119,6 +118,11 @@ def serit(prefix, version):
         return ''
     return (f'<link rel="stylesheet" href="{prefix}assets/css/isimlik.css?v={version}"><section class="shell ozk ozk-ana" aria-labelledby="ozk-ana-b"><h2 id="ozk-ana-b">Adını yaz, senin için basalım.</h2>'
             f'{kartlar(prefix)}</section>')
+
+
+def alt_menu(prefix):
+    """Alt bilgideki bağlantı."""
+    return f'<a href="{prefix}isme-ozel-hediyeler/">İsme Özel Hediyeler</a>' if YAYINDA else ''
 
 
 def alt_html(esc, k, prefix, renk_sayisi):

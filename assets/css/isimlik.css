@@ -145,7 +145,7 @@ select.isk-kutu{padding-right:34px;text-overflow:ellipsis;cursor:pointer;backgro
 .ozk-ic{flex:1;display:flex;flex-direction:column;gap:8px;padding:20px 20px 22px}
 .ozk-ic h2,.ozk-ic h3{font-size:1.375rem;line-height:1.2}.ozk-ic p{font-size:.9375rem;line-height:1.5}
 .ozk-alt{margin-top:auto;padding-top:10px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-weight:600;color:#1b1714}
-.ozk-alt span{color:var(--brown,#8a4e0e)}.ozk-alt strong{font-size:1.125rem;font-variant-numeric:tabular-nums}
+.ozk-alt span{color:var(--brown,#8a4e0e)}.ozk-alt strong{white-space:nowrap;font-size:1.125rem;font-variant-numeric:tabular-nums}
 .ozk-iki{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:20px}
 .ozk-iki figure{margin:0;border-radius:24px;overflow:clip;background:#e4dfd7}.ozk-iki img{display:block;width:100%;height:100%;object-fit:cover}
 .ozk-kaynak{margin-top:12px!important;font-size:.875rem}
@@ -161,6 +161,6 @@ select.isk-kutu{padding-right:34px;text-overflow:ellipsis;cursor:pointer;backgro
 @media(max-width:1100px){.ozk-kartlar{grid-template-columns:repeat(2,minmax(0,1fr))}.ozk-bilgi{gap:48px 48px}}
 @media(max-width:760px){
   .ozk{padding-top:56px}.ozk-ust{padding-top:28px}.ozk-ana{padding-bottom:64px}.ozk-iki,.ozk-bilgi,.ozk-soru{grid-template-columns:minmax(0,1fr)}.ozk-adim{grid-template-columns:minmax(0,1fr);gap:20px}.ozk-iki img{aspect-ratio:4/3}
-  .ozk-kartlar,.ozk-kartlar.uc{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.ozk-ic{padding:14px 14px 16px}.ozk-ic h2,.ozk-ic h3{font-size:1.125rem}.ozk-ic p{font-size:.875rem}.ozk-foto span{left:8px;top:8px;padding:6px 10px;font-size:.75rem}.ozk-kart{border-radius:18px}
+  .ozk-kartlar,.ozk-kartlar.uc{gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}.ozk-ic{padding:14px 14px 16px}.ozk-ic h2,.ozk-ic h3{font-size:1.125rem}.ozk-ic p{font-size:.875rem}.ozk-alt{gap:6px;font-size:.875rem}.ozk-alt strong{font-size:1rem}.ozk-foto span{left:8px;top:8px;padding:6px 10px;font-size:.75rem}.ozk-kart{border-radius:18px}
 }
 @media(prefers-reduced-motion:reduce){.ozk-foto img{transition:none}.ozk-kart:hover img{transform:none}}

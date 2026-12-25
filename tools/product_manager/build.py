@@ -4923,7 +4923,7 @@ def render_global_footer(prefix=''):
   </section>
   <div class="footer-v3202-grid" aria-label="Alt site haritası">
     <nav aria-label="Ürünler"><strong>ÜRÜNLER</strong><a href="{prefix}urunler/">Tüm Ürünler</a><a href="{prefix}urunler/?sirala=newest">Yeni Ürünler</a><a href="{prefix}urunler/?one-cikan=1">Öne Çıkanlar</a><a href="{prefix}hediye-bulucu/">Hediye Bulucu</a></nav>
-    <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}litofan-lamba/">Fotoğraflı Litofan Lamba</a><a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a><a href="{prefix}mimari-maket-3d-baski/olcek-hesaplayici/">Maket Ölçek Hesaplayıcı</a></nav>
+    <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}litofan-lamba/">Fotoğraflı Litofan Lamba</a>{IS.alt_menu(prefix)}<a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a><a href="{prefix}mimari-maket-3d-baski/olcek-hesaplayici/">Maket Ölçek Hesaplayıcı</a></nav>
     <nav aria-label="İşletmeler"><strong>İŞLETMELER</strong><a href="{prefix}nfc-qr/">NFC + QR Sistemleri</a><a href="{prefix}nfc-qr/restoran/">Restoran Sistemleri</a><a href="{prefix}nfc-qr/hizli-baglanti/">Hızlı Bağlantı</a><a href="{prefix}nfc-qr/feedback/">Değerlendirme Standları</a><a href="{prefix}nfc-qr/google-yorum-qr/">Ücretsiz Google Yorum QR</a></nav>
     <nav aria-label="BG Studio"><strong>BG STUDIO</strong><a href="{prefix}projeler/">Projeler</a><a href="{prefix}hakkimizda/">Hakkımızda</a><a href="https://bgstudio.com.tr" rel="noopener" target="_blank">Architecture ↗</a><a href="{prefix}iletisim/">İletişim</a></nav>
     <nav aria-label="Destek"><strong>DESTEK</strong><a href="{prefix}siparis-bilgilendirme/">Sipariş Bilgilendirme</a><a href="{prefix}teslimat-iade/">Teslimat / İade</a><a href="{prefix}kisiye-ozel-urun-kosullari/">Kişiye Özel Ürün Koşulları</a><a href="{prefix}gizlilik/">Gizlilik</a><a href="{prefix}kvkk/">KVKK</a></nav>
@@ -6397,7 +6397,7 @@ def sync_audit_fixes_v3326():
         if html_path == ROOT / 'urunler' / 'index.html':
             strip = ('<!-- LITOFAN_SERIT --><a class="catalog-lamp shell" href="../litofan-lamba/"><img src="../assets/images/litofan/ev-acik-720.webp" width="720" height="480" alt="" decoding="async">'
                      '<span><strong>Fotoğraflarından gece lambası</strong><small>Fotoğraflarını yükle, lambanı 3B gör. ' + esc(LT.PRICE_LINE) + '.</small></span>'
-                     '<b>Lambanı tasarla</b></a><p class="catalog-gift shell">Hediye mi arıyorsunuz? <a href="../hediye-bulucu/">Kime ve kaça alacağınızı seçin, biz önerelim</a></p><!-- /LITOFAN_SERIT -->')
+                     '<b>Lambanı tasarla</b></a><p class="catalog-gift shell">Hediye mi arıyorsunuz? <a href="../hediye-bulucu/">Kime ve kaça alacağınızı seçin, biz önerelim</a>' + (' ya da <a href="../isme-ozel-hediyeler/">isme özel bir hediye tasarlayın</a>' if IS.YAYINDA else '') + '.</p><!-- /LITOFAN_SERIT -->')
             updated = re.sub(r'<!-- LITOFAN_SERIT -->.*?<!-- /LITOFAN_SERIT -->', '', updated, flags=re.S)
             updated = updated.replace('<section class="catalog shell">', strip + '<section class="catalog shell">', 1)
 

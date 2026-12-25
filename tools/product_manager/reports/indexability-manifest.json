@@ -4,10 +4,10 @@
   "generated_at": "2026-12-25",
   "summary": {
     "physical_html_pages": 98,
-    "canonical_indexable_pages": 90,
-    "noindex_pages": 8,
+    "canonical_indexable_pages": 95,
+    "noindex_pages": 3,
     "index_html_aliases": 97,
-    "sitemap_urls": 90,
+    "sitemap_urls": 95,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -27,10 +27,10 @@
       "route": "/bebek-dogum-harfi/",
       "url": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
       "canonical": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
     },
     {
       "file": "gizlilik/index.html",
@@ -87,40 +87,40 @@
       "route": "/isimli-kalemlik/",
       "url": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
       "canonical": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
     },
     {
       "file": "isimli-makyaj-organizeri/index.html",
       "route": "/isimli-makyaj-organizeri/",
       "url": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
       "canonical": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
     },
     {
       "file": "isimli-taki-standi/index.html",
       "route": "/isimli-taki-standi/",
       "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
       "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
     },
     {
       "file": "isme-ozel-hediyeler/index.html",
       "route": "/isme-ozel-hediyeler/",
       "url": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
       "canonical": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
     },
     {
       "file": "kisiye-ozel-3d-figur/index.html",
@@ -1583,56 +1583,6 @@
       "route": "/404.html",
       "url": "https://3d.bgstudio.com.tr/404.html",
       "canonical": "https://3d.bgstudio.com.tr/404.html",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "bebek-dogum-harfi/index.html",
-      "route": "/bebek-dogum-harfi/",
-      "url": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
-      "canonical": "https://3d.bgstudio.com.tr/bebek-dogum-harfi/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "isimli-kalemlik/index.html",
-      "route": "/isimli-kalemlik/",
-      "url": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
-      "canonical": "https://3d.bgstudio.com.tr/isimli-kalemlik/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "isimli-makyaj-organizeri/index.html",
-      "route": "/isimli-makyaj-organizeri/",
-      "url": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
-      "canonical": "https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "isimli-taki-standi/index.html",
-      "route": "/isimli-taki-standi/",
-      "url": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
-      "canonical": "https://3d.bgstudio.com.tr/isimli-taki-standi/",
-      "robots": "noindex,follow",
-      "indexable": false,
-      "in_sitemap": false,
-      "expected_treatment": "noindex"
-    },
-    {
-      "file": "isme-ozel-hediyeler/index.html",
-      "route": "/isme-ozel-hediyeler/",
-      "url": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
-      "canonical": "https://3d.bgstudio.com.tr/isme-ozel-hediyeler/",
       "robots": "noindex,follow",
       "indexable": false,
       "in_sitemap": false,

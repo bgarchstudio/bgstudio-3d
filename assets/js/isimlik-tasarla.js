@@ -106,7 +106,7 @@ function bilgiOku(k, bitti) {
   }
   const h = v && HATA[k] ? HATA[k](v) : ''; if (h && !bitti) { return; }
   i.setAttribute('aria-invalid', String(!!h)); $('bilgi-not').textContent = h; $('bilgi-not').hidden = !h;
-  const yeni = h ? '' : v; if (yeni !== d[k]) { d[k] = yeni; bosuz = false; degisti(); $('ipucu').classList.add('is-done'); yenile(); }
+  const yeni = h ? '' : v; if (yeni !== d[k]) { d[k] = yeni; bosuz = false; if ((k === 'tarih' || k === 'saat') && d.burc && d.burc !== 'yok') $('burc').value = d.burc = '';      /* tarih değişince eski burç kalmasın */ degisti(); $('ipucu').classList.add('is-done'); yenile(); }
 }
 if (BEBEK) {
   for (const k of Object.keys(BILGI_AD)) { $(k).addEventListener('input', () => bilgiOku(k, false)); $(k).addEventListener('change', () => bilgiOku(k, true)); }
