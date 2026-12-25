@@ -43,7 +43,8 @@ CATEGORY_LABELS = {
     'kisiye-ozel': 'Hediye & Kişiye Özel',
     'pet': 'Pet Ürünleri',
 }
-_write_text = Path.write_text
+# Panel bu dosyayı yeniden yükler (importlib.reload); asıl işlev bir kez saklanır, yoksa yedek kendi kendini çağırır.
+_write_text = getattr(Path.write_text, 'asil', Path.write_text)
 
 
 def _write_text_retry(self, *args, **kwargs):
@@ -58,6 +59,7 @@ def _write_text_retry(self, *args, **kwargs):
     return _write_text(self, *args, **kwargs)
 
 
+_write_text_retry.asil = _write_text
 Path.write_text = _write_text_retry
 
 CATEGORY_ORDER = [
@@ -2581,7 +2583,7 @@ def _google_yorum_oku():
 
 
 def google_review_values_v3351():
-    # V3.3.51: panelden (site_settings.website_copy) gelen Google puanı ve yorum sayısı.
+    # Google puanı ve yorum sayısı işletme profilinden okunur; okunamazsa site_settings.website_copy içindeki son kayıt kullanılır.
     copy = _google_yorum_oku() or load_site_settings().get('website_copy') or {}
     try:
         rating = float(str(copy.get('google_rating', 5.0)).replace(',', '.'))

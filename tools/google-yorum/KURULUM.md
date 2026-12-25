@@ -19,7 +19,7 @@ Her adımda işletme profilinin sahibi olan hesapla giriş yapılmış olmalı.
 4. `Code.gs` ve `appsscript.json` dosyalarının içeriğini aynı adlı dosyalara yapıştır, kaydet.
 5. Üstten `kur` işlevini seç → Çalıştır → izin ver. Kayıtta "Hazır. Okunan: …" yazmalı.
 6. Dağıt → Yeni dağıtım → Web uygulaması → Çalıştıran: Ben, Erişen: Herkes → Dağıt. `/exec` ile biten adresi kopyala.
-7. Adres `tools/google-yorum/adres.txt` dosyasına yazılır, site yeniden üretilir. Paneldeki "★ Google puanı" düğmesi bundan sonra kendiliğinden kalkar.
+7. Adres `tools/google-yorum/adres.txt` dosyasına yazılır, site yeniden üretilir. Panelde elle puan ayarı yoktur; sayı yalnızca buradan gelir.
 
 ## Bir şey ters giderse
 Okuma başarısız olursa site son doğru sayıyı gösterir, Google hesaba hata e-postası gönderir. 30 gün okunamazsa servis sayı vermeyi keser, sitede üretim sırasındaki sayı kalır.

@@ -956,18 +956,10 @@ def clean_website_copy(value, current=None):
     intro = re.sub(r'\s+', ' ', str(incoming.get('catalog_intro', current.get('catalog_intro', defaults['catalog_intro'])) or '')).strip()
     if not intro:
         intro = defaults['catalog_intro']
-    # V3.3.51: Google İşletme Profili puanı ve yorum sayısı (panelden elle).
-    try:
-        rating = float(str(incoming.get('google_rating', current.get('google_rating', defaults['google_rating']))).replace(',', '.'))
-    except (TypeError, ValueError):
-        rating = float(current.get('google_rating', defaults['google_rating']) or defaults['google_rating'])
-    rating = min(5.0, max(1.0, round(rating, 1)))
-    try:
-        count = int(incoming.get('google_review_count', current.get('google_review_count', defaults['google_review_count'])))
-    except (TypeError, ValueError):
-        count = int(current.get('google_review_count', defaults['google_review_count']) or 0)
-    count = min(100000, max(0, count))
-    return {'catalog_intro': intro[:520], 'google_rating': rating, 'google_review_count': count}
+    # Google puanı ve yorum sayısı panelden girilmez; işletme profilinden kendiliğinden gelir (tools/google-yorum).
+    # Kayıttaki son değer olduğu gibi korunur: üretim sırasında Google'a ulaşılamazsa yedek olarak kullanılır.
+    keep = {key: current.get(key, defaults[key]) for key in ('google_rating', 'google_review_count')}
+    return {'catalog_intro': intro[:520], **keep}
 
 
 def clean_nfc_media_settings(value, current=None):
@@ -2192,7 +2184,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({'ok': True, 'settings': read_site_settings(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/nfc-site-settings':
             settings = read_site_settings()
-            return self.send_json({'ok': True, 'nfc_site': settings.get('nfc_site') or default_site_settings()['nfc_site'], 'website_copy': settings.get('website_copy') or default_site_settings()['website_copy'], 'google_auto': bool(build_module.google_yorum_url()), 'nfc_media': settings.get('nfc_media') or default_site_settings()['nfc_media'], 'root': str(ROOT), 'storage': storage_status()})
+            return self.send_json({'ok': True, 'nfc_site': settings.get('nfc_site') or default_site_settings()['nfc_site'], 'website_copy': settings.get('website_copy') or default_site_settings()['website_copy'], 'nfc_media': settings.get('nfc_media') or default_site_settings()['nfc_media'], 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/backups':
             return self.send_json({'ok': True, 'backups': list_backups()})
         if u.path == '/api/preflight':

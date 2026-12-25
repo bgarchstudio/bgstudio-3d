@@ -1019,10 +1019,3 @@ html body #catalogIntroText{width:100%;min-height:150px;margin-top:10px}
 html body .catalog-intro-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 html body .catalog-intro-foot #catalogIntroState{flex:1;color:var(--muted,#5f5750);font-size:12px}
 html body .moved-note a{color:inherit;text-decoration:underline}
-html body .grating-stars{display:flex;gap:6px;margin:6px 0 14px}
-html body .grating-star{width:46px;height:46px;border:1px solid rgba(95,87,80,.14);border-radius:12px;background:#fff;color:#dcd8d2;font-size:26px;line-height:1;cursor:pointer}
-html body .grating-star.on{color:#8a4e0e;border-color:rgba(138,78,14,.5);background:#f4f3f1}
-html body .grating-star:focus-visible{outline:2px solid #5f5750;outline-offset:2px}
-html body .grating-fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-html body .grating-fields label{display:grid;gap:6px;font-size:12px;font-weight:700;color:var(--muted,#5f5750)}
-html body .grating-fields input{height:42px;padding:0 12px;border:1px solid rgba(95,87,80,.16);border-radius:10px;font-size:15px}
