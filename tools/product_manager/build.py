@@ -5776,7 +5776,8 @@ def _git_last_date_v3399(rel):
     try:
         import subprocess
         out = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', rel], cwd=ROOT,
-                             capture_output=True, text=True, timeout=20).stdout.strip()
+                             capture_output=True, text=True, timeout=20,
+                             creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)).stdout.strip()
         return out or None
     except Exception:
         return None

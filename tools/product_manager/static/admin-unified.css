@@ -1019,3 +1019,24 @@ html body #catalogIntroText{width:100%;min-height:150px;margin-top:10px}
 html body .catalog-intro-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
 html body .catalog-intro-foot #catalogIntroState{flex:1;color:var(--muted,#5f5750);font-size:12px}
 html body .moved-note a{color:inherit;text-decoration:underline}
+
+/* Panelden yayın: tek vurgulu düğme ve yayın kutusu */
+html body .top .top-actions>.publish-open{position:relative;border:1px solid #c8894a!important;background:#c8894a!important;color:#14110f!important;cursor:pointer;transition:background-color 140ms ease,transform 120ms cubic-bezier(.23,1,.32,1)}
+html body .top .top-actions>.publish-open i{display:inline-block;width:7px;height:7px;margin-left:7px;border-radius:50%;background:#14110f;vertical-align:1px}
+html body .top .top-actions>.publish-open i[hidden]{display:none}
+html body .top .top-actions>.publish-open:active,html body #publishNow:active:not(:disabled){transform:scale(.97)}
+html body .top .top-actions>.publish-open:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover) and (pointer:fine){html body .top .top-actions>.publish-open:hover{background:#d79a5c!important}}
+html body .publish-go{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;margin:18px 0 22px;padding:18px 20px;border:1px solid var(--au-line);border-radius:var(--au-radius);background:var(--au-bg)}
+html body .publish-go strong{display:block;font-size:15px;line-height:1.35;color:var(--au-ink)}
+html body .publish-go ul{margin:8px 0 0;padding:0 0 0 18px;font-size:13px;line-height:1.55;color:var(--au-muted);max-height:168px;overflow:auto;overflow-wrap:anywhere}
+html body .publish-go ul:empty,html body #publishState:empty{display:none}
+html body #publishState{margin:10px 0 0;font-size:13px;line-height:1.5;font-weight:600;color:var(--au-ink);white-space:pre-line;overflow-wrap:anywhere}
+html body #publishState.good{color:var(--au-good)}
+html body #publishState.bad{color:var(--au-bad)}
+html body #publishNow{min-height:46px;min-width:172px;padding:0 22px;border-radius:999px;font-size:14px;font-weight:700;white-space:nowrap}
+html body #publishNow:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
+html body #publishNow.busy:disabled{opacity:.8;cursor:progress}
+html body .publish-sub{margin:0 0 -6px;font:600 13px/1.4 "DM Sans",system-ui,sans-serif;color:var(--au-muted)}
+@media(max-width:640px){html body .publish-go{grid-template-columns:1fr;padding:16px}html body #publishNow{width:100%}}
+@media(prefers-reduced-motion:reduce){html body .top .top-actions>.publish-open,html body #publishNow{transition:none}}

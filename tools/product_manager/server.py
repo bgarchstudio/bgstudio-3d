@@ -3,7 +3,7 @@ from pathlib import Path
 from urllib.parse import urlparse, unquote
 from urllib.request import urlopen, Request
 from datetime import datetime
-import json, base64, re, webbrowser, threading, sys, shutil, traceback, time, importlib
+import json, base64, hashlib, re, socket, webbrowser, threading, sys, shutil, traceback, time, importlib
 
 ROOT = Path(__file__).resolve().parents[2]
 STATIC = Path(__file__).resolve().parent / 'static'
@@ -13,9 +13,10 @@ from storage import (
     save_media, remove_media, copy_media, media_path,
     create_db_backup, create_full_backup, list_backups as storage_list_backups,
     restore_backup as storage_restore_backup, status as storage_status,
-    BACKUPS_ROOT
+    BACKUPS_ROOT, APP_HOME, DB_FILE
 )
 import build as build_module
+import yayin
 
 def _fresh_build_module():
     global build_module
@@ -29,7 +30,32 @@ _BUILD_RUN_LOCK = threading.RLock()
 def build_site(*args, **kwargs):
     # Product Manager uzun süre açık kalsa bile diskteki en güncel build.py kullanılır.
     with _BUILD_RUN_LOCK:
-        return _fresh_build_module().build_site(*args, **kwargs)
+        ozet = _uretim_ozeti()
+        _URETIM_DAMGASI.unlink(missing_ok=True)   # üretim yarıda kalırsa bir sonraki açılış baştan üretir
+        sonuc = _fresh_build_module().build_site(*args, **kwargs)
+        _URETIM_DAMGASI.write_text(ozet, encoding='utf-8')
+        return sonuc
+
+
+# Site en son hangi veriden üretildi? Aynıysa panel açılışta yeniden üretmez.
+_URETIM_DAMGASI = APP_HOME / 'son-uretim.txt'
+
+
+def _uretim_ozeti():
+    """Kalıcı veri + üretim kodu + stil/betik kaynakları + günün tarihi (canlı sayılar günde bir tazelensin)."""
+    h = hashlib.sha256(time.strftime('%Y-%m-%d').encode())
+    h.update(Path(DB_FILE).read_bytes())
+    klasor = Path(__file__).resolve().parent
+    for dosya in sorted([*klasor.glob('*.py'), *(ROOT / 'assets' / 'css').glob('*.css'), *(ROOT / 'assets' / 'js').glob('*.js')]):
+        h.update(dosya.name.encode() + hashlib.sha256(dosya.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def site_guncel():
+    try:
+        return _URETIM_DAMGASI.read_text(encoding='utf-8') == _uretim_ozeti()
+    except OSError:
+        return False
 
 
 # v3.3.44 — yıldız / arşiv / sıralama gibi hızlı işlemler veriyi anında kaydeder, site build'i arka planda yapılır.
@@ -77,6 +103,61 @@ def wait_for_background_build(timeout=180):
         time.sleep(0.5)
     return False
 
+# Panelden yayın: tek seferde bir yayın, durumu /api/publish/status verir.
+_YAYIN = {'calisiyor': False, 'asama': '', 'hata': '', 'sonuc': ''}
+_YAYIN_KILIDI = threading.Lock()
+_GIZLI_ANAHTAR = ROOT.parent / 'modeller' / 'litofan-kup-lamba' / 'baglanti-servisi' / 'anahtar.txt'
+
+
+def yayin_ozeti():
+    return {**yayin.ozet(ROOT, {p.get('slug'): p.get('name') for p in read_products()}), 'hazirlaniyor': build_state()['running']}
+
+
+def _yayin_basligi(ozet):
+    parca = [f"{ad} eklendi" for ad in ozet['yeni_urunler'][:3]] + [f"{ad} kaldırıldı" for ad in ozet['kaldirilan_urunler'][:3]]
+    return 'Panelden yayın: ' + (', '.join(parca) or 'site güncellendi')
+
+
+def _yayinla():
+    asama = lambda ad: _YAYIN.update(asama=ad)
+    try:
+        asama('uret')
+        if not wait_for_background_build():
+            raise yayin.YayinHatasi('Site hâlâ hazırlanıyor. Bir dakika sonra yeniden dene.')
+        if not site_guncel():
+            build_site()
+        with _WRITE_LOCK, _BUILD_RUN_LOCK:   # gönderirken ürün kaydı ya da üretim araya girmesin (sıra: önce yazma kilidi)
+            if not site_guncel():
+                build_site()
+            bozuk = [c['label'] for c in preflight()['checks'] if c['status'] == 'fail']
+            if bozuk:
+                raise yayin.YayinHatasi('Yayından önce düzeltilmesi gerekenler var: ' + ', '.join(bozuk))
+            sha = yayin.gonder(ROOT, _yayin_basligi(yayin_ozeti()), _GIZLI_ANAHTAR, asama)
+        if not sha:
+            _YAYIN.update(sonuc='degisiklik-yok')
+            return
+        asama('canli')
+        canli = yayin.canliyi_bekle(sha)
+        if canli is False:
+            raise yayin.YayinHatasi('Değişiklikler GitHub’a gitti ama site güncellenemedi; canlı site eski hâliyle çalışıyor. Claude’a haber ver.')
+        _YAYIN.update(sonuc='yayinda' if canli else 'gonderildi')
+    except yayin.YayinHatasi as hata:
+        _YAYIN.update(hata=str(hata))
+    except Exception as hata:
+        traceback.print_exc()
+        _YAYIN.update(hata=f'Beklenmeyen hata: {hata}')
+    finally:
+        _YAYIN.update(calisiyor=False)
+
+
+def yayin_baslat():
+    with _YAYIN_KILIDI:
+        if not _YAYIN['calisiyor']:
+            _YAYIN.update(calisiyor=True, asama='uret', hata='', sonuc='')
+            threading.Thread(target=_yayinla, daemon=True).start()
+    return dict(_YAYIN)
+
+
 def sync_public_shell_from_current_build():
     module = _fresh_build_module()
     nav = module.sync_site_header_navigation()
@@ -85,6 +166,8 @@ def sync_public_shell_from_current_build():
     return {'navigation_sync': nav, 'asset_sync': assets, 'shell_verify': verify}
 
 PANEL_VERSION = '3.1.82-R1'
+# Başlatıcı, açık sunucunun diskteki güncel kodla çalışıp çalışmadığını buradan anlar.
+CODE_MTIME = max((Path(__file__).resolve().parent / ad).stat().st_mtime for ad in ('server.py', 'storage.py', 'yayin.py'))
 CATALOG_ADMIN_REVISION = '3.1.82-R1'
 BACKUPS = BACKUPS_ROOT
 
@@ -332,13 +415,8 @@ TAG_PRESETS = [
 ]
 ensure_initialized()
 export_to_repo()
-# V3.1.64: panel açılır açılmaz public shell ve asset sürümleri senkronlanır.
-# Böylece yalnız build.py değişmişken açık kalan eski Python süreci sessizce eski header üretmez.
-try:
-    STARTUP_SHELL_SYNC = sync_public_shell_from_current_build()
-except Exception as exc:
-    STARTUP_SHELL_SYNC = {'ok': False, 'error': str(exc)}
-    print('[V3.1.67] Public shell startup sync warning:', exc, file=sys.stderr)
+# Açılışta sayfalar yeniden yazılmaz (90 sayfa, ~13 sn): run() gerekiyorsa tam üretimi arka planda başlatır.
+STARTUP_SHELL_SYNC = {'ok': True, 'deferred': True}
 
 MIME = {
     '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -2179,7 +2257,7 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == '/api/materials':
             return self.send_json({'materials': read_materials(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/status':
-            return self.send_json({'ok': True, 'root': str(ROOT), 'version': PANEL_VERSION, 'image_slots': PRODUCT_IMAGE_SLOTS, 'build': build_state(), 'build_revision': 'v3182-r1-admin-loop-toolbar-hotfix', 'panel_static_sync': PANEL_STATIC_SYNC, 'catalog_admin_static_sync': CATALOG_ADMIN_STATIC_SYNC, 'startup_shell_sync': STARTUP_SHELL_SYNC, 'storage': storage_status()})
+            return self.send_json({'ok': True, 'root': str(ROOT), 'version': PANEL_VERSION, 'code_mtime': CODE_MTIME, 'image_slots': PRODUCT_IMAGE_SLOTS, 'build': build_state(), 'build_revision': 'v3182-r1-admin-loop-toolbar-hotfix', 'panel_static_sync': PANEL_STATIC_SYNC, 'catalog_admin_static_sync': CATALOG_ADMIN_STATIC_SYNC, 'startup_shell_sync': STARTUP_SHELL_SYNC, 'storage': storage_status()})
         if u.path == '/api/site-settings':
             return self.send_json({'ok': True, 'settings': read_site_settings(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/nfc-site-settings':
@@ -2187,6 +2265,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_json({'ok': True, 'nfc_site': settings.get('nfc_site') or default_site_settings()['nfc_site'], 'website_copy': settings.get('website_copy') or default_site_settings()['website_copy'], 'nfc_media': settings.get('nfc_media') or default_site_settings()['nfc_media'], 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/backups':
             return self.send_json({'ok': True, 'backups': list_backups()})
+        if u.path == '/api/publish/status':
+            return self.send_json({'ok': True, **_YAYIN})
+        if u.path == '/api/publish/plan':
+            try:
+                return self.send_json({'ok': True, **yayin_ozeti()})
+            except yayin.YayinHatasi as hata:
+                return self.send_json({'ok': False, 'error': str(hata)}, 500)
         if u.path == '/api/preflight':
             return self.send_json(preflight())
         if u.path == '/api/reviews':
@@ -2421,8 +2506,8 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     products[idx] = p
                 write_products(products)
-                result = build_site()
-                return self.send_json({'ok': True, 'message': 'Ürün kaydedildi ve site dosyaları güncellendi.', 'result': result, 'product': p})
+                schedule_build()
+                return self.send_json({'ok': True, 'message': 'Ürün kaydedildi. Site arka planda hazırlanıyor.', 'product': p, 'build': build_state()})
 
             if self.path == '/api/duplicate':
                 payload = self.read_json()
@@ -2454,8 +2539,8 @@ class Handler(BaseHTTPRequestHandler):
                 p['gallery_images'] = new_gallery
                 products.append(p)
                 write_products(products)
-                build_site()
-                return self.send_json({'ok': True, 'message': 'Ürün kopyalandı. Güvenlik için arşivde oluşturuldu.', 'product': p})
+                schedule_build()
+                return self.send_json({'ok': True, 'message': 'Ürün kopyalandı. Güvenlik için arşivde oluşturuldu.', 'product': p, 'build': build_state()})
 
             if self.path == '/api/archive':
                 payload = self.read_json()
@@ -2664,7 +2749,12 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == '/api/rebuild':
                 return self.send_json({'ok': True, 'result': build_site(), 'message': 'Site yeniden oluşturuldu.'})
 
+            if self.path == '/api/publish':
+                return self.send_json({'ok': True, **yayin_baslat()})
+
             if self.path == '/api/shutdown':
+                if _YAYIN['calisiyor']:
+                    raise ValueError('Yayın sürüyor. Bitince paneli kapatabilirsin.')
                 # v3.3.44 — süren arka plan build'i yarıda kesilmesin (yarım sayfa commit'lenmesin).
                 wait_for_background_build()
                 self.send_json({'ok': True, 'message': 'Panel kapatılıyor.'})
@@ -2675,6 +2765,18 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as e:
             traceback.print_exc()
             self.send_json({'ok': False, 'error': str(e)}, 400)
+
+
+def _port_bos(port):
+    """Portu dinleyen var mı? Windows'ta kapalı porta bağlanmayı denemek yaklaşık 2 sn sürer; bağlamayı denemek anlıktır."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        if hasattr(socket, 'SO_EXCLUSIVEADDRUSE'):
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        try:
+            s.bind(('127.0.0.1', port))
+            return True
+        except OSError:
+            return False
 
 
 def _shutdown_stale_panel_servers():
@@ -2688,8 +2790,10 @@ def _shutdown_stale_panel_servers():
     """
     stopped = []
     for port in range(8765, 8780):
+        if _port_bos(port):
+            continue
         try:
-            with urlopen(f'http://127.0.0.1:{port}/api/status', timeout=0.18) as response:
+            with urlopen(f'http://127.0.0.1:{port}/api/status', timeout=2) as response:
                 payload = json.loads(response.read().decode('utf-8', errors='replace') or '{}')
             if not isinstance(payload, dict) or 'version' not in payload or 'root' not in payload:
                 continue
@@ -2743,7 +2847,8 @@ def _relaunch_with_pillow_python():
     print(f'Çözüm: "{sys.executable}" -m pip install Pillow\n')
 
 
-def run():
+def run(ac=webbrowser.open):
+    """Paneli başlatır; hazır olunca ac(adres) çağrılır (launcher/panel.pyw kendi penceresini açar)."""
     _relaunch_with_pillow_python()
     _shutdown_stale_panel_servers()
     # Always regenerate public pages from the persistent AppData collections
@@ -2760,6 +2865,8 @@ def run():
     server = None
     port = None
     for p in range(8765, 8780):
+        if not _port_bos(p):
+            continue
         try:
             server = ThreadingHTTPServer(('127.0.0.1', p), Handler)
             port = p
@@ -2767,9 +2874,7 @@ def run():
         except OSError:
             continue
     if not server:
-        print('Uygun port bulunamadı.')
-        input('Enter...')
-        return
+        raise RuntimeError('Panel için boş port bulunamadı. Bilgisayarı yeniden başlatıp tekrar dene.')
     url = f'http://127.0.0.1:{port}/'
     print('\nBG Studio 3D Ürün Yöneticisi PRO')
     print('Panel:', url)
@@ -2778,9 +2883,12 @@ def run():
     print('Veri :', st['database'])
     print('Medya:', st['media'])
     print('Kapatmak için paneldeki "Paneli kapat" butonunu kullan.\n')
-    threading.Timer(0.8, lambda: webbrowser.open(url)).start()
-    schedule_build()
-    print('Site arka planda senkronlanıyor (yaklaşık 40 sn); panel bu sırada kullanılabilir.')
+    threading.Thread(target=ac, args=(url,), daemon=True).start()   # soket açık; istekler kuyrukta bekler
+    if site_guncel():
+        print('Site güncel; yeniden üretilmedi.')
+    else:
+        schedule_build()
+        print('Site arka planda senkronlanıyor (yaklaşık 40 sn); panel bu sırada kullanılabilir.')
     try:
         server.serve_forever()
     except KeyboardInterrupt:
