@@ -9,7 +9,7 @@ def tl(value):
 
 
 PRICE_LINE = f'5 fotoğraflı lamba {tl(PRICES[5])}, 4 fotoğraflı {tl(PRICES[4])}'
-DESCRIPTION = (f'4 ya da 5 fotoğrafınla küp litofan (lithophane) gece lambası, {tl(min(PRICES.values()))}’den başlayan fiyatla. '
+DESCRIPTION = (f'4 ya da 5 fotoğrafınla küp litofan (lithophane) gece lambası, {tl(min(PRICES.values()))}’den başlayan fiyatlarla. '
                'Sitede tasarla, ışığını yakıp 3B gör, WhatsApp’tan sipariş ver.')
 PATH = '/litofan-lamba/'
 
@@ -18,7 +18,7 @@ CATALOG_ITEM = {
     'name': 'Fotoğraflı Litofan Gece Lambası', 'slug': 'litofan-lamba', 'page_path': 'litofan-lamba/', 'category': 'aydinlatma',
     'card_description': 'Kendi 4 ya da 5 fotoğrafınla küp litofan (lithophane) lamba. Sitede tasarla, ışığını yakıp gör.',
     'main_image': 'assets/images/litofan/ev-acik.webp', 'main_image_width': 1200, 'main_image_height': 800,
-    'price_value': str(min(PRICES.values())), 'price_text': f'{tl(min(PRICES.values()))}’den başlayan', 'material_ids': ['pla'],
+    'price_value': str(min(PRICES.values())), 'price_text': f'{tl(min(PRICES.values()))}’den başlayan fiyatlarla', 'material_ids': ['pla'],
     'tags': ['Fotoğraflı lamba', 'Hediye', 'Gece lambası', 'Küp lamba'], 'features': ['LED, USB ile çalışır'], 'personalizable': True, 'sort_order': 2,
 }
 
@@ -149,7 +149,7 @@ def body_html(esc, prefix, version, endpoint):
 <section class="ltf-how shell" aria-labelledby="ltf-how-title"><h2 id="ltf-how-title">Tasarımdan lambaya</h2><ol>{steps}</ol></section>
 <section class="ltf-gift" aria-labelledby="ltf-gift-title"><div class="shell">
 <div class="ltf-gift-img"><img src="{img}ev-acik.webp" srcset="{img}ev-acik-720.webp 720w, {img}ev-acik.webp 1200w" sizes="(max-width:900px) 92vw, 46vw" width="1200" height="800" alt="Ahşap masada yanan, yüzlerinde çift ve köpek fotoğrafı olan kişiye özel gece lambası" loading="lazy" decoding="async"></div>
-<div class="ltf-gift-text"><h2 id="ltf-gift-title">Fotoğraflı hediye: kime, hangi kareler?</h2><ul>{gifts}</ul><a class="ltf-ask-btn" href="#tasarla">Lambanı tasarla</a></div></div></section>
+<div class="ltf-gift-text"><h2 id="ltf-gift-title">Fotoğraflı hediye: kime, hangi kareler?</h2><ul>{gifts}</ul><a class="ltf-ask-btn" href="#tasarla">Lambanı tasarla</a><p class="ltf-kaynak">Görsel, lambanın 3B modelinden yapay zekâyla sahnelendi.</p></div></div></section>
 <section class="ltf-what shell" aria-labelledby="ltf-what-title"><div><h2 id="ltf-what-title">Litofan (lithophane) nedir?</h2>
 <p>Fotoğrafın ince, beyaz bir panele kabartma olarak basılmasıdır. İnce yerler ışığı geçirir, kalın yerler tutar. Işık kapalıyken beyaz bir kabartma görürsün; ışık yanınca fotoğraf ortaya çıkar.</p>
 <p>Buradaki fotoğraf atölyemizden, gerçek bir baskı. Aynı kareyi üç ayrı ayarla basıp lambada kullandığımız LED’in önüne tuttuk. Alttaki basamaklar soldan sağa 0,8 mm’den 3 mm’ye kalınlaşıyor, ışık da o kadar azalıyor.</p></div>

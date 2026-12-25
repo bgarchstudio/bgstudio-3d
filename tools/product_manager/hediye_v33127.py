@@ -89,7 +89,7 @@ def body_html(esc, cards, prefix, asset_version):
     for i, c in enumerate(cards):
         items += (f'<li data-s="{esc(c["loves"])}" data-k="{esc(c["who"])}" data-a="{esc(c["also"])}" data-f="{c["value"]:g}" data-o="{c["personal"]}" data-n="{c["featured"]}"{" hidden" if i > 8 else ""}>'
                   f'<a href="{esc(c["href"])}"><img src="{esc(c["img"])}" srcset="{esc(c["srcset"])}" sizes="(max-width:760px) 46vw, (max-width:1100px) 30vw, 24vw" width="1000" height="760" alt="{esc(c["name"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
-                  f'<span class="hb-text"><strong>{esc(c["name"])}</strong><small>{esc(c["why"])}</small></span><span class="hb-foot"><b>{esc(c["price"])}</b>{"<em>Kişiye özel</em>" if c["personal"] else ""}</span></a></li>')
+                  f'<span class="hb-text"><strong>{esc(c["name"])}</strong><small>{esc(c["why"])}</small></span><span class="hb-foot"><b>{esc(c["price"]).replace(" başlayan fiyatlarla", " <small class=\"fiyat-bas\">başlayan fiyatlarla</small>")}</b>{"<em>Kişiye özel</em>" if c["personal"] else ""}</span></a></li>')
     word = lambda key, text: f'<button type="button" class="hb-word" data-key="{key}" aria-controls="hb-{key}" aria-expanded="{"true" if key == "kime" else "false"}">{esc(text)}</button>'
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in FAQ)
     return f'''<div class="hb" data-hediye>

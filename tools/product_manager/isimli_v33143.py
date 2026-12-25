@@ -75,8 +75,8 @@ def dilimler(k):
 
 
 def fiyat_kisa(k):
-    """Kartta: '899 TL' ya da '799 TL’den'."""
-    return f'{tl(FIYAT[k][0][1])}’den' if dilimler(k) else tl(FIYAT[k])
+    """Kartta: '899 TL' ya da '799 TL’den başlayan fiyatlarla'."""
+    return f'{tl(FIYAT[k][0][1])}’den <small class="fiyat-bas">başlayan fiyatlarla</small>' if dilimler(k) else tl(FIYAT[k])
 
 
 KARGO = 'Siparişin onaylandıktan sonra en geç 3 iş günü içinde kargoya verilir.'      # kullanıcı, 25.12.2026
@@ -175,7 +175,7 @@ def body_html(esc, prefix, version, endpoint, k, root):
           f'<button type="button" data-isk-ic="bos" aria-pressed="false">{s["ic"][1]}</button></div>') if s['ic'] else ''
     alanlar = _bilgiler() if k == 'bebek' else _harf_sec() if k == 'taki' else ''
     kutu = ''.join(f'<li><span>{a}</span><b>{tl(f)}</b></li>' for a, f in dilimler(k))
-    fiyat = (f'<ul class="isk-dilim" data-isk="dilim" aria-label="Harf sayısına göre fiyat">{kutu}</ul>' if kutu else '') + (f'<p class="isk-fiyat" aria-live="polite"><strong data-isk="fiyat">{fiyat_kisa(k)}</strong> kargo hariç</p>' if FIYAT[k] else '')
+    fiyat = (f'<ul class="isk-dilim" data-isk="dilim" aria-label="Harf sayısına göre fiyat">{kutu}</ul>' if kutu else '') + (f'<p class="isk-fiyat" aria-live="polite"><strong data-isk="fiyat">{fiyat_kisa(k).split(" <small")[0]}</strong> <span data-isk="fiyatEk">{"başlayan fiyatlarla, " if dilimler(k) else ""}kargo hariç</span></p>' if FIYAT[k] else '')
     ucret = esc(json.dumps(FIYAT[k] if dilimler(k) else [[99, FIYAT[k]]])) if FIYAT[k] else ''
     soz = KARGO + ' ' + ('Adın, numaran ve bebeğin yazdığın bilgileri' if k == 'bebek' else 'Tasarımın, adın ve numaran')
     veri = json.dumps(renkler(root), ensure_ascii=False).replace('</', '<\\/')

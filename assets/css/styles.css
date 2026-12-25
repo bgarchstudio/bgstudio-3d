@@ -7393,3 +7393,7 @@ main h1,main h2,main h3{text-wrap:balance}
 .bg-assistant-trigger.bg-assistant-trigger::after{right:-2px;top:-2px;border-color:#fff;box-shadow:none}
 .bg-assistant-mark.bg-assistant-mark{box-shadow:0 0 0 1.5px #14110f}
 .bg-assistant-mark.bg-assistant-mark img{width:100%;height:100%}
+/* v3.3.147: "799 TL’den / başlayan fiyatlarla" kartlarda iki satır */
+.fiyat-bas{display:block;margin-top:2px;font-size:.8125rem;font-weight:500;line-height:1.25;color:#6b5a4b}
+.hb-foot .fiyat-bas{display:inline;font-size:.875rem}
+.ltf-kaynak{margin:16px 0 0;font-size:.8125rem;line-height:1.5;opacity:.75}

@@ -45,6 +45,7 @@ const FIYAT = JSON.parse(kok.dataset.fiyat || '[]'), tl = n => n.toLocaleString(
 const fiyatSira = ad => { const n = ad.replace(/ /g, '').length; return n ? FIYAT.findIndex(x => n <= x[0]) : -1; };
 function fiyatYaz() {
   if (!FIYAT.length) return; const i = fiyatSira(d.ad.trim()); $('fiyat').textContent = i >= 0 ? tl(FIYAT[i][1]) : tl(FIYAT[0][1]) + (FIYAT.length > 1 ? '’den' : '');
+  $('fiyatEk').textContent = (i < 0 && FIYAT.length > 1 ? 'başlayan fiyatlarla, ' : '') + 'kargo hariç';
   if ($('dilim')) [...$('dilim').children].forEach((x, j) => { x.classList.toggle('is-on', j === i); j === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
 }
 function yazilar() {

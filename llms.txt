@@ -31,7 +31,7 @@
 Fiyatlar standart seçeneğe aittir; renk, adet ve kişiselleştirme ürün sayfasında seçilir. Sipariş ürün sayfasındaki WhatsApp butonuyla ya da Shopier mağazasından verilir.
 
 - [Araç Koku Difüzörü](https://3d.bgstudio.com.tr/urunler/arac-koku-difuzoru/): 249 TL
-- [Atatürk İmzası](https://3d.bgstudio.com.tr/urunler/ataturk-imzasi/): 549 TL'den başlayan
+- [Atatürk İmzası](https://3d.bgstudio.com.tr/urunler/ataturk-imzasi/): 549 TL'den başlayan fiyatlarla
 - [Çerçeveli Dalga Masa Lambası](https://3d.bgstudio.com.tr/urunler/cerceveli-dalga-lamba/): 899 TL
 - [Dekoratif Kuş Obje](https://3d.bgstudio.com.tr/urunler/dekoratif-kus-obje/): 349 TL
 - [Dekoratif Lale](https://3d.bgstudio.com.tr/urunler/dekoratif-lale/): 299 TL
@@ -63,7 +63,7 @@ Fiyatlar standart seçeneğe aittir; renk, adet ve kişiselleştirme ürün sayf
 - [Kedili Kitap Ayracı](https://3d.bgstudio.com.tr/urunler/kedili-kitap-ayraci/): 149 TL
 - [Sonsuzluk Küpü Fidget Oyuncak](https://3d.bgstudio.com.tr/urunler/sonsuzluk-kupu-fidget-oyuncak/): 249 TL
 - [Kaktüs Kulaklık & Saat Standı](https://3d.bgstudio.com.tr/urunler/kaktus-kulaklik-saat-standi/): 1.499 TL
-- [Takı & Aksesuar Tepsisi](https://3d.bgstudio.com.tr/urunler/taki-aksesuar-tepsisi/): 249 TL'den başlayan
+- [Takı & Aksesuar Tepsisi](https://3d.bgstudio.com.tr/urunler/taki-aksesuar-tepsisi/): 249 TL'den başlayan fiyatlarla
 - [Araç Güneşlik Gözlük Tutucu](https://3d.bgstudio.com.tr/urunler/arac-guneslik-gozluk-tutucu/): 249 TL
 - [3'lü Diş Fırçası & Diş Macunu Standı](https://3d.bgstudio.com.tr/urunler/3-lu-dis-fircasi-dis-macunu-standi/): 349 TL
 - [Kemal Atatürk İmzalı Anahtarlık](https://3d.bgstudio.com.tr/urunler/kemal-ataturk-imzali-anahtarlik/): 199 TL
