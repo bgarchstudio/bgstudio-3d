@@ -754,7 +754,7 @@
     "box_contents": "",
     "usage_info": "",
     "estimated_production_time": "",
-    "price_value": "99",
+    "price_value": "199",
     "color_ids": [],
     "weight": "",
     "production_time": "",
@@ -768,26 +768,7 @@
     "category": "anahtarlik-aksesuar",
     "seo_description": "Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor seçenekli logolu anahtarlık. Çok renkli 3D baskı, metal halkalı; taraftarlara hediye. Türkiye geneli kargo.",
     "dimensions": "",
-    "pricing_tiers": [
-      {
-        "label": "2’li alım",
-        "quantity": 2,
-        "price_value": "179",
-        "note": "Avantajlı Fiyat"
-      },
-      {
-        "label": "3’lü alım",
-        "quantity": 3,
-        "price_value": "249",
-        "note": "Avantajlı Fiyat"
-      },
-      {
-        "label": "4’lü alım",
-        "quantity": 4,
-        "price_value": "319",
-        "note": "Set Fiyatı"
-      }
-    ],
+    "pricing_tiers": [],
     "slug": "futbol-takimi-logolu-anahtarlik",
     "print_method": "",
     "og_image_source": "main",
@@ -815,7 +796,7 @@
       "Anahtar ve çantalarda kullanıma uygun",
       "Hediye seçeneği"
     ],
-    "price_text": "149 TL",
+    "price_text": "199 TL",
     "options": [
       "Galatasaray",
       "Fenerbahçe",
@@ -879,7 +860,8 @@
     "main_image_height": 760,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Standart boy yaklaşık 23 x 22 x 8 cm"
   },
   {
     "card_description": "Gaming ve çalışma masaları için tasarlanan, 2 vida ile masa altına sabitlenen bardak tutucu.",

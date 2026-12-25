@@ -79,11 +79,14 @@ def fiyat_kisa(k):
     return f'{tl(FIYAT[k][0][1])}’den' if dilimler(k) else tl(FIYAT[k])
 
 
+KARGO = 'Siparişin onaylandıktan sonra en geç 3 iş günü içinde kargoya verilir.'      # kullanıcı, 25.12.2026
+
+
 def sorular(k):
     tutar = ', '.join(f'{a} {tl(f)}' for a, f in dilimler(k)) or (FIYAT[k] and tl(FIYAT[k]))
-    ucret = f'{tutar}. Kargo ücreti alıcıya aittir. Teslim süresini' if FIYAT[k] else 'Fiyatı ve teslim süresini'
+    ucret = f'{tutar}. Kargo ücreti alıcıya aittir.' if FIYAT[k] else 'Fiyatı tasarımın gelince WhatsApp’tan yazarız.'
     return [('Nasıl sipariş veririm?', 'Tasarımını yap, adını ve WhatsApp numaranı yazıp “WhatsApp’tan gönder”e bas. Tasarımın bize ulaşır, onaylaşınca basmaya başlarız.'),
-            ('Fiyatı ve teslim süresi nedir?', f'{ucret} tasarımın gelince WhatsApp’tan yazarız.')] + SAYFA[k]['soru'] + [
+            ('Fiyatı nedir, ne zaman kargoya verilir?', f'{ucret} {KARGO}')] + SAYFA[k]['soru'] + [
             ('Ürün ekrandakiyle aynı mı olur?', 'Önizleme, baskıya gönderdiğimiz modelin kendisidir. Ekran ayarına göre renk tonu biraz değişebilir; yakından bakınca ince katman çizgileri görünür.')]
 
 
@@ -174,7 +177,7 @@ def body_html(esc, prefix, version, endpoint, k, root):
     kutu = ''.join(f'<li><span>{a}</span><b>{tl(f)}</b></li>' for a, f in dilimler(k))
     fiyat = (f'<ul class="isk-dilim" data-isk="dilim" aria-label="Harf sayısına göre fiyat">{kutu}</ul>' if kutu else '') + (f'<p class="isk-fiyat" aria-live="polite"><strong data-isk="fiyat">{fiyat_kisa(k)}</strong> kargo hariç</p>' if FIYAT[k] else '')
     ucret = esc(json.dumps(FIYAT[k] if dilimler(k) else [[99, FIYAT[k]]])) if FIYAT[k] else ''
-    soz = ('Teslim süresini' if FIYAT[k] else 'Fiyatı ve teslim süresini') + ' WhatsApp’tan yazarız. ' + ('Adın, numaran ve bebeğin yazdığın bilgileri' if k == 'bebek' else 'Tasarımın, adın ve numaran')
+    soz = KARGO + ' ' + ('Adın, numaran ve bebeğin yazdığın bilgileri' if k == 'bebek' else 'Tasarımın, adın ve numaran')
     veri = json.dumps(renkler(root), ensure_ascii=False).replace('</', '<\\/')
     return f'''<link rel="stylesheet" href="{prefix}assets/css/isimlik.css{v}">
 <script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}}}</script>

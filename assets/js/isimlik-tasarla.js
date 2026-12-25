@@ -190,7 +190,7 @@ kok.querySelector('.isk-panel').addEventListener('submit', async e => {
   }
   const kisi = $('kisi').value.replace(/[\\/:*?"<>|·]+/g, ' ').replace(/\s+/g, ' ').trim(), tel = numara($('telefon').value);
   if (kisi.length < 2) return kusur($('kisi'), 'Siparişi adınla kaydedelim: adını ve soyadını yaz.');
-  if (!tel) return kusur($('telefon'), $('telefon').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; fiyatı ve teslim süresini oradan yazacağız.');
+  if (!tel) return kusur($('telefon'), $('telefon').value.trim() ? NUMARA_HATA : 'WhatsApp numaranı yaz; siparişini oradan onaylayacağız.');
   const sekme = window.open('about:blank', '_blank');      // tıklama anında açılır; yükleme bitince WhatsApp'a gider
   gidiyor = true; dugme.disabled = true; dugme.lastElementChild.textContent = 'Gönderiliyor…'; de('Tasarımın yükleniyor, bu birkaç saniye sürebilir.');
   clearTimeout(bekleyen); if (sahne) yenile(true);          // yazdıktan hemen sonra basılırsa model son hâline gelsin
@@ -203,7 +203,7 @@ kok.querySelector('.isk-panel').addEventListener('submit', async e => {
   } catch (err) { console.warn('[Tasarla] yükleme', err); giden = null; }
   const satir = [`Merhaba BG Studio, sitenizde ${URUNLER[s.model].ad.toLocaleLowerCase('tr')} tasarladım.`, '', `Ad: ${kisi}`, `Telefon: ${numaraYaz(tel)}`, '', ...[...satirlar(s, renkAdi), ...fiyatSatiri(s)].map(x => x.join(': ')), `Ölçü: yaklaşık ${olcu()}`, `Tasarım kodu: ${kod}`];
   if (giden) satir.push(`Tasarım dosyası: ${giden}`); else satir.push(`Tasarım: ${location.origin}${location.pathname}#${yaziyaCevir(s)}`);
-  satir.push('', FIYAT.length ? 'Teslim süresini öğrenebilir miyim?' : 'Fiyatı ve teslim süresini öğrenebilir miyim?');
+  satir.push('', FIYAT.length ? 'Siparişimi onaylar mısınız?' : 'Fiyatı öğrenebilir miyim?');
   const adres = WA + encodeURIComponent(satir.join('\n')); if (!giden && blob) indir(blob, dosyaAdi(ekli, tel));
   if (sekme && !sekme.closed) { sekme.opener = null; sekme.location.href = adres; } else location.href = adres;
   gidiyor = false; dugme.disabled = false; dugme.lastElementChild.textContent = dugmeYazi;

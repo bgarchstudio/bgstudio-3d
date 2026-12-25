@@ -2513,7 +2513,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.144'
+SITE_ASSET_VERSION = '3.3.145'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4763,7 +4763,7 @@ def _isimli_schema_v33144(k):
     data = {'@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product', 'name': s['h1'], 'description': s['aciklama'], 'url': url, 'sku': s['yol'].strip('/'), 'material': 'PLA',
             'brand': {'@type': 'Brand', 'name': 'BG Studio 3D', 'url': BASE_URL}, 'image': [f'{BASE_URL}/{IS.GORSEL}{k}.webp', f'{BASE_URL}/{IS.GORSEL}{k}-2.webp'],
             'offers': [{'@type': 'Offer', 'name': ad, 'priceCurrency': 'TRY', 'price': str(tutar), 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'url': url,
-                       'seller': {'@id': BASE_URL + '/#organization'}, 'hasMerchantReturnPolicy': offer['hasMerchantReturnPolicy'], 'shippingDetails': {a: v for a, v in offer['shippingDetails'].items() if a != 'deliveryTime'}}
+                       'seller': {'@id': BASE_URL + '/#organization'}, 'hasMerchantReturnPolicy': offer['hasMerchantReturnPolicy'], 'shippingDetails': offer['shippingDetails']}
                        for ad, tutar in (IS.dilimler(k) or [(s['h1'], IS.FIYAT[k])])]}
     return '<script type="application/ld+json" data-schema="product">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>' + faq
 
