@@ -688,7 +688,7 @@ def default_site_settings():
         'website_copy': {
             'google_rating': 5.0,
             'google_review_count': 11,
-            'catalog_intro': 'Dekoratif tasarımlardan gaming ve masaüstü ürünlerine, pet çözümlerinden takı & makyaj, oyun & oyuncak, aksesuar ve kişiye özel üretimlere uzanan atölye seçkimiz. Fiyatı belirtilmeyen ürünlerde ölçü, adet ve üretim detayına göre teklif hazırlanır.'
+            'catalog_intro': 'Duvar dekorundan masa lambasına, anahtarlıktan takı standına kadar her şeyi Kuşadası’ndaki atölyemizde 3D baskıyla üretiyoruz. Fotoğraflı lambayı ve isimli hediyeleri burada kendin tasarlayabilir, sipariş vermeden önce 3B görebilirsin.'
         },
         'nfc_media': {
             'feedback_duo': {'image': '', 'theme': 'dark'},

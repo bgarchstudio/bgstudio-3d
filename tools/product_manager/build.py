@@ -188,7 +188,7 @@ def default_nfc_site_settings():
 
 def default_website_copy():
     return {
-        'catalog_intro': 'Dekoratif tasarımlardan gaming ve masaüstü ürünlerine, pet çözümlerinden takı & makyaj, oyun & oyuncak, aksesuar ve kişiye özel üretimlere uzanan atölye seçkimiz. Fiyatı belirtilmeyen ürünlerde ölçü, adet ve üretim detayına göre teklif hazırlanır.'
+        'catalog_intro': 'Duvar dekorundan masa lambasına, anahtarlıktan takı standına kadar her şeyi Kuşadası’ndaki atölyemizde 3D baskıyla üretiyoruz. Fotoğraflı lambayı ve isimli hediyeleri burada kendin tasarlayabilir, sipariş vermeden önce 3B görebilirsin.'
     }
 
 
@@ -6424,7 +6424,7 @@ def build_site(nfc_family_theme_overrides=None):
     cat = cat_path.read_text(encoding='utf-8')
     site_copy = website_copy_settings()
     catalog_intro = esc(site_copy.get('catalog_intro') or default_website_copy()['catalog_intro'])
-    cat = re.sub(r'(<section\s+class="catalog-hero\s+shell">.*?<h1>Atölyeden çıkanlar\.</h1><p>).*?(</p>)', lambda m: m.group(1) + catalog_intro + m.group(2), cat, count=1, flags=re.S)
+    cat = re.sub(r'(<section\s+class="catalog-hero\s+shell"[^>]*>.*?<h1>Atölyeden çıkanlar\.</h1><p>).*?(</p>)', lambda m: m.group(1) + catalog_intro + m.group(2), cat, count=1, flags=re.S)
     # lamba ve isme özel ürünler kendi sayfasında tasarlanır; katalogda kartı, sayısı ve fiyat sırası öteki ürünler gibi
     katalog = sorted([*active, LT.CATALOG_ITEM, *IS.katalog()], key=lambda x: int(x.get('sort_order') or 9999))
     cards = '\n'.join(render_card(p, '../', catalog=True, catalog_index=index) for index, p in enumerate(katalog, 1))
