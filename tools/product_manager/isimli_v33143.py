@@ -115,6 +115,20 @@ def hub_html(prefix, version):
             f'<section class="shell ozk" aria-labelledby="ozk-nasil"><h2 id="ozk-nasil">Nasıl tasarlanıyor?</h2>{ADIMLAR}</section>')
 
 
+ETIKET = {'kalemlik': ['Kalem kutusu', 'Çalışma masası', 'Öğretmen hediyesi'], 'organizer': ['Makyaj düzenleyici', 'Fırça', 'Ruj'],
+          'taki': ['Küpelik', 'Kolye askısı', 'Takı askısı'], 'bebek': ['Bebek odası', 'Yenidoğan', 'Doğum hediyesi', 'Baş harf']}
+
+
+def katalog():
+    """Ürünler sayfasındaki kartlar; litofan lamba gibi ayrı ürün sayfası açılmaz, karta basan tasarım sayfasına gider."""
+    if not YAYINDA:
+        return []
+    return [{'name': ' '.join(w[0].upper() + w[1:] for w in s['h1'].split()), 'slug': s['yol'].strip('/'), 'page_path': s['yol'][1:], 'category': 'hediye-kisiye-ozel', 'card_description': s['kart'],
+             'main_image': f'{GORSEL}{k}.webp', 'main_image_width': 1600, 'main_image_height': 1200, 'price_value': str(dilimler(k)[0][1] if dilimler(k) else FIYAT[k] or ''),
+             'price_text': tl(FIYAT[k][0][1]) + '’den başlayan fiyatlarla' if dilimler(k) else tl(FIYAT[k]) if FIYAT[k] else '', 'material_ids': ['pla'],
+             'tags': ['İsme özel', 'İsimli', 'Hediye'] + ETIKET[k], 'features': [], 'personalizable': True, 'sort_order': 2} for k, s in SAYFA.items()]
+
+
 def serit(prefix, version):
     """Ana sayfadaki bölüm; yayına açılana kadar boş."""
     if not YAYINDA:

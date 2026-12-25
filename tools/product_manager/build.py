@@ -2518,7 +2518,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.147'
+SITE_ASSET_VERSION = '3.3.148'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -6425,8 +6425,8 @@ def build_site(nfc_family_theme_overrides=None):
     site_copy = website_copy_settings()
     catalog_intro = esc(site_copy.get('catalog_intro') or default_website_copy()['catalog_intro'])
     cat = re.sub(r'(<section\s+class="catalog-hero\s+shell">.*?<h1>Atölyeden çıkanlar\.</h1><p>).*?(</p>)', lambda m: m.group(1) + catalog_intro + m.group(2), cat, count=1, flags=re.S)
-    # lamba kendi sayfasında tasarlanır; katalogda kartı, sayısı ve fiyat sırası öteki ürünler gibi
-    katalog = sorted([*active, LT.CATALOG_ITEM], key=lambda x: int(x.get('sort_order') or 9999))
+    # lamba ve isme özel ürünler kendi sayfasında tasarlanır; katalogda kartı, sayısı ve fiyat sırası öteki ürünler gibi
+    katalog = sorted([*active, LT.CATALOG_ITEM, *IS.katalog()], key=lambda x: int(x.get('sort_order') or 9999))
     cards = '\n'.join(render_card(p, '../', catalog=True, catalog_index=index) for index, p in enumerate(katalog, 1))
     cat = replace_between(cat, '<!-- PRODUCT_MANAGER:CATALOG_START -->', '<!-- PRODUCT_MANAGER:CATALOG_END -->', cards)
 
