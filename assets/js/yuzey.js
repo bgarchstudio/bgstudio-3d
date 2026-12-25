@@ -8,15 +8,16 @@ import * as THREE from 'three';
 const alan = (a, b, c) => ((b.x - a.x) * (c.y - a.y) - (c.x - a.x) * (b.y - a.y)) / 2;
 const cevre = l => l.reduce((t, a, i) => { const b = l[(i + 1) % l.length]; return t + a.x * b.y - b.x * a.y; }, 0) / 2;
 function icinde(p, l) { let v = false; for (let i = 0, j = l.length - 1; i < l.length; j = i++) if ((l[i].y > p.y) !== (l[j].y > p.y) && p.x < (l[j].x - l[i].x) * (p.y - l[i].y) / (l[j].y - l[i].y) + l[i].x) v = !v; return v; }
-/* üçgenlerin ortak olmayan kenarları: "a>b" → kaç kez */
+/* üçgenlerin ortak olmayan kenarları: a * KN + b → kaç kez */
+const KN = 1 << 22;
 function kenarlar(ucgen) {
-  const k = new Map(); for (const t of ucgen) for (let j = 0; j < 3; j++) { const a = t[j], b = t[(j + 1) % 3]; if (a === b) continue; const s = `${a}>${b}`, z = `${b}>${a}`; if (k.get(z)) { k.get(z) > 1 ? k.set(z, k.get(z) - 1) : k.delete(z); } else k.set(s, (k.get(s) || 0) + 1); }
+  const k = new Map(); for (const t of ucgen) for (let j = 0; j < 3; j++) { const a = t[j], b = t[(j + 1) % 3]; if (a === b) continue; const s = a * KN + b, z = b * KN + a, m = k.get(z); if (m) { m > 1 ? k.set(z, m - 1) : k.delete(z); } else k.set(s, (k.get(s) || 0) + 1); }
   return k;
 }
-const katlanan = (l, nokta) => l.reduce((t, u) => t + Math.max(0, -alan(...u.map(i => nokta[i]))), 0);                  // ters dönen alan, mm²
+const katlanan = (l, nokta) => { let t = 0; for (const u of l) t += Math.max(0, -alan(nokta[u[0]], nokta[u[1]], nokta[u[2]])); return t; };                  // ters dönen alan, mm²
 /* yüzün kenar halkaları: nokta numaraları, dış kenar saatin tersine, delik saat yönünde */
 function halkalar(ucgen) {
-  const sonra = new Map(), l = []; for (const [s, n] of kenarlar(ucgen)) { if (n > 1) return null; const [a, b] = s.split('>').map(Number); sonra.has(a) ? sonra.get(a).push(b) : sonra.set(a, [b]); }
+  const sonra = new Map(), l = []; for (const [s, n] of kenarlar(ucgen)) { if (n > 1) return null; const a = Math.floor(s / KN), b = s % KN; sonra.has(a) ? sonra.get(a).push(b) : sonra.set(a, [b]); }
   for (const [bas, c] of sonra) while (c.length) { const h = [bas]; let i = c.pop(); while (i !== bas) { h.push(i); const d = sonra.get(i); if (!d?.length) return null; i = d.pop(); } if (h.length > 2) l.push(h); }
   return l;
 }
@@ -48,11 +49,11 @@ function yenidenOr(ucgen, nokta) {
   for (const h of halka) if (cevre(yer(h)) <= 0) { const u = dis.filter(d => icinde(nokta[h[0]], yer(d.h))).sort((a, b) => a.a - b.a)[0]; if (!u) return vaz(); u.delik.push(h); }
   let n = 7; const oyna = g => { n = (n * 16807) % 2147483647; return (n / 2147483647 - 0.5) * g; }, son = [];
   for (const d of dis) {
-    let iyi = null, kusur = Infinity; const no = [d.h, ...d.delik].flat(), esas = new Set(); for (const h of [d.h, ...d.delik]) h.forEach((a, i) => esas.add(`${a}>${h[(i + 1) % h.length]}`));
+    let iyi = null, kusur = Infinity; const no = [d.h, ...d.delik].flat(), esas = new Set(); for (const h of [d.h, ...d.delik]) h.forEach((a, i) => esas.add(a * KN + h[(i + 1) % h.length]));
     for (let dene = 0; dene < 10 && kusur > 0.02; dene++) {                             // aynı doğrudaki noktalar atlanmasın: hesapta kıl payı oynatılır
       const v = h => h.map(i => new THREE.Vector2(nokta[i].x + oyna(dene * 0.002), nokta[i].y + oyna(dene * 0.002)));
       let f = THREE.ShapeUtils.triangulateShape(v(d.h), d.delik.map(v)).map(t => t.map(i => no[i]));
-      if (f.reduce((t, u) => t + alan(...u.map(i => nokta[i])), 0) < 0) f = f.map(([a, b, c]) => [a, c, b]);
+      if (f.reduce((t, u) => t + alan(nokta[u[0]], nokta[u[1]], nokta[u[2]]), 0) < 0) f = f.map(([a, b, c]) => [a, c, b]);
       const k = kenarlar(f); if (k.size === esas.size && [...k].every(([s, c]) => c === 1 && esas.has(s))) { const t = ters(f); if (t < kusur) { kusur = t; iyi = f; } }
     }
     if (!iyi) return vaz(); son.push(...iyi);
@@ -64,7 +65,7 @@ export function yuzuDuzle(geo) {
   const p = geo.attributes.position.array.slice(), T = p.length / 9; let a = Infinity, u = -Infinity; for (let i = 2; i < p.length; i += 3) { a = Math.min(a, p[i]); u = Math.max(u, p[i]); }
   const yeni = [], atla = new Uint8Array(T), p0 = geo.attributes.position.array, yanBas = (geo.groups[0]?.count ?? 0) / 3;
   for (const [z, yon] of [[a, -1], [u, 1]]) {
-    const no = new Map(), nokta = [], yerler = [], ucgen = [], sira = [], num = i => { const s = `${Math.round(p[i] * 1e3)},${Math.round(p[i + 1] * 1e3)}`; if (!no.has(s)) { no.set(s, nokta.length); nokta.push({ x: p[i], y: p[i + 1] }); yerler.push([]); } return no.get(s); };
+    const no = new Map(), nokta = [], yerler = [], ucgen = [], sira = [], num = i => { const s = Math.round(p[i] * 1e3) * 1e7 + Math.round(p[i + 1] * 1e3); if (!no.has(s)) { no.set(s, nokta.length); nokta.push({ x: p[i], y: p[i + 1] }); yerler.push([]); } return no.get(s); };
     for (let t = 0; t < T; t++) { const q = [0, 3, 6].map(k => t * 9 + k).filter(i => Math.abs(p[i + 2] - z) < 1e-3), v = q.map(num); q.forEach((i, j) => yerler[v[j]].push(i)); if (q.length === 3) { ucgen.push(yon > 0 ? v : [v[0], v[2], v[1]]); sira.push(t); } }
     /* yüz noktasının pah başlamadan önceki yeri: yan duvar dörtgenleri a,b,d + b,c,d sırasında; a-d ve b-c aynı kenar noktasının iki katıdır */
     const es = new Map(); for (let t = yanBas; t + 1 < T; t += 2) for (const [x, y] of [[0, 6], [9, 12]]) { const i = t * 9 + x, j = t * 9 + y, a = Math.abs(p[i + 2] - z) < 1e-3, b = Math.abs(p[j + 2] - z) < 1e-3; if (a !== b) es.set(num(a ? i : j), a ? j : i); }

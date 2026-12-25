@@ -282,7 +282,7 @@ export function bebek(v) {
     const yuz = new Levha(H.w, h).ekle(dis).daralt(BEBEK.cerceve, dis).oku();
     const cer = new Levha(H.w, h).ekle(dis).kes(x => x.drawImage(yuz.c, -yuz.pay, -yuz.pay, yuz.W / Q, yuz.H / Q));
     const bos = new Uint8Array(W * Y); for (let y = 0; y < Y; y++) for (let x = 0; x < W; x++) bos[y * W + x] = yuz.dolu((x + 0.5) * G, (y + 0.5) * G) ? 1 : 0;
-    K = { dis, bos, yuzS: yuz.sekil(), cerS: cer.sekil() }; HARF_BILGI.set(v.harf, K);
+    K = { dis, bos, yuzS: yuz.sekil(), cerS: cer.sekil() }; HARF_BILGI.set(v.harf, K); if (HARF_BILGI.size > 2) HARF_BILGI.delete(HARF_BILGI.keys().next().value);      // her harf ~6 MB: yalnız son ikisi tutulur
   }
   /* ismin yeri: bilgiler en büyük boyda hangi yükseklikte sığıyorsa orası */
   const I = imza(v.ad, Math.max(170, Math.min(H.w * 1.08, BEBEK.enCok - 12)), 78, 7), arka = I.levha(6).oku(), B = bloklar(v), ix = (H.w - I.w) / 2;
