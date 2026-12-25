@@ -815,7 +815,7 @@
     "color_ids": [
       "siyah"
     ],
-    "price_value": "2399",
+    "price_value": null,
     "seo_description": "Katmanlarıyla derinlik ve gölge etkisi veren Batman yüz duvar dekoru. Standart ve büyük boy; gaming odası, genç odası ve ofis için. Türkiye geneli kargo.",
     "active": true,
     "description": "Batman yüz formunu art arda dizilen katmanlarla üç boyutlu hale getiren dekoratif duvar tasarımı. Siyah katmanlar arasındaki boşluklar derinlik ve gölge etkisi verir. Minimal formu sayesinde gaming odası, çalışma odası, genç odası ve modern iç mekân dekorasyonlarına uyum sağlar. 3D baskı yöntemiyle üretilir ve duvar dekoru olarak sergilenir.",
@@ -830,8 +830,8 @@
       "Hediye"
     ],
     "options": [
-      "Standart Boy",
-      "Büyük Boy"
+      "Standart Boy · 2.399 TL",
+      "Büyük Boy · 3.399 TL"
     ],
     "features": [
       "Katmanlı 3D yüz tasarımı",
@@ -843,7 +843,7 @@
       "Modern siyah görünüm"
     ],
     "slug": "batman-katmanli-yuz-dekor",
-    "price_text": "2399 TL",
+    "price_text": "2.399 TL’den başlayan fiyatlarla",
     "pricing_tiers": [],
     "sale_price_value": null,
     "featured": false,
@@ -860,7 +860,7 @@
     "poster_image": null,
     "poster_image_width": null,
     "poster_image_height": null,
-    "dimensions": "Standart boy yaklaşık 23 x 22 x 8 cm"
+    "dimensions": "Standart boy yaklaşık 23 x 22 x 8 cm, büyük boy yaklaşık 27 x 26 x 10 cm"
   },
   {
     "card_description": "Gaming ve çalışma masaları için tasarlanan, 2 vida ile masa altına sabitlenen bardak tutucu.",

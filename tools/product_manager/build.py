@@ -1,5 +1,5 @@
 from pathlib import Path
-import functools, hashlib, json, re, html, sys, os, urllib.request
+import functools, hashlib, json, re, html, sys, os, time, urllib.request
 from datetime import date
 
 try:
@@ -43,6 +43,23 @@ CATEGORY_LABELS = {
     'kisiye-ozel': 'Hediye & Kişiye Özel',
     'pet': 'Pet Ürünleri',
 }
+_write_text = Path.write_text
+
+
+def _write_text_retry(self, *args, **kwargs):
+    """Aynı sayfa üretimde peş peşe yazılır; OneDrive ya da antivirüs dosyayı o an tutuyorsa (Errno 13/22) kısa süre bekleyip yeniden dener."""
+    for wait in (.2, .5, 1, 2, 4):
+        try:
+            return _write_text(self, *args, **kwargs)
+        except OSError as error:
+            if error.errno not in (13, 22):
+                raise
+            time.sleep(wait)
+    return _write_text(self, *args, **kwargs)
+
+
+Path.write_text = _write_text_retry
+
 CATEGORY_ORDER = [
     'dekoratif-duvar', 'aydinlatma', 'ev-duzen', 'gaming-masaustu',
     'anahtarlik-aksesuar', 'hediye-kisiye-ozel', 'pratik-fonksiyonel',
@@ -2030,7 +2047,9 @@ def render_card(p, prefix='', catalog=False, catalog_index=0):
     responsive_attrs = f' srcset="{esc(responsive_srcset)}" sizes="{card_sizes}"' if responsive_srcset else ''
 
     if catalog:
-        price_value = active_price_value(p) or ''
+        # fiyatı seçeneğe göre değişen ürün, fiyat sıralamasına kartta yazan başlangıç fiyatıyla girer
+        yazan = re.search(r'[\d.]+ TL', raw_price)
+        price_value = active_price_value(p) or (canonical_price_value(yazan[0]) if yazan else '') or ''
         try:
             order_value = int(p.get('sort_order') or 9999)
         except Exception:
