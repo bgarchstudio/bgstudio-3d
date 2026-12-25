@@ -4762,8 +4762,9 @@ def _isimli_schema_v33144(k):
     offer = offer_policies_v3384({'personalizable': True})
     data = {'@context': 'https://schema.org', '@type': 'Product', '@id': url + '#product', 'name': s['h1'], 'description': s['aciklama'], 'url': url, 'sku': s['yol'].strip('/'), 'material': 'PLA',
             'brand': {'@type': 'Brand', 'name': 'BG Studio 3D', 'url': BASE_URL}, 'image': [f'{BASE_URL}/{IS.GORSEL}{k}.webp', f'{BASE_URL}/{IS.GORSEL}{k}-2.webp'],
-            'offers': {'@type': 'Offer', 'priceCurrency': 'TRY', 'price': str(IS.FIYAT[k]), 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'url': url,
-                       'seller': {'@id': BASE_URL + '/#organization'}, 'hasMerchantReturnPolicy': offer['hasMerchantReturnPolicy'], 'shippingDetails': {a: v for a, v in offer['shippingDetails'].items() if a != 'deliveryTime'}}}
+            'offers': [{'@type': 'Offer', 'name': ad, 'priceCurrency': 'TRY', 'price': str(tutar), 'availability': 'https://schema.org/InStock', 'itemCondition': 'https://schema.org/NewCondition', 'url': url,
+                       'seller': {'@id': BASE_URL + '/#organization'}, 'hasMerchantReturnPolicy': offer['hasMerchantReturnPolicy'], 'shippingDetails': {a: v for a, v in offer['shippingDetails'].items() if a != 'deliveryTime'}}
+                       for ad, tutar in (IS.dilimler(k) or [(s['h1'], IS.FIYAT[k])])]}
     return '<script type="application/ld+json" data-schema="product">' + json.dumps(data, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>' + faq
 
 

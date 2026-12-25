@@ -84,6 +84,9 @@ select.isk-kutu{padding-right:34px;text-overflow:ellipsis;cursor:pointer;backgro
 .isk-son{padding:16px 24px 20px;box-shadow:0 -1px 0 var(--i-line);display:grid;gap:12px}
 .isk-son p{margin:0;font-size:.875rem;line-height:1.45;color:var(--i-soft)}
 .isk-son .isk-olcu{font-size:.9375rem;font-weight:600;color:var(--i-ink);font-variant-numeric:tabular-nums}
+.isk-dilim{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.isk-dilim li{display:grid;gap:3px;justify-items:center;padding:9px 4px 10px;border-radius:12px;box-shadow:inset 0 0 0 1px var(--i-line);font-size:.8125rem;line-height:1.2;color:var(--i-soft);transition:box-shadow .16s ease}
+.isk-dilim b{font-size:.9375rem;font-weight:650;color:var(--i-ink);font-variant-numeric:tabular-nums}.isk-dilim .is-on{box-shadow:inset 0 0 0 2px var(--i-ink);color:var(--i-ink)}
 .isk-son .isk-fiyat{color:var(--i-soft)}.isk-fiyat strong{font-size:1.375rem;color:var(--i-ink);font-variant-numeric:tabular-nums}
 .isk-gonder{width:100%;border:0;font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 22px;border-radius:999px;background:var(--i-ink);color:#fff;font-weight:650;font-size:1rem;line-height:1.2;text-decoration:none;transition:background-color .15s ease,transform .14s var(--i-ease)}
 .isk-gonder svg{width:20px;height:20px;flex:none;fill:currentColor}

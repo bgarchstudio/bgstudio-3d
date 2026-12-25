@@ -40,7 +40,15 @@ function olcu() {
   if (BEBEK) return `30 cm yüksek, 3 cm kalın${b ? `, ${tam(b.en)} cm geniş` : ''}`;
   return `25 cm yüksek${b ? `, ${tam(b.en)} cm geniş, ${b.delik} küpe deliği, ${b.kolye} kolye yeri` : ''}`;
 }
+/* fiyat sayfadan gelir: [[en çok kaç harf, TL], ...]; tek fiyatlı üründe bir satır. Boşluk harf sayılmaz. */
+const FIYAT = JSON.parse(kok.dataset.fiyat || '[]'), tl = n => n.toLocaleString('tr-TR') + ' TL';
+const fiyatSira = ad => { const n = ad.replace(/ /g, '').length; return n ? FIYAT.findIndex(x => n <= x[0]) : -1; };
+function fiyatYaz() {
+  if (!FIYAT.length) return; const i = fiyatSira(d.ad.trim()); $('fiyat').textContent = i >= 0 ? tl(FIYAT[i][1]) : tl(FIYAT[0][1]) + (FIYAT.length > 1 ? '’den' : '');
+  if ($('dilim')) [...$('dilim').children].forEach((x, j) => { x.classList.toggle('is-on', j === i); j === i ? x.setAttribute('aria-current', 'true') : x.removeAttribute('aria-current'); });
+}
 function yazilar() {
+  fiyatYaz();
   const g = renkBul(d.govde), h = d.harf === AYNI ? null : renkBul(d.harf), bos = BEBEK ? Object.keys(BILGI_AD).filter(k => !d[k]) : [];
   $('govde-ad').textContent = g.name; $('govde-nokta').style.background = g.hex;
   $('harf-ad').textContent = h ? h.name : 'Gövdeyle aynı'; $('harf-nokta').style.background = (h || g).hex;
@@ -52,6 +60,7 @@ function yazilar() {
   if (BEBEK) $('burc').options[0].textContent = burcBul ? `${BURCLAR[burcBul(alan('tarih'), alan('saat')) || 'yay']} (oto)` : 'Tarihe göre';
   $('tuval').setAttribute('aria-label', `${goster()} yazılı ${URUNLER[d.model].ad.toLocaleLowerCase('tr')}, gövde ${g.name}, yazı ${(h || g).name}. Çevirmek için sürükle ya da ok tuşlarını kullan.`);
 }
+const fiyatSatiri = s => { const x = FIYAT[fiyatSira(s.ad)]; return x ? [['Fiyat', `${tl(x[1])} (kargo hariç)`]] : []; };
 let bekleyen = 0;
 function yenile(hemen = false) {
   clearTimeout(bekleyen); const yap = () => { if (sahne) plan = sahne.kur(d.model, veri()); yazilar(); sigmayan(); };
@@ -155,7 +164,7 @@ const renkAdi = id => renkBul(id)?.name || id;
 /* 3B açılmayan cihazda da sipariş gitsin: bilgiler düz bir karta yazılır, tasarımın kendisi yine dosyanın içindedir */
 function kart(s) {
   const cv = document.createElement('canvas'), c = cv.getContext('2d'); cv.width = 1200; cv.height = 900; c.fillStyle = '#e9e4dc'; c.fillRect(0, 0, 1200, 900); c.fillStyle = '#1b1714';
-  c.font = '700 54px "DM Sans",sans-serif'; c.fillText(URUNLER[s.model].ad, 80, 130); c.font = '400 38px "DM Sans",sans-serif'; satirlar(s, renkAdi).forEach(([a, v], i) => c.fillText(`${a}: ${v}`, 80, 210 + i * 58));
+  c.font = '700 54px "DM Sans",sans-serif'; c.fillText(URUNLER[s.model].ad, 80, 130); c.font = '400 38px "DM Sans",sans-serif'; [...satirlar(s, renkAdi), ...fiyatSatiri(s)].forEach(([a, v], i) => c.fillText(`${a}: ${v}`, 80, 210 + i * 58));
   return new Promise((ok, no) => cv.toBlob(b => b ? ok(b) : no(new Error('görsel')), 'image/jpeg', 0.9));
 }
 const dosyaAdi = (kisi, tel) => `litofan · ${kisi} · ${tel} · ${kod}.jpg`;       // servis siparişi bu addan tanır
@@ -192,9 +201,9 @@ kok.querySelector('.isk-panel').addEventListener('submit', async e => {
       giden = await yukle(blob, ekli, tel);
     }
   } catch (err) { console.warn('[Tasarla] yükleme', err); giden = null; }
-  const satir = [`Merhaba BG Studio, sitenizde ${URUNLER[s.model].ad.toLocaleLowerCase('tr')} tasarladım.`, '', `Ad: ${kisi}`, `Telefon: ${numaraYaz(tel)}`, '', ...satirlar(s, renkAdi).map(x => x.join(': ')), `Ölçü: yaklaşık ${olcu()}`, `Tasarım kodu: ${kod}`];
+  const satir = [`Merhaba BG Studio, sitenizde ${URUNLER[s.model].ad.toLocaleLowerCase('tr')} tasarladım.`, '', `Ad: ${kisi}`, `Telefon: ${numaraYaz(tel)}`, '', ...[...satirlar(s, renkAdi), ...fiyatSatiri(s)].map(x => x.join(': ')), `Ölçü: yaklaşık ${olcu()}`, `Tasarım kodu: ${kod}`];
   if (giden) satir.push(`Tasarım dosyası: ${giden}`); else satir.push(`Tasarım: ${location.origin}${location.pathname}#${yaziyaCevir(s)}`);
-  satir.push('', 'Fiyatı ve teslim süresini öğrenebilir miyim?');
+  satir.push('', FIYAT.length ? 'Teslim süresini öğrenebilir miyim?' : 'Fiyatı ve teslim süresini öğrenebilir miyim?');
   const adres = WA + encodeURIComponent(satir.join('\n')); if (!giden && blob) indir(blob, dosyaAdi(ekli, tel));
   if (sekme && !sekme.closed) { sekme.opener = null; sekme.location.href = adres; } else location.href = adres;
   gidiyor = false; dugme.disabled = false; dugme.lastElementChild.textContent = dugmeYazi;

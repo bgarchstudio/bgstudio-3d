@@ -11,7 +11,8 @@ import re
 from pathlib import Path
 
 YAYINDA = os.environ.get('ISIMLI_YAYIN') == '1'      # yayına açmak için: YAYINDA = True
-FIYAT = {'kalemlik': None, 'organizer': None, 'taki': None, 'bebek': None}      # TL, tam sayı
+# TL, kargo hariç; kullanıcı 25.12.2026'da belirledi. Harf sayısına göre değişen üründe [(en çok kaç harf, fiyat), ...], tek fiyatta sayı, bilinmiyorsa None.
+FIYAT = {'kalemlik': [(3, 799), (5, 899), (8, 999)], 'organizer': 899, 'taki': 999, 'bebek': 1999}
 
 WA_SVG = '''<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.600 15.100L2 22l5-1.300A10 10 0 1 0 12 2Zm0 18.200a8.200 8.200 0 0 1-4.200-1.200l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.500-6.100c-.2-.1-1.500-.7-1.700-.8s-.4-.1-.6.100-.6.800-.8 1-.3.200-.5.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.300-.4.700-1.300a.5.500 0 0 0 0-.4l-.8-1.800c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.300 2.900 2.900 0 0 0-.9 2.200 5.100 5.100 0 0 0 1.100 2.700 11.600 11.600 0 0 0 4.400 3.900c1.600.7 2.300.8 3.100.6a2.600 2.600 0 0 0 1.700-1.200 2.100 2.100 0 0 0 .2-1.200c-.1-.1-.3-.2-.6-.3Z"/></svg>'''
 GORSEL = 'assets/images/isimli/'
@@ -66,8 +67,22 @@ def tl(n):
     return f'{n:,}'.replace(',', '.') + ' TL'
 
 
+def dilimler(k):
+    """[('3 harf', 799), ('4–5 harf', 899), ...]; tek fiyatlı üründe boş liste."""
+    if not isinstance(FIYAT[k], list):
+        return []
+    alt = [3] + [n + 1 for n, _ in FIYAT[k][:-1]]
+    return [(f'{a} harf' if a == n else f'{a}–{n} harf', f) for a, (n, f) in zip(alt, FIYAT[k])]
+
+
+def fiyat_kisa(k):
+    """Kartta: '899 TL' ya da '799 TL’den'."""
+    return f'{tl(FIYAT[k][0][1])}’den' if dilimler(k) else tl(FIYAT[k])
+
+
 def sorular(k):
-    ucret = f'{tl(FIYAT[k])}. Kargo ücreti alıcıya aittir. Teslim süresini' if FIYAT[k] else 'Fiyatı ve teslim süresini'
+    tutar = ', '.join(f'{a} {tl(f)}' for a, f in dilimler(k)) or (FIYAT[k] and tl(FIYAT[k]))
+    ucret = f'{tutar}. Kargo ücreti alıcıya aittir. Teslim süresini' if FIYAT[k] else 'Fiyatı ve teslim süresini'
     return [('Nasıl sipariş veririm?', 'Tasarımını yap, adını ve WhatsApp numaranı yazıp “WhatsApp’tan gönder”e bas. Tasarımın bize ulaşır, onaylaşınca basmaya başlarız.'),
             ('Fiyatı ve teslim süresi nedir?', f'{ucret} tasarımın gelince WhatsApp’tan yazarız.')] + SAYFA[k]['soru'] + [
             ('Ürün ekrandakiyle aynı mı olur?', 'Önizleme, baskıya gönderdiğimiz modelin kendisidir. Ekran ayarına göre renk tonu biraz değişebilir; yakından bakınca ince katman çizgileri görünür.')]
@@ -82,7 +97,7 @@ def kartlar(prefix, haric=None, baslik='h3'):
     k_ = [k for k in SAYFA if k != haric]
     ic = ''.join(f'<a class="ozk-kart" href="{prefix}{SAYFA[k]["yol"][1:]}"><div class="ozk-foto">' + foto_html(k, 0, prefix, '(max-width:760px) 46vw, (max-width:1100px) 46vw, 24vw', 'loading="lazy" ' if haric or baslik == 'h3' else '')
                  + f'<span>{SAYFA[k]["etiket"]}</span></div><div class="ozk-ic"><{baslik}>{SAYFA[k]["h1"]}</{baslik}><p>{SAYFA[k]["kart"]}</p>'
-                 f'<div class="ozk-alt">{"<strong>" + tl(FIYAT[k]) + "</strong>" if FIYAT[k] else ""}<span>Tasarla</span></div></div></a>' for k in k_)
+                 f'<div class="ozk-alt">{"<strong>" + fiyat_kisa(k) + "</strong>" if FIYAT[k] else ""}<span>Tasarla</span></div></div></a>' for k in k_)
     return f'<div class="ozk-kartlar{" uc" if haric else ""}">{ic}</div>'
 
 
@@ -152,12 +167,14 @@ def body_html(esc, prefix, version, endpoint, k, root):
     ic = (f'<div class="isk-ikili isk-ic" role="group" aria-label="Önizleme"><button type="button" data-isk-ic="dolu" aria-pressed="true">{s["ic"][0]}</button>'
           f'<button type="button" data-isk-ic="bos" aria-pressed="false">{s["ic"][1]}</button></div>') if s['ic'] else ''
     alanlar = _bilgiler() if k == 'bebek' else _harf_sec() if k == 'taki' else ''
-    fiyat = f'<p class="isk-fiyat"><strong>{tl(FIYAT[k])}</strong> kargo hariç</p>' if FIYAT[k] else ''
+    kutu = ''.join(f'<li><span>{a}</span><b>{tl(f)}</b></li>' for a, f in dilimler(k))
+    fiyat = (f'<ul class="isk-dilim" data-isk="dilim" aria-label="Harf sayısına göre fiyat">{kutu}</ul>' if kutu else '') + (f'<p class="isk-fiyat" aria-live="polite"><strong data-isk="fiyat">{fiyat_kisa(k)}</strong> kargo hariç</p>' if FIYAT[k] else '')
+    ucret = esc(json.dumps(FIYAT[k] if dilimler(k) else [[99, FIYAT[k]]])) if FIYAT[k] else ''
     soz = ('Teslim süresini' if FIYAT[k] else 'Fiyatı ve teslim süresini') + ' WhatsApp’tan yazarız. ' + ('Adın, numaran ve bebeğin yazdığın bilgileri' if k == 'bebek' else 'Tasarımın, adın ve numaran')
     veri = json.dumps(renkler(root), ensure_ascii=False).replace('</', '<\\/')
     return f'''<link rel="stylesheet" href="{prefix}assets/css/isimlik.css{v}">
 <script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}}}</script>
-<section class="isk isk-{k}" data-isimlik="{k}"{harfler} data-upload-endpoint="{esc(endpoint)}" aria-labelledby="isk-baslik">
+<section class="isk isk-{k}" data-isimlik="{k}"{harfler} data-fiyat="{ucret}" data-upload-endpoint="{esc(endpoint)}" aria-labelledby="isk-baslik">
 <div class="shell">
 <nav class="isk-urunler" aria-label="Kendin tasarla">{menu}</nav>
 <div class="isk-bas"><h1 id="isk-baslik">{s["h1"]}</h1>
