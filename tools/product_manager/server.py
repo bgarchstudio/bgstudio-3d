@@ -2251,7 +2251,7 @@ class Handler(BaseHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path == '/api/products':
             categories = [{'id': category_id, 'label': label} for category_id, label in CATEGORY_OPTIONS]
-            return self.send_json({'products': read_products(), 'colors': read_colors(), 'materials': read_materials(), 'categories': categories, 'tag_presets': TAG_PRESETS, 'root': str(ROOT), 'storage': storage_status()})
+            return self.send_json({'products': read_products(), 'tasarim_sayfasi': 1 + len(build_module.IS.katalog()), 'colors': read_colors(), 'materials': read_materials(), 'categories': categories, 'tag_presets': TAG_PRESETS, 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/colors':
             return self.send_json({'colors': read_colors(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/materials':

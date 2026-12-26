@@ -19,9 +19,12 @@ async function api(path,opts={}){
 async function load(){
   const status=await api('/api/status');
   if(PANEL_VERSION&&status.version!==PANEL_VERSION)throw new Error(`Panel sürümleri eşleşmiyor (arayüz ${PANEL_VERSION}, sunucu ${status.version||'bilinmiyor'}). Paneli tamamen kapatıp Ürün Yöneticisi kısayolunu yeniden aç.`);
-  const d=await api('/api/products');products=d.products;colors=d.colors||[];const vault=d.storage?.app_home||status.storage?.app_home||'';$('repoPath').textContent='Repo: '+d.root+(vault?' · Kalıcı veri: '+vault:'');renderList();resetForm()
+  const d=await api('/api/products');products=d.products;designPages=d.tasarim_sayfasi||0;colors=d.colors||[];const vault=d.storage?.app_home||status.storage?.app_home||'';$('repoPath').textContent='Repo: '+d.root+(vault?' · Kalıcı veri: '+vault:'');renderList();resetForm()
 }
-function stats(){$('countAll').textContent=products.length;$('countLive').textContent=products.filter(p=>p.active!==false).length;$('countFeatured').textContent=products.filter(p=>p.active!==false&&p.featured).length}
+let designPages=0;
+function stats(){$('countAll').textContent=products.length;$('countLive').textContent=products.filter(p=>p.active!==false).length;$('countFeatured').textContent=products.filter(p=>p.active!==false&&p.featured).length;
+  // Ürünler sayfasındaki kart sayısı: yayındaki panel ürünleri + kendi tasarım sayfası olanlar (litofan, isme özel)
+  const live=products.filter(p=>p.active!==false).length;$('countTotal').textContent=live+designPages;$('countTotalNote').textContent=`${live} panelden + ${designPages} tasarım sayfası`}
 function categoryLabel(k){return {'dekoratif-duvar':'Dekoratif & Duvar',aydinlatma:'Aydınlatma','ev-duzen':'Ev & Düzen','gaming-masaustu':'Gaming & Masaüstü','anahtarlik-aksesuar':'Anahtarlık & Aksesuar','hediye-kisiye-ozel':'Hediye & Kişiye Özel','pratik-fonksiyonel':'Pratik & Fonksiyonel','pet-urunleri':'Pet Ürünleri','taki-makyaj':'Takı & Makyaj','oyun-oyuncak':'Oyun & Oyuncak',dekoratif:'Dekoratif & Duvar',fonksiyonel:'Pratik & Fonksiyonel','kisiye-ozel':'Hediye & Kişiye Özel',pet:'Pet Ürünleri'}[k]||k}
 function parsePriceInput(value){let s=String(value??'').trim().toUpperCase().replaceAll('TL','').replaceAll('₺','').replace(/\s+/g,'');if(!s||!/^[0-9.,]+$/.test(s))return NaN;if(s.includes('.')&&s.includes(',')){if(s.lastIndexOf(',')>s.lastIndexOf('.'))s=s.replaceAll('.','').replace(',','.');else s=s.replaceAll(',','')}else if(s.includes('.')){if(/^\d{1,3}(?:\.\d{3})+$/.test(s))s=s.replaceAll('.','')}else if(s.includes(',')){if(/^\d{1,3}(?:,\d{3})+$/.test(s))s=s.replaceAll(',','');else s=s.replace(',','.')}return Number(s)}
 function formatTL(value){const n=parsePriceInput(value);return Number.isFinite(n)?new Intl.NumberFormat('tr-TR',{maximumFractionDigits:2}).format(n)+' TL':''}
