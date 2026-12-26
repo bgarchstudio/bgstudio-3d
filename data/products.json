@@ -1,57 +1,61 @@
 [
   {
-    "usage_info": "",
-    "seo_description": "Klima ızgarasına takılan araç koku difüzörü. Pamuk haznesine parfüm damlat, fan dönerken kokuyu yaysın. PETG 3D baskı, 3 renk; Türkiye geneli kargo.",
-    "color_ids": [],
+    "sale_price_value": null,
+    "active": true,
+    "sort_order": 1,
     "features": [
       "Çıkarılabilir iç kapak",
       "Pamuk haznesi",
       "Klima ızgarasına montaj"
     ],
-    "category": "pratik-fonksiyonel",
-    "pricing_tiers": [],
-    "name": "Araç Koku Difüzörü",
-    "main_image": "assets/images/products/arac-koku-difuzoru.webp",
-    "card_description": "Klima ızgarasına takılan, pamuk hazneli fan görünümlü koku difüzörü.",
-    "main_image_width": 1000,
-    "personalization_info": "",
-    "technical_info": "",
+    "usage_info": "",
     "production_status": "",
-    "main_image_height": 760,
-    "production_time": "",
-    "tags": [
-      "Araç",
-      "Pratik"
-    ],
-    "weight": "",
-    "sale_price_value": null,
-    "featured": true,
-    "active": true,
-    "personalizable": false,
     "options": [
       "Full Siyah",
       "Full Beyaz",
       "Siyah Fan / Beyaz Gövde"
     ],
-    "description": "Pamuk haznesine parfüm, oda kokusu veya araç kokusu damlatılarak kullanılan; fan döndükçe kokuyu araç içine yaymaya yardımcı olan 3D baskı difüzör.",
-    "estimated_production_time": "",
+    "seo_description": "Klima ızgarasına takılan araç koku difüzörü. Pamuk haznesine parfüm damlat, fan dönerken kokuyu yaysın. PETG 3D baskı, 3 renk; Türkiye geneli kargo.",
     "production_note": "3D baskı ürünlerde katman dokusu üretim yönteminin doğal bir parçasıdır. Renk, adet ve kişiselleştirme seçenekleri sipariş öncesi netleştirilir.",
+    "name": "Araç Koku Difüzörü",
     "price_value": "249",
-    "dimensions": "",
-    "slug": "arac-koku-difuzoru",
-    "sort_order": 1,
+    "technical_info": "",
+    "tags": [
+      "Araç",
+      "Pratik"
+    ],
     "og_image_source": "main",
-    "box_contents": "",
-    "price_text": "249 TL",
     "seo_title": "Araç Koku Difüzörü – Klima Izgarası Tipi | BG Studio 3D",
-    "print_method": "",
+    "personalizable": false,
     "material_ids": [
       "petg"
     ],
-    "gallery_images": [],
-    "poster_image": null,
-    "poster_image_width": null,
-    "poster_image_height": null
+    "pricing_tiers": [],
+    "personalization_info": "",
+    "color_ids": [],
+    "estimated_production_time": "",
+    "category": "pratik-fonksiyonel",
+    "card_description": "Klima ızgarasına takılan, pamuk hazneli fan görünümlü koku difüzörü.",
+    "featured": true,
+    "description": "Pamuk haznesine parfüm, oda kokusu veya araç kokusu damlatılarak kullanılan; fan döndükçe kokuyu araç içine yaymaya yardımcı olan 3D baskı difüzör.",
+    "weight": "",
+    "price_text": "249 TL",
+    "print_method": "",
+    "production_time": "",
+    "dimensions": "",
+    "slug": "arac-koku-difuzoru",
+    "box_contents": "",
+    "gallery_images": [
+      {
+        "path": "assets/images/products/arac-koku-difuzoru-2-20261226192851.webp",
+        "width": 1000,
+        "height": 760,
+        "alt": "Araç Koku Difüzörü ürün görseli 2"
+      }
+    ],
+    "main_image": "assets/images/products/arac-koku-difuzoru.webp",
+    "main_image_width": 1000,
+    "main_image_height": 760
   },
   {
     "card_description": "İstenen ölçülerde siyah veya beyaz 3D baskı Atatürk imzası.",
