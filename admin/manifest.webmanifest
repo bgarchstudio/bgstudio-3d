@@ -1,6 +1,6 @@
 {
-  "id": "/litofan-admin/", "name": "BG Studio 3D Siparişleri", "short_name": "BG Studio 3D", "lang": "tr",
-  "start_url": "/litofan-admin/", "scope": "/litofan-admin/", "display": "standalone",
+  "id": "/admin/", "name": "BG Studio 3D", "short_name": "BG Studio 3D", "lang": "tr",
+  "start_url": "/admin/", "scope": "/admin/", "display": "standalone",
   "background_color": "#14110f", "theme_color": "#14110f",
   "icons": [
     { "src": "ikon-192.png?v=3", "sizes": "192x192", "type": "image/png", "purpose": "any" },

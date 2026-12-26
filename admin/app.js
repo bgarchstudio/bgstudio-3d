@@ -27,8 +27,10 @@ async function baglan(k) {                                   // servis onaylamad
     ekran(); return true;
   } catch (e) { isik(''); say(`Telefon bağlanamadı: ${neden(e)}.`); return false; }
 }
-const gelen = new URLSearchParams(location.hash.slice(1)).get('k');
-if (gelen) history.replaceState(null, '', location.pathname);   // anahtar adres çubuğunda kalmasın
+/* karedeki kod: yeni kısa biçim (22 harf) ya da eski uzun biçim (k= ve 32 harf) */
+const kodOku = h => /^k=([0-9a-f]{32})$/.exec(h)?.[1] || (/^[\w-]{22}$/.test(h) ? Array.from(atob(h.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('') : '');
+const gelen = kodOku(location.hash.slice(1));
+if (location.hash) history.replaceState(null, '', location.pathname);   // anahtar adres çubuğunda kalmasın
 
 ekran();                                                    // bildirim altyapısı hazırlanırken ekran boş kalmasın
 const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.register('sw.js', { type: 'module' }).catch(() => null) : null;
@@ -116,6 +118,7 @@ async function abone() {
   let a = await r.pushManager.getSubscription();
   if (a && a.options.applicationServerKey && String(new Uint8Array(a.options.applicationServerKey)) !== String(b)) { await a.unsubscribe(); a = null; }
   a ||= await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b }); await sor({ is: 'abone', adres: a.endpoint });
+  for (const e of await navigator.serviceWorker.getRegistrations()) if (new URL(e.scope).pathname === '/litofan-admin/') await e.unregister();   // eski adresin kaydı: aynı bildirim iki kez gelmesin
 }
 let kayitli = false;
 async function bildirimHali() {
@@ -141,7 +144,7 @@ function ekran() {
   if (!anahtar) { isik(''); alindi = false; liste = []; ciz(); $('izin').hidden = $('dene-k').hidden = true; }
 }
 // Kare uygulamanın içinden okutulur. Telefonun kendi okuyucusu yoksa (iPhone) jsQR yüklenir. Görüntü telefondan çıkmaz.
-const KARE = /^https:\/\/3d\.bgstudio\.com\.tr\/litofan-admin\/#k=([0-9a-f]{32})$/;
+const KARE = /^https:\/\/3d\.bgstudio\.com\.tr\/(?:admin|litofan-admin)\/#([\w=-]+)$/;
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 async function okuyucu() {
   if ((await self.BarcodeDetector?.getSupportedFormats?.().catch(() => []))?.includes('qr_code')) {
@@ -167,7 +170,7 @@ async function tara() {
     if (!acikMi) return birak(); v.srcObject = akis; await v.play(); const oku = await okuyucu();
     d.classList.remove('kapali'); yaz('Bilgisayardaki kareyi çerçevenin içine getir.');
     while (acikMi) {
-      const m = await oku(v); if (!acikMi) return; const k = KARE.exec(m || '')?.[1];
+      const m = await oku(v); if (!acikMi) return; const k = kodOku(KARE.exec(m || '')?.[1] || '');
       if (k) { d.classList.add('buldu'); navigator.vibrate?.(40); await bekle(250); d.close(); if (await baglan(k)) yenile(); return; }
       if (m) yaz('Bu başka bir kare. BG Studio 3D’de “Telefona kur”a basınca çıkanı okut.');
       await bekle(140);

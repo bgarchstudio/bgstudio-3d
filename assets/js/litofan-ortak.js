@@ -1,5 +1,5 @@
 /* BG Studio 3D — litofan sipariş ortağı: telefon numarası, Google servisi, sipariş durumu.
-   Site, Litofan Stüdyo, telefon uygulaması (/litofan-admin/) ve onun service worker'ı aynı kodu kullanır. */
+   Site, Litofan Stüdyo, telefon uygulaması (/admin/) ve onun service worker'ı aynı kodu kullanır. */
 
 // ---------- telefon numarası ----------
 // Nasıl yazılırsa yazılsın WhatsApp'ın istediği hâle döner: 05302466903, 5302466903, +90 (0530) 246 69 03, 0090…,
