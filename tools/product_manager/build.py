@@ -1897,6 +1897,25 @@ def build_product_feeds_v3399(products):
             'material': '/'.join(label for _, label in catalog_materials(p))[:200],
         })
 
+    # Ayrı ürün kaydı olmayan tasarımlar (litofan lamba, isme özel ürünler) WhatsApp kataloğuna kendi sayfalarının verisiyle girer.
+    tasarimlar = [(LT.CATALOG_ITEM, LT.DESCRIPTION, LT.PRICE_LINE, '', ['assets/images/litofan/yakin.webp', 'assets/images/litofan/ev-kapali.webp'])]
+    for k, item in zip(IS.SAYFA, IS.katalog()):
+        fiyatlar = ', '.join(f'{ad} {IS.tl(f)}' for ad, f in IS.dilimler(k))
+        tasarimlar.append((item, IS.SAYFA[k]['aciklama'], fiyatlar, IS.KARGO, [f'{IS.GORSEL}{k}-2.webp']))
+    meta_rows = list(rows)
+    for item, aciklama, fiyatlar, kargo, ek in tasarimlar:
+        price = parse_price_number(item.get('price_value'))
+        if not price:
+            continue
+        meta_rows.append({
+            'id': item['slug'], 'title': clean(item['name'])[:150],
+            'description': ' '.join(x for x in (clean(aciklama), f'Fiyatlar: {fiyatlar}.' if fiyatlar else '', kargo, 'Kuşadası atölyemizde 3D baskı ile üretilir. Türkiye geneli kargo.') if x),
+            'link': BASE_URL + '/' + item['page_path'], 'image_link': BASE_URL + '/' + item['main_image'], 'image_jpg': jpg_copy(item['main_image']),
+            'extra_jpg': [u for u in (jpg_copy(x) for x in ek) if u], 'availability': 'in stock', 'price': money(price), 'sale_price': '',
+            'product_type': CATEGORY_LABELS.get(item.get('category'), 'Dekoratif & Duvar'), 'custom_label_0': 'kisiye-ozel',
+            'material': '/'.join(label for _, label in catalog_materials(item))[:200],
+        })
+
     g = ['<?xml version="1.0" encoding="UTF-8"?>',
          '<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>',
          '<title>BG Studio 3D Ürünleri</title>', '<link>' + BASE_URL + '/urunler/</link>',
@@ -1926,7 +1945,7 @@ def build_product_feeds_v3399(products):
             'image_link', 'additional_image_link', 'brand', 'product_type', 'custom_label_0', 'material']
     w = csv.DictWriter(buf, fieldnames=cols, lineterminator='\n')
     w.writeheader()
-    for r in rows:
+    for r in meta_rows:
         w.writerow({'id': r['id'], 'title': r['title'], 'description': r['description'],
                     'availability': r['availability'], 'condition': 'new', 'price': r['price'],
                     'sale_price': r['sale_price'], 'link': r['link'],
@@ -1935,7 +1954,7 @@ def build_product_feeds_v3399(products):
                     'product_type': r['product_type'], 'custom_label_0': r['custom_label_0'],
                     'material': r['material']})
     (feed_dir / 'meta-katalog.csv').write_text(buf.getvalue(), encoding='utf-8-sig')
-    return {'items': len(rows), 'skipped_no_price': skipped}
+    return {'items': len(rows), 'meta_items': len(meta_rows), 'skipped_no_price': skipped}
 
 
 def product_schema_availability(p):
