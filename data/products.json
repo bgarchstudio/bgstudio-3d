@@ -45,14 +45,7 @@
     "dimensions": "",
     "slug": "arac-koku-difuzoru",
     "box_contents": "",
-    "gallery_images": [
-      {
-        "path": "assets/images/products/arac-koku-difuzoru-2-20261226192851.webp",
-        "width": 1000,
-        "height": 760,
-        "alt": "Araç Koku Difüzörü ürün görseli 2"
-      }
-    ],
+    "gallery_images": [],
     "main_image": "assets/images/products/arac-koku-difuzoru.webp",
     "main_image_width": 1000,
     "main_image_height": 760
