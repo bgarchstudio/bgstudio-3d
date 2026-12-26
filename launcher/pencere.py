@@ -1,6 +1,6 @@
 """Edge uygulama penceresini son bırakılan yerinde ve boyutunda açtırır.
 
-Edge konumu kaydeder ama adresinde nokta olan pencerelerde (127.0.0.1, .html) geri okuyamaz; bu yüzden burada tutulur.
+Edge kendi kaydını her zaman aynen uygulamaz (ör. ekranı kaplayan panel küçük açılıyordu); bu yüzden burada tutulur.
 Pencere, Edge'in ona verdiği uygulama kimliğinden tanınır. Kayıt: %LOCALAPPDATA%/BGStudio3D/pencere-<ad>.json
 """
 import ctypes, json, os, time
