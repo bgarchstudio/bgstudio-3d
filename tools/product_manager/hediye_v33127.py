@@ -2,15 +2,22 @@
 Ürün adı, fiyatı ve görseli ürün kaydından gelir; burada yalnızca "kime / neyi sever" eşleştirmesi ve kısa gerekçe durur.
 Gerekçeler ürün kaydındaki bilgiden yazıldı. Eşleştirmesi olmayan yeni ürün, kategorisine göre kendiliğinden listeye girer."""
 
+import json
+
 PATH = '/hediye-bulucu/'
 TITLE = 'Hediye Bulucu: Bütçene Göre Hediye Önerileri | BG Studio 3D'
 DESCRIPTION = 'Kime alacağını, neyi sevdiğini ve bütçeni seç; 3D baskı hediye önerilerini fiyatıyla gör. Kişiye özel, dekoratif, masaüstü ve küçük hediyeler.'
 
-WHO = [('es', 'Eşim ya da sevgilim'), ('anne', 'Annem'), ('baba', 'Babam'), ('arkadas', 'Arkadaşım'), ('is', 'İş arkadaşım'), ('ben', 'Kendim')]
+WHO = [('es', 'Eşim ya da sevgilim'), ('anne', 'Annem'), ('baba', 'Babam'), ('arkadas', 'Arkadaşım'), ('is', 'İş arkadaşım'), ('ben', 'Kendim'),
+       ('cocuk', 'Okul çağındaki bir çocuk'), ('bebek', 'Yeni doğan bebek')]
 LOVES = [('ozel', 'Kişiye özel şeyleri'), ('ev', 'Evini süslemeyi'), ('oyun', 'Oyunları ve kahramanları'), ('yol', 'Araba ve motosikleti'),
          ('duzen', 'Masasını düzenli tutmayı'), ('bakim', 'Kendine bakmayı'), ('hayvan', 'Hayvanları'), ('kucuk', 'Küçük sürprizleri')]
-BUDGET = [('250', '250 TL’ye kadar'), ('500', '500 TL’ye kadar'), ('1000', '1.000 TL’ye kadar'), ('1500', '1.500 TL’ye kadar'), ('0', 'esnek')]
+BUDGET = [('250', '250 TL’ye kadar'), ('500', '500 TL’ye kadar'), ('1000', '1.000 TL’ye kadar'), ('1500', '1.500 TL’ye kadar'), ('2000', '2.000 TL’ye kadar'), ('0', 'esnek')]
 DEFAULT = ('es', 'ozel', '1500')
+# Bu kişilerde yalnızca bu ilgiler sorulur; tek ilgi kalıyorsa soru hiç gösterilmez.
+ONLY = {'cocuk': ['ozel', 'oyun', 'duzen', 'hayvan', 'kucuk'], 'bebek': ['ozel']}
+# Çocuğa küçük parçalı ürün (anahtarlık, fidget, açacak) eklenmez; ürün kayıtlarında yaş uygunluğu yazmıyor.
+NOTES = {'cocuk': 'Liste okul çağı içindir; daha küçük yaş için bize yazın.', 'bebek': 'Bebek odası için dekordur, oyuncak değildir.'}
 
 # slug: (neyi sever, en çok kime, kime daha olur, gerekçe). None: hediye olarak önerilmez.
 # Ürün yalnızca burada adı geçen kişilere çıkar; listede olmayan kişiye yer boş kalsa bile önerilmez (babaya makyaj kutusu gitmesin).
@@ -19,33 +26,33 @@ GIFTS = {
     'arac-koku-difuzoru': ('yol', 'baba arkadas ben', 'es is anne', 'Klima ızgarasına takılır, fan görünümlü.'),
     'ataturk-imzasi': ('ev', 'baba anne is', 'es arkadas ben', 'İstenen ölçüde, siyah ya da beyaz.'),
     'cerceveli-dalga-lamba': ('ev', 'es anne ben', 'baba arkadas is', 'Katmanlı dalga formu, LED aydınlatmalı.'),
-    'dekoratif-kus-obje': ('ev hayvan', 'anne arkadas', 'baba es is ben', 'Modern çizgili, rafta tek başına durur.'),
+    'dekoratif-kus-obje': ('ev hayvan', 'anne arkadas', 'baba es is ben cocuk:hayvan', 'Modern çizgili, rafta tek başına durur.'),
     'dekoratif-lale': ('ev kucuk', 'es anne', 'arkadas ben', 'Solmayan lale; tekli ya da set halinde.'),
-    'dekoratif-mirket-obje': ('hayvan ev kucuk', 'arkadas is', 'anne es ben', 'Minimal mirket formu, üçlü set seçeneği var.'),
+    'dekoratif-mirket-obje': ('hayvan ev kucuk', 'arkadas is', 'anne es ben cocuk:hayvan', 'Minimal mirket formu, üçlü set seçeneği var.'),
     'dekoratif-mumluk': ('ev', 'anne es', 'arkadas ben', 'Yapay pilli mumu içinde gelir.'),
-    'dekoratif-tavsan-obje': ('hayvan ev kucuk', 'es arkadas', 'anne ben', 'Kalp detaylı, zarif çizgili.'),
+    'dekoratif-tavsan-obje': ('hayvan ev kucuk', 'es arkadas', 'anne ben cocuk:hayvan bebek', 'Kalp detaylı, zarif çizgili.'),
     'havuz-icecek-tutucu': ('kucuk', 'arkadas ben', 'es baba', 'İçeceği su üstünde taşır; yaz hediyesi.'),
     'heykel-bust-masa-lambasi': ('ev', 'es ben', 'anne baba arkadas', 'Katmanlı heykel formu, sıcak ışık.'),
     'kask-askiligi': ('yol', 'baba arkadas ben', 'es', 'Kask, mont ve anahtar tek noktada.'),
     'kisiye-ozel-miknatisli-acacak': ('ozel kucuk', 'arkadas is baba', 'es ben', '58 mm mıknatıslı açacak, istediğiniz tasarımla.'),
     'renkli-masa-lambasi': ('ev', 'anne arkadas es', 'ben', 'Farklı renklerde, sıcak ışıklı.'),
     'spiral-masa-lambasi': ('ev', 'es anne ben', 'arkadas baba', 'Heykelsi spiral form, gün beyazı ışık.'),
-    'kisiye-ozel-gaming-stand': ('oyun ozel', 'arkadas es ben', 'baba:oyun is:oyun anne:oyun', 'Kulaklık ve kontrolcü standı, üstünde ismi yazar.'),
-    'iron-man-eli-masa-lambasi': ('oyun', 'arkadas es ben', 'baba:oyun is:oyun anne:oyun', 'Avucundan ışık veren masa lambası.'),
+    'kisiye-ozel-gaming-stand': ('oyun ozel', 'arkadas es ben cocuk:oyun cocuk:ozel', 'baba:oyun is:oyun anne:oyun', 'Kulaklık ve kontrolcü standı, üstünde ismi yazar.'),
+    'iron-man-eli-masa-lambasi': ('oyun', 'arkadas es ben', 'baba:oyun is:oyun anne:oyun cocuk:oyun', 'Avucundan ışık veren masa lambası.'),
     'futbol-takimi-logolu-anahtarlik': ('kucuk', 'baba arkadas is', 'es ben', 'Dört takım seçeneği var.'),
-    'batman-katmanli-yuz-dekor': ('oyun', 'ben arkadas', 'es:oyun baba:oyun is:oyun anne:oyun', 'Duvarda gölge yapan katmanlı yüz.'),
+    'batman-katmanli-yuz-dekor': ('oyun', 'ben arkadas', 'es:oyun baba:oyun is:oyun anne:oyun cocuk:oyun', 'Duvarda gölge yapan katmanlı yüz.'),
     'masa-alti-bardak-tutucu': ('duzen oyun', 'ben arkadas', 'es is baba:duzen baba:oyun', 'Masa altına vidalanır, bardağı klavyeden uzak tutar.'),
     'flexi-kopekbaligi-anahtarlik': ('hayvan kucuk', 'arkadas is', 'es ben anne', 'Eklemli gövdesi elde oynar.'),
     'masaustu-telefon-tutucu-stand': ('duzen', 'is baba anne', 'es arkadas ben', 'Telefonu masada dik tutar.'),
     'cok-bolmeli-masaustu-organizer': ('bakim duzen', 'anne', 'es:bakim arkadas:bakim ben:bakim', 'Fırça, kalem ve takılar için bölmeli.'),
     'iplerle-asili-insan-figuru-dekor': ('ev', 'es ben arkadas', '', 'Elden sarkan figür; sohbet başlatır.'),
-    'kaktus-kulaklik-saat-standi': ('duzen oyun', 'es arkadas ben', '', 'Kulaklık, saat ve takı için kaktüs stand.'),
-    'hayvaninizin-ismine-ozel-mama-kuregi': ('hayvan', 'arkadas:hayvan anne:hayvan ben:hayvan', 'es:hayvan baba:hayvan is:hayvan', 'Üstünde kedisinin ya da köpeğinin adı yazar.'),
+    'kaktus-kulaklik-saat-standi': ('duzen oyun', 'es arkadas ben', 'cocuk:duzen', 'Kulaklık, saat ve takı için kaktüs stand.'),
+    'hayvaninizin-ismine-ozel-mama-kuregi': ('hayvan', 'arkadas:hayvan anne:hayvan ben:hayvan', 'es:hayvan baba:hayvan is:hayvan cocuk:hayvan', 'Üstünde kedisinin ya da köpeğinin adı yazar.'),
     'kisiye-ozel-plaka-anahtarlik': ('yol ozel kucuk', 'baba es arkadas', 'is ben anne', 'Kendi plakası ve adıyla hazırlanır.'),
     '3-bolmeli-kumanda-duzenleyici': ('duzen', 'baba anne', 'es ben', 'Üç kumandayı tek yerde toplar.'),
     'xiaomi-smart-band-8-pro-9-pro-sarj-standi': ('duzen', 'ben:duzen is:duzen', 'arkadas:duzen es:duzen', 'Smart Band 8 Pro ve 9 Pro kullananlar için.'),
     'makyaj-pamugu-pamuklu-cubuk-organizer': ('bakim', 'anne', 'es:bakim arkadas:bakim ben:bakim', 'Pamuk ve çubuk için iki ayrı hazne.'),
-    'kedili-kitap-ayraci': ('kucuk hayvan', 'arkadas es is', 'anne ben', 'Sayfaların arasından bakan kedi.'),
+    'kedili-kitap-ayraci': ('kucuk hayvan', 'arkadas es is cocuk', 'anne ben', 'Sayfaların arasından bakan kedi.'),
     'sonsuzluk-kupu-fidget-oyuncak': ('oyun kucuk', 'is arkadas ben', 'baba es', 'Masa başında elde katlanıp açılır.'),
     'taki-aksesuar-tepsisi': ('bakim kucuk', 'anne', 'es:bakim es:kucuk arkadas:bakim ben:bakim', 'Yüzük, küpe ve kolye için; tekli ya da set.'),
     'arac-guneslik-gozluk-tutucu': ('yol', 'baba is', 'anne es arkadas ben', 'Gözlüğü güneşliğe sabitler.'),
@@ -53,11 +60,18 @@ GIFTS = {
     'kisiye-ozel-telefon-standi-anahtarlik': ('ozel duzen kucuk', 'is arkadas', 'baba anne es ben', 'Anahtarlık, açılınca telefon standı olur.'),
     'doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati': ('bakim', 'anne', 'es:bakim arkadas:bakim ben:bakim', 'Suyla doldurulup dondurulur, tekrar kullanılır.'),
     'cizgili-dekor-tepsi-seti': ('ev', 'anne es', 'ben', 'Tepsi, vazo, kapaklı kutu ve ev mumluk bir arada.'),
-    'kitsune-kurt-maske-boyanabilir': ('oyun', 'ben arkadas', 'es:oyun is:oyun', 'Beyaz gelir, kendi renkleriyle boyar.'),
+    'kitsune-kurt-maske-boyanabilir': ('oyun', 'ben arkadas', 'es:oyun is:oyun cocuk:oyun', 'Beyaz gelir, kendi renkleriyle boyar.'),
     'dis-macunu-tup-sikacagi': None,
     'drenajli-lavabo-duzenleyici': None,
     '3-lu-dis-fircasi-dis-macunu-standi': None,
     '3-bolmeli-gunluk-ilac-kutusu': None,
+}
+# İsme özel tasarım sayfaları (isimli_v33143.SAYFA); adı, fiyatı ve görseli oradan gelir. Ürün kaydı olmadıkları için ayrı durur.
+NAMED = {
+    'kalemlik': ('ozel duzen', 'is arkadas cocuk', 'es anne baba ben', 'Kutunun önü isminin harflerinden oluşur.'),
+    'organizer': ('ozel bakim', 'anne es:ozel es:bakim', 'arkadas:ozel arkadas:bakim ben:ozel ben:bakim', 'Fırçalar arkada, rujlar önde, ismi tam ortada.'),
+    'taki': ('ozel bakim', 'anne es:ozel es:bakim', 'arkadas:ozel arkadas:bakim ben:ozel ben:bakim', 'Küpeleri baş harfine, kolyeleri üstteki çentiklere asılır.'),
+    'bebek': ('ozel ev', 'bebek', '', 'Adı, doğum tarihi, saati, boyu ve kilosu baş harfinde.'),
 }
 CARE_WHO = ('anne', 'es:bakim arkadas:bakim ben:bakim')      # eşleştirmesi yazılmamış takı ve makyaj ürünleri
 BY_CATEGORY = {'aydinlatma': 'ev', 'dekoratif-duvar': 'ev', 'gaming-masaustu': 'oyun duzen', 'ev-duzen': 'duzen', 'taki-makyaj': 'bakim', 'hediye-kisiye-ozel': 'kucuk',
@@ -92,11 +106,12 @@ def body_html(esc, cards, prefix, asset_version):
                   f'<span class="hb-text"><strong>{esc(c["name"])}</strong><small>{esc(c["why"])}</small></span><span class="hb-foot"><b>{esc(c["price"]).replace(" başlayan fiyatlarla", " <small class=\"fiyat-bas\">başlayan fiyatlarla</small>")}</b>{"<em>Kişiye özel</em>" if c["personal"] else ""}</span></a></li>')
     word = lambda key, text: f'<button type="button" class="hb-word" data-key="{key}" aria-controls="hb-{key}" aria-expanded="{"true" if key == "kime" else "false"}">{esc(text)}</button>'
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in FAQ)
-    return f'''<div class="hb" data-hediye>
+    only, notes = (esc(json.dumps(x, ensure_ascii=False, separators=(',', ':'))) for x in (ONLY, NOTES))
+    return f'''<div class="hb" data-hediye data-only="{only}" data-notes="{notes}">
 <section class="hb-hero"><div class="shell"><h1>Hediye bulucu</h1><p class="hb-hint">Altı çizili yerlere dokunup değiştirin, öneriler hemen yenilenir.</p>
 <p class="hb-say"><span>{word("kime", W[who])} için hediye arıyorum.</span> <span>{word("sever", L[love])} <span data-hb-verb>seviyor</span>.</span> <span>Bütçem {word("butce", B[budget])}.</span></p>
 <div class="hb-panels">{_chips(esc, "kime", "Kime alıyorsunuz?", WHO, who)}{_chips(esc, "sever", "Neyi sever?", LOVES, love)}{_chips(esc, "butce", "Bütçe", BUDGET, budget)}</div></div></section>
-<section class="hb-results shell" aria-labelledby="hb-status"><div class="hb-head"><h2 id="hb-status" role="status" aria-live="polite">Size uygun hediyeler</h2><p>Fiyatlar tekli üründür, kargo alıcıya ait.</p></div>
+<section class="hb-results shell" aria-labelledby="hb-status"><div class="hb-head"><h2 id="hb-status" role="status" aria-live="polite">Size uygun hediyeler</h2><p data-hb-note>Fiyatlar tekli üründür, kargo alıcıya ait.</p></div>
 <noscript><style>.hb-list li[hidden]{{display:block!important}}.hb-panels{{display:none}}</style></noscript>
 <ul class="hb-list">{items}</ul>
 <div class="hb-more"><p>İçinize sinen çıkmadı mı? Kime aldığınızı yazın, birlikte bulalım.</p><a class="primary-cta" data-hb-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan sorun</a><a class="secondary-cta" href="{prefix}urunler/">Tüm ürünleri görün</a></div></section>

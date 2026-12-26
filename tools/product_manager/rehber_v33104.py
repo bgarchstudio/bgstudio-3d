@@ -10,6 +10,27 @@ No numeric prices: the owner does not publish per-gram pricing.
 
 PUBLISHED = '2026-12-22'
 
+# (alan, kısa ad, soru, [(kod, seçenek, özet)]); kodların karşılığı assets/js/malzeme-testi.js içinde
+MALZEME_SORULARI = [
+    ('yer', 'Yer', 'Parça nerede duracak?', [('ev', 'Evde, ofiste', 'ev ya da ofis'), ('arac', 'Araçta', 'araç içi'), ('dis', 'Dışarıda', 'dış mekân')]),
+    ('isi', 'Isı', 'Isınacak mı?', [('serin', 'Hayır', 'ısınmaz'), ('gunes', 'Güneş alır ya da ısınır', 'güneş alır ya da ısınır'), ('sicak', '80 °C’yi geçer', '80 °C’yi geçer')]),
+    ('nem', 'Nem', 'Suya ya da neme değecek mi?', [('kuru', 'Hayır', 'kuru'), ('islak', 'Evet', 'ıslanır ya da nemli')]),
+    ('guc', 'Zorlanma', 'Zorlanacak mı?', [('sakin', 'Hayır, yerinde durur', 'yerinde durur'), ('zor', 'Takılıp çıkarılır ya da darbe alır', 'takılıp çıkarılır ya da darbe alır')]),
+]
+
+
+def malzeme_testi(prefix, version):
+    sorular = ''.join(
+        f'<fieldset data-kisa="{kisa}"><legend>{soru}</legend><div class="mt-sec">'
+        + ''.join(f'<label><input type="radio" name="mt-{ad}" value="{kod}" data-kisa="{ozet}"><span>{yazi}</span></label>' for kod, yazi, ozet in secenek)
+        + '</div></fieldset>' for ad, kisa, soru, secenek in MALZEME_SORULARI)
+    return (f'<section class="mt" id="malzeme-testi" aria-labelledby="mt-baslik"><noscript><style>.mt{{display:none}}</style></noscript><h2 id="mt-baslik">Parçanıza hangisi uygun?</h2>'
+            f'<form data-malzeme-testi>{sorular}<div class="mt-sonuc" data-mt-sonuc role="status"><p data-mt-bekle>Cevaplayınca sonuç burada çıkar.</p>'
+            '<div data-mt-bitti hidden><h3></h3><ul></ul><div class="mt-dugme"><a class="primary-cta" data-mt-teklif href="../../teklif/?tur=prototip">Teklif isteyin</a>'
+            '<a class="secondary-cta" data-mt-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan sorun</a></div></div></div></form></section>'
+            f'<script defer src="{prefix}assets/js/malzeme-testi.js?v={version}"></script>')
+
+
 GUIDES = [
     {
         'slug': '3d-baski-fiyati-ne-belirler',
@@ -60,10 +81,11 @@ GUIDES = [
     },
     {
         'slug': 'pla-mi-petg-mi',
+        'updated': '2026-12-26', 'top': 'malzeme_testi',
         'title': 'PLA mı PETG mi? 3D Baskı Malzeme Seçimi | BG Studio 3D',
         'h1': 'PLA mı PETG mi? Doğru malzemeyi seçmek',
-        'card': 'Isı, güneş, darbe ve yüzey kalitesi: iki malzemenin farkını ve hangi işe hangisinin uygun olduğunu karşılaştırıyoruz.',
-        'description': 'PLA ve PETG farkı: ısı dayanımı, dış mekân ve güneş, darbe dayanımı, yüzey görünümü. Dekor, araç içi, mutfak ve fonksiyonel parçalar için hangi malzeme seçilmeli?',
+        'card': 'Dört soruluk testle parçanıza uygun malzemeyi bulun; ısı, güneş, darbe ve yüzey farkını karşılaştırın.',
+        'description': 'Dört soruluk testle parçanıza PLA mı PETG mi uygun, hemen görün. Isı, güneş, nem, darbe ve yüzey farkları bir arada.',
         'lead': 'BG Studio 3D\'de iki malzemeyle üretim yapıyoruz: PLA ve PETG. İkisi de FDM 3D baskının en yaygın ve güvenilir malzemeleridir, ama farklı işler için güçlüdürler. Bu rehber, parçanızın nerede kullanılacağına göre doğru seçimi yapmanıza yardım eder.',
         'read': '5 dk',
         'sections': [

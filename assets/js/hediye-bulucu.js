@@ -13,7 +13,9 @@
   const chosen = i => panels[i].querySelector('[aria-pressed="true"]');
   const tl = n => n.toLocaleString('tr-TR') + ' TL';
   const lower = t => t.charAt(0).toLocaleLowerCase('tr') + t.slice(1);
-  const verb = root.querySelector('[data-hb-verb]');
+  const verb = root.querySelector('[data-hb-verb]'), lovesLine = verb.parentElement;
+  const note = root.querySelector('[data-hb-note]'), baseNote = note.textContent;
+  const only = JSON.parse(root.dataset.only), notes = JSON.parse(root.dataset.notes);
 
   // Ürün yalnızca kişiye uygunsa çıkar. data-k: en çok kime, data-a: kime daha olur; "baba:oyun" yalnızca o ilgide sayılır.
   const suits = (c, key, who, love) => has(c, key, who) || has(c, key, who + ':' + love);
@@ -21,8 +23,9 @@
   // Bu kişiye uygun hiçbir ürünü olmayan ilgi alanı sorulmaz; seçiliyse ilk uygun olana geçilir.
   const trimLoves = who => {
     const all = [...panels[1].children];
-    all.forEach(b => { b.hidden = !cards.some(c => has(c, 's', b.dataset.v) && allowed(c, who, b.dataset.v)); });
+    all.forEach(b => { b.hidden = (only[who] && !only[who].includes(b.dataset.v)) || !cards.some(c => has(c, 's', b.dataset.v) && allowed(c, who, b.dataset.v)); });
     if (chosen(1).hidden) pick(1, all.find(b => !b.hidden));
+    lovesLine.hidden = all.filter(b => !b.hidden).length < 2;
   };
 
   const open = i => {
@@ -47,6 +50,8 @@
     const inside = fit.filter(c => price(c) <= max).sort((a, b) => score(b) - score(a) || price(b) - price(a));
     const exact = inside.filter(c => has(c, 's', love)).length;
     const visible = inside.slice(0, inside.length < 9 ? 5 : 9);          // bir büyük + dörderli sıralar, boş köşe kalmaz
+    const near = exact ? null : fit.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
+    if (near) visible.unshift(near);                                      // bütçeyi aşsa da en yakını gösterilir, fiyatı kartında yazar
     const rest = cards.filter(c => !visible.includes(c));
     visible.forEach(c => { c.hidden = false; });
     rest.forEach(c => { c.hidden = true; });
@@ -54,11 +59,11 @@
 
     const shown = Math.min(exact, visible.length);
     if (!exact) {
-      const near = fit.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
-      status.textContent = near ? `Bu bütçede tam uyan yok; en yakını ${tl(price(near))}` : 'Bu bütçeye uyan hediyeler';
+      status.textContent = near ? `Bu bütçede tam uyan yok; en yakını ${tl(price(near))}, ilk sırada` : 'Bu bütçeye uyan hediyeler';
     } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${shown} hediye tam uyuyor, kalanlar aynı kişi ve bütçe için`;
 
-    const say = root.querySelector('.hb-say').textContent.replace(/\s+/g, ' ').trim();
+    note.textContent = notes[who] ? `${baseNote} ${notes[who]}` : baseNote;
+    const say = [...root.querySelectorAll('.hb-say > span')].filter(line => !line.hidden).map(line => line.textContent).join(' ').replace(/\s+/g, ' ').trim();
     wa.href = 'https://wa.me/905302466903?text=' + encodeURIComponent('Merhaba BG Studio 3D, hediye bulucudan yazıyorum. ' + say);
     const url = new URL(location.href);
     url.searchParams.set('kime', who); url.searchParams.set('sever', love); url.searchParams.set('butce', limit);
@@ -72,7 +77,7 @@
     if (!b) return;
     pick(i, b); show(true);
     // Fareyle ya da dokunarak seçince sıradaki soruya geçilir; klavyede odak yerinden oynamaz.
-    if (e.detail && i < 2) open(i + 1);
+    if (e.detail && i < 2) open(i === 0 && lovesLine.hidden ? 2 : i + 1);
   }));
 
   const q = new URLSearchParams(location.search);

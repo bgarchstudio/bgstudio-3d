@@ -470,6 +470,18 @@
     feedbackSelect.value = capacityParam;
   }
 
+  // Malzeme testinden gelen: malzeme adreste, cevaplar aynı sekmenin deposunda. Ziyaretçinin yazdığının üstüne yazılmaz.
+  const material = params.get('malzeme'), materialSelect = form.elements.prototip_malzeme, detail = form.elements.detay;
+  const fromTest = ['PLA', 'PETG'].includes(material);
+  if (fromTest) {
+    if (materialSelect) materialSelect.value = material;
+    try {
+      const summary = sessionStorage.getItem('bg-malzeme-testi') || '';
+      if (summary && detail && !detail.value) detail.value = `${summary}\n`;
+      sessionStorage.removeItem('bg-malzeme-testi');
+    } catch (_) { /* depolama kapalı */ }
+  }
+
   updateFiles();
   updateNfc();
 
@@ -477,7 +489,7 @@
   // Geri dönüş ve yenilemede tarayıcının kendi konumu geçerlidir; ziyaretçi kaydırdıysa karışılmaz.
   const details = form.querySelector('[data-quote-dynamic]');
   const visit = performance.getEntriesByType?.('navigation')[0]?.type;
-  if (details && !window.location.hash && (packageParam || rawType === 'nfc') && (!visit || visit === 'navigate')) {
+  if (details && !window.location.hash && (packageParam || rawType === 'nfc' || fromTest) && (!visit || visit === 'navigate')) {
     let touched = false;
     const jump = () => { if (!touched) details.scrollIntoView({ block: 'start', behavior: 'instant' }); };
     ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => { touched = true; }, { once: true, passive: true }));
