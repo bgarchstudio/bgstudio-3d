@@ -145,14 +145,16 @@
       list.insertAdjacentElement('afterend', toggle);
       toggle.addEventListener('click', () => {
         const collapsed = list.classList.toggle('bg-v3182-collapse-pass');
+        toggle.dataset.acik = collapsed ? '' : '1';
         const nextLabel = collapsed ? `Temiz kontrolleri göster (${passCount})` : `Temiz kontrolleri gizle (${passCount})`;
         if (toggle.textContent !== nextLabel) toggle.textContent = nextLabel;
       });
     }
 
-    if (toggle) {
-      list.classList.add('bg-v3182-collapse-pass');
-      const nextLabel = `Temiz kontrolleri göster (${passCount})`;
+    if (toggle) {                                  // kullanıcının açtığı liste kendiliğinden kapanmasın
+      const acik = toggle.dataset.acik === '1';
+      list.classList.toggle('bg-v3182-collapse-pass', !acik);
+      const nextLabel = `Temiz kontrolleri ${acik ? 'gizle' : 'göster'} (${passCount})`;
       if (toggle.textContent !== nextLabel) toggle.textContent = nextLabel;
     }
   }
@@ -202,8 +204,14 @@
     }, 400);
   }
 
+  function trackHeader() {                       // yan menü, üst çubuğun gerçek boyunun altından başlar
+    const top = document.querySelector('.top');
+    if (top && 'ResizeObserver' in window) new ResizeObserver(() => document.documentElement.style.setProperty('--ust', `${top.offsetHeight}px`)).observe(top);
+  }
+
   function boot() {
     bootIdentity();
+    if (pageKind() === 'manager') trackHeader();
     if (pageKind() === 'content') enhanceContentPage();
     if (pageKind() === 'manager') enhanceManager();
     scheduleSafeRetries();

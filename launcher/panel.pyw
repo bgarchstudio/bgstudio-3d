@@ -5,7 +5,7 @@
 - Panelin kodu güncellendiyse eski sunucuyu kapatıp yenisini açar.
 - Hata olursa Türkçe ileti kutusu çıkar; ayrıntı %LOCALAPPDATA%/BGStudio3D/panel.log dosyasındadır.
 """
-import ctypes, json, msvcrt, os, subprocess, sys, time, traceback, webbrowser
+import ctypes, json, msvcrt, os, subprocess, sys, threading, time, traceback, webbrowser
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -73,6 +73,8 @@ def ana():
 
     def hazir(adres):
         kilit.close()   # kilidi bırak: sonraki tıklamalar bu paneli bulsun
+        import pencere
+        threading.Thread(target=pencere.izle, args=('panel', '127.0.0.1_'), daemon=True).start()   # pencere son bırakıldığı yerde açılır
         pencere_ac(adres)
 
     server.run(hazir)

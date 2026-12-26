@@ -26,6 +26,8 @@ def git(kok, *args, env=None, hata=None, ham=False):
                          creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
     if son.returncode:
         ayrinti = (son.stderr or son.stdout).decode('utf-8', 'replace').strip()
+        if 'could not read Username' in ayrinti or 'Authentication failed' in ayrinti:
+            raise YayinHatasi('Bu bilgisayarda GitHub girişi yapılmamış; site değişmedi. Terminalde “gh auth login” ile bir kez giriş yap, sonra yeniden dene.')
         raise YayinHatasi(f'{hata or "Git komutu çalışmadı: " + args[0]}\n{ayrinti[-600:]}')
     if ham:
         return son.stdout

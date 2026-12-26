@@ -2847,6 +2847,10 @@ def _relaunch_with_pillow_python():
     print(f'Çözüm: "{sys.executable}" -m pip install Pillow\n')
 
 
+class PanelSunucusu(ThreadingHTTPServer):
+    request_queue_size = 128   # varsayılan 5: site hazırlanırken panelin stil ve betik istekleri reddedilip sayfa yarım görünüyordu
+
+
 def run(ac=webbrowser.open):
     """Paneli başlatır; hazır olunca ac(adres) çağrılır (launcher/panel.pyw kendi penceresini açar)."""
     _relaunch_with_pillow_python()
@@ -2868,7 +2872,7 @@ def run(ac=webbrowser.open):
         if not _port_bos(p):
             continue
         try:
-            server = ThreadingHTTPServer(('127.0.0.1', p), Handler)
+            server = PanelSunucusu(('127.0.0.1', p), Handler)
             port = p
             break
         except OSError:

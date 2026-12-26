@@ -3,17 +3,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Playfair+Display:wght@400;500;600&display=swap");
 html body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
 html body :is(input,select,textarea,button){font-family:inherit}
-/* Üst bar: DM Sans biraz daha geniş; butonlar tek satırda kalsın */
-@media (min-width:901px){
-  body[data-bg-admin-page="manager"] .top-actions{gap:5px!important}
-  body[data-bg-admin-page="manager"] .top-actions>button,
-  body[data-bg-admin-page="manager"] .top-actions>a,
-  body[data-bg-admin-page="manager"] .bg-v3181-toolbar-shortcut{padding:0 10px!important;font-size:10.5px!important;letter-spacing:0!important}
-}
-/* Düğmeler tek satıra ancak gerçekten sığdığında dizilir; daha dar ekranda iki satıra iner.
-   "safe" hizalama: sığmadığında düğmeler sola, logonun altına kaçmaz (1440px'te Canlı site / Yayın kontrolü görünmüyordu). */
-/* v3.3.112: araç çubuğu artık 14 düğme; tek satıra 1990px altında sığmıyor, sağdan taşıyordu. Gerektiğinde her genişlikte iki satıra iner. */
-@media (min-width:981px){body[data-bg-admin-page="manager"] .top-actions{justify-content:safe flex-end!important}}
 /* Telefonda içerik ve NFC sayfalarının üst barı ekrana sığsın */
 @media (max-width:760px){
   body[data-bg-admin-page]:not([data-bg-admin-page="manager"]) .top{flex-wrap:wrap!important;height:auto!important;min-height:64px;row-gap:8px;padding-top:10px!important;padding-bottom:10px!important}
@@ -50,11 +39,6 @@ body[data-bg-admin-page="manager"] .product-item .product-main small{white-space
 @media (min-width:1100px){body[data-bg-admin-page="manager"] .layout{grid-template-columns:330px minmax(0,1fr)!important}}
 body[data-bg-admin-page="manager"] .product-item .product-main small{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important}
 
-/* Üst çubuk iki satıra indiğinde (981–1539px) yan menü onun altında başlasın */
-@media (min-width:981px) and (max-width:1539px){
-  body[data-bg-admin-page="manager"] .sidebar{top:102px!important;height:calc(100vh - 102px)!important}
-}
-
 /* Playfair Display rakamları varsayılan olarak "eski usul" (4, 2 kısa; 8 uzun) çizilir; sayaç kutularında 8 yukarı kaymış görünüyordu.
    Panelde tüm büyük rakamlar eşit boylu ve eşit genişlikte çizilsin. */
 body[data-bg-admin-page] :is(.stats strong,.stat strong,[class*="stat"] strong,[class*="count"] strong,h1,h2,h3){font-variant-numeric:lining-nums tabular-nums}
@@ -81,3 +65,77 @@ body[data-bg-admin-page] .material-inventory-row>:not(label){align-self:end!impo
 body[data-bg-admin-page] .material-inventory-row>button{min-height:38px;margin-bottom:2px!important}
 /* "+ Yeni malzeme ekle" çıplak yazı gibi duruyordu; diğer küçük düğmelerle aynı hap biçimi */
 body[data-bg-admin-page] .materials-toolbar #addMaterial{min-height:34px;padding:0 14px;border:1px solid rgba(95,87,80,.22)!important;background:#fff!important;border-radius:999px}
+
+/* ===== Üst çubuk: 1. satır ana işler, 2. satır bölümler. Bütün düğmeler 36 px, 13 px yazı. ===== */
+html body[data-bg-admin-page="manager"] .top{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:0 8px!important;height:auto!important;min-height:0!important;padding:10px 24px 8px!important}
+html body[data-bg-admin-page="manager"] .top .brand-lockup{margin-right:auto;min-width:0!important}
+html body[data-bg-admin-page="manager"] .top .brand-copy small{font-size:11px!important;opacity:1}
+html body[data-bg-admin-page="manager"] .top .top-actions{display:contents!important}
+html body[data-bg-admin-page="manager"] .top::after{content:"";order:2;flex:0 0 100%;height:1px;margin:10px 0 6px;background:rgba(255,255,255,.1)}
+html body[data-bg-admin-page="manager"] .top .top-actions>button{order:3;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:auto!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#d9d3cb!important;font-size:13px!important;font-weight:600!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;transform:none;transition:background-color .14s ease,color .14s ease,transform .12s cubic-bezier(.23,1,.32,1)!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite,#publishCheck){order:1;padding:0 16px!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite){background:rgba(255,255,255,.08)!important;color:#f4f3f1!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>#shutdown{color:#f0b3ab!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>#publishCheck{background:#c8894a!important;color:#14110f!important;font-weight:700!important}
+/* ikinci satırın ilk yazısı logonun sol çizgisinde başlar */
+html body[data-bg-admin-page="manager"] .top .top-actions>#manageColors{margin-left:-12px!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>button:active{transform:scale(.97)}
+html body[data-bg-admin-page="manager"] .top .top-actions>button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
+@media(hover:hover) and (pointer:fine){
+  html body[data-bg-admin-page="manager"] .top .top-actions>button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite):hover{background:rgba(255,255,255,.16)!important}
+  html body[data-bg-admin-page="manager"] .top .top-actions>#shutdown:hover{color:#f0b3ab!important}
+  html body[data-bg-admin-page="manager"] .top .top-actions>#publishCheck:hover{background:#d79a5c!important;color:#14110f!important}
+}
+@media(min-width:981px){html body[data-bg-admin-page="manager"] .sidebar{top:var(--ust,109px)!important;height:calc(100vh - var(--ust,109px))!important}}
+@media(max-width:760px){
+  html body[data-bg-admin-page="manager"] .top{position:relative!important;padding:10px 14px 8px!important;gap:6px!important}
+  html body[data-bg-admin-page="manager"] .top .brand-lockup{flex:1 0 100%}
+  html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite,#publishCheck){flex:1 1 calc(50% - 6px)!important;min-height:44px!important;height:44px!important;max-height:44px!important}
+}
+
+/* ===== Yayın penceresi ===== */
+html body[data-bg-admin-page="manager"] .publish-card{width:min(760px,calc(100vw - 48px))!important;padding:0 28px 28px!important;border-radius:22px!important;scrollbar-width:thin;scrollbar-color:rgba(95,87,80,.35) transparent;overscroll-behavior:contain}
+html body[data-bg-admin-page="manager"] .publish-card>h2{position:sticky;top:0;z-index:2;margin:0 -28px!important;padding:22px 84px 16px 28px;background:#fff;font-size:30px!important;line-height:36px!important;letter-spacing:-.01em}
+html body[data-bg-admin-page="manager"] .publish-card>.modal-close{position:sticky!important;top:20px!important;right:auto!important;float:right;z-index:3;width:40px!important;height:40px!important;margin:20px 0 -60px 0;padding:0;border:0!important;background:#f0eeeb!important;box-shadow:none!important;font-size:20px;line-height:1;color:#14110f}
+html body[data-bg-admin-page="manager"] .publish-card .publish-go{margin:4px 0 28px;padding:18px 20px;border:0;border-radius:16px;background:#f4f3f1;gap:24px}
+html body[data-bg-admin-page="manager"] .publish-card .publish-go ul{font-size:14px;line-height:1.5}
+html body[data-bg-admin-page="manager"] .publish-card #publishNow{min-height:44px;height:44px;min-width:0;padding:0 24px;box-shadow:none!important}
+html body[data-bg-admin-page="manager"] .publish-card .publish-sub{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}
+html body[data-bg-admin-page="manager"] .publish-card :is(.publish-sub h3,.publish-backups>summary){margin:0;font:600 17px/24px "DM Sans",system-ui,sans-serif!important;color:#14110f}
+html body[data-bg-admin-page="manager"] .publish-card :is(.tiny,.backup-item button){flex:none;height:36px!important;min-height:36px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:999px!important;background:#f0eeeb!important;color:#14110f!important;font-size:13px!important;font-weight:600!important;line-height:1!important;white-space:nowrap;box-shadow:none!important;transition:background-color .14s ease,transform .12s cubic-bezier(.23,1,.32,1)!important}
+html body[data-bg-admin-page="manager"] .publish-card :is(.tiny,.backup-item button,.bg-v3182-preflight-toggle):active{transform:scale(.97)}
+html body[data-bg-admin-page="manager"] .publish-card .backup-item button{color:#963f39!important}
+html body[data-bg-admin-page="manager"] .publish-card .preflight-summary{margin:0 0 10px!important;padding:12px 16px!important;border:0!important;border-radius:12px!important;font-size:14px;line-height:20px;font-weight:500}
+html body[data-bg-admin-page="manager"] .publish-card :is(.preflight-list,.backup-list){display:block!important;max-height:none;overflow:hidden;border:1px solid #e4e0da;border-radius:14px;background:#fff}
+html body[data-bg-admin-page="manager"] .publish-card .preflight-list:not(:has(.preflight-item)){display:none!important}
+html body[data-bg-admin-page="manager"] .publish-card .preflight-item{grid-template-columns:72px minmax(0,1fr)!important;gap:2px 14px!important;align-items:start!important;min-height:0!important;padding:12px 16px!important;border:0!important;border-radius:0!important;background:transparent!important}
+html body[data-bg-admin-page="manager"] .publish-card .preflight-item .preflight-badge{grid-row:1/3;min-width:72px!important;height:24px;padding:0 8px!important;font-size:11px!important;font-weight:700!important;line-height:24px;letter-spacing:.02em}
+html body[data-bg-admin-page="manager"] .publish-card .preflight-item strong{font-size:14px!important;line-height:24px;font-weight:600}
+html body[data-bg-admin-page="manager"] .publish-card .preflight-item>span:last-child{grid-column:2!important;font-size:13px!important;line-height:18px;overflow-wrap:anywhere}
+html body[data-bg-admin-page="manager"] .publish-card :is(.preflight-item,.backup-item){border-top:1px solid #eceae6!important}
+html body[data-bg-admin-page="manager"] .publish-card :is(.preflight-item,.backup-item):first-child,html body[data-bg-admin-page="manager"] .publish-card .bg-v3182-collapse-pass:not(:has(.bg-v3182-preflight-warn,.bg-v3182-preflight-fail)){border-top:0!important}
+html body[data-bg-admin-page="manager"] .publish-card .bg-v3182-collapse-pass .bg-v3182-preflight-pass~:is(.bg-v3182-preflight-warn,.bg-v3182-preflight-fail):not(.bg-v3182-preflight-warn~*,.bg-v3182-preflight-fail~*){border-top:0!important}
+html body[data-bg-admin-page="manager"] .publish-card .bg-v3182-collapse-pass:not(:has(.bg-v3182-preflight-warn,.bg-v3182-preflight-fail)){display:none!important}
+html body[data-bg-admin-page="manager"] .publish-card .bg-v3182-preflight-toggle{width:auto;min-height:36px;margin:6px 0 0 -12px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:#8a4e0e;font-size:13px;font-weight:600;transition:transform .12s cubic-bezier(.23,1,.32,1)}
+html body[data-bg-admin-page="manager"] .publish-card .publish-backups{margin-top:22px;padding-top:14px;border-top:1px solid #e4e0da}
+html body[data-bg-admin-page="manager"] .publish-card .publish-backups>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;cursor:pointer;list-style:none;border-radius:10px}
+.publish-backups>summary::-webkit-details-marker{display:none}
+.publish-backups>summary::after{content:"";width:8px;height:8px;margin-right:6px;border:solid #5f5750;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);transition:transform .18s cubic-bezier(.23,1,.32,1)}
+.publish-backups[open]>summary::after{transform:translateY(2px) rotate(-135deg)}
+html body[data-bg-admin-page="manager"] .publish-card .backup-tools{display:flex;flex-direction:row;align-items:center!important;gap:20px;margin:4px 0 14px!important;padding:0!important;border:0!important}
+html body[data-bg-admin-page="manager"] .publish-card .backup-tools p{flex:1;font-size:13px;line-height:19px;color:#5f5750}
+html body[data-bg-admin-page="manager"] .publish-card .backup-item{grid-template-columns:minmax(0,1fr) auto;gap:16px;padding:10px 12px 10px 16px;border:0;border-radius:0;background:transparent}
+html body[data-bg-admin-page="manager"] .publish-card .backup-item strong{font-size:14px;line-height:20px;font-weight:600}
+html body[data-bg-admin-page="manager"] .publish-card .backup-item small{margin:0;font-size:12px!important;line-height:18px;color:#5f5750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(hover:hover) and (pointer:fine){
+  html body[data-bg-admin-page="manager"] .publish-card :is(.tiny,.backup-item button,.modal-close):hover{background:#e4e0da!important}
+  html body[data-bg-admin-page="manager"] .publish-card .bg-v3182-preflight-toggle:hover{background:#f4f3f1}
+}
+@media(max-width:640px){
+  html body[data-bg-admin-page="manager"] .publish-card{width:calc(100vw - 16px)!important;padding:0 18px 20px!important}
+  html body[data-bg-admin-page="manager"] .publish-card>h2{margin:0 -18px!important;padding:18px 70px 14px 18px;font-size:26px!important}
+  html body[data-bg-admin-page="manager"] .publish-card>.modal-close{top:14px!important;margin:16px 0 -56px 0}
+  html body[data-bg-admin-page="manager"] .publish-card .backup-tools{flex-direction:column;align-items:flex-start!important;gap:12px}
+}
+@media(prefers-reduced-motion:reduce){.publish-backups>summary::after{transition:none}}
