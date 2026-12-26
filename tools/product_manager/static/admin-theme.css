@@ -72,17 +72,16 @@ html body[data-bg-admin-page="manager"] .top .brand-lockup{margin-right:auto;min
 html body[data-bg-admin-page="manager"] .top .brand-copy small{font-size:11px!important;opacity:1}
 html body[data-bg-admin-page="manager"] .top .top-actions{display:contents!important}
 html body[data-bg-admin-page="manager"] .top::after{content:"";order:2;flex:0 0 100%;height:1px;margin:10px 0 6px;background:rgba(255,255,255,.1)}
-html body[data-bg-admin-page="manager"] .top .top-actions>button{order:3;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:auto!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0!important;padding:0 12px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#d9d3cb!important;font-size:13px!important;font-weight:600!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;transform:none;transition:background-color .14s ease,color .14s ease,transform .12s cubic-bezier(.23,1,.32,1)!important}
-html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite,#publishCheck){order:1;padding:0 16px!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>button{order:3;flex:0 0 auto!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:auto!important;height:36px!important;min-height:36px!important;max-height:36px!important;margin:0 14px 0 0!important;padding:0!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#d9d3cb!important;font-size:13px!important;font-weight:600!important;line-height:1!important;letter-spacing:0!important;white-space:nowrap!important;transform:none;transition:background-color .14s ease,color .14s ease,transform .12s cubic-bezier(.23,1,.32,1)!important}
+html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite,#publishCheck){order:1;margin:0!important;padding:0 16px!important}
 html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite){background:rgba(255,255,255,.08)!important;color:#f4f3f1!important}
 html body[data-bg-admin-page="manager"] .top .top-actions>#shutdown{color:#f0b3ab!important}
 html body[data-bg-admin-page="manager"] .top .top-actions>#publishCheck{background:#c8894a!important;color:#14110f!important;font-weight:700!important}
-/* ikinci satırın ilk yazısı logonun sol çizgisinde başlar */
-html body[data-bg-admin-page="manager"] .top .top-actions>#manageColors{margin-left:-12px!important}
 html body[data-bg-admin-page="manager"] .top .top-actions>button:active{transform:scale(.97)}
 html body[data-bg-admin-page="manager"] .top .top-actions>button:focus-visible{outline:2px solid #fff!important;outline-offset:2px!important}
 @media(hover:hover) and (pointer:fine){
-  html body[data-bg-admin-page="manager"] .top .top-actions>button:hover{background:rgba(255,255,255,.1)!important;color:#fff!important}
+  html body[data-bg-admin-page="manager"] .top .top-actions>button:hover{color:#fff!important;text-decoration:underline;text-decoration-color:#c8894a;text-decoration-thickness:2px;text-underline-offset:7px}
+  html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite,#publishCheck):hover{text-decoration:none}
   html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite):hover{background:rgba(255,255,255,.16)!important}
   html body[data-bg-admin-page="manager"] .top .top-actions>#shutdown:hover{color:#f0b3ab!important}
   html body[data-bg-admin-page="manager"] .top .top-actions>#publishCheck:hover{background:#d79a5c!important;color:#14110f!important}
@@ -90,7 +89,7 @@ html body[data-bg-admin-page="manager"] .top .top-actions>button:focus-visible{o
 @media(min-width:981px){html body[data-bg-admin-page="manager"] .sidebar{top:var(--ust,109px)!important;height:calc(100vh - var(--ust,109px))!important}}
 @media(max-width:760px){
   html body[data-bg-admin-page="manager"] .top{position:relative!important;padding:10px 14px 8px!important;gap:6px!important}
-  html body[data-bg-admin-page="manager"] .top .brand-lockup{flex:1 0 100%}
+  html body[data-bg-admin-page="manager"] .top .brand-lockup{flex:1 0 100%!important}
   html body[data-bg-admin-page="manager"] .top .top-actions>:is(#rebuild,#shutdown,#openSite,#publishCheck){flex:1 1 calc(50% - 6px)!important;min-height:44px!important;height:44px!important;max-height:44px!important}
 }
 
@@ -108,7 +107,7 @@ html body[data-bg-admin-page="manager"] .publish-card :is(.tiny,.backup-item but
 html body[data-bg-admin-page="manager"] .publish-card .backup-item button{color:#963f39!important}
 html body[data-bg-admin-page="manager"] .publish-card .preflight-summary{margin:0 0 10px!important;padding:12px 16px!important;border:0!important;border-radius:12px!important;font-size:14px;line-height:20px;font-weight:500}
 html body[data-bg-admin-page="manager"] .publish-card :is(.preflight-list,.backup-list){display:block!important;max-height:none;overflow:hidden;border:1px solid #e4e0da;border-radius:14px;background:#fff}
-html body[data-bg-admin-page="manager"] .publish-card .preflight-list:not(:has(.preflight-item)){display:none!important}
+html body[data-bg-admin-page="manager"] .publish-card :is(.preflight-list:not(:has(.preflight-item)),.backup-list:empty){display:none!important}
 html body[data-bg-admin-page="manager"] .publish-card .preflight-item{grid-template-columns:72px minmax(0,1fr)!important;gap:2px 14px!important;align-items:start!important;min-height:0!important;padding:12px 16px!important;border:0!important;border-radius:0!important;background:transparent!important}
 html body[data-bg-admin-page="manager"] .publish-card .preflight-item .preflight-badge{grid-row:1/3;min-width:72px!important;height:24px;padding:0 8px!important;font-size:11px!important;font-weight:700!important;line-height:24px;letter-spacing:.02em}
 html body[data-bg-admin-page="manager"] .publish-card .preflight-item strong{font-size:14px!important;line-height:24px;font-weight:600}
