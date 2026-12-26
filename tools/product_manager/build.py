@@ -15,6 +15,9 @@ CORPORATE_DATA = ROOT / 'data' / 'corporate_references.json'
 COLORS_DATA = ROOT / 'data' / 'colors.json'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from storage import ensure_initialized, get_collection, set_collection, export_to_repo
+# Panel günlerce açık kalabilir: bu dosya yeniden yüklenince yardımcı sayfa dosyaları da diskteki güncel hâlleriyle gelsin.
+for _ad in [ad for ad in sys.modules if re.search(r'_v\d+$', ad)]:
+    del sys.modules[_ad]
 import kazanim_v33137 as KZ
 import content_v3396 as C3396
 import rehber_v33104 as R33104
