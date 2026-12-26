@@ -144,11 +144,111 @@ GUIDES = [
         ],
         'related': [('../../teklif/#stl-studyo', 'STL Stüdyo ile dosyanı yükle'), ('../../prototip-parca/', 'Prototip ve parça üretimi'), ('../../mimari-maket-3d-baski/', 'Mimari maket')],
     },
+    {
+        'slug': 'google-yorum-baglantisi-nasil-alinir',
+        'published': '2026-12-26',
+        'title': 'Google Yorum Bağlantısı Nasıl Alınır? | BG Studio 3D',
+        'h1': 'Google yorum bağlantısı nasıl alınır?',
+        'card': 'Müşterinin doğrudan yorum ekranına gideceği bağlantıyı İşletme Profili’nden adım adım kopyalayın.',
+        'description': 'Google yorum bağlantısını İşletme Profili’nden adım adım alın: “Daha fazla yorum alın” düğmesi, doğru bağlantıyı ayırt etme, düğme görünmüyorsa yapılacaklar.',
+        'lead': 'Google yorum bağlantısı, müşteriyi işletmenizi aratmadan doğrudan yorum ekranına götürür. Ücretsizdir ve İşletme Profili’nizden bir iki dakikada alınır. Nereden alacağınızı ve doğru bağlantıyı aldığınızı nasıl anlayacağınızı anlattık.',
+        'read': '2 dk',
+        'sections': [
+            ('Bağlantıyı alma adımları', '''
+<ol class="rehber-factors">
+<li><strong>Doğru hesapla giriş yapın.</strong> Google’da, İşletme Profili’nizi yöneten hesabınız açık olsun.</li>
+<li><strong>Profilinizi açın.</strong> Google aramasına işletmenizin adını ya da “my business” yazın. Yönetim düğmeleri arama sonucunun üstünde görünür.</li>
+<li><strong>Yorumları açın.</strong> “Yorumları oku” bölümüne girin, ardından “Daha fazla yorum alın” düğmesini seçin. Bazı ekranlarda bu düğme “Yorum iste” ya da “Yorum al” adıyla çıkar.</li>
+<li><strong>Bağlantıyı kopyalayın.</strong> Açılan pencerede “Kopyala” düğmesine dokunun. Aynı pencereden WhatsApp ya da e-postayla da gönderebilirsiniz.</li>
+</ol>
+<p class="rehber-note">Adımlar <a href="https://support.google.com/business/answer/16816815?hl=tr" rel="noopener" target="_blank">Google İşletme Profili Yardım</a> sayfasından Aralık 2026’da kontrol edildi. Google düğme adlarını zaman zaman değiştirir.</p>'''),
+            ('Doğru bağlantıyı aldığınızı nasıl anlarsınız?', '''
+<p>Bağlantıyı kendi telefonunuzda açın. Yıldızların ve yorum kutusunun olduğu ekran geliyorsa doğru bağlantıdır. Adresi çoğu zaman <code>https://g.page/r/…/review</code> biçimindedir.</p>
+<p>İşletmenizin harita sayfası açılıyorsa, Google Haritalar’daki “Paylaş” bağlantısını kopyalamışsınızdır. O da çalışır, ama müşterinin yorum düğmesini kendisi bulması gerekir. Her ek adımda yorum bırakmaktan vazgeçen olur.</p>'''),
+            ('Düğmeyi göremiyorsanız', '''
+<ul class="rehber-list">
+<li><strong>Başka hesaptasınız.</strong> Yönetim düğmeleri yalnızca profilin sahibine ve yöneticilerine görünür.</li>
+<li><strong>Profil henüz sizin değil.</strong> İşletmeniz haritada görünse bile önce sahipliğini almanız ve doğrulamanız gerekir.</li>
+<li><strong>Yetkiniz yok.</strong> Profili bir çalışan ya da ajans açtıysa sizi yönetici olarak eklemesini isteyin.</li>
+</ul>'''),
+            ('Bağlantıyı nerede kullanabilirsiniz?', '''
+<ul class="rehber-check">
+<li>Teslimattan sonra atılan WhatsApp mesajında</li>
+<li>Teşekkür e-postasında ve e-posta imzasında</li>
+<li>Web sitenizde ve Instagram profilinizde</li>
+<li>Masada, kasada ve vitrinde, QR koda çevirerek</li>
+</ul>
+<p>Son madde için bağlantıyı <a href="../../nfc-qr/google-yorum-qr/">ücretsiz Google yorum QR aracına</a> yapıştırın; QR kodunuz ve yazdırılabilir kartınız hazır olur. Hangi boyutun nereye uyduğunu <a href="../yorum-qr-kodu-nasil-yapilir/">Yorum QR kodu nasıl yapılır?</a> yazısında anlattık.</p>'''),
+            ('Yorum isterken dikkat edin', '''
+<p>Google, yorum karşılığında indirim, hediye ya da ücretsiz ürün verilmesini yasaklar. Yorumu değiştirtmek veya olumsuz yorumu kaldırtmak için bir şey teklif etmek de buna girer. Bağlantıyı bütün müşterilerinizle aynı şekilde paylaşın.</p>'''),
+        ],
+        'faq': [
+            ('Google yorum bağlantısı ücretli mi?', 'Hayır. Bağlantıyı İşletme Profili’nizden ücretsiz alırsınız.'),
+            ('Müşterinin Google hesabı olması gerekir mi?', 'Evet. Yorum yazmak için Google hesabında oturum açmış olmak gerekir. Hesap, Gmail dışındaki bir e-posta adresiyle de açılabilir.'),
+            ('Haritalar’daki “Paylaş” bağlantısı aynı şey mi?', 'Hayır. O bağlantı işletme sayfanızı açar; yorum bağlantısı ise doğrudan yorum ekranını açar.'),
+            ('Birden fazla şubem varsa ne yapmalıyım?', 'Her şubenin profili ayrıdır. Her biri için ayrı bağlantı alın ve ilgili şubede o bağlantıyı kullanın.'),
+        ],
+        'cta': ('Bağlantınız hazırsa QR’a çevirin', 'Bağlantıyı yapıştırın; QR kodunuz ve masaya koyabileceğiniz kart hemen oluşsun. Ücretsiz, üyelik istemez.', ('../../nfc-qr/google-yorum-qr/', 'Ücretsiz QR oluştur'), ('../../nfc-qr/google-yorum-standi/', 'Yorum standını gör')),
+        'related': [('../../nfc-qr/google-yorum-qr/', 'Google yorum QR oluşturucu'), ('../../nfc-qr/google-yorum-standi/', 'Google yorum standı'), ('../../nfc-qr/', 'NFC + QR sistemleri')],
+    },
+    {
+        'slug': 'yorum-qr-kodu-nasil-yapilir',
+        'published': '2026-12-26',
+        'title': 'Google Yorum QR Kodu Nasıl Yapılır? | BG Studio 3D',
+        'h1': 'Yorum QR kodu nasıl yapılır?',
+        'card': 'Google yorum QR kodunu ücretsiz oluşturun, doğru boyutta basın ve müşterinin göreceği yere koyun.',
+        'description': 'Google yorum QR kodu nasıl yapılır: ücretsiz oluşturma adımları, masa, kasa ve vitrin için baskı boyutu, okunmayan QR’ın nedenleri ve bağlantı değişirse yapılacaklar.',
+        'lead': 'Yorum QR kodu, Google yorum bağlantınızın kamerayla okutulan hâlidir. Müşteri telefonunu tutar, yorum ekranı açılır. Bağlantınız hazırsa kodu ücretsiz oluşturup bugün masaya koyabilirsiniz.',
+        'read': '3 dk',
+        'sections': [
+            ('QR kodu oluşturma adımları', '''
+<ol class="rehber-factors">
+<li><strong>Yorum bağlantınızı alın.</strong> İşletme Profili’nizdeki “Daha fazla yorum alın” düğmesinden kopyalayın. Yerini bulamazsanız <a href="../google-yorum-baglantisi-nasil-alinir/">Google yorum bağlantısı nasıl alınır?</a> yazısına bakın.</li>
+<li><strong>Bağlantıyı araca yapıştırın.</strong> <a href="../../nfc-qr/google-yorum-qr/">Ücretsiz Google yorum QR aracı</a> kodu tarayıcınızda oluşturur; bağlantınız hiçbir yere gönderilmez.</li>
+<li><strong>İşletmenizin adını yazın.</strong> Ad kartın üstünde görünür, müşteri kime yorum yazdığını bilir.</li>
+<li><strong>Boyutu seçip yazdırın.</strong> Kart gerçek boyutunda basılır. Kendi tasarımınızda kullanacaksanız kodu PNG olarak indirin.</li>
+<li><strong>Çoğaltmadan önce deneyin.</strong> Baskıyı bir iPhone ve bir Android telefonla okutun; yorum ekranı açılmalı.</li>
+</ol>'''),
+            ('Google’ın kendi QR kodu da var', '''
+<p>İşletme Profili’nizdeki aynı pencerede Google da hazır bir QR kodu verir. Bu kod şu an yalnızca bilgisayar tarayıcısında çıkar, telefonda görünmez; üzerine sağ tıklayıp resim olarak kaydedersiniz.</p>
+<p>Yalnızca kod gerekiyorsa o da işinizi görür. Bizim araç telefonda da çalışır, işletme adınızla birlikte yazdırmaya hazır kart ve etiket boyutları verir.</p>'''),
+            ('Hangi boyut nereye?', '''
+<div class="rehber-table-wrap"><table class="rehber-table">
+<thead><tr><th scope="col">Boyut</th><th scope="col">Nereye uygun</th></tr></thead>
+<tbody>
+<tr><th scope="row">5 × 5 cm etiket</th><td>Kasa, kapı, menü</td></tr>
+<tr><th scope="row">10 × 10 cm etiket</th><td>Masa, cam, tezgâh</td></tr>
+<tr><th scope="row">A6 kart</th><td>Masa kartı</td></tr>
+<tr><th scope="row">A5</th><td>Kasa, tezgâh</td></tr>
+<tr><th scope="row">A4</th><td>Vitrin, duvar</td></tr>
+<tr><th scope="row">A3</th><td>Cam afiş</td></tr>
+</tbody></table></div>
+<p>Müşteri koda ne kadar uzaktan bakacaksa kod o kadar büyük olmalı. Kararsız kalırsanız bir büyük boyu seçin ve duracağı yerden okutup deneyin.</p>'''),
+            ('QR kod neden okunmaz?', '''
+<ul class="rehber-list">
+<li><strong>Kenar boşluğu kesilmiş.</strong> Kodun çevresindeki beyaz alan kodun parçasıdır. Yazı ya da çerçeve bu alana girmesin.</li>
+<li><strong>Renkler ters ya da soluk.</strong> Açık zemin üzerine koyu kod kullanın.</li>
+<li><strong>Yüzey parlıyor.</strong> Lamine kart ve cam, ışığı yansıtıp kamerayı zorlar. Mat baskı ve hafif bir eğim yardımcı olur.</li>
+<li><strong>Görsel büyütülmüş.</strong> Küçük bir ekran görüntüsünü büyütmek kenarları bulanıklaştırır. İhtiyacınız olan boyutta yeniden oluşturun.</li>
+</ul>'''),
+            ('Bağlantı değişirse ne olur?', '''
+<p>Ücretsiz QR kod, bağlantıyı doğrudan içinde taşır. Süresi dolmaz, ama bağlantınız değişirse eski baskılar yeni adrese gitmez; kodu yeniden oluşturup basmanız gerekir.</p>
+<p>Kâğıt kart zamanla yıpranır, kaybolur. Kalıcı bir çözüm isterseniz <a href="../../nfc-qr/google-yorum-standi/">Google yorum standı</a> QR’lı 990 TL, QR ve NFC’li 1.490 TL’dir. NFC’li standda müşteri kamerayı açmadan, telefonunu dokundurarak da yorum ekranına ulaşır.</p>'''),
+        ],
+        'faq': [
+            ('Yorum QR kodu yapmak ücretsiz mi?', 'Evet. Sitemizdeki araç ücretsizdir ve üyelik istemez.'),
+            ('QR kodun süresi dolar mı?', 'Hayır. Kod, yapıştırdığınız bağlantıyı içinde taşır ve o bağlantı çalıştığı sürece çalışır.'),
+            ('Müşterinin uygulama indirmesi gerekir mi?', 'Güncel telefonlarda gerekmez; telefonun kendi kamerası QR kodu okur.'),
+            ('Yorum bırakana indirim yapabilir miyim?', 'Hayır. Google, yorum karşılığında indirim, hediye ya da ücretsiz ürün verilmesini yasaklar.'),
+        ],
+        'cta': ('QR kodunuzu şimdi oluşturun', 'Yorum bağlantınızı yapıştırın, boyutu seçin, yazdırın. Ücretsiz, üyelik istemez.', ('../../nfc-qr/google-yorum-qr/', 'Ücretsiz QR oluştur'), ('../../nfc-qr/google-yorum-standi/', 'Yorum standını gör')),
+        'related': [('../../nfc-qr/google-yorum-qr/', 'Google yorum QR oluşturucu'), ('../../nfc-qr/google-yorum-standi/', 'Google yorum standı'), ('../../nfc-qr/', 'NFC + QR sistemleri')],
+    },
 ]
 
 HUB = {
     'title': '3D Baskı Rehberi: Fiyat, Malzeme, Dosya | BG Studio 3D',
     'h1': '3D baskı rehberi',
-    'description': '3D baskı yaptırmadan önce okuyun: fiyatı ne belirler, PLA mı PETG mi, dosya nasıl hazırlanır. Atölyemizin üretim deneyiminden kısa rehberler.',
+    'description': '3D baskı yaptırmadan önce okuyun: fiyatı ne belirler, PLA mı PETG mi, dosya nasıl hazırlanır. İşletmeler için Google yorum bağlantısı ve QR rehberleri de burada.',
     'lead': 'Teklif istemeden önce en çok sorulan soruları, Kuşadası\'ndaki atölyemizde her gün yaptığımız işlerden yola çıkarak yanıtladık. Kısa, uygulanabilir ve yalnızca kullandığımız yöntemlere dayalı.',
 }

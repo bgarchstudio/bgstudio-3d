@@ -2539,7 +2539,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.148'
+SITE_ASSET_VERSION = '3.3.149'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2673,7 +2673,7 @@ def render_site_header(prefix='', active_key=''):
         + rich_item(f'{prefix}mimari-maket-3d-baski/','Mimari Maket','Kütle, cephe ve vaziyet maketleri.',child_active('maket'))
         + rich_item(f'{prefix}mimari-maket-3d-baski/olcek-hesaplayici/','Maket Ölçek Hesaplayıcı','Maketin kaç santim olacağını çizimle gör.',child_active('scale'))
         + rich_item(f'{prefix}kusadasi-3d-baski/','Kuşadası 3D Baskı','Kuşadası ve Aydın için yerel 3D baskı hizmeti.',child_active('local-production'))
-         + rich_item(f'{prefix}rehber/','3D Baskı Rehberi','Fiyat, malzeme ve dosya hazırlama.',child_active('rehber'))
+         + rich_item(f'{prefix}rehber/','3D Baskı Rehberi','Fiyat, malzeme, dosya ve Google yorum QR.',child_active('rehber'))
         + '</div></div>'
         f'<div class="{group_class("corporate", "nfc")}">'
         '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-business">İşletmeler</button>'
@@ -2935,7 +2935,7 @@ def _bg_assistant_payload(prefix=''):
             'architectural_model': 'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyasından kütle, cephe, vaziyet ve iç mekân maketleri. Kurucu mimardır. Süre maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra verilir; jüri veya sunum tarihi varsa ona göre planlanır. Fiyatı malzeme miktarı, baskı süresi ve montaj işçiliği belirler. En çok mat beyaz ve açık gri kullanılır; peyzaj, cam veya vurgu için farklı renkler olabilir. Baskı alanından büyük maketler parçalara bölünüp birleştirilir. Baskıya hazır olmayan dosyalar birlikte düzenlenir.',
             'gift_finder': 'Hediye bulucu (/hediye-bulucu/): müşteri kime alacağını, neyi sevdiğini ve bütçesini seçer, katalogdaki uygun hediyeleri fiyatıyla görür. Hediye önerisi isteyenlere bu sayfa önerilir.',
             'scale_calculator': 'Maket ölçek hesaplayıcı (/mimari-maket-3d-baski/olcek-hesaplayici/): gerçek ölçü metre olarak yazılır, maketin 1/50, 1/100, 1/200, 1/500, 1/1000 ya da istenen ölçekte kaç santim olacağı A4 kâğıdın yanında çizilir. Fiyat vermez.',
-            'guides': 'Site rehberleri: 3D baskı fiyatı ne belirler, PLA mı PETG mi, 3D baskı için dosya hazırlama.',
+            'guides': 'Site rehberleri: 3D baskı fiyatı ne belirler, PLA mı PETG mi, 3D baskı için dosya hazırlama, Google yorum bağlantısı nasıl alınır, yorum QR kodu nasıl yapılır.',
             '3d_printing_general': 'FDM 3D baskıda katman çizgileri üretim yönteminin doğal karakteridir. Tolerans, duvar kalınlığı, yönlendirme ve malzeme seçimi parçanın kullanımına göre değişir.',
         },
         'references': {
@@ -2967,6 +2967,8 @@ def _bg_assistant_payload(prefix=''):
             'guide_price': f'{prefix}rehber/3d-baski-fiyati-ne-belirler/',
             'guide_material': f'{prefix}rehber/pla-mi-petg-mi/',
             'guide_file': f'{prefix}rehber/3d-baski-icin-dosya-hazirlama/',
+            'guide_review_link': f'{prefix}rehber/google-yorum-baglantisi-nasil-alinir/',
+            'guide_review_qr': f'{prefix}rehber/yorum-qr-kodu-nasil-yapilir/',
             'delivery': f'{prefix}teslimat-iade/',
             'kusadasi': f'{prefix}kusadasi-3d-baski/',
             'architecture': 'https://bgstudio.com.tr',
@@ -4837,21 +4839,30 @@ def render_rehber_article_v33104(guide):
     related = ''.join(f'<a href="{esc(href)}">{esc(label)}</a>' for href, label in guide['related'])
     others = ''.join(
         f'<li><a href="../{g["slug"]}/"><strong>{esc(g["h1"])}</strong><span>{esc(g["card"])}</span></a></li>'
-        for g in R33104.GUIDES if g['slug'] != guide['slug']
+        for g in sorted(R33104.GUIDES, key=lambda x: ('cta' in x) != ('cta' in guide)) if g['slug'] != guide['slug']
     )
-    date_txt = _tr_date_v33104(R33104.PUBLISHED)
+    published = guide.get('published', R33104.PUBLISHED)
+    date_txt = _tr_date_v33104(published)
+    if guide.get('cta'):
+        c_h, c_p, c_a, c_b = guide['cta']
+        cta = (f'<aside class="rehber-cta"><div><h2>{esc(c_h)}</h2><p>{esc(c_p)}</p></div><div class="rehber-cta-actions">'
+               f'<a class="primary-cta" href="{esc(c_a[0])}">{esc(c_a[1])}</a><a class="secondary-cta" href="{esc(c_b[0])}">{esc(c_b[1])}</a></div></aside>')
+    else:
+        cta = (
+            '<aside class="rehber-cta"><div><h2>Parçanızı birlikte netleştirelim</h2><p>Dosyanızı, fotoğrafınızı veya ölçülerinizi gönderin; malzeme, süre ve fiyatı size özel çıkaralım.</p></div>'
+            '<div class="rehber-cta-actions"><a class="primary-cta" href="../../teklif/">Teklif al</a><a class="secondary-cta" href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20rehberinizi%20okudum%2C%20bir%20par%C3%A7a%20i%C3%A7in%20bilgi%20almak%20istiyorum." rel="noopener" target="_blank">WhatsApp\'tan yaz</a></div></aside>'
+        )
     body = (
         '<article class="rehber-article">'
         '<header class="rehber-hero"><div class="shell rehber-hero-inner">'
         '<nav class="rehber-crumb" aria-label="Sayfa yolu"><a href="../../">Ana sayfa</a><span aria-hidden="true">/</span><a href="../">3D baskı rehberi</a></nav>'
         f'<h1>{esc(guide["h1"])}</h1><p class="lead">{esc(guide["lead"])}</p>'
-        f'<p class="rehber-meta"><span>Yazan: <a href="../../hakkimizda/">Mimar Berkant Gökbel</a></span><span>Güncelleme: <time datetime="{R33104.PUBLISHED}">{date_txt}</time></span><span>Okuma: {esc(guide["read"])}</span></p>'
+        f'<p class="rehber-meta"><span>Yazan: <a href="../../hakkimizda/">Mimar Berkant Gökbel</a></span><span>Güncelleme: <time datetime="{published}">{date_txt}</time></span><span>Okuma: {esc(guide["read"])}</span></p>'
         '</div></header>'
         '<div class="shell rehber-layout"><div class="rehber-body">'
         + sections +
         f'<section class="rehber-section rehber-faq"><h2>Sık sorulanlar</h2>{faq}</section>'
-        '<aside class="rehber-cta"><div><h2>Parçanızı birlikte netleştirelim</h2><p>Dosyanızı, fotoğrafınızı veya ölçülerinizi gönderin; malzeme, süre ve fiyatı size özel çıkaralım.</p></div>'
-        '<div class="rehber-cta-actions"><a class="primary-cta" href="../../teklif/">Teklif al</a><a class="secondary-cta" href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20rehberinizi%20okudum%2C%20bir%20par%C3%A7a%20i%C3%A7in%20bilgi%20almak%20istiyorum." rel="noopener" target="_blank">WhatsApp\'tan yaz</a></div></aside>'
+        + cta +
         f'<nav class="rehber-related" aria-label="İlgili sayfalar"><h2>İlgili sayfalar</h2><div>{related}</div></nav>'
         f'<section class="rehber-more"><h2>Diğer rehberler</h2><ul>{others}</ul></section>'
         '</div></div></article>'
@@ -4860,7 +4871,7 @@ def render_rehber_article_v33104(guide):
         '@context': 'https://schema.org', '@type': 'Article',
         'headline': guide['h1'], 'description': guide['description'],
         'inLanguage': 'tr-TR', 'url': url, 'mainEntityOfPage': url,
-        'datePublished': R33104.PUBLISHED, 'dateModified': R33104.PUBLISHED,
+        'datePublished': published, 'dateModified': published,
         'image': BASE_URL + '/assets/brand/og-bgstudio3d-share-v2.jpg',
         'author': {'@type': 'Person', '@id': 'https://bgstudio.com.tr/#berkant-gokbel', 'name': 'Berkant Gökbel', 'jobTitle': 'Mimar', 'url': BASE_URL + '/hakkimizda/'},
         'publisher': {'@id': BASE_URL + '/#organization'},

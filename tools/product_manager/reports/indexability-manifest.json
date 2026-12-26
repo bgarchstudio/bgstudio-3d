@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.148",
-  "generated_at": "2026-12-25",
+  "asset_version": "3.3.149",
+  "generated_at": "2026-12-26",
   "summary": {
-    "physical_html_pages": 98,
-    "canonical_indexable_pages": 95,
+    "physical_html_pages": 100,
+    "canonical_indexable_pages": 97,
     "noindex_pages": 3,
-    "index_html_aliases": 97,
-    "sitemap_urls": 95,
+    "index_html_aliases": 99,
+    "sitemap_urls": 97,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -513,6 +513,16 @@
       "expected_treatment": "canonical-indexable"
     },
     {
+      "file": "rehber/google-yorum-baglantisi-nasil-alinir/index.html",
+      "route": "/rehber/google-yorum-baglantisi-nasil-alinir/",
+      "url": "https://3d.bgstudio.com.tr/rehber/google-yorum-baglantisi-nasil-alinir/",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/google-yorum-baglantisi-nasil-alinir/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
       "file": "rehber/index.html",
       "route": "/rehber/",
       "url": "https://3d.bgstudio.com.tr/rehber/",
@@ -527,6 +537,16 @@
       "route": "/rehber/pla-mi-petg-mi/",
       "url": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
       "canonical": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "rehber/yorum-qr-kodu-nasil-yapilir/index.html",
+      "route": "/rehber/yorum-qr-kodu-nasil-yapilir/",
+      "url": "https://3d.bgstudio.com.tr/rehber/yorum-qr-kodu-nasil-yapilir/",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/yorum-qr-kodu-nasil-yapilir/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -1289,6 +1309,12 @@
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {
+      "url": "https://3d.bgstudio.com.tr/rehber/google-yorum-baglantisi-nasil-alinir/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/google-yorum-baglantisi-nasil-alinir/",
+      "source_file": "rehber/google-yorum-baglantisi-nasil-alinir/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
       "url": "https://3d.bgstudio.com.tr/rehber/index.html",
       "canonical": "https://3d.bgstudio.com.tr/rehber/",
       "source_file": "rehber/index.html",
@@ -1298,6 +1324,12 @@
       "url": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/index.html",
       "canonical": "https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/",
       "source_file": "rehber/pla-mi-petg-mi/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/rehber/yorum-qr-kodu-nasil-yapilir/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/rehber/yorum-qr-kodu-nasil-yapilir/",
+      "source_file": "rehber/yorum-qr-kodu-nasil-yapilir/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {

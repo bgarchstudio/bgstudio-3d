@@ -6156,6 +6156,8 @@ img,svg,video,canvas,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 .yqr-how summary::after{content:"+";font-size:1.3rem;color:var(--brown)}
 .yqr-how[open] summary::after{content:"–"}
 .yqr-how ol{margin:14px 0 0;padding-left:20px;color:var(--ink-soft);display:grid;gap:8px;font-size:.9375rem}
+.yqr-how p,.yqr-guide-grid>div>h2+p{margin:14px 0 0;color:var(--ink-soft);font-size:.9375rem;line-height:1.6}
+.rehber-section .rehber-factors+.rehber-note{margin-top:16px}
 .yqr-preview{position:sticky;top:96px;background:var(--yqr-card);border:1px solid var(--yqr-line);border-radius:28px;padding:30px;display:grid;gap:20px;justify-items:center}
 .yqr-card{width:min(100%,300px);aspect-ratio:3/4;background:#fff;border-radius:18px;box-shadow:0 18px 40px -18px rgba(45,31,20,.35);padding:26px 22px 18px;display:grid;grid-template-rows:auto 1fr auto;text-align:center}
 .yqr-card-name{font-family:"Playfair Display",Georgia,serif;font-size:1.35rem;line-height:1.15;margin:0;overflow-wrap:anywhere}

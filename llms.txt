@@ -80,6 +80,8 @@ Fiyatlar standart seçeneğe aittir; renk, adet ve kişiselleştirme ürün sayf
 - [3D baskı fiyatı neye göre belirlenir?](https://3d.bgstudio.com.tr/rehber/3d-baski-fiyati-ne-belirler/): Gram, süre, malzeme, adet ve modelleme
 - [PLA mı PETG mi?](https://3d.bgstudio.com.tr/rehber/pla-mi-petg-mi/): Isı, güneş, darbe ve kullanım yerine göre malzeme seçimi
 - [3D baskı için dosya hazırlama](https://3d.bgstudio.com.tr/rehber/3d-baski-icin-dosya-hazirlama/): STL, 3MF, OBJ, ölçü, duvar kalınlığı ve tolerans
+- [Google yorum bağlantısı nasıl alınır?](https://3d.bgstudio.com.tr/rehber/google-yorum-baglantisi-nasil-alinir/): İşletme Profili’nden adım adım, düğme görünmüyorsa yapılacaklar
+- [Yorum QR kodu nasıl yapılır?](https://3d.bgstudio.com.tr/rehber/yorum-qr-kodu-nasil-yapilir/): Ücretsiz oluşturma, baskı boyutları, okunmayan QR nedenleri
 
 ## İletişim ve koşullar
 

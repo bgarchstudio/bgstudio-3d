@@ -69,7 +69,7 @@ def body_html(esc, prefix='../../', asset_version='', quick=None):
 <details class="yqr-how"><summary>Yorum bağlantımı nereden bulurum?</summary><ol>
 <li>Telefonda Google Haritalar’ı ya da bilgisayarda Google’da işletmenin adını aç.</li>
 <li>İşletme Profili’nde “Yorum iste” ya da “Yorum al” düğmesine dokun.</li>
-<li>Çıkan bağlantıyı kopyala ve yukarıdaki kutuya yapıştır.</li></ol></details>
+<li>Çıkan bağlantıyı kopyala ve yukarıdaki kutuya yapıştır.</li></ol><p>Düğmeyi bulamadıysan: <a href="{prefix}rehber/google-yorum-baglantisi-nasil-alinir/">Google yorum bağlantısı nasıl alınır?</a></p></details>
 </form>
 <aside class="yqr-preview" aria-label="Kart önizlemesi">
 <div class="yqr-card" id="yqr-card" data-size="a6"><div><p class="yqr-card-name" id="yqr-card-name">İşletmenin adı</p><p class="yqr-card-ask">Deneyimini Google’da paylaşır mısın?</p></div>
@@ -100,7 +100,7 @@ def body_html(esc, prefix='../../', asset_version='', quick=None):
 <thead><tr><th scope="col">Özellik</th><th scope="col">Ücretsiz QR</th><th scope="col">BG Studio NFC</th></tr></thead><tbody>{rows}</tbody></table>
 <div class="yqr-compare-foot"><p>Her müşteriye aynı Google butonu gösterilir; yalnızca memnun olanı yoruma yönlendirmeyiz. Bu, Google’ın kurallarına uygun çalışmanın yoludur.</p><a class="primary-cta" href="{prefix}nfc-qr/">BG Studio NFC paketlerini incele ↗</a></div></div>
 </section>
-<section class="yqr-guide shell" aria-labelledby="yqr-guide-title"><div class="yqr-guide-grid"><div><h2 id="yqr-guide-title">Sık sorulanlar</h2></div><div class="yqr-faq">{faq}</div></div></section>
+<section class="yqr-guide shell" aria-labelledby="yqr-guide-title"><div class="yqr-guide-grid"><div><h2 id="yqr-guide-title">Sık sorulanlar</h2><p>Boyut seçimi ve baskı için: <a href="{prefix}rehber/yorum-qr-kodu-nasil-yapilir/">Yorum QR kodu nasıl yapılır?</a></p></div><div class="yqr-faq">{faq}</div></div></section>
 </div>
 <script defer src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
 <script defer src="{prefix}assets/js/review-qr.js?v={asset_version}"></script>'''
