@@ -30,6 +30,7 @@ import isimli_v33143 as IS
 import nfc_v33152 as NX
 import nfc_alt_v33153 as NA
 import nfc_teklif_v33154 as NT
+import asistan_v33156 as AB
 ensure_initialized()
 BASE_URL = 'https://3d.bgstudio.com.tr'
 CATEGORY_LABELS = {
@@ -2564,7 +2565,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.155'
+SITE_ASSET_VERSION = '3.3.156'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2808,6 +2809,9 @@ def _bg_assistant_payload(prefix=''):
             'usage_info': clip_seo_text(product.get('usage_info') or '', 220),
             'personalization_info': clip_seo_text(product.get('personalization_info') or '', 220),
             'pricing_tiers': tiers[:8],
+            'colors': [str(c.get('name') or '') for c in product_color_entries(product)],
+            'options': legacy_order_options(product),
+            'box_contents': product.get('box_contents') or '',
             'production_status': str(product_production_status(product) or 'active'),
         })
 
@@ -2820,7 +2824,7 @@ def _bg_assistant_payload(prefix=''):
             'featured': True, 'personalizable': True, 'materials': ['PLA'], 'features': [f'{h}: {t}'[:140] for h, t in page['ozellik'][1]], 'tags': item['tags'],
             'dimensions': ', '.join(f'{a} {b}' for a, b in page['olcu'])[:120], 'production_time': IS.KARGO,
             'personalization_info': 'Müşteri yazıyı ve rengi sayfada seçer, 3B görür, tasarımını WhatsApp’tan gönderir.',
-            'pricing_tiers': [{'label': a, 'price': IS.tl(f)} for a, f in IS.dilimler(k)], 'production_status': 'active',
+            'pricing_tiers': [{'label': a, 'price': IS.tl(f)} for a, f in IS.dilimler(k)], 'colors': [c['name'] for c in IS.renkler(ROOT)], 'options': [], 'production_status': 'active',
         })
 
     pricing = active_nfc_pricing()
@@ -2944,6 +2948,8 @@ def _bg_assistant_payload(prefix=''):
             'packages': package_rows,
             'feedback_duo_packages': duo_rows,
             'special_restaurant_packages': restaurant_rows,
+            'guide': AB.NFC_REHBER,
+            'advice_rules': AB.DANISMAN,
             'package_rules': {
                 'standard_packages': 'Başlangıç, Profesyonel ve Premium restoran paketlerinde masa başına 3 NFC mantığı kullanılır.',
                 'qr': 'QR opsiyoneldir; seçilirse standart restoran kapsamlarında masa başına 3 QR hesabı kullanılabilir. Güncel birim QR bedelini nfc.qr_unit alanından kullan.',
@@ -2953,7 +2959,9 @@ def _bg_assistant_payload(prefix=''):
                 'special_restaurant': '25-120 masa özel restoran hazır paketleri special_restaurant_packages tablosundan seçilir; her masa için 3 NFC hesabı kullanılır.',
             },
         },
+        'businesses': AB.ISLETMELER,
         'services': {
+            'quote_forms': AB.TEKLIF_FORMLARI,
             'custom_production': 'Fikir, fotoğraf, eskiz, ölçü veya örnek üründen başlanabilir. Üretilebilir geometri, malzeme ve kullanım koşulu değerlendirilir; kapsam netleşince teklif hazırlanır.',
             'prototype': 'Ölçü, uyum ve işlev odaklı prototip/parça üretimi yapılabilir. Teknik ölçüler ve kullanım koşulları önemlidir.',
             'corporate': 'İşletmelere logolu, markalı veya adetli 3D üretim yapılabilir. Adet, ebat, malzeme ve kişiselleştirme teklif üzerinde etkilidir.',
@@ -2995,6 +3003,8 @@ def _bg_assistant_payload(prefix=''):
             'figure': f'{prefix}kisiye-ozel-3d-figur/',
             'review_stand': f'{prefix}nfc-qr/google-yorum-standi/',
             'restaurant': f'{prefix}nfc-qr/restoran/',
+            'feedback': f'{prefix}nfc-qr/feedback/',
+            'premium_plus': f'{prefix}nfc-qr/premium-plus/',
             'quick_stand': f'{prefix}nfc-qr/hizli-baglanti/',
             'photo_lamp': f'{prefix}litofan-lamba/',
             'review_qr': f'{prefix}nfc-qr/google-yorum-qr/',
@@ -3010,6 +3020,9 @@ def _bg_assistant_payload(prefix=''):
             'guide_review_link': f'{prefix}rehber/google-yorum-baglantisi-nasil-alinir/',
             'guide_review_qr': f'{prefix}rehber/yorum-qr-kodu-nasil-yapilir/',
             'delivery': f'{prefix}teslimat-iade/',
+            'order_info': f'{prefix}siparis-bilgilendirme/',
+            'privacy': f'{prefix}gizlilik/',
+            'kvkk': f'{prefix}kvkk/',
             'kusadasi': f'{prefix}kusadasi-3d-baski/',
             'architecture': 'https://bgstudio.com.tr',
             'whatsapp': 'https://wa.me/905302466903',
@@ -6688,6 +6701,7 @@ def build_site(nfc_family_theme_overrides=None):
     llms_products = write_llms_products_v33105(products)
     indexability_sync = build_indexability_manifest_v3322()
     asset_sync = sync_site_asset_versions()
+    AB.bilgi_yaz(ROOT)
     shell_verify = verify_v3164_public_shell()
     seo_audit = audit_v3171_public_pages()
     launch_audit = audit_v3312_launch_readiness()

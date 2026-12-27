@@ -1,0 +1,168 @@
+"""V3.3.156 · Asistanın site bilgisi.
+
+- NFC_REHBER ve ISLETMELER: işletmeye göre öneri. Buradaki her cümle nfc-qr sayfalarında yazandır; fiyat yazılmaz, fiyat tablodan okunur.
+- bilgi_yaz: yayındaki sayfaların metnini bölüm bölüm assets/data/asistan-bilgi.json dosyasına çıkarır.
+  Asistan soruya uyan birkaç bölümü yapay zekâya verir; sayfa değişince bilgi de kendiliğinden değişir.
+"""
+import json
+import re
+from collections import Counter
+from html.parser import HTMLParser
+from pathlib import Path
+
+NFC_REHBER = {
+    'systems': [
+        {'name': 'Restoran sistemi (Başlangıç, Profesyonel, Premium ve 25–120 masa)', 'for': 'Masası olan restoran ve kafe.',
+         'what': 'Masadaki stand menüyü açar, Google yorumu toplar, üçüncü nokta Instagram, WhatsApp ya da seçilen bağlantıya gider. Stand başına 3 NFC. Paketlerin özellikleri aynıdır, fark masa sayısıdır.',
+         'included': '10 dilde Dijital Menü, web sitesi, misafir Wi-Fi ekranı, işletme paneli, masa bazlı raporlar, isteğe bağlı değerlendirme ekranı, uzaktan hedef yönetimi, anlık bildirimler.'},
+        {'name': 'Premium Feedback Duo ve Trio', 'for': 'Asıl isteği Google yorumu ve takip olan, hesabı masaya getiren işletme.',
+         'what': 'Adisyon tutucu ile değerlendirme standı bir aradadır. Çalışan hesabı standa takıp masaya getirir; müşteri hesaba bakarken Google ve Instagram simgelerini görür, telefonunu yaklaştırır. Çalışanın ayrıca yorum rica etmesi gerekmez. Duo 2 hedef (Google + sosyal ya da iletişim), Trio 3 hedef (artı menü ya da bağlantı).'},
+        {'name': 'Hızlı Bağlantı Standı', 'for': 'Tek kasası, bankosu ya da resepsiyonu olan işletme: kuaför, petshop, mağaza, ofis, kafe kasası.',
+         'what': 'Instagram, Google, WhatsApp, web sitesi, Facebook, TikTok, menü ya da özel adres, IBAN ve ödeme bilgileri tek standda durur. Standart 3 bağlantı, 1 ile 6 arası kurulur; fiyat bağlantı sayısıyla değişmez. Panelden hedef değişir, açılışlar görünür.'},
+        {'name': 'Google yorum standı', 'for': 'Yalnız Google yorumu isteyen, panel ve yıllık ücret istemeyen işletme.',
+         'what': 'Tek hedefi Google yorum ekranıdır. Tek ödeme, panel yok, bağlantı uzaktan değişmez.'},
+    ],
+    'panel': 'Panelde hangi standın ya da masanın kaç kez okutulduğu, neyin açıldığı, en yoğun saat, yeni yorum bildirimi ve web sitesi ziyaretlerinin nereden geldiği görülür. Hedefler stand yeniden basılmadan değişir.',
+    'phones': 'NFC özelliği olan Android telefonlar ile iPhone XS ve sonraki modeller dokunarak açar. NFC’si olmayan ya da kapalı telefon için standa QR eklenir. Uygulama indirmek gerekmez.',
+    'qr': 'QR paket fiyatına dahil değildir, isteğe bağlıdır: her hedefe bir QR. 10 masa × 3 hedef = 30 QR.',
+    'logo': 'Logo tasarımı standda, dijital menüde ve web sitesinde kullanılır; SVG’ye çevrilir, 3D baskı için ayarlanır.',
+    'design': 'Stand işletmeye özel tasarlanıp 3D basılır; logo, renk ve masa numarası işletmeye göre hazırlanır.',
+    'web': 'Zaten web sitesi olan işletmede bağlantı kendi sitesine yönlendirilir. Yoksa pakete dahil sayfa kullanılır, alan adı almak gerekmez.',
+    'quote_form': 'NFC + QR teklif formunda sistem ve masa ya da stand sayısı seçilir, toplam hemen görünür, talep WhatsApp’tan bize ulaşır.',
+}
+
+DANISMAN = [
+    'Müşteri işletmesinden söz ederse danışman gibi davran: önce TEK sistem öner, neden uyduğunu müşterinin kendi işinden bir örnekle söyle, sonra fiyatı yaz.',
+    'nfc.this_question varsa öneri, kapasite ve fiyat oradadır; aynen kullan, başka paket hesaplama.',
+    'Masa ya da stand sayısı bilinmiyorsa en sonda yalnız onu sor. Biliniyorsa soru sorma, teklif formunun altta hazır olduğunu söyle.',
+    'Site adresi yazma; ilgili sayfanın ve teklif formunun düğmesi yanıtının altında kendiliğinden çıkar.',
+    'Yorum sayısı, satış artışı ya da kurulum süresi sözü verme. Google yorumu karşılığı hediye ya da indirim önerme.',
+    'Garson çağırma, hesap isteme ve masadan sipariş gönderme bugün YOK; sorulursa yanıta "Hayır" diye başla. Menüdeki liste siparişi göndermez: misafir ekranını garsona gösterir.',
+    'Uygun olduğunda tek bir ek fikir ver: hesabı standla getirmek, Wi-Fi şifresini menüye koymak, web sitesini Google işletme sayfasına eklemek gibi.',
+]
+
+TEKLIF_FORMLARI = ('İki ayrı teklif formu var. NFC + QR formu: restoran sistemi, Duo, Trio ve Hızlı Bağlantı Standı. '
+                   'Genel form: Özel Üretim, Kurumsal, Prototip / Parça, Mimari Maket, Diğer. Genel formda STL, 3MF, OBJ, STEP, PDF ya da görsel eklenir. '
+                   'İkisinde de talep WhatsApp’tan bize ulaşır. Teklif isteyen kişiye ilgili formu öner; düğmesi yanıtın altında çıkar.')
+
+# words: Türkçe harfleri sadeleştirilmiş kelime başı. plan: önerilen sistem. links: standa konacak bağlantılar.
+ISLETMELER = [
+    {'key': 'restoran', 'label': 'Restoran', 'words': 'restoran|restaurant|restorant|lokanta|balikci|balik ev|kebap|ocakbasi|meyhane|pideci|pide salon|pizzaci|burgerci|hamburgerci|donerci|kofteci|corbaci|bistro|steakhouse|kahvalti salon|mantici|tatlici',
+     'plan': 'restoran', 'why': 'Misafir menüyü masadan açar; Google yorumu ve seçtiğin bağlantı aynı standda durur.', 'also': 'Hesabı masaya standla getirip yorum da toplamak istersen adisyon tutuculu Feedback Duo var.'},
+    {'key': 'kafe', 'label': 'Kafe', 'words': 'kafe|cafe|kahveci|kahve dukkan|kahve zincir|coffee|pastane|firinim|firinci|dondurmaci|cay bahce|cay ocag|nargile|bar|barim|barimiz|pub|beach|plaj|bufe|food truck',
+     'plan': 'restoran', 'why': 'Misafir menüyü masadan açar; Google yorumu ve Instagram aynı standda durur.', 'also': 'Masan yoksa, yalnız kasada duracaksa Hızlı Bağlantı Standı yeter.'},
+    {'key': 'otel', 'label': 'Otel ve pansiyon', 'words': 'otel|hotel|pansiyon|apart|hostel|tatil koy|villa kirala|bungalov',
+     'plan': 'hizli', 'links': 'WhatsApp, Google yorumu, Instagram ve web sitesi', 'why': 'Resepsiyonda duran tek stand, misafiri istediği kanala götürür.', 'also': 'Otelin restoranı varsa masalar için restoran sistemi ayrıca kurulur.'},
+    {'key': 'kuafor', 'label': 'Kuaför ve güzellik salonu', 'words': 'kuafor|berber|guzellik salon|guzellik merkez|guzellik uzman|tirnak|nail|dovme|tattoo|spa|masaj salon|epilasyon|kirpik',
+     'plan': 'hizli', 'links': 'randevu için WhatsApp, çalışmaların için Instagram, memnuniyet için Google yorumu', 'why': 'Müşteri kasada ödeme yaparken üçüne de tek dokunuşla ulaşır.'},
+    {'key': 'magaza', 'label': 'Mağaza ve petshop', 'words': 'petshop|pet shop|magaza|butik|market(?!ing)|bakkal|manav|kasap|sarkuteri|cicekci|kuyumcu|kirtasiye|optik|gozlukcu|mobilyaci|telefoncu|giyim|ayakkabici|oyuncakci|kitapci|sahaf|galeri',
+     'plan': 'hizli', 'links': 'Instagram, WhatsApp ve Google yorumu', 'why': 'Bankoda duran stand müşteriyi sosyal medyana ve iletişim hattına götürür.'},
+    {'key': 'saglik', 'label': 'Klinik ve muayenehane', 'words': 'klinik|klinig|muayenehane|dis hekim|disci|doktor|veteriner|fizyoterap|psikolog|diyetisyen|eczane|poliklinik',
+     'plan': 'hizli', 'links': 'randevu için WhatsApp, web sitesi ve konum', 'why': 'Resepsiyonda duran stand iletişim ve konumu tek dokunuşla verir.'},
+    {'key': 'ofis', 'label': 'Ofis ve büro', 'words': 'ofisim|ofisimiz|ofisi icin|buro|burom|avukat|hukuk buro|emlak|muhasebe|sigortaci|sigorta acente|noter|mimarlik ofis|ajans',
+     'plan': 'hizli', 'links': 'web sitesi, konum ve iletişim', 'why': 'Resepsiyonda ya da toplantı masasında iletişim bilgilerini tek noktada toplar.'},
+    {'key': 'spor', 'label': 'Spor salonu ve kurs', 'words': 'spor salon|fitness|pilates|yoga|gym|crossfit|dans okul|dans kurs|kurs merkez|kursum|dershane|anaokul|kres|studyom',
+     'plan': 'hizli', 'links': 'kayıt için WhatsApp, Instagram ve Google yorumu', 'why': 'Danışmada duran tek stand soruyu WhatsApp’a, ilgiyi Instagram’a taşır.'},
+    {'key': 'oto', 'label': 'Oto hizmet', 'words': 'oto yikama|oto servis|oto galeri|oto kuafor|tamirhane|tamirci|lastikci|arac kiralama|rent a car|motor kiralama',
+     'plan': 'hizli', 'links': 'WhatsApp, Google yorumu ve IBAN', 'why': 'Kasada duran stand iletişimi, yorumu ve ödeme bilgisini tek noktada toplar.'},
+]
+
+# Asistanın metin deposuna girmeyen sayfalar: yönetim, hata, taslak yasal sayfalar. Ürün sayfalarında yalnız o ürüne özgü bölümler alınır.
+DISARIDA = ('admin', 'tools', 'node_modules', '404.html', 'en/', 'mesafeli-satis', 'on-bilgilendirme')
+BOS = {'br', 'img', 'input', 'meta', 'link', 'hr', 'source', 'wbr', 'col', 'area', 'base', 'embed', 'track', 'param'}
+ATLA = {'script', 'style', 'svg', 'template', 'select', 'textarea', 'button', 'noscript', 'nav', 'canvas', 'video'}
+BLOK = {'a', 'p', 'li', 'div', 'section', 'article', 'td', 'th', 'tr', 'dt', 'dd', 'figcaption', 'ul', 'ol', 'dl', 'table', 'label', 'legend', 'small', 'strong', 'span', 'b'}
+
+
+class _Metin(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.bolum, self.baslik, self.yazi, self.yigin = [], '', [], []
+        self.govde = self.kapali = False
+        self.h, self.sayfa, self.title = None, '', None
+
+    def _kapat(self):
+        metin = re.sub(r'(\s*\|\s*)+', ' | ', re.sub(r'\s+', ' ', ''.join(self.yazi))).strip(' |')
+        if len(metin) > 30:
+            self.bolum.append((self.baslik, metin))
+        self.yazi = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == 'title' and not self.sayfa:
+            self.title = []
+        if tag == 'main':
+            self.govde = True
+        if not self.govde or tag in BOS:
+            return
+        a = dict(attrs)
+        # Örnek telefon ekranları ve canlı sayılar metin değildir; sayılar NFC sisteminden ayrıca okunur.
+        gizli = tag in ATLA or a.get('aria-hidden') == 'true' or 'hidden' in a or 'data-kazanim' in a or 'data-kazanim-toplam' in a or 'data-dm' in a or 'nx-pb-veri' in (a.get('class') or '')
+        self.yigin.append((tag, gizli))
+        if self._gizli():
+            return
+        if tag in ('h1', 'h2', 'h3', 'summary'):
+            self._kapat()
+            self.h = []
+        elif tag in BLOK:
+            self.yazi.append(' | ')
+
+    def handle_endtag(self, tag):
+        if tag == 'title' and self.title is not None:
+            self.sayfa, self.title = re.sub(r'\s+', ' ', ''.join(self.title)).strip(), None
+        if tag == 'main':
+            self._kapat()
+            self.govde = False
+        if not self.govde or tag in BOS:
+            return
+        if tag in ('h1', 'h2', 'h3', 'summary') and self.h is not None:
+            self.baslik, self.h = re.sub(r'\s+', ' ', ''.join(self.h)).strip(), None
+        while self.yigin:
+            if self.yigin.pop()[0] == tag:
+                break
+
+    def _gizli(self):
+        return any(g for _, g in self.yigin)
+
+    def handle_data(self, veri):
+        if self.title is not None:
+            self.title.append(veri)
+        elif self.govde and not self._gizli():
+            (self.h if self.h is not None else self.yazi).append(veri)
+
+
+def _parcala(metin, sinir=620):
+    parca = ''
+    for cumle in re.split(r'(?<=[.!?])\s+|\s\|\s', metin):
+        if parca and len(parca) + len(cumle) > sinir:
+            yield parca
+            parca = ''
+        parca = f'{parca} {cumle}'.strip()
+    if parca:
+        yield parca
+
+
+def bilgi_yaz(kok):
+    kok, satirlar, gorulen = Path(kok), [], set()
+    for dosya in sorted([kok / 'index.html', *kok.glob('*/**/index.html')]):
+        yol = dosya.relative_to(kok).as_posix()
+        if yol.startswith(DISARIDA):
+            continue
+        html = dosya.read_text(encoding='utf-8', errors='ignore')
+        if re.search(r'<meta[^>]+name="robots"[^>]+noindex', html, re.I):
+            continue
+        okur = _Metin()
+        okur.feed(html)
+        baslik = re.split(r'\s+[|–]\s+', okur.sayfa)[0]
+        for ust, metin in okur.bolum:
+            for parca in _parcala(metin):
+                if (ust, parca) in gorulen or len(parca) < 30:
+                    continue
+                gorulen.add((ust, parca))
+                satirlar.append([f'/{yol[:-10]}', baslik, ust, parca])
+    urun = [s for s in satirlar if s[0].startswith('/urunler/')]
+    adlar, sayi = {s[1].casefold() for s in urun}, Counter(s[2] for s in urun)      # her üründe geçen bölümler ve "ilgili ürünler" kartları atılır
+    satirlar = [s for s in satirlar if not s[0].startswith('/urunler/')
+                or (s[0] != '/urunler/' and not s[2].startswith('Benzer bir üretim') and not (len(s[3]) < 90 and s[2].casefold() != s[1].casefold() and ('TL' in s[3] or sayi[s[2]] > 3)))]
+    hedef = kok / 'assets' / 'data' / 'asistan-bilgi.json'
+    hedef.write_text(json.dumps(satirlar, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+    return {'pages': len({s[0] for s in satirlar}), 'rows': len(satirlar), 'bytes': hedef.stat().st_size}

@@ -13,6 +13,13 @@
     .then(json => { data = json; })
     .catch(error => { loading = null; console.warn('[BG Assistant] bilgi dosyası alınamadı.', error); });
 
+  // V3.3.156: sitenin bütün sayfa metni ayrı dosyadadır; pencere açılınca arkadan iner, soruya uyan bölümler yapay zekâya verilir.
+  let pageRows = [], pagesLoading = null;
+  const loadPages = () => pagesLoading ||= fetch(dataNode.dataset.bgAssistantData.replace(/bg-assistant\.json.*$/, `asistan-bilgi.json?v=${data.version || ''}`))
+    .then(r => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
+    .then(rows => { pageRows = indexPages(rows); })
+    .catch(error => { pagesLoading = null; console.warn('[BG Assistant] sayfa metinleri alınamadı.', error); });
+
   const closeButton = panel.querySelector('[data-bg-assistant-close]');
   const messages = panel.querySelector('[data-bg-assistant-messages]');
   const form = panel.querySelector('[data-bg-assistant-form]');
@@ -141,18 +148,50 @@
     while (shared < limit && a[shared] === b[shared]) shared += 1;
     return shared >= 4 && shared >= limit * .7;
   };
+  // Sayfa metninde arama: kelimenin ilk beş harfi karşılaştırılır, az sayfada geçen kelime daha çok sayılır.
+  const pageKeys = value => [...new Set(tokens(value).filter(word => word.length > 2 || word === 'qr').flatMap(word => word.length > 5 ? [word.slice(0, 5), `~${word.slice(0, 4)}`] : [word, ...(word.length > 3 ? [`~${word.slice(0, 4)}`] : [])]))];
+  const indexPages = rows => {
+    const list = rows.map(([path, title, head, text]) => ({ path, title, head, text, top: new Set(pageKeys(`${title} ${head}`)), body: new Set(pageKeys(text)) }));
+    const seen = new Map();
+    list.forEach(row => new Set([...row.top, ...row.body]).forEach(key => seen.set(key, (seen.get(key) || 0) + 1)));
+    list.weight = key => seen.has(key) ? Math.log(1 + list.length / seen.get(key)) * (key[0] === '~' ? .5 : 1) : 0;      // ~: yalnız dört harfi tutan kelime (saklıyor, saklama)
+    return list;
+  };
+  const pagesFor = (query, count = 8) => {
+    const asked = pageKeys(query).filter(key => pageRows.weight?.(key));
+    if (!asked.length) return [];
+    const plain = new Set(pageKeys([...fillerWords].join(' '))), weigh = key => pageRows.weight(key) * (plain.has(key) ? .4 : 1);
+    const total = asked.reduce((sum, key) => sum + weigh(key), 0), perPage = {}, perHead = {};
+    return pageRows.map(row => ({ row, score: asked.reduce((sum, key) => sum + weigh(key) * ((row.top.has(key) ? .7 : 0) + (row.body.has(key) ? .6 : 0)), 0) / total * (row.path === window.location.pathname ? 1.15 : 1) }))
+      .filter(item => item.score >= .3).sort((a, b) => b.score - a.score)
+      .filter(item => (perPage[item.row.path] = (perPage[item.row.path] || 0) + 1) <= 4 && (perHead[item.row.head] = (perHead[item.row.head] || 0) + 1) <= 2).slice(0, count);
+  };
+  // Soru sitedeki bir sık sorulan soruyla aynıysa yanıtı da oradan verilir (yapay zekâ kapalıyken).
+  const faqFor = query => {
+    const asked = pageKeys(query), weigh = list => list.reduce((sum, key) => sum + (pageRows.weight?.(key) || 0), 0);
+    if (asked.length < 2) return null;
+    const found = pageRows.filter(row => row.head.endsWith('?')).map(row => {
+      const head = pageKeys(row.head), shared = weigh(head.filter(key => asked.includes(key)));
+      return { row, score: Math.min(shared / (weigh(asked) || 1), shared / (weigh(head) || 1)) };
+    }).filter(item => item.score >= .7).sort((a, b) => b.score - a.score);
+    // Aynı soru birkaç sayfada ayrı yanıtlanıyorsa ("Nasıl sipariş veririm?") yalnız açık olan sayfanınki verilir.
+    const top = found.filter(item => item.score > (found[0]?.score || 0) - .05), here = top.find(item => item.row.path === window.location.pathname);
+    return (here || (new Set(top.map(item => item.row.head)).size === 1 && top.length > 1 ? null : top[0]))?.row || null;
+  };
   const scoreProduct = (product, query) => {
     const q = fold(query), words = wordTokens(query);
-    const qTokens = [...new Set(words.some(word => sameWord('duzenleyici', word)) ? [...words, 'organizer'] : words)];
+    // Düzenleyici, organizer ve organizatör aynı şeydir; hangisi yazılırsa yazılsın bir kez sayılır.
+    const same = (word, token) => sameWord(word, token) || (/^(duzenl|organiz)/.test(token) && /^(duzenl|organiz)/.test(word));
+    const qTokens = [...new Set(words)];
     const name = fold(product.name), nameWords = wordTokens(product.name), categoryWords = wordTokens(product.category), tagWords = wordTokens((product.tags || []).join(' ')), descriptionWords = wordTokens(product.description);
     let score = 0;
     if (name && q.includes(name)) score += 18;
     if (product.slug && q.includes(fold(product.slug))) score += 12;
     qTokens.forEach(token => {
-      if (nameWords.some(word => sameWord(word, token))) score += 4;
-      else if (tagWords.some(word => sameWord(word, token))) score += 3;
-      if (categoryWords.some(word => sameWord(word, token))) score += 2;
-      if (descriptionWords.some(word => sameWord(word, token))) score += 1;
+      if (nameWords.some(word => same(word, token))) score += /^(duzenl|organiz)/.test(token) ? 8 : 4;      // asıl aranan ürünün türüdür
+      else if (tagWords.some(word => same(word, token))) score += 3;
+      if (categoryWords.some(word => same(word, token))) score += 2;
+      if (descriptionWords.some(word => same(word, token))) score += 1;
     });
     if (hasAny(query, ['kişiselleştir', 'kisisellestir', 'isimli', 'özel isim']) && product.personalizable) score += 3;
     return score;
@@ -188,9 +227,9 @@
     reviewStand: ['yorum standı','yorum standi','google yorum stand','yorum stand'],
     model: ['maket','vaziyet','jüri','juri'],
     material: ['petg','pla mı','pla mi','pla ile','pla nedir','pla veya','hangi malzeme','malzeme','reçine','recine','naylon','abs '],
-    file: ['stl','3mf','obj dosya','dosya hazırla','dosya hazirla','dosyam','dosya gönder','dosya gonder','çizdiğim','tasarımımı','bastırabilir mi','stl stüdyo','stl studyo'],
+    file: ['stl','3mf','obj dosya','dosya hazırla','dosya hazirla','dosya nasıl','için dosya','dosyam','dosya gönder','dosya gonder','çizdiğim','tasarımımı','bastırabilir mi','stl stüdyo','stl studyo'],
     priceHow: ['fiyat nasıl','fiyat nasil','neye göre','neye gore','fiyatı ne belirler','fiyati ne belirler','kaç gram','gramaj','gram başı'],
-    returns: ['iade','değişim','degisim','hasarlı','hasarli','kırık geldi','kirik geldi'],
+    returns: ['iade','geri gönder','geri ver','yanlış bas','bozuk','kusurlu','değişim','degisim','hasarlı','hasarli','kırık geldi','kirik geldi'],
     delivery: ['kargo','teslim','elden','söke','soke','didim','selçuk','selcuk','gönderim','gonderim']
   };
   // V3.3.131: litofan lamba ürün listesinde değil, kendi tasarım sayfasında satılır.
@@ -271,12 +310,30 @@
     return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(number)} TL`;
   };
 
-  const isNfcIntent = query => (hasAny(query, ['masa']) && !hasAny(query, ['lamba','masaüst','masa üst','masa alt','masaj','masam','masası','çalışma','bardak','tutucu','kalem','organizer'])) || hasAny(query, [
+  // "Çerçeveli dalga masa lambası", "kişiye özel mıknatıslı açacak": ürün adının en az iki kelimesi geçiyorsa ürün soruluyordur.
+  const namesProduct = query => {
+    const words = wordTokens(query).filter(word => !/^masa/.test(word));
+    return (data.products || []).some(item => new Set(wordTokens(item.name).filter(word => words.some(other => sameWord(word, other)))).size > 1);
+  };
+  const isNfcIntent = query => (hasAny(query, ['masa']) && !namesProduct(query) && !hasAny(query, ['lamba','masaüst','masa üst','masa alt','masaj','masam','masası','çalışma','bardak','tutucu','kalem','organizer'])) || hasAny(query, [
     'nfc','qr','restoran','dijital menü','dijital menu','feedback','memnuniyet','geri bildirim',
     'google yorum','yorum sistemi','başlangıç paket','baslangic paket',
     'profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti',
-    'feedback duo','feedback trio'
-  ]);
+    'feedback duo','feedback trio','adisyon','karekod','alerjen','premium plus','yorum topla','yorum art','yorum al','yorum sayı','yorum kazan','daha fazla yorum',
+    'yorumlarım','google puan','menümü','menümüz','wifi şifre','wi-fi şifre','garson'
+  ]) || /\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || businessTalk(query);
+
+  // V3.3.156: işletme sahibi mesleğini yazınca ("kuaför salonum var") ona uyan sistem önerilir. Kurallar: tools/product_manager/asistan_v33156.py
+  const SUFFIX = '(?:l[ae]r)?(?:i?m|u?m|i?miz|u?muz|i?n|u?n)?(?:[iuae]|y[iuae]|n[iuae]|d[ae]n?|d[ae]ki|il?e)?\\b';
+  const businessOf = text => {
+    const folded = fold(text).replace(/[^a-z0-9\s]/g, ' ');
+    return (data.businesses || []).find(item => {
+      item.pattern ||= new RegExp(`\\b(?:${item.words.split('|').map(word => word.length < 6 ? word + SUFFIX : word).join('|')})`);
+      return item.pattern.test(folded);
+    }) || null;
+  };
+  const madeItem = ['tabela','isimlik','kapı num','plaket','maket','parça','prototip','logolu','anahtarlık','magnet','hediye','figür','biblo','lamba','toplu','toptan','promosyon','3d baskı','kalemlik'];
+  const businessTalk = query => Boolean(businessOf(query)) && !hasAny(query, madeItem) && !(data.products || []).some(item => fold(query).includes(fold(item.name)));
 
   const nfcPackageMatch = query => {
     const folded = fold(query);
@@ -291,6 +348,93 @@
       if (name.includes('feedback duo') && folded.includes('feedback duo')) return true;
       return false;
     }) || null;
+  };
+
+  const nfcKind = text => {
+    const folded = fold(text);
+    if (/premium plus/.test(folded)) return 'plus';
+    if (/\btrio\b/.test(folded)) return 'trio';
+    if (/\bduo\b|feedback|adisyon|memnuniyet|geri bildirim|\bhesa(p|bi|bin)\b.{0,24}(getir|gotur|gel|ver|stand|tutucu)/.test(folded)) return 'duo';
+    if (/hizli (baglanti|stand)|\biban\b|\b(kasa|banko|resepsiyon|tezgah)(da|ya|ye|de|m|mda|mizda|nin|nda|sinda)?\b/.test(folded)) return 'hizli';
+    if (/\byorum/.test(folded) && !/menu/.test(folded)) return 'yorum';
+    if (/menu|restoran|alerjen|garson|\d ?masa|\bmasa(lar|ya|da|mda|miz)|(baslangic|profesyonel|premium) paket/.test(folded)) return 'restoran';
+    return '';
+  };
+  // Konuşmadan ihtiyaç okunur, en son söylenen geçerlidir. Kapasite ve fiyat hep fiyat tablosundan gelir.
+  const nfcPlan = (query, history = []) => {
+    const plan = { kind: '', business: null, count: 0, named: null, qr: false };
+    const turns = [...(history || []).filter(item => item?.role === 'user').slice(-4).map(item => item.content), query];
+    turns.forEach(text => {
+      const folded = fold(text), business = businessTalk(text) ? businessOf(text) : null;
+      let kind = nfcKind(text);
+      plan.reviews = kind === 'yorum' && plan.kind === 'restoran';      // menü konuşulurken "yorum da" denirse aynı stand yeter
+      if (plan.reviews) kind = '';
+      if (kind && kind !== plan.kind) { if (plan.kind) plan.count = 0; plan.kind = kind; plan.named = null; }
+      if (business && business !== plan.business) { if (plan.business && !kind) { plan.kind = ''; plan.count = 0; } plan.business = business; }
+      const count = folded.match(/(\d{1,3}) ?(?:adet |tane )?(?:masa|stand|adisyon)/)?.[1] || (/^\D{0,12}\d{1,3}\D{0,14}$/.test(folded.trim()) && !/tl|lira|cm|yas/.test(folded) ? folded.match(/\d{1,3}/)[0] : contextualCount(text));
+      if (Number(count)) plan.count = Number(count);
+      const named = nfcPackageMatch(text);
+      if (named?.tables && /paket|baslangic|profesyonel|premium/.test(folded)) plan.named = named;
+      if (/qr ?('|’)?(li|lu|da|de|ekle|olsun|dahil|istiyor|ile (kac|ne kadar|fiyat|toplam|birlikte))|hem nfc hem qr|nfc (ve|\+) qr/.test(folded)) plan.qr = true;
+      if (/qr.{0,14}(istemi|olmasin|haric|yok)/.test(folded)) plan.qr = false;
+    });
+    const { business, count } = plan, byTables = business?.plan === 'restoran' || /\d ?masa/.test(fold(turns.join(' ')));
+    if (plan.kind === 'yorum') plan.kind = byTables ? 'duo' : 'yorum';
+    if (plan.kind === 'restoran' && business?.plan === 'hizli' && !/\d ?masa|restoran/.test(fold(turns.join(' ')))) plan.kind = 'hizli';
+    plan.kind ||= business?.plan || '';
+    if (!plan.kind) return null;
+    const nfc = data.nfc || {}, links = data.links || {}, form = `${links.quote}?tur=nfc`;
+    const fits = (rows, key) => (rows || []).filter(row => Number(row[key])).sort((a, b) => a[key] - b[key]);
+    if (plan.kind === 'restoran') {
+      const rows = [...fits(nfc.packages, 'tables'), ...fits(nfc.special_restaurant_packages, 'tables')];
+      const row = plan.named || (count ? rows.find(item => item.tables >= count) : null);
+      if (row) plan.size = { name: row.name ? `${row.name} paketi` : `${row.tables} masalık paket`, cap: row.tables, nfc: row.total_nfc || row.nfc, price: row.price, renewal: row.renewal, qr: row.tables * 3 };
+      plan.over = Boolean(count && !row);
+      plan.from = rows[0]; plan.unit = 'masa'; plan.page = makeAction('Restoran sistemi', links.restaurant);
+      plan.quote = makeAction(row || plan.over ? `${row ? row.tables : count} masa için teklif al` : 'Restoran için teklif al',
+        row || plan.over ? `${form}&paket=${row?.key || 'ozel-kapasite'}&masa=${row ? row.tables : count}` : form);
+    } else if (plan.kind === 'duo') {
+      const rows = fits(nfc.feedback_duo_packages, 'stands'), row = count ? rows.find(item => item.stands >= count) : null;
+      if (row) plan.size = { name: 'Premium Feedback Duo', cap: row.stands, nfc: row.nfc, price: row.price, renewal: row.renewal, qr: row.nfc };
+      plan.over = Boolean(count && !row);
+      plan.from = rows[0]; plan.unit = 'stand'; plan.page = makeAction('Premium Feedback Duo ve Trio', links.feedback);
+      plan.quote = makeAction(row ? `${row.stands} stand Duo için teklif al` : 'Duo için teklif al', `${form}&paket=feedback-duo${row ? `&masa=${row.stands}` : ''}`);
+    } else if (plan.kind === 'trio') {
+      plan.page = makeAction('Premium Feedback Duo ve Trio', links.feedback);
+      plan.quote = makeAction('Trio için teklif al', `${form}&paket=feedback-trio`);
+    } else if (plan.kind === 'hizli') {
+      const row = (nfc.packages || []).find(item => item.key === 'hizli_stand');
+      if (row) plan.size = { name: 'Hızlı Bağlantı Standı', cap: 0, nfc: row.total_nfc, price: row.price, renewal: row.renewal, qr: 3 };
+      plan.page = makeAction('Hızlı Bağlantı Standı', links.quick_stand);
+      plan.quote = makeAction('Hızlı stand için teklif al', `${form}&paket=hizli-stand`);
+    } else if (plan.kind === 'yorum') {
+      plan.page = makeAction('Google yorum standı', links.review_stand);
+      plan.quote = makeAction('Panelli Hızlı Bağlantı Standı', links.quick_stand);
+    } else {
+      plan.page = makeAction('Premium Plus', links.premium_plus);
+      plan.quote = makeAction('Bugünkü restoran paketleri', links.restaurant);
+    }
+    if (plan.qr && /tur=nfc&/.test(plan.quote.href)) plan.quote.href += '&qr=1';
+    return plan;
+  };
+  const planActions = (plan, quoteFirst = true) => quoteFirst && /\/teklif\//.test(plan.quote.href) ? [plan.quote, plan.page] : [plan.page, plan.quote];
+  const planText = plan => {
+    const { kind, business, size, count, from } = plan, unit = Number(data.nfc?.qr_unit) || 0;
+    const price = () => {
+      if (plan.over) return `${plan.unit === 'masa' ? '120 masanın' : '120 standın'} üstünde fiyatı kapsama göre teklifte netleştiriyoruz.`;
+      if (!size) return from ? `${from.tables || from.stands} ${plan.unit === 'masa' ? 'masalık' : 'standlık'} paket ${formatTl(from.price)}. Kaç ${plan.unit === 'masa' ? 'masan var' : 'stand istersin'}?` : '';
+      const head = size.cap ? `${count && count !== size.cap ? `${count} ${plan.unit} için ` : ''}${size.name}${size.name.startsWith(String(size.cap)) ? '' : ` ${size.cap} ${plan.unit}`}, ${size.nfc} NFC: ${formatTl(size.price)}` : `Fiyatı ${formatTl(size.price)}`;
+      const qr = !unit ? '' : plan.qr ? ` ${size.qr} QR ile toplam ${formatTl(size.price + size.qr * unit)}.` : size.cap ? ` QR istersen ${size.qr} QR için ${formatTl(size.qr * unit)} eklenir.` : ` QR istersen her bağlantı için ${formatTl(unit)} eklenir.`;
+      return `${head}${size.renewal ? `, yıllık yenileme ${formatTl(size.renewal)}` : ''}.${qr}`;
+    };
+    const also = business?.also && business.plan === kind ? ` ${business.also}` : '';
+    if (kind === 'restoran' && plan.reviews) return `Google yorumu aynı standda zaten var: menünün yanındaki ikinci nokta Google yorum sayfanı açar. Yorumu hesapla birlikte istemek istersen adisyon tutuculu Premium Feedback Duo ayrıca eklenebilir.\n\n${price()}`;
+    if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üçüncü nokta seçtiğin bağlantıya gider.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
+    if (kind === 'duo') return `Google yorumu için Premium Feedback Duo’yu öneririm: çalışanın hesabı standla masaya getirir, müşteri hesaba bakarken telefonunu yaklaştırır, Google yorumun ya da Instagram’ın açılır. Ayrıca rica etmesi gerekmez.\n\n${price()}`;
+    if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç nokta taşır: Google yorumu, sosyal ya da iletişim hesabın, menün ya da başka bir bağlantı. ${data.nfc?.feedback_trio ? 'Hazır tarifesi yok; fiyatı stand sayısına göre teklifte netleşir.' : ''}`;
+    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. Standart 3 bağlantılıdır, 6’ya kadar çıkar.'}\n\n${price()} Bağlantıları sonradan panelden değiştirirsin.${also}`;
+    if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek ya da Instagram da eklemek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
+    return 'Premium Plus geliştiriliyor, henüz satışta değil. Masadan sipariş, misafir profili ve ziyaret ödülleri gelecek; tarihi ve fiyatı netleşince duyuracağız. Dijital menü, web sitesi ve panel bugünkü restoran paketlerinde zaten var.';
   };
 
   // Yalnızca teklif soruluyorsa (ürün, NFC, özel üretim gibi bir konu adı geçmiyorsa) teklif sayfası verilir.
@@ -390,6 +534,16 @@
     return [...(named.length ? named : giftPicks(wish, history).slice(0, 3)).map(giftAction), giftLink(wish)];
   };
 
+  // "Kapı numarası yaptırmak istiyorum": katalogda karşılığı yoksa özel üretimdir.
+  const asksCustom = query => hasAny(query, ['özel üretim','model yaptır','tasarım yaptır']) || (hasAny(query, ['kişiye özel','bana özel']) && (/yaptir|uret/.test(fold(query)) || !productMatches(query).length)) || (/yaptir|yapar mi|yapabilir mi|uretir mi|uretebilir mi|bastir/.test(fold(query)) && !productMatches(query).length && !hasAny(query, ['parça','yedek','prototip','kurumsal','mimar']));
+
+  // Adı geçen işletmenin proje sayfası ("Circolo kaç yorum kazandı?").
+  const projectPage = query => {
+    const folded = fold(query);
+    const row = pageRows.find(item => item.path.startsWith('/projeler/') && !item.path.includes('/prototip-') && item.path.split('/')[2].split('-').some(part => part.length > 4 && !/^(kusadasi|restaurant|petshop|balik|hukuk|burosu|asansor|pidecisi)$/.test(part) && folded.includes(part)));
+    return row ? makeAction(row.title, row.path) : null;
+  };
+
   const contextualActions = (query, intent = '', history = [], answerText = '') => {
     const links = data.links || {};
     const effective = effectiveQuery(query, history);
@@ -407,7 +561,7 @@
       ];
     }
 
-    if (isQuoteOnly(query)) return [makeAction('Teklif oluştur', links.quote)];
+    if (isQuoteOnly(query)) return onNfcPage ? [makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)] : [makeAction('Özel üretim, kurumsal, parça, maket', links.quote), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
 
     const named = namedOf(query);
     if (named && !named.all) return namedActions(named);
@@ -424,7 +578,7 @@
     if (topic === 'bulk') return [makeAction('Kurumsal üretim', links.corporate), makeAction('Teklif oluştur', `${links.quote}?tur=kurumsal`)];
     if (topic === 'reviewLink') return [makeAction('Yorum bağlantısı nasıl alınır?', links.guide_review_link), makeAction('Ücretsiz yorum QR’ı oluştur', links.review_qr)];
     if (topic === 'reviewTool') return [makeAction('Ücretsiz yorum QR’ı oluştur', links.review_qr), makeAction('Yorum QR kodu nasıl yapılır?', links.guide_review_qr)];
-    if (topic === 'quickStand') return [makeAction('Hızlı Bağlantı Standı', links.quick_stand), makeAction('NFC teklifi al', `${links.quote}?tur=nfc`)];
+    if (topic === 'quickStand') return [makeAction('Hızlı Bağlantı Standı', links.quick_stand), makeAction('Hızlı stand için teklif al', `${links.quote}?tur=nfc&paket=hizli-stand`)];
     if (topic === 'projects') return [makeAction('Projeler', links.projects), makeAction('Kurumsal üretim', links.corporate)];
     if (topic === 'contact') return [makeAction('İletişim', links.contact), makeAction('WhatsApp', links.whatsapp)];
     if (topic === 'local') return [makeAction('Kuşadası 3D baskı', links.kusadasi), makeAction('Teklif oluştur', links.quote)];
@@ -433,23 +587,27 @@
     if (topic === 'reviewStand') return [makeAction('Google yorum standı fiyatları', links.review_stand), makeAction('WhatsApp', links.whatsapp)];
     if (topic === 'model') return [makeAction('Mimari maket', links.model), makeAction('Teklif oluştur', `${links.quote}?tur=maket`)];
     if (topic === 'material') return [makeAction('Malzeme testini çöz: PLA mı PETG mi?', links.material_test)];
-    if (topic === 'file') return [makeAction('Dosya hazırlama', links.guide_file), makeAction('Dosya yükle (STL Stüdyo)', links.quote)];
+    if (topic === 'file') return [makeAction('Dosya hazırlama', links.guide_file), makeAction('Dosya yükle (STL Stüdyo)', `${links.quote}?tur=prototip#stl-studyo`)];
     if (topic === 'priceHow') return [makeAction('Fiyatı ne belirler?', links.guide_price), makeAction('Teklif al', links.quote)];
     if (topic === 'returns' || topic === 'delivery') return [makeAction('Teslimat / İade', links.delivery), makeAction('WhatsApp', links.whatsapp)];
 
     // The endpoint labels intent from the last three questions, so an earlier NFC question keeps it at 'nfc'.
     // Trust that label only when the new question has no topic of its own.
     if (isNfcIntent(effective) || (currentIntent === 'nfc' && !hasAny(query, domainWords))) {
-      const actions = [makeAction('NFC + QR sistemleri', links.nfc)];
-      if (asksTransaction) actions.push(makeAction('NFC teklifi al', `${links.quote}?tur=nfc`));
-      return actions;
+      const plan = nfcPlan(query, history), project = projectPage(query);
+      if (project) return [project, makeAction('NFC + QR sistemleri', links.nfc)];
+      if (plan) return planActions(plan, Boolean(plan.business || plan.size || asksTransaction));
+      return [makeAction('NFC + QR sistemleri', links.nfc), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
     }
 
     // Soruda ürünün tam adı geçiyorsa, sohbetin öncesi ne olursa olsun o ürünün kartı gösterilir.
     const asked = (data.products || []).filter(item => fold(query).includes(fold(item.name))).slice(0, 3);
     if (asked.length) return productActions(asked);
 
-    if (currentIntent === 'custom' || hasAny(effective, ['özel üretim','ozel uretim','kişiye özel','kisiye ozel','model yaptır','tasarım yaptır'])) {
+    const matched = asksCustom(query) ? [] : productMatches(query);
+    if (matched.length && (namesProduct(query) || hasAny(query, ['kişiye özel']))) return productActions(matched);
+
+    if (currentIntent === 'custom' || asksCustom(effective)) {
       return [
         makeAction('Özel üretim', links.custom),
         makeAction('Teklif oluştur', `${links.quote}?tur=ozel-uretim`)
@@ -466,7 +624,7 @@
     if (currentIntent === 'corporate' || hasAny(effective, ['kurumsal','toptan','logolu','adetli üretim','adetli uretim'])) {
       return [
         makeAction('Kurumsal üretim', links.corporate),
-        makeAction('Sahadan projeler', links.projects)
+        makeAction('Teklif oluştur', `${links.quote}?tur=kurumsal`)
       ];
     }
 
@@ -484,16 +642,18 @@
       const lamp = answerNamesLamp(answerText) || hasAny(query, ['gece lamba']) ? [photoLampAction()] : [];
       if (lamp.length || matches.length) return [...lamp, ...productActions(matches)].slice(0, 3);
       if (current) return [makeAction('Ürün sayfası', current.href)];
-      return [makeAction('Ürünleri gör', links.products)];
+      if (!pagesFor(query, 1).length) return [makeAction('Ürünleri gör', links.products)];
     }
 
-    return productActions(answerProductMatches(answerText));
+    // Kendi konusu olmayan soruda, cevabın geçtiği sayfa gösterilir.
+    const named_ = productActions(answerProductMatches(answerText)), page = pagesFor(query, 1)[0];
+    return named_.length || !page || page.score < .5 ? named_ : [makeAction(page.row.title, page.row.path)];
   };
 
   // V3.3.130: yapay zekâ bu sitenin sayfa yolunun önüne bazen ana siteyi (bgstudio.com.tr) yazıyor, o adres açılmıyor.
   // Yalnızca bu sitede gerçekten bulunan yollar düzeltilir; ana sitenin kendi adresi olduğu gibi kalır.
   // V3.3.132: bazen de hiç var olmayan bir adres uyduruyor (bgstudio3d.com); BG Studio adlı yabancı adresler bu siteye çevrilir.
-  const ownPaths = () => new Set([...Object.values(data.links || {}), ...(data.products || []).map(item => item.href)]
+  const ownPaths = () => new Set([...Object.values(data.links || {}), ...pageRows.map(row => row.path), ...(data.products || []).map(item => item.href)]
     .filter(path => String(path || '').startsWith('/')).map(path => path.replace(/\/+$/, '')));
   const fixSiteLinks = text => {
     const paths = ownPaths(), site = 'https://3d.bgstudio.com.tr';
@@ -501,7 +661,11 @@
     return text
       .replace(/(?<![\w@.\-/])(?:https?:\/\/)?((?:[\w-]+\.)*bg-?studio(?:-?3d)?\.(?:com\.tr|com|net|org|tr))((?:\/[\w-]+)*\/?)/gi, (url, host, path) => {
         const name = host.toLowerCase().replace(/^www\./, '');
-        if (name === '3d.bgstudio.com.tr') return url;
+        if (name === '3d.bgstudio.com.tr') {
+          if (!path || path === '/' || known(path)) return url;
+          const first = path.split('/')[1], close = [...paths].filter(item => item.length > 3 && first.startsWith(item.slice(1).split('/')[0])).sort((a, b) => a.length - b.length)[0];      // uydurma "/gizlilik-politikasi/" yerine "/gizlilik/"
+          return close ? `${site}${close}/` : `${site}/`;
+        }
         if (name.endsWith('bgstudio.com.tr')) return name === 'bgstudio.com.tr' && known(path) ? site + path : url;
         return known(path) ? site + path : `${site}/`;
       })
@@ -520,7 +684,7 @@
   const quickStandText = () => {
     const stand = (data.nfc?.packages || []).find(item => fold(item.name).includes('hizli baglanti'));
     const price = stand ? ` Fiyatı ${formatTl(stand.price)}${stand.renewal ? `, yıllık yenilemesi ${formatTl(stand.renewal)}` : ''}.` : '';
-    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Wi-Fi, menü gibi); ihtiyacına göre 1 ile 6 arasında bağlantı kurulur.${price}`;
+    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi); ihtiyacına göre 1 ile 6 arasında bağlantı kurulur.${price}`;
   };
 
   // Deterministic site links remain available even when OpenAI is unavailable.
@@ -558,6 +722,11 @@
     }
     const svc = data.services || {};
     const topic = topicOf(query);
+    const faq = faqFor(query);
+    if (faq) {
+      const actions = contextualActions(query, '', history), own = makeAction(faq.title, faq.path);
+      return { text: faq.text.replaceAll(' | ', ' '), actions: actions.some(item => item.href?.split(/[?#]/)[0] === faq.path) ? actions : [own, ...actions.filter(item => !['/urunler/'].includes(item.href))].slice(0, 3) };
+    }
     if (topic === 'photoLamp' || (!topic && !isQuoteOnly(query) && !isNfcIntent(query) && !productMatches(query).length && topicOf(effective) === 'photoLamp')) {
       const price = String(svc.photo_lamp || '').match(/5 fotoğraflı lamba .*?alıcıya ait\./)?.[0] || '';
       return { text: `Fotoğraflı litofan lambanı kendi sayfasında tasarlıyorsun: 4 ya da 5 fotoğrafını yükle, ışıklı hâlini gör, tasarımını WhatsApp’tan gönder. ${price} Teslim süresini WhatsApp’tan yazıyoruz.`.replace(/\s+/g, ' '), actions: contextualActions(query, '', history) };
@@ -618,35 +787,10 @@
       return { text: svc && data.delivery?.returns ? data.delivery.returns : 'İade koşulları Teslimat / İade sayfasında. Kişiye özel üretilen ürünler iade kapsamında değildir.', actions: contextualActions(query, '', history) };
     }
     if (isNfcIntent(effective)) {
-      const currentFolded = fold(query);
-      if (currentFolded.includes('feedback trio') || /(^|\s)trio(?:\s|$)/i.test(currentFolded)) {
-        return {
-          text: data.nfc?.feedback_trio?.pricing_note || 'Premium Feedback Trio için sabit hazır tarife yayınlanmıyor; güncel fiyat stand adedi ve kapsam netleştikten sonra teklif kapsamında belirlenir.',
-          actions: contextualActions(query, 'nfc', history)
-        };
-      }
-      if (currentFolded.includes('feedback duo') || /(^|\s)duo(?:\s|$)/i.test(currentFolded)) {
-        const rows = (data.nfc?.feedback_duo_packages || []).slice().sort((a,b) => Number(a.stands || 0) - Number(b.stands || 0));
-        const requested = contextualCount(query);
-        const row = requested ? rows.find(item => Number(item.stands || 0) >= requested) : rows[0];
-        if (row && asksPrice) {
-          const capacityNote = requested && Number(row.stands) !== requested ? `${requested} stand isteği için bir üst hazır kapasite ${row.stands} stand. ` : '';
-          return {
-            text: `${capacityNote}Premium Feedback Duo ${row.stands} stand / ${row.nfc} NFC: ${formatTl(row.price)}.${row.renewal ? ` Yıllık yenileme ${formatTl(row.renewal)}.` : ''} QR opsiyoneldir ve ayrı kalemdir.`,
-            actions: contextualActions(query, 'nfc', history)
-          };
-        }
-      }
-      const pkg = nfcPackageMatch(effective);
-      if (pkg && asksPrice) {
-        const capacity = pkg.tables ? ` ${pkg.tables} masa` : '';
-        const nfcCount = pkg.total_nfc ? ` ve ${pkg.total_nfc} NFC` : '';
-        const renewal = pkg.renewal ? ` Yıllık yenileme ${formatTl(pkg.renewal)}.` : '';
-        return {
-          text: `${data.nfc?.year || '2026'} ${pkg.name} paketinin başlangıç fiyatı ${formatTl(pkg.price)}.${capacity ? ` Paket ${capacity}${nfcCount} kapasitesini kapsar.` : ''}${renewal}`,
-          actions: contextualActions(query, 'nfc', history)
-        };
-      }
+      const plan = nfcPlan(query, history);
+      if (plan) return { text: planText(plan), actions: contextualActions(query, 'nfc', history) };
+      const near = pagesFor(query, 1)[0];
+      if (near?.score >= .55) return { text: clip(near.row.text.replaceAll(' | ', ' '), 420), actions: contextualActions(query, 'nfc', history) };
       return {
         text: data.nfc?.system_summary || 'BG Studio NFC + QR sistemi menü, feedback, sosyal yönlendirmeler ve işletme analitiğini tek yapıda toplar.',
         actions: contextualActions(query, 'nfc', history)
@@ -659,13 +803,13 @@
       const first = matches[0];
       return { text: matches.length === 1 ? `${first.name} eşleşiyor. Güncel site fiyatı ${first.price}.` : `Katalogda soruna yakın ${matches.length} seçenek buldum.`, actions: [...(hasAny(query, ['gece lamba']) ? [photoLampAction()] : []), ...productActions(matches)].slice(0, 3) };
     }
-    if (hasAny(query, ['özel üretim','ozel uretim','kişiye özel','kisiye ozel','bana özel','bana ozel','model yaptır','tasarım yaptır'])) {
+    if (asksCustom(query)) {
       return { text: data.services?.custom_production || 'Özel üretimde fikir, görsel, ölçü veya mevcut parçadan ilerleyebiliriz.', actions: [makeAction('Özel üretimi incele', links.custom), makeAction('Teklif oluştur', `${links.quote}?tur=ozel-uretim`)] };
     }
     if (hasAny(query, ['prototip','parça','parca','yedek','ölçülü','olculu','teknik model'])) {
       return { text: data.services?.prototype || 'Prototip ve parça üretiminde ölçü, uyum ve işlev önceliklidir.', actions: [makeAction('Prototip & Parça', links.prototype), makeAction('Teklif oluştur', `${links.quote}?tur=prototip`)] };
     }
-    if (hasAny(query, ['kurumsal','toptan','işletme','isletme','logolu','adetli üretim','adetli uretim'])) {
+    if (hasAny(query, ['kurumsal','toptan','işletme','isletme','logolu','adetli üretim','adetli uretim']) && !namesProduct(query)) {
       return { text: data.services?.corporate || 'Kurumsal tarafta markalı ve işletmeye özel seri üretimler planlanabilir.', actions: [makeAction('Kurumsal üretim', links.corporate), makeAction('Sahadan projeler', links.projects)] };
     }
     if (hasAny(query, ['kargo','teslim','kuşadası','kusadasi','elden'])) {
@@ -681,6 +825,8 @@
       return { text: 'WhatsApp üzerinden doğrudan BG Studio 3D ile devam edebilirsin.', actions: [makeAction('WhatsApp’a geç', links.whatsapp)] };
     }
     if (matches.length) return { text: 'Katalogda soruna yakın ürünler buldum.', actions: productActions(matches) };
+    const page = pagesFor(query, 1)[0];
+    if (page?.score >= .6) return { text: clip(page.row.text.replaceAll(' | ', ' '), 420), actions: [makeAction(page.row.title, page.row.path)] };
     return { text: 'Sorunu biraz daha detaylandırırsan yardımcı olayım. BG Studio ürünleri ve hizmetlerinin yanında NFC, QR ve temel 3D baskı konularını da açıklayabilirim.', actions: [makeAction('Ürünler', links.products), makeAction('NFC + QR', links.nfc), makeAction('Teklif', links.quote)] };
   };
 
@@ -717,6 +863,13 @@
     pricing_tiers: (product.pricing_tiers || []).map(tier => lean({ label: tier.label, quantity: tier.quantity, price: tier.price, note: clip(tier.note, 60) })),
     production_status: product.production_status === 'active' ? '' : clip(product.production_status, 40)
   }));
+  // İstek 64 KB’ı geçemez: NFC sorusunda NFC bilgisi tam, katalog ad ve fiyat; öteki sorularda katalog tam, NFC özet gider.
+  const fullRecord = item => lean((({ img, slug, category_key, featured, ...rest }) => rest)(item));
+  const askedProducts = (message, effective) => {
+    const list = [currentProduct(), ...(productMatches(message).length ? productMatches(message) : productMatches(effective))].filter(Boolean);
+    return [...new Map(list.map(item => [item.href, item])).values()].slice(0, 3).map(fullRecord);
+  };
+  const lightCatalog = () => (data.products || []).map(({ name, price }) => ({ name, price }));
   const compactReferences = () => Object.fromEntries(Object.entries(data.references || {}).map(([group, rows]) => [
     group,
     (Array.isArray(rows) ? rows : []).slice(0, 10).map(row => lean({
@@ -746,23 +899,50 @@
     return { products: catalog, note: 'Müşteri hediye arıyor. Kime alacağı belli değilse kime, neyi sevdiği ve bütçesini tek cümlede sor.' };
   };
 
+  // İşletmelerin güncel yorum ve okutma sayısı sayfadaki kutularla aynı kaynaktan, yalnız sorulunca okunur.
+  let results = null;
+  const liveResults = () => results ||= fetch('https://nfc.bgstudio.com.tr/kazanim.json').then(r => r.json())
+    .then(json => Object.fromEntries(Object.entries(json?.isletmeler || {}).map(([key, row]) => [key, { first_total: row.bas, total_now: row.simdi, taps: row.okutma }]))).catch(() => { results = null; return null; });
+  const wait = ms => new Promise(done => window.setTimeout(done, ms));
+
   const askOpenAI = async (message, priorHistory = []) => {
     const gift = giftContext(message, priorHistory);
+    const effective = effectiveQuery(message, priorHistory);
+    const aboutNfc = !gift && (isNfcIntent(effective) || ['reviewLink','reviewTool','quickStand','reviewStand'].includes(topicOf(message)) || (onNfcPage && !productMatches(message).length));
+    const plan = aboutNfc ? nfcPlan(message, priorHistory) : null;
+    const { guide: nfcGuide, advice_rules, feedback_duo_packages, special_restaurant_packages, ...nfcShort } = data.nfc || {};
+    const nfc = !aboutNfc ? nfcShort : { ...data.nfc, ...(plan ? { this_question: { suggestion: planText(plan), quote_button: plan.quote.label } } : {}) };
+    if (aboutNfc && /referans|ornek|ise yara|sonuc|basari|kazan|art(ti|is|ir)|kac yorum|kimler|hangi isletme/.test(fold(message))) {
+      const live = await Promise.race([liveResults(), wait(2500)]);
+      if (live) nfc.live_results = { note: 'İşletmenin toplam Google yorum sayısı: standa geçtiği gün ve bugün. Artışın hepsi standdan değildir, aynı sonuç sözü verilmez. taps: standın okutulma sayısı.', ...live };
+    }
+    const sitePages = gift ? [] : pagesFor(effective).map(({ row }) => ({ page: row.title, url: `https://3d.bgstudio.com.tr${row.path}`, heading: row.head, text: row.text }));
+    // Sorulan ürünün bütün kaydı (renk, boy ve model seçeneği, kutu içeriği dahil) ayrıca gider; servis products listesindeki yeni alanları okumaz.
+    const asked = gift || aboutNfc ? [] : askedProducts(message, effective);
+    const palette = !gift && !aboutNfc && /\brenk|siyah|beyaz|pembe|mavi|yesil|kirmizi|\bsari\b|\bmor\b|gri\b/.test(fold(message));
+    const services = { ...data.services,
+      ...(asked.length ? { asked_products_note: 'asked_products sorulan ürünlerin tam kaydıdır. options: seçenekler ve varsa her seçeneğin kendi fiyatı. colors: stoktaki renkler.', asked_products: asked } : {}),
+      ...(palette ? { colors_by_product: Object.fromEntries((data.products || []).filter(item => item.colors?.length).map(item => [item.name, item.colors.join(', ')])) } : {}), ...(gift ? { gift_request: gift.note } : {}), ...(sitePages.length ? { site_pages_note: 'site_pages bu soruya en yakın site metinleridir ve şirket gerçeğidir. Cevap oradaysa oradan, kısaca ve kendi cümlenle ver.', site_pages: sitePages } : {}) };
     const payload = {
       message,
       history: priorHistory.slice(-12).map(item => ({ role: item.role, content: clip(item.content, 900) })),
       page: { path: window.location.pathname, title: document.title },
       context: {
         business: data.business || {},
-        products: gift ? gift.products : compactCatalog(),
-        nfc: data.nfc || {},
-        services: gift ? { ...data.services, gift_request: gift.note } : (data.services || {}),
+        products: gift ? gift.products : aboutNfc ? lightCatalog() : compactCatalog(),
+        nfc,
+        services,
         references: compactReferences(),
         faq: data.faq || [],
         delivery: data.delivery || {},
         links: data.links || {}
       }
     };
+    const size = () => new TextEncoder().encode(JSON.stringify(payload)).length;
+    for (const cut of [() => { payload.history = payload.history.slice(-6); }, () => { payload.context.references = {}; }, () => { delete services.colors_by_product; }, () => { payload.context.products = lightCatalog(); }, () => { delete services.site_pages; }]) {
+      if (size() < 62000) break;
+      cut();
+    }
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 25000);
     try {
@@ -856,14 +1036,23 @@
     const text = picks.length ? `Bunlar ${wish.who === 'bebek' ? 'odasına' : 'ona'} yakışır:${data.gift_options.notes?.[wish.who] ? ` ${data.gift_options.notes[wish.who].replace('bize yazın', 'WhatsApp’tan yaz')}` : ''}` : near.length ? 'Bu bütçeye tam uyan yok, en yakınları bunlar:' : 'Bu seçimlere uyan hazır ürün yok; sana özel yapabiliriz.';
     answer(text, [...(picks.length ? picks : near).map(giftAction), picks.length || near.length ? giftLink(wish) : makeAction('Özel üretim', data.links?.custom)]);
   };
-  guide.business = () => answer('İşletmen için hangisi lazım?', [], [
-    ['Restoran, kafe menüsü', () => answer('Masadaki stand NFC ya da QR ile dijital menünü açar, müşterinin görüşünü toplar ve Google yorumuna yönlendirir. Kaç masan olduğunu yazarsan paketini ve fiyatını söyleyeyim.',
-      [makeAction('Restoran sistemi', data.links?.restaurant), makeAction('NFC teklifi al', `${data.links?.quote}?tur=nfc`)]), 'Restoran ya da kafe için NFC ve QR menü istiyorum'],
-    ['Google yorum standı', () => answer(`Müşterin standa dokunur ya da QR’ı okutur, doğrudan Google yorum ekranın açılır. ${priceLine(data.services?.google_review_stand, /[Yy]alnızca QR.*?yıllık ücret yok/).replace(/^y/, 'Y')}.`.replace(/ \.$/, ''),
-      [makeAction('Google yorum standı', data.links?.review_stand), makeAction('Ücretsiz yorum QR’ı oluştur', data.links?.review_qr)]), 'İşletmeme Google yorum standı istiyorum'],
-    ['Birden fazla bağlantı', () => answer(quickStandText(), [makeAction('Hızlı Bağlantı Standı', data.links?.quick_stand), makeAction('NFC teklifi al', `${data.links?.quote}?tur=nfc`)]), 'İşletmem için Hızlı Bağlantı Standı istiyorum'],
+  // İşletme sahibi yazmadan ilerler: ne istediğini, sonra kaç masası olduğunu seçer; teklif formu seçimiyle açılır.
+  const advise = (query, history = []) => { const plan = nfcPlan(query, history); answer(planText(plan), planActions(plan)); };
+  guide.business = () => answer('İşletmende ne lazım?', [], [
+    ['Masalara dijital menü', () => guide.tables(), 'Restoranım ya da kafem için masalara dijital menü istiyorum'],
+    ['Daha çok Google yorumu', () => guide.reviews(), 'İşletmem için daha çok Google yorumu istiyorum'],
+    ['Kasaya tek stand', () => guide.trade(), 'Kasada duracak tek stand istiyorum'],
     ['Logolu ürün', () => guide.bulk(), 'İşletmem için logolu ürün istiyorum']
   ]);
+  guide.tables = () => answer('Kaç masan var?', [], [['10’a kadar', 10], ['11–15', 15], ['16–20', 20], ['21–30', 30], ['31–50', 50], ['Daha fazla', 0]].map(([label, count]) =>
+    [label, () => count ? advise(`${count} masa restoran`) : answer('120 masaya kadar hazır fiyat var. Masa sayını yaz, paketini söyleyeyim; istersen formda kendin de seçebilirsin.', [makeAction('NFC + QR teklif formu', `${data.links?.quote}?tur=nfc`), makeAction('Restoran sistemi', data.links?.restaurant)]), count ? `${count} masa var` : '50’den fazla masa var']));
+  guide.reviews = () => answer('Müşterin hesabı nerede ödüyor?', [], [
+    ['Hesap masaya gidiyor', () => advise('adisyon duo'), 'Hesap masaya gidiyor, adisyonla yorum toplamak istiyorum'],
+    ['Kasada, bankoda', () => advise('google yorum standı'), 'Müşteri kasada ödüyor, Google yorum istiyorum'],
+    ['Önce ücretsiz deneyeyim', () => answerFrom('ücretsiz google yorum qr'), 'Ücretsiz yorum QR kodu istiyorum']
+  ]);
+  guide.trade = () => answer('Ne işi yapıyorsun?', [], [...(data.businesses || []).filter(item => item.plan === 'hizli').map(item =>
+    [item.label, () => advise(item.words.split('|')[0]), `${item.label} işletiyorum, kasaya stand istiyorum`]), ['Başka bir iş', () => advise('hızlı bağlantı standı'), 'Kasada duracak Hızlı Bağlantı Standı istiyorum']]);
   guide.lamp = () => answerFrom('litofan lamba');
   guide.idea = () => answer('Elinde ne var?', [], [
     ['3D dosyam hazır', () => answerFrom('STL dosyam var'), 'STL ya da 3MF dosyam var'],
@@ -927,7 +1116,7 @@
     panel.setAttribute('aria-hidden', 'false');
     trigger.setAttribute('aria-expanded', 'true');
     document.body.classList.add('bg-assistant-open');
-    loadData();
+    loadData().then(loadPages);
     start();
     syncAssistantViewport();
     move(from || away(), REST, calm.matches ? 160 : sheet.matches ? 420 : 220, sheet.matches ? SHEET_EASE : OUT_EASE);
@@ -1005,6 +1194,7 @@
     setBusy(true);
     const pending = addMessage('assistant', 'Yanıt hazırlanıyor', [], 'is-pending');
     await loadData();
+    await Promise.race([loadPages(), wait(3000)]);
     const fallback = localResolve(clean, priorHistory);
     try {
       const result = await askOpenAI(clean, priorHistory);
