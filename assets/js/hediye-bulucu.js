@@ -49,7 +49,7 @@
     const fit = cards.filter(c => allowed(c, who, love));
     const inside = fit.filter(c => price(c) <= max).sort((a, b) => score(b) - score(a) || price(b) - price(a));
     const exact = inside.filter(c => has(c, 's', love)).length;
-    const visible = inside.slice(0, inside.length < 9 ? 5 : 9);          // bir büyük + dörderli sıralar, boş köşe kalmaz
+    const visible = [...inside];                                          // kişiye ve bütçeye uyan her ürün; bütçe esnekse hepsi
     const near = exact ? null : fit.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
     if (near) visible.unshift(near);                                      // bütçeyi aşsa da en yakını gösterilir, fiyatı kartında yazar
     const rest = cards.filter(c => !visible.includes(c));
@@ -60,7 +60,7 @@
     const shown = Math.min(exact, visible.length);
     if (!exact) {
       status.textContent = near ? `Bu bütçede tam uyan yok; en yakını ${tl(price(near))}, ilk sırada` : 'Bu bütçeye uyan hediyeler';
-    } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${shown} hediye tam uyuyor, kalanlar aynı kişi ve bütçe için`;
+    } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${visible.length} hediye, ${shown === 1 ? 'ilki' : `ilk ${shown} tanesi`} seçiminize tam uyuyor`;
 
     note.textContent = notes[who] ? `${baseNote} ${notes[who]}` : baseNote;
     const say = [...root.querySelectorAll('.hb-say > span')].filter(line => !line.hidden).map(line => line.textContent).join(' ').replace(/\s+/g, ' ').trim();
@@ -68,7 +68,7 @@
     const url = new URL(location.href);
     url.searchParams.set('kime', who); url.searchParams.set('sever', love); url.searchParams.set('butce', limit);
     if (animate) history.replaceState(null, '', url);
-    if (animate && !calm.matches) visible.forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: n * 30, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
+    if (animate && !calm.matches) visible.forEach((c, n) => c.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 240, delay: Math.min(n, 8) * 30, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }));
   };
 
   words.forEach((w, i) => w.addEventListener('click', () => open(i)));

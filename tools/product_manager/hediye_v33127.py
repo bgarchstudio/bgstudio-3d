@@ -13,7 +13,7 @@ WHO = [('es', 'Eşim ya da sevgilim'), ('anne', 'Annem'), ('baba', 'Babam'), ('a
 LOVES = [('ozel', 'Kişiye özel şeyleri'), ('ev', 'Evini süslemeyi'), ('oyun', 'Oyunları ve kahramanları'), ('yol', 'Araba ve motosikleti'),
          ('duzen', 'Masasını düzenli tutmayı'), ('bakim', 'Kendine bakmayı'), ('hayvan', 'Hayvanları'), ('kucuk', 'Küçük sürprizleri')]
 BUDGET = [('250', '250 TL’ye kadar'), ('500', '500 TL’ye kadar'), ('1000', '1.000 TL’ye kadar'), ('1500', '1.500 TL’ye kadar'), ('2000', '2.000 TL’ye kadar'), ('0', 'esnek')]
-DEFAULT = ('es', 'ozel', '1500')
+DEFAULT = ('es', 'ozel', '0')      # ilk açılışta bütçe esnek: kişiye uyan bütün ürünler görünür, bütçe seçilince daralır
 # Bu kişilerde yalnızca bu ilgiler sorulur; tek ilgi kalıyorsa soru hiç gösterilmez.
 ONLY = {'cocuk': ['ozel', 'oyun', 'duzen', 'hayvan', 'kucuk'], 'bebek': ['ozel']}
 # Çocuğa küçük parçalı ürün (anahtarlık, fidget, açacak) eklenmez; ürün kayıtlarında yaş uygunluğu yazmıyor.
@@ -94,14 +94,14 @@ def body_html(esc, cards, prefix, asset_version):
     """cards: [{slug,name,price,value,personal,featured,href,img,srcset,loves,who,also,why}]"""
     W, L, B = dict(WHO), dict(LOVES), dict(BUDGET)
     who, love, budget = DEFAULT
-    limit = float(budget)
+    limit = float(budget) or float('inf')
     suits = lambda c, k: who in c[k].split() or f'{who}:{love}' in c[k].split()
     may = lambda c: suits(c, 'who') or suits(c, 'also')
     fits = lambda c: love in c['loves'].split() and c['value'] <= limit
     cards = sorted(cards, key=lambda c: (not may(c), not fits(c), -suits(c, 'who'), -c['personal'], -c['value']))
     items = ''
     for i, c in enumerate(cards):
-        items += (f'<li data-s="{esc(c["loves"])}" data-k="{esc(c["who"])}" data-a="{esc(c["also"])}" data-f="{c["value"]:g}" data-o="{c["personal"]}" data-n="{c["featured"]}"{" hidden" if i > 8 else ""}>'
+        items += (f'<li data-s="{esc(c["loves"])}" data-k="{esc(c["who"])}" data-a="{esc(c["also"])}" data-f="{c["value"]:g}" data-o="{c["personal"]}" data-n="{c["featured"]}"{"" if may(c) and c["value"] <= limit else " hidden"}>'
                   f'<a href="{esc(c["href"])}"><img src="{esc(c["img"])}" srcset="{esc(c["srcset"])}" sizes="(max-width:760px) 46vw, (max-width:1100px) 30vw, 24vw" width="1000" height="760" alt="{esc(c["name"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
                   f'<span class="hb-text"><strong>{esc(c["name"])}</strong><small>{esc(c["why"])}</small></span><span class="hb-foot"><b>{esc(c["price"]).replace(" başlayan fiyatlarla", " <small class=\"fiyat-bas\">başlayan fiyatlarla</small>")}</b>{"<em>Kişiye özel</em>" if c["personal"] else ""}</span></a></li>')
     word = lambda key, text: f'<button type="button" class="hb-word" data-key="{key}" aria-controls="hb-{key}" aria-expanded="{"true" if key == "kime" else "false"}">{esc(text)}</button>'
@@ -110,7 +110,7 @@ def body_html(esc, cards, prefix, asset_version):
     return f'''<div class="hb" data-hediye data-only="{only}" data-notes="{notes}">
 <section class="hb-hero"><div class="shell"><h1>Hediye bulucu</h1><p class="hb-hint">Altı çizili yerlere dokunup değiştirin, öneriler hemen yenilenir.</p>
 <p class="hb-say"><span>{word("kime", W[who])} için hediye arıyorum.</span> <span>{word("sever", L[love])} <span data-hb-verb>seviyor</span>.</span> <span>Bütçem {word("butce", B[budget])}.</span></p>
-<div class="hb-panels">{_chips(esc, "kime", "Kime alıyorsunuz?", WHO, who)}{_chips(esc, "sever", "Neyi sever?", LOVES, love)}{_chips(esc, "butce", "Bütçe", BUDGET, budget)}</div></div></section>
+<div class="hb-panels">{_chips(esc, "kime", "Kime alıyorsunuz?", WHO, who)}{_chips(esc, "sever", "Neyi sever?", LOVES, love)}{_chips(esc, "butce", "Bütçe", BUDGET[-1:] + BUDGET[:-1], budget)}</div></div></section>
 <section class="hb-results shell" aria-labelledby="hb-status"><div class="hb-head"><h2 id="hb-status" role="status" aria-live="polite">Size uygun hediyeler</h2><p data-hb-note>Fiyatlar tekli üründür, kargo alıcıya ait.</p></div>
 <noscript><style>.hb-list li[hidden]{{display:block!important}}.hb-panels{{display:none}}</style></noscript>
 <ul class="hb-list">{items}</ul>

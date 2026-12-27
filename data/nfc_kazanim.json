@@ -2,7 +2,7 @@
  "isletmeler": {
   "circolo": {
    "bas": 211,
-   "okutma": 404,
+   "okutma": 407,
    "simdi": 460
   },
   "istavrit-restaurant": {
@@ -23,7 +23,7 @@
   "planet-yucca": {
    "bas": 1487,
    "okutma": 143,
-   "simdi": 1553
+   "simdi": 1552
   },
   "yenipazar-pidecisi": {
    "bas": 1922,
@@ -32,7 +32,7 @@
   },
   "yusuf-sef": {
    "bas": 2,
-   "okutma": 450,
+   "okutma": 451,
    "simdi": 9
   }
  }
