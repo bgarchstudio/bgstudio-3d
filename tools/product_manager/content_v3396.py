@@ -119,7 +119,7 @@ def contact_extra():
 # ---------------------------------------------------------------- Hızlı Bağlantı Standı
 QUICK_HOW = [
     ('Dokun', 'Müşteri NFC’si açık telefonunu standdaki noktaya yaklaştırır. Uygulama gerekmez; bağlantı doğrudan tarayıcıda açılır.'),
-    ('Okut', 'QR seçeneği eklendiyse NFC’si olmayan telefonlar da kameradan okutarak aynı hedefe ulaşır.'),
+    ('Okut', 'NFC’si olmayan telefonlar standdaki QR kodu kameradan okutarak aynı hedefe ulaşır.'),
     ('Yönet', 'Hedef bağlantılar BG Studio NFC panelinden değiştirilir. Instagram hesabı ya da kampanya sayfası değişse bile stand yeniden üretilmez.'),
 ]
 
@@ -131,10 +131,10 @@ QUICK_FOR = [
 ]
 
 QUICK_QA = [
-    ('Hangi telefonlar dokunarak açar?', 'NFC özelliği olan Android telefonlar ve iPhone XS ile sonraki iPhone modelleri. NFC’si kapalı veya olmayan telefonlar için standa QR eklenebilir.'),
+    ('Hangi telefonlar dokunarak açar?', 'NFC özelliği olan Android telefonlar ve iPhone XS ile sonraki iPhone modelleri. NFC’si kapalı veya olmayan telefonlar standdaki QR kodu okutur.'),
     ('Müşterinin bir uygulama indirmesi gerekir mi?', 'Hayır. Bağlantı telefonun kendi tarayıcısında açılır.'),
     ('Bağlantıları sonradan değiştirebilir miyim?', 'Evet. Standdaki hedefler panelden güncellenir; fiziksel ürün olduğu gibi kalır.'),
-    ('Standa kaç bağlantı eklenebilir?', 'Standart stand 3 bağlantılıdır. İhtiyaca göre 1 ile 6 arasında bağlantı kurulur; QR seçilirse her bağlantıya bir QR eklenir.'),
+    ('Standa kaç bağlantı eklenebilir?', 'Standart stand 3 bağlantılıdır. İhtiyaca göre 1 ile 6 arasında bağlantı kurulur; her bağlantının bir de QR kodu olur. Fiyat bağlantı sayısıyla değişmez.'),
     ('IBAN / ödeme bilgisi eklenebilir mi?', 'Evet. Bir bağlantı IBAN / ödeme bilgilerine ayarlanırsa müşteri hesaplarınızı görür ve IBAN’ı tek dokunuşla kopyalar. Hesapları kendi panelinizden yönetirsiniz.'),
     ('Hangi bağlantının ne kadar kullanıldığını görebilir miyim?', 'Evet. BG Studio NFC panelinde her bağlantının kaç kez açıldığı görünür.'),
 ]

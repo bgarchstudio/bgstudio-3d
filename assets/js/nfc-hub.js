@@ -31,65 +31,42 @@
     selectIndex(selected >= 0 ? selected : 0);
   });
 
-  // Premium Feedback Duo uses its own 2-NFC / stand capacity model.
-  document.querySelectorAll('[data-duo-calculator]').forEach(root => {
-    const buttons = [...root.querySelectorAll('[data-duo-capacity]')];
-    const range = root.querySelector('[data-duo-range]');
-    const prev = root.querySelector('[data-duo-prev]');
-    const next = root.querySelector('[data-duo-next]');
-    const qrToggle = root.querySelector('[data-duo-qr-toggle]');
-    if (!buttons.length || !range) return;
-    const money = value => `${new Intl.NumberFormat('tr-TR').format(Number(value) || 0)} TL`;
-    const qrUnit = Number(root.dataset.qrUnit || 0);
-    const offerBase = root.dataset.offerBase || '../../teklif/';
-    let index = Math.max(0, buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true'));
-    let qrSelected = false;
-    const get = selector => root.querySelector(selector);
-    const setText = (selector, value) => { const node = get(selector); if (node) node.textContent = value; };
-    const clamp = value => Math.max(0, Math.min(buttons.length - 1, Number(value) || 0));
+  // Premium Feedback: Duo (2 nokta) ve Trio (3 nokta) aynı hesapta. Fiyata QR ve logo çizimi dahildir; Trio'ya dijital menü eklenebilir.
+  document.querySelectorAll('[data-fb-hesap]').forEach(root => {
+    const get = name => root.querySelector(`[data-fb-${name}]`);
+    const sizes = [...root.querySelectorAll('[data-fb-stand]')];
+    const models = [...root.querySelectorAll('[data-fb-model]')];
+    const range = get('kaydir'), menuButton = get('menu');
+    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`;
+    const pair = text => text.split('|').map(Number);
+    let index = 0, model = 'duo', menu = false;
     const render = () => {
-      index = clamp(index);
+      const size = sizes[index], stands = Number(size.dataset.fbStand), trio = model === 'trio', points = stands * (trio ? 3 : 2);
+      const [price, renewal] = pair(size.dataset[model]);
+      const [menuPrice, menuRenewal] = pair(stands >= 25 ? root.dataset.menuBuyuk : root.dataset.menu);
+      const added = trio && menu;
       range.value = String(index);
-      const button = buttons[index];
-      const stands = Number(button.dataset.duoStands || 0);
-      const nfc = Number(button.dataset.duoNfc || stands * 2);
-      const base = Number(button.dataset.duoPrice || 0);
-      const renewal = Number(button.dataset.duoRenewal || 0);
-      const qrCount = stands * 2;
-      const qrCost = qrCount * qrUnit;
-      const total = base + (qrSelected ? qrCost : 0);
-      buttons.forEach((item, itemIndex) => item.setAttribute('aria-pressed', itemIndex === index ? 'true' : 'false'));
-      setText('[data-duo-stands-display]', String(stands));
-      setText('[data-duo-nfc-display]', `${nfc} NFC`);
-      setText('[data-duo-live-stands]', String(stands));
-      setText('[data-duo-live-nfc]', String(nfc));
-      setText('[data-duo-live-qr]', String(qrCount));
-      setText('[data-duo-base]', base ? money(base) : 'Özel teklif');
-      setText('[data-duo-renewal]:not(button)', renewal ? `Yıllık yenileme: ${money(renewal)}` : 'Yıllık yenileme: Özel teklif');
-      setText('[data-duo-line-base]', base ? money(base) : 'Özel teklif');
-      setText('[data-duo-qr-price]', `+${money(qrCost)}`);
-      setText('[data-duo-qr-copy]', `${qrCount} QR × ${money(qrUnit)} / QR`);
-      setText('[data-duo-line-qr]', `+${money(qrCost)}`);
-      setText('[data-duo-total]', base ? money(total) : 'Özel teklif');
-      const qrLine = get('[data-duo-qr-line]');
-      const qrMetric = get('[data-duo-live-qr-metric]');
-      if (qrLine) qrLine.hidden = !qrSelected;
-      if (qrMetric) qrMetric.hidden = !qrSelected;
-      if (qrToggle) qrToggle.setAttribute('aria-pressed', qrSelected ? 'true' : 'false');
-      prev?.toggleAttribute('disabled', index <= 0);
-      next?.toggleAttribute('disabled', index >= buttons.length - 1);
-      const offer = get('[data-duo-offer]');
-      if (offer) {
-        offer.href = `${offerBase}?tur=nfc&paket=feedback-duo&masa=${stands}${qrSelected ? '&qr=1' : ''}`;
-        offer.textContent = `${stands} stand için bu kapsamla teklif al`;
-      }
+      models.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.fbModel === model)));
+      get('sayi').textContent = stands;
+      get('nfc').textContent = `${points} NFC`;
+      get('qr').textContent = points;
+      get('tutar').textContent = money(price + (added ? menuPrice : 0));
+      get('yenileme').textContent = `Yıllık yenileme: ${money(renewal + (added ? menuRenewal : 0))}`;
+      get('menu-alan').hidden = !trio;
+      menuButton.setAttribute('aria-pressed', String(added));
+      get('menu-not').textContent = `10 dilde menü ve web sitesi. Yıllık yenilemeye ${money(menuRenewal)} ekler.`;
+      get('menu-tutar').textContent = `+${money(menuPrice)}`;
+      get('az').toggleAttribute('disabled', index <= 0);
+      get('cok').toggleAttribute('disabled', index >= sizes.length - 1);
+      get('teklif').href = `${root.dataset.offerBase}?tur=nfc&paket=feedback-${model}&masa=${stands}${added ? '&menu=1' : ''}`;
+      get('teklif').textContent = `${stands} stand ${trio ? 'Trio' : 'Duo'} için teklif al`;
     };
-    range.max = String(buttons.length - 1);
-    range.addEventListener('input', () => { index = clamp(range.value); render(); });
-    prev?.addEventListener('click', () => { index = clamp(index - 1); render(); });
-    next?.addEventListener('click', () => { index = clamp(index + 1); render(); });
-    qrToggle?.addEventListener('click', () => { qrSelected = !qrSelected; render(); });
-    buttons.forEach((button, buttonIndex) => button.addEventListener('click', () => { index = buttonIndex; render(); }));
+    const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(); };
+    range.addEventListener('input', () => go(range.value));
+    get('az').addEventListener('click', () => go(index - 1));
+    get('cok').addEventListener('click', () => go(index + 1));
+    models.forEach(button => button.addEventListener('click', () => { model = button.dataset.fbModel; render(); }));
+    menuButton.addEventListener('click', () => { menu = !menu; render(); });
     render();
   });
 

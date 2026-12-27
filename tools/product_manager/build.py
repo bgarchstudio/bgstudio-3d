@@ -27,6 +27,7 @@ import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
 import litofan_v33116 as LT
 import isimli_v33143 as IS
+import nfc_fiyat as NF
 import nfc_v33152 as NX
 import nfc_alt_v33153 as NA
 import nfc_teklif_v33154 as NT
@@ -134,83 +135,11 @@ def tidy_price_text(text):
 
 
 
-FEEDBACK_DUO_2026_PRICES = {
-    10: (14900, 4900), 15: (19900, 6900), 20: (24900, 8900),
-    25: (29900, 9900), 30: (34900, 10900), 35: (39900, 11900),
-    40: (44900, 12900), 45: (49900, 13900), 50: (54900, 14900),
-    55: (59900, 15900), 60: (64900, 16900), 65: (68900, 17900),
-    70: (72900, 18900), 75: (76900, 19900), 80: (80900, 20900),
-    85: (84900, 21900), 90: (88900, 22900), 95: (92900, 23900),
-    100: (96900, 24900), 110: (104900, 26900), 120: (112900, 28900),
-}
-FEEDBACK_DUO_CAPACITIES = tuple(FEEDBACK_DUO_2026_PRICES.keys())
-SPECIAL_RESTAURANT_2026_PRICES = {
-    25: (29900, 9900), 30: (34900, 10900), 35: (39900, 11900),
-    40: (44900, 12900), 45: (49900, 13900), 50: (54900, 14900),
-    55: (59900, 15900), 60: (64900, 16900), 65: (68900, 17900),
-    70: (72900, 18900), 75: (76900, 19900), 80: (80900, 20900),
-    85: (84900, 21900), 90: (88900, 22900), 95: (92900, 23900),
-    100: (96900, 24900), 110: (104900, 26900), 120: (112900, 28900),
-}
-SPECIAL_RESTAURANT_CAPACITIES = tuple(SPECIAL_RESTAURANT_2026_PRICES.keys())
+FEEDBACK_DUO_CAPACITIES = NF.STANDLAR
+SPECIAL_RESTAURANT_CAPACITIES = NF.RESTORAN_OZEL
 
 
-def _feedback_duo_default_rows(year):
-    rows = {}
-    for stands in FEEDBACK_DUO_CAPACITIES:
-        price, renewal = FEEDBACK_DUO_2026_PRICES[stands]
-        rows[str(stands)] = {
-            'stands': stands,
-            'nfc': stands * 2,
-            'price': price if str(year) == '2026' else None,
-            'renewal': renewal if str(year) == '2026' else None,
-        }
-    return rows
 
-
-def _special_restaurant_default_rows(year):
-    rows = {}
-    for tables in SPECIAL_RESTAURANT_CAPACITIES:
-        price, renewal = SPECIAL_RESTAURANT_2026_PRICES[tables]
-        rows[str(tables)] = {
-            'tables': tables,
-            'nfc': tables * 3,
-            'price': price if str(year) == '2026' else None,
-            'renewal': renewal if str(year) == '2026' else None,
-        }
-    return rows
-
-
-def default_nfc_site_settings():
-    return {
-        'active_year': '2026',
-        'years': {
-            '2026': {
-                'qr_unit': 150, 'menu_design': 2500, 'logo_design': 2500,
-                'packages': {
-                    'baslangic': {'price': 13900, 'list_price': 15900, 'renewal': 4900},
-                    'profesyonel': {'price': 19900, 'list_price': 21900, 'renewal': 6900},
-                    'premium': {'price': 25900, 'list_price': 28900, 'renewal': 8900},
-                    'hizli_stand': {'price': 2000, 'list_price': None, 'renewal': 990},
-                    'feedback_duo': {'price': 14900, 'list_price': None, 'renewal': 4900},
-                },
-                'feedback_duo_packages': _feedback_duo_default_rows('2026'),
-                'special_restaurant_packages': _special_restaurant_default_rows('2026'),
-            },
-            '2027': {
-                'qr_unit': 200, 'menu_design': 3000, 'logo_design': 3000,
-                'packages': {
-                    'baslangic': {'price': None, 'list_price': None, 'renewal': None},
-                    'profesyonel': {'price': None, 'list_price': None, 'renewal': None},
-                    'premium': {'price': None, 'list_price': None, 'renewal': None},
-                    'hizli_stand': {'price': None, 'list_price': None, 'renewal': None},
-                    'feedback_duo': {'price': None, 'list_price': None, 'renewal': None},
-                },
-                'feedback_duo_packages': _feedback_duo_default_rows('2027'),
-                'special_restaurant_packages': _special_restaurant_default_rows('2027'),
-            },
-        },
-    }
 
 def default_website_copy():
     return {
@@ -232,62 +161,8 @@ def load_site_settings():
 
 
 def active_nfc_pricing():
-    settings = load_site_settings()
-    nfc = settings.get('nfc_site') if isinstance(settings.get('nfc_site'), dict) else default_nfc_site_settings()
-    defaults = default_nfc_site_settings()
-    year = str(nfc.get('active_year') or defaults['active_year'])
-    if year not in ('2026', '2027'):
-        year = '2026'
-    years = nfc.get('years') if isinstance(nfc.get('years'), dict) else {}
-    incoming = years.get(year) if isinstance(years.get(year), dict) else {}
-    base = defaults['years'][year]
+    return NF.aktif(load_site_settings().get('nfc_site'))
 
-    packages_in = incoming.get('packages') if isinstance(incoming.get('packages'), dict) else {}
-    packages = {}
-    for key, base_pack in base['packages'].items():
-        row = packages_in.get(key) if isinstance(packages_in.get(key), dict) else {}
-        def pick(field):
-            value = row.get(field) if field in row else base_pack.get(field)
-            if value is None and base_pack.get(field) is not None:
-                return base_pack.get(field)
-            return value
-        packages[key] = {
-            'price': pick('price'),
-            'list_price': pick('list_price'),
-            'renewal': pick('renewal'),
-        }
-
-    def merge_capacity_rows(field, default_rows, multiplier, count_name):
-        incoming_rows = incoming.get(field) if isinstance(incoming.get(field), dict) else {}
-        rows = {}
-        for key, base_row in default_rows.items():
-            source = incoming_rows.get(key) if isinstance(incoming_rows.get(key), dict) else {}
-            count = int(base_row.get(count_name) or key)
-            rows[str(key)] = {
-                count_name: count,
-                'nfc': count * multiplier,
-                'price': source.get('price', base_row.get('price')),
-                'renewal': source.get('renewal', base_row.get('renewal')),
-            }
-        return rows
-
-    duo_rows = merge_capacity_rows('feedback_duo_packages', base.get('feedback_duo_packages') or _feedback_duo_default_rows(year), 2, 'stands')
-    special_rows = merge_capacity_rows('special_restaurant_packages', base.get('special_restaurant_packages') or _special_restaurant_default_rows(year), 3, 'tables')
-    first_duo = duo_rows.get('10') or {}
-    if first_duo.get('price') is not None:
-        packages['feedback_duo']['price'] = first_duo.get('price')
-    if first_duo.get('renewal') is not None:
-        packages['feedback_duo']['renewal'] = first_duo.get('renewal')
-
-    return {
-        'year': year,
-        'qr_unit': incoming.get('qr_unit', base['qr_unit']),
-        'menu_design': incoming.get('menu_design', base['menu_design']),
-        'logo_design': incoming.get('logo_design', base['logo_design']),
-        'packages': packages,
-        'feedback_duo_packages': duo_rows,
-        'special_restaurant_packages': special_rows,
-    }
 
 def website_copy_settings():
     settings = load_site_settings()
@@ -2565,7 +2440,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.158'
+SITE_ASSET_VERSION = '3.3.159'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2833,7 +2708,6 @@ def _bg_assistant_payload(prefix=''):
         'profesyonel': ('Profesyonel', 15),
         'premium': ('Premium', 20),
         'hizli_stand': ('Hızlı Bağlantı Standı', 1),
-        'feedback_duo': ('Premium Feedback Duo', None),
     }
     package_rows = []
     for key, row in (pricing.get('packages') or {}).items():
@@ -2842,7 +2716,6 @@ def _bg_assistant_payload(prefix=''):
             'key': key,
             'name': label,
             'price': row.get('price'),
-            'list_price': row.get('list_price'),
             'renewal': row.get('renewal'),
         }
         if key in ('baslangic', 'profesyonel', 'premium'):
@@ -2850,26 +2723,14 @@ def _bg_assistant_payload(prefix=''):
                 'tables': capacity,
                 'nfc_per_table': 3,
                 'total_nfc': int(capacity or 0) * 3,
-                'qr_optional': True,
-                'qr_per_table_if_selected': 3,
+                'qr_included': int(capacity or 0) * 3,
             })
         elif key == 'hizli_stand':
-            item.update({'stands': 1, 'total_nfc': 3, 'qr_optional': True, 'qr_if_selected': 3})
+            item.update({'stands': 1, 'total_nfc': 3, 'qr_included': 3})
         package_rows.append(item)
 
-    duo_rows = []
-    for key, row in (pricing.get('feedback_duo_packages') or {}).items():
-        stands = int(row.get('stands') or key)
-        nfc = int(row.get('nfc') or stands * 2)
-        duo_rows.append({
-            'stands': stands,
-            'nfc': nfc,
-            'price': row.get('price'),
-            'renewal': row.get('renewal'),
-            'qr_optional': True,
-            'qr_per_stand_if_selected': 2,
-            'qr_count_if_selected': nfc,
-        })
+    duo_rows = list(pricing['feedback_duo_packages'].values())
+    trio_rows = list(pricing['feedback_trio_packages'].values())
 
     restaurant_rows = []
     for key, row in (pricing.get('special_restaurant_packages') or {}).items():
@@ -2933,29 +2794,31 @@ def _bg_assistant_payload(prefix=''):
         'gifts': [{'name': c['name'], 'href': c['href'], 'price': c['price'], 'f': c['value'], 's': c['loves'], 'k': c['who'], 'a': c['also'], 'o': c['personal'], 'n': c['featured'], 'why': c['why'], 'img': _assistant_thumb(c['img'], prefix)}
                   for c in _gift_cards(prefix)],
         'nfc': {
-            'year': str(pricing.get('year') or '2026'),
+            'year': pricing['year'],
             'definition': 'NFC, uyumlu telefonun standa veya etikete çok yaklaştırılmasıyla bağlantı ya da dijital içeriği temassız açan kısa menzilli iletişim teknolojisidir.',
             'qr_definition': 'QR kod, telefon kamerasıyla taranan görsel koddur. NFC ile aynı hedefe alternatif erişim sunabilir; NFC dokundur/yaklaştır, QR ise kamerayla tara mantığıyla çalışır.',
             'system_summary': 'BG Studio NFC + QR sistemi yalnızca dijital menü değildir; masa/stand bazlı erişim, dijital menü, sosyal yönlendirmeler, Google yorum yönlendirmesi, isteğe bağlı işletme içi değerlendirme ekranı, müşteri paneli ve etkileşim analitiği gibi modülleri işletmeye göre bir araya getirir.',
             'feedback_rule': 'Google yorumundan önceki değerlendirme ekranı zorunlu değildir, isteyen işletmeye açılan bir seçenektir. Seçilirse işletme istediği soruları sorar, yanıtları anlık görür, ardından Google yorum adımı gelir. Seçilmezse müşteri doğrudan Google yorum sayfasına gider.',
-            'feedback_trio': {'name': 'Premium Feedback Trio', 'pricing_mode': 'quote_only', 'nfc_per_stand': 3, 'qr_optional': True, 'pricing_note': 'Premium Feedback Trio için sabit hazır tarife yayınlanmıyor; güncel fiyat stand adedi ve kapsam netleştikten sonra teklif kapsamında belirlenir.'},
+            'feedback_trio': {'name': 'Premium Feedback Trio', 'pricing_mode': 'table', 'nfc_per_stand': 3, 'qr_optional': False, 'pricing_note': 'Trio’nun hazır fiyatı vardır: ' + ', '.join(f"{r['stands']} stand {_nfc_money(r['price'])}" for r in trio_rows[:4]) + '. Kalanı feedback_trio_packages tablosundadır. Sabit tarife yok deme.'},
             'menu': 'Tek dijital menü 10 dilde açılır (Türkçe, İngilizce ve 8 dile çeviri). Ürün görseli, içindekiler, 14 alerjen ve yaklaşık kalori, alerjen filtresi, birlikte iyi giden ürünler, konum ve yol tarifi, WhatsApp rezervasyonu, garsona gösterilen sipariş listesi vardır. Yapay zekâ destekli "Ne yesem?" ürün seçici isteyen işletmede açılır. Misafir Wi-Fi adı ve şifresi menüdedir, tek dokunuşla kopyalanır. Restoran paketlerine web sitesi dahildir; Google işletme sayfasına ve Instagram biyografisine eklenir, ziyaretlerin nereden geldiği panelden izlenir.',
             'analytics': 'İşletmeye göre masa, NFC tarama, menü tıklaması, değerlendirme/yorum ve sosyal medya gibi etkileşimler panelde izlenebilir.',
             'premium_plus': 'Premium Plus geliştiriliyor/yakında. Aktif olmayan özellikleri varmış gibi vaat etme; garson çağır veya hesap iste gibi özellikleri güncel paketin parçası diye söyleme.',
-            'qr_unit': pricing.get('qr_unit'),
-            'menu_design': pricing.get('menu_design'),
-            'logo_design': pricing.get('logo_design'),
             'packages': package_rows,
             'feedback_duo_packages': duo_rows,
+            'feedback_trio_packages': trio_rows,
+            'extras': pricing['extras'],
             'special_restaurant_packages': restaurant_rows,
             'guide': AB.NFC_REHBER,
             'advice_rules': AB.DANISMAN,
             'package_rules': {
                 'standard_packages': 'Başlangıç, Profesyonel ve Premium restoran paketlerinde masa başına 3 NFC mantığı kullanılır.',
-                'qr': 'QR opsiyoneldir; seçilirse standart restoran kapsamlarında masa başına 3 QR hesabı kullanılabilir. Güncel birim QR bedelini nfc.qr_unit alanından kullan.',
-                'design': 'Menü ve logo tasarımı ayrı kalem olabilir; güncel bedelleri nfc.menu_design ve nfc.logo_design alanından kullan.',
-                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; ihtiyaca göre 1–6 bağlantı kurulur. QR seçilirse her bağlantıya 1 QR eklenir.',
-                'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her stand için 2 NFC kullanılır. QR seçilirse stand başına 2 QR eklenir ve nfc.qr_unit üzerinden ayrıca hesaplanır.',
+                'included': 'Bütün fiyatlar her şey dahildir. Restoran paketinde QR (masa başına 3), 10 dilde dijital menü, web sitesi, logo çizimi, kurulum ve ilk 12 ay; Duo, Trio ve Hızlı Bağlantı Standında QR ve logo çizimi fiyatın içindedir. QR, menü ya da logo için ayrı ücret söyleme.',
+                'renewal': 'Yıllık yenileme, paketin o yılki listesindeki tutardır; her yıl aynı kalacağı söylenmez.',
+                'extra_stand': 'Tekli masa ya da stand ilk satışta verilmez; sonradan en çok 4 tane eklenir (extras.restaurant_stand, duo_stand, trio_stand; renewal yıllık yenilemeye eklenir). 5 ve üzerinde iki paketin farkı ödenip üst pakete geçilir.',
+                'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliği sınırsız ve ücretsizdir.',
+                'trio_menu': 'Trio’ya dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25.',
+                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; ihtiyaca göre 1–6 bağlantı kurulur, fiyat değişmez. Her bağlantının QR kodu dahildir.',
+                'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her standda 2 NFC ve 2 QR vardır, QR dahildir.',
                 'special_restaurant': '25-120 masa özel restoran hazır paketleri special_restaurant_packages tablosundan seçilir; her masa için 3 NFC hesabı kullanılır.',
             },
         },
@@ -3313,243 +3176,6 @@ def sync_site_asset_versions():
             changed += 1
     return {'scanned': scanned, 'changed': changed}
 
-def render_nfc_platform_sections(theme_overrides=None):
-    """Canonical NFC + QR product, package and pricing presentation.
-
-    V3.1.53 separates the three product families correctly:
-    Standard Restaurant Systems, Hızlı Bağlantı Standı and Premium Feedback Duo.
-    High-capacity restaurant ready packages remain part of the restaurant system.
-    """
-    pricing = active_nfc_pricing()
-    year = str(pricing.get('year') or '2026')
-    qr_unit = int(pricing.get('qr_unit') or 0)
-    menu_design = int(pricing.get('menu_design') or 0)
-    logo_design = int(pricing.get('logo_design') or 0)
-    packages = pricing.get('packages') or {}
-    duo_rows = pricing.get('feedback_duo_packages') if isinstance(pricing.get('feedback_duo_packages'), dict) else {}
-    special_rows = pricing.get('special_restaurant_packages') if isinstance(pricing.get('special_restaurant_packages'), dict) else {}
-
-    all_settings = load_site_settings()
-    nfc_all = all_settings.get('nfc_site') if isinstance(all_settings.get('nfc_site'), dict) else default_nfc_site_settings()
-    years_all = nfc_all.get('years') if isinstance(nfc_all.get('years'), dict) else {}
-    y2027 = years_all.get('2027') if isinstance(years_all.get('2027'), dict) else default_nfc_site_settings()['years']['2027']
-    qr_2027 = int(y2027.get('qr_unit') or 200)
-    logo_2027 = int(y2027.get('logo_design') or 3000)
-
-    def pack(key):
-        return packages.get(key) if isinstance(packages.get(key), dict) else {}
-
-    def money(value, fallback='Özel teklif'):
-        return format_try(value) or fallback
-
-    def normal_and_renewal(key):
-        row = pack(key)
-        bits = []
-        if row.get('list_price'):
-            bits.append(f"Normal fiyat: {money(row.get('list_price'))}")
-        if row.get('renewal'):
-            bits.append(f"Yıllık yenileme: {money(row.get('renewal'))}")
-        return ' · '.join(bits) if bits else 'Proje kapsamına göre'
-
-    start_qr_cost = qr_unit * 30
-    pro_qr_cost = qr_unit * 45
-    premium_qr_cost = qr_unit * 60
-    quick_qr_cost = qr_unit * 3
-    quick_price = pack('hizli_stand').get('price')
-    quick_renewal = pack('hizli_stand').get('renewal')
-    quick_with_qr = (quick_price + quick_qr_cost) if quick_price is not None else None
-    quick_with_logo = (quick_price + logo_design) if quick_price is not None else None
-    quick_full = (quick_price + quick_qr_cost + logo_design) if quick_price is not None else None
-
-    published_duo = []
-    for key, row in sorted(duo_rows.items(), key=lambda kv: int(kv[0])):
-        if not isinstance(row, dict):
-            continue
-        stands = int(row.get('stands') or key)
-        published_duo.append({
-            'stands': stands,
-            'nfc': stands * 2,
-            'price': row.get('price'),
-            'renewal': row.get('renewal'),
-        })
-    first_duo = next((row for row in published_duo if row.get('price') is not None), published_duo[0] if published_duo else {'stands':10,'nfc':20,'price':None,'renewal':None})
-    duo_start_price = first_duo.get('price')
-    duo_start_renewal = first_duo.get('renewal')
-    duo_table_rows = ''.join(
-        f'<tr><td>{row["stands"]} stand</td><td>{row["nfc"]} NFC</td><td>{money(row.get("price"))}</td><td>{money(row.get("renewal"))}</td></tr>'
-        for row in published_duo
-    )
-    duo_mobile_cards = ''.join(
-        f'<article class="duo-price-mini"><div><strong>{row["stands"]} stand</strong><span>{row["nfc"]} NFC</span></div><div><small>Kurulum / Satış</small><b>{money(row.get("price"))}</b></div><div><small>Yıllık Yenileme</small><b>{money(row.get("renewal"))}</b></div></article>'
-        for row in published_duo
-    )
-
-    capacities = ['25','30','35','40','45','50','55','60','65','70','75','80','85','90','95','100','110','120']
-    special_default_key = capacities[0]
-    special_default = special_rows.get(special_default_key) if isinstance(special_rows.get(special_default_key), dict) else {
-        'tables': int(special_default_key), 'nfc': int(special_default_key) * 3, 'price': None, 'renewal': None
-    }
-    special_qr_count = int(special_default_key) * 3
-    special_qr_cost = special_qr_count * qr_unit
-
-    def data_number(value):
-        try:
-            return str(int(value))
-        except Exception:
-            return ''
-
-    capacity_chips = ''.join(
-        (
-            f'<button class="nfc-capacity-choice{" is-selected" if x == special_default_key else ""}" type="button" '
-            f'data-special-capacity="{x}" data-special-nfc="{int(x) * 3}" '
-            f'data-special-price="{data_number((special_rows.get(x) or {}).get("price"))}" '
-            f'data-special-renewal="{data_number((special_rows.get(x) or {}).get("renewal"))}" '
-            f'aria-pressed="{"true" if x == special_default_key else "false"}">'
-            f'<span>{x} masa</span><small>{money((special_rows.get(x) or {}).get("price"))}</small></button>'
-        )
-        for x in capacities
-    )
-
-    menu_scope_copy = (
-        'Tek dijital menü · Türkçe, İngilizce ve 8 dile çeviri · '
-        'ürün içerikleri · 14 alerjen bilgi katmanı · yaklaşık kalori bilgileri'
-    )
-
-    def restaurant_option_picker(code, label, tables, qr_count, cta_class='secondary-cta'):
-        row = pack(code)
-        base_price = row.get('price')
-        qr_cost = int(qr_count) * qr_unit
-        return (
-            f'<div class="nfc-package-configurator" data-nfc-package-calculator '
-            f'data-package-code="{code}" data-package-label="{esc(label)}" data-tables="{tables}" '
-            f'data-base-price="{data_number(base_price)}" data-qr-count="{qr_count}" '
-            f'data-qr-unit="{qr_unit}" data-menu-price="{menu_design}" data-logo-price="{logo_design}">'
-            f'<div class="nfc-config-head"><strong>Paketi kendine göre hesapla</strong>'
-            f'<small>Ek hizmete tıkla. Seçili toplam anında yenilenir.</small></div>'
-            f'<div class="nfc-config-options">'
-            f'<button type="button" data-package-option="qr" aria-pressed="false"><span>QR sistemi</span>'
-            f'<b>+{money(qr_cost)}</b><small>{qr_count} QR · {money(qr_unit)} / QR</small></button>'
-            f'<button type="button" data-package-option="menu" aria-pressed="false"><span>Menü Tasarımı</span>'
-            f'<b>+{money(menu_design)}</b><small>{esc(menu_scope_copy)}</small></button>'
-            f'<button type="button" data-package-option="logo" aria-pressed="false"><span>Logo Tasarımı</span>'
-            f'<b>+{money(logo_design)}</b><small>İşletmeye özel logo · stand ve dijital menü kullanımına uyumlu</small></button>'
-            f'</div>'
-            f'<div class="nfc-config-total"><span>Seçili toplam</span>'
-            f'<strong data-package-total>{money(base_price)}</strong>'
-            f'<small data-package-breakdown>NFC paket bedeli dahil · Ek hizmet seçilmedi</small></div>'
-            f'<a class="{cta_class}" data-package-offer href="../teklif/?tur=nfc&amp;paket={code}">{esc(label)} için teklif al</a>'
-            f'</div>'
-        )
-
-    media_settings = nfc_media_settings()
-    saved_themes = nfc_family_theme_settings()
-    theme_overrides = theme_overrides if isinstance(theme_overrides, dict) else {}
-
-    def family_theme(key, fallback='light'):
-        base = 'dark' if str(fallback).lower() == 'dark' else 'light'
-        override = str(theme_overrides.get(key) or '').strip().lower()
-        if override in ('light', 'dark'):
-            return override
-        saved = str(saved_themes.get(key) or '').strip().lower()
-        if saved in ('light', 'dark'):
-            return saved
-        row = media_settings.get(key) if isinstance(media_settings.get(key), dict) else {}
-        return 'dark' if str(row.get('theme') or base).strip().lower() == 'dark' else 'light'
-
-    def family_card_attrs(key, fallback='light'):
-        return 'nfc-family-card', family_theme(key, fallback)
-
-    restaurant_media = render_nfc_family_media('restaurant_packages', 'Restoran paket görseli', 'BG Studio NFC standart restoran sistemleri')
-    quick_media = render_nfc_family_media('quick_stand', 'Hızlı stand görseli', 'BG Studio NFC Hızlı Bağlantı Standı')
-    feedback_media = render_nfc_family_media('feedback_duo', 'Premium Feedback Duo görseli', 'BG Studio NFC Premium Feedback Duo müşteri deneyimi sistemi')
-    restaurant_class, restaurant_theme = family_card_attrs('restaurant_packages', 'light')
-    quick_class, quick_theme = family_card_attrs('quick_stand', 'light')
-    feedback_class, feedback_theme = family_card_attrs('feedback_duo', 'dark')
-
-    channels = ''.join(f'<span>{esc(x)}</span>' for x in [
-        'Google Yorum','Tripadvisor','Instagram','Facebook','WhatsApp','TikTok','X','YouTube','LinkedIn','Pinterest','Threads','Telegram','Snapchat','Web sitesi','Diğer bağlantılar'
-    ])
-    feedback_topics = ''.join(f'<span>{x}</span>' for x in ['Yemek','Servis','Ekip','İçecek / Bar','Tavsiye'])
-
-    return f'''<!-- NFC_PLATFORM_V161_START -->
-<section class="page-hero nfc-platform-hero"><div class="shell page-hero-grid reveal"><div><p class="eyebrow">BG STUDIO NFC İŞLETME PLATFORMU</p><h1>Bir etiketten fazlası. İşletmen için dijital altyapı.</h1><p class="lead">BG Studio NFC; işletmeye özel fiziksel standları, NFC ve isteğe bağlı QR erişimini, müşteri etkileşimlerini, dijital menüyü, değerlendirme akışını, analitikleri ve yönetim panelini tek altyapıda birleştirir.</p><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=nfc">İşletmen için teklif al ↗</a><a class="secondary-cta" href="#urun-aileleri">Çözümleri incele ↓</a></div></div><aside class="info-panel info-panel-dark nfc-platform-metrics"><p class="eyebrow">TEK SİSTEMDE</p><div class="metric-grid"><div class="metric"><strong>Fiziksel</strong><span>İşletmeye özel 3D stand</span></div><div class="metric"><strong>Dijital</strong><span>Menü, feedback ve bağlantılar</span></div><div class="metric"><strong>Panel</strong><span>İşletme müşteri paneli</span></div><div class="metric"><strong>Raporlar</strong><span>Stand / masa bazlı performans</span></div></div></aside></div></section>
-<!-- NFC_REFERENCE_SLOT -->
-<section class="section-pad-sm nfc-stand-schema" id="stand-semasi" data-nfc-stand-schema data-nfc-stand-schema-version="3.1.61"><div class="shell"><div class="split-title nfc-stand-schema-heading"><div><p class="eyebrow">STAND YAPISI</p><h2>Tek stand üzerinde tüm erişim noktaları.</h2></div><p>Logo, QR alanları, uygulama ikonları ve NFC temas bölgeleri işletmenize özel tasarlanır. Restoran sistemlerinde arka yüz her masa için numaralandırılabilir.</p></div><figure class="nfc-stand-schema-figure zoomable-media" tabindex="0" role="button" aria-label="BG Studio NFC stand şemasını büyüt"><img src="../assets/images/nfc-stand-semasi.webp" alt="BG Studio NFC restoran stand şeması; işletmeye özel logo, menü, Google ve sosyal medya QR alanları, NFC temas bölgeleri ve arka yüzde masa numarası gösterimi" width="1254" height="1254" loading="lazy" decoding="async"><figcaption><span>Büyütmek için görsele dokun veya tıkla</span></figcaption></figure><div class="nfc-stand-schema-points"><article><span>01</span><div><strong>İşletmeye özel kimlik</strong><p>Logo ve fiziksel stand görünümü işletmeye göre hazırlanır.</p></div></article><article><span>02</span><div><strong>QR erişim alanları</strong><p>Menü, Google ve sosyal medya hedefleri QR ile de erişilebilir.</p></div></article><article><span>03</span><div><strong>NFC temas noktaları</strong><p>Telefonu temas alanına yaklaştıran misafir ilgili dijital hedefe geçer.</p></div></article><article><span>04</span><div><strong>Masa numaralı arka yüz</strong><p>Restoran kurulumunda her standın arka yüzü masa numarasına göre ayrıştırılabilir.</p></div></article></div><div class="nfc-stand-schema-actions"><a class="secondary-cta" href="#restoran-sistemleri">Paketleri incele ↓</a><a class="primary-cta" href="../teklif/?tur=nfc">İşletmen için teklif al ↗</a></div></div></section>
-<section class="tech-stage nfc-system-chain"><div class="shell reveal"><div class="split-title"><h2>Fiziksel temas noktasından işletme verisine.</h2><p>NFC veya QR yalnızca erişim katmanıdır. Hedef yönetimi, müşteri akışları, geri bildirim, analitik ve raporlama BG Studio NFC altyapısında devam eder.</p></div><div class="flow"><article class="flow-card"><span>01</span><h3>Özel 3D stand</h3><p>Logo, renk ve kullanım senaryosuna göre tasarlanır ve üretilir.</p></article><article class="flow-card"><span>02</span><h3>NFC / QR erişimi</h3><p>Bağımsız hedeflere veya işletme uygulamasına hızlı erişim sağlar.</p></article><article class="flow-card"><span>03</span><h3>Panel <span class="plain-amp">&amp;</span> otomasyon</h3><p>Menü, feedback, bildirim, bağlantı ve müşteri akışları yönetilir.</p></article><article class="flow-card"><span>04</span><h3>Analitik <span class="plain-amp">&amp;</span> rapor</h3><p>Kullanım ve performans verileri işletme bazında izlenir.</p></article></div></div></section>
-<section class="section-pad-sm shell reveal nfc-product-families" id="urun-aileleri"><div class="split-title nfc-family-heading"><div><p class="eyebrow">3 ANA İŞLETME ÇÖZÜMÜ</p><h2>İhtiyaca göre ayrı ürün sistemleri.</h2></div><p>Standart Restoran Sistemleri, Hızlı Bağlantı Standı ve Premium Feedback Duo birbirinin alt paketi değildir. Her biri farklı işletme ihtiyacına göre konumlanır.</p></div><div class="nfc-family-grid">
-<article class="{restaurant_class}" data-family-theme="{restaurant_theme}">{restaurant_media}<div class="nfc-family-copy"><p class="eyebrow">01 · STANDART RESTORAN SİSTEMLERİ</p><h3>Restoran altyapısı</h3><p>Başlangıç, Profesyonel, Premium ve yüksek kapasiteli Özel Restoran Hazır Paketleri. Her masada 3 NFC; Dijital Menü, panel, analitik ve işletme otomasyonu aynı sistem çekirdeğinde çalışır.</p><div class="nfc-family-tags"><span>3 NFC / masa</span><span>Başlangıç · Profesyonel · Premium</span><span>Özel Restoran Hazır Paketleri</span><span>QR opsiyonel</span></div><div class="nfc-family-price"><small>{year} başlangıç</small><strong>{money(pack('baslangic').get('price'))}</strong></div><a class="secondary-cta" href="#restoran-sistemleri">Restoran paketlerini incele</a></div></article>
-<article class="{quick_class}" data-family-theme="{quick_theme}">{quick_media}<div class="nfc-family-copy"><p class="eyebrow">02 · HIZLI BAĞLANTI STANDI</p><h3>3 bağımsız NFC hedefi</h3><p>Menü altyapısına ihtiyaç duymayan işletmeler için üç farklı bağlantıyı tek, işletmeye özel stand üzerinde birleştirir.</p><div class="nfc-family-tags"><span>1–6 NFC / stand</span><span>QR opsiyonel</span><span>Logo tasarımı opsiyonel</span><span>Menü sistemi yok</span></div><div class="nfc-family-price"><small>{year} başlangıç</small><strong>{money(quick_price)}</strong></div><a class="secondary-cta" href="#hizli-stand">Hızlı Standı incele</a></div></article>
-<article class="{feedback_class}" data-family-theme="{feedback_theme}">{feedback_media}<div class="nfc-family-copy"><p class="eyebrow">03 · PREMIUM FEEDBACK DUO</p><h3>Müşteri deneyimi sistemi</h3><p>5 sorulu işletme içi feedback, Google değerlendirme devam akışı ve seçilebilir sosyal / iletişim hedefini aynı fiziksel standda birleştirir.</p><div class="nfc-family-tags"><span>2 NFC / stand</span><span>5 sorulu feedback</span><span>Google devam akışı</span><span>10–120 stand hazır kapasite</span></div><div class="nfc-family-price"><small>{year} başlayan kurulum</small><strong>{money(duo_start_price)}</strong></div><a class="secondary-cta" href="#premium-feedback-duo">Premium Feedback Duo'yu incele</a></div></article>
-</div></section>
-
-<section class="section-pad-sm shell reveal nfc-packages" id="restoran-sistemleri"><div class="split-title nfc-package-heading"><div><p class="eyebrow">01 · STANDART RESTORAN SİSTEMLERİ</p><h2>Aynı restoran altyapısı. Farklı kapasite.</h2></div><p>Başlangıç, Profesyonel ve Premium aynı BG Studio NFC sistemini kullanır. Ana fark masa / stand ve NFC kapasitesidir. QR, Menü Tasarımı ve Logo Tasarımı isteğe bağlıdır.</p></div>
-<div class="package-grid package-grid-detailed nfc-capacity-packages">
-<article class="package package-detailed"><div class="package-head"><span class="package-kicker">10 MASA · 30 NFC</span><span class="package-badge">Başlangıç</span></div><h3>Başlangıç</h3><p>10 masaya kadar restoranlar için BG Studio NFC işletme altyapısı.</p><div class="package-price"><small>{year} paket fiyatı</small><strong>{money(pack('baslangic').get('price'))}</strong><span>{normal_and_renewal('baslangic')}</span></div><div class="package-capacity"><span><b>10</b>Masa</span><span><b>30</b>NFC</span><span><b>30</b>QR opsiyonu</span></div><ul class="nfc-package-features"><li>10 özel tasarım stand · stand başına 3 NFC</li><li>Dijital Menü + 10 dil desteği</li><li>İşletme müşteri paneli</li><li>Masa bazlı kullanım analitiği</li><li>Değerlendirme ve geri bildirim sistemi</li><li>Uzaktan hedef ve içerik yönetimi</li><li>Anlık bildirimler</li><li>Linkleri uzaktan güncelleme</li></ul>{restaurant_option_picker('baslangic','Başlangıç',10,30,'secondary-cta')}</article>
-<article class="package package-detailed featured"><div class="package-head"><span class="package-kicker">15 MASA · 45 NFC</span><span class="package-badge">Öne çıkan</span></div><h3>Profesyonel</h3><p>15 masalık restoranlar için 45 NFC erişim noktası, dijital menü, panel ve analitik altyapısı.</p><div class="package-price"><small>{year} paket fiyatı</small><strong>{money(pack('profesyonel').get('price'))}</strong><span>{normal_and_renewal('profesyonel')}</span></div><div class="package-capacity"><span><b>15</b>Masa</span><span><b>45</b>NFC</span><span><b>45</b>QR opsiyonu</span></div><ul class="nfc-package-features"><li>15 özel tasarım stand · stand başına 3 NFC</li><li>Dijital Menü + 10 dil desteği</li><li>İşletme müşteri paneli</li><li>Masa bazlı kullanım analitiği</li><li>Değerlendirme ve geri bildirim sistemi</li><li>Uzaktan hedef ve içerik yönetimi</li><li>Anlık bildirimler</li><li>Linkleri uzaktan güncelleme</li></ul>{restaurant_option_picker('profesyonel','Profesyonel',15,45,'primary-cta')}</article>
-<article class="package package-detailed"><div class="package-head"><span class="package-kicker">20 MASA · 60 NFC</span><span class="package-badge">Premium</span></div><h3>Premium</h3><p>20 masalık restoranlar için 60 NFC erişim noktası ve BG Studio NFC platformunun tam restoran altyapısı.</p><div class="package-price"><small>{year} paket fiyatı</small><strong>{money(pack('premium').get('price'))}</strong><span>{normal_and_renewal('premium')}</span></div><div class="package-capacity"><span><b>20</b>Masa</span><span><b>60</b>NFC</span><span><b>60</b>QR opsiyonu</span></div><ul class="nfc-package-features"><li>20 özel tasarım stand · stand başına 3 NFC</li><li>Dijital Menü + 10 dil desteği</li><li>İşletme müşteri paneli</li><li>Detaylı masa bazlı analitik</li><li>Değerlendirme ve geri bildirim sistemi</li><li>Uzaktan hedef ve içerik yönetimi</li><li>Anlık bildirimler</li><li>Linkleri uzaktan güncelleme</li></ul>{restaurant_option_picker('premium','Premium',20,60,'secondary-cta')}</article>
-</div>
-<div class="nfc-package-rule"><strong>QR sistemi restoran paketlerine zorunlu dahil değildir.</strong><span>Her masa 3 NFC erişim noktasıyla gelir. QR tercih edilirse masa başına 3 QR eklenir. Menü Tasarımı ve Logo Tasarımı da ayrı opsiyonel kalemlerdir.</span></div>
-
-<div class="restaurant-common-platform"><div class="restaurant-common-head"><div><p class="eyebrow">TÜM STANDART RESTORAN PAKETLERİNDE MEVCUT</p><h3>Mevcut restoran altyapısı tüm kapasitelerde devam eder.</h3></div><p>Başlangıç, Profesyonel, Premium ve 25–120 masa Özel Restoran Hazır Paketleri aynı sistem çekirdeğini kullanır. Premium Plus bu kapsamın yerine geçmez.</p></div><div class="restaurant-common-grid"><article><h4>Dijital Menü</h4><ul><li>Dijital Menü ve çoklu dil altyapısı</li><li>Tek dijital menü: Türkçe, İngilizce ve 8 dile çeviri</li><li>Ürün içerikleri</li><li>14 alerjen bilgi katmanı</li><li>Yaklaşık kalori bilgileri</li></ul></article><article><h4>Değerlendirme & Google</h4><ul><li>Müşteri değerlendirme sistemi</li><li>Google değerlendirme devam akışı</li><li>Google puan ve yorum performansı</li><li>Sosyal medya / iletişim yönlendirmeleri</li></ul></article><article><h4>Panel & Analitik</h4><ul><li>İşletme müşteri paneli</li><li>Masa ve alan bazlı kullanım analitikleri</li><li>Anlık bildirimler</li><li>Linkleri uzaktan güncelleme</li></ul></article><article class="restaurant-common-accent"><h4>Uzaktan Yönetim</h4><ul><li>Dijital hedef yönetimi</li><li>Menü ve yönlendirme güncellemeleri</li><li>İşletme bazlı sistem ayarları</li><li>Fiziksel standı yeniden basmadan bağlantı yönetimi</li></ul><p>Aktif özellikler yalnızca yayındaki sistem kapsamına göre gösterilir; geliştirme aşamasındaki modüller mevcut paket özelliği gibi sunulmaz.</p></article></div></div>
-
-<div class="special-ready-card"><div class="special-ready-copy"><p class="eyebrow">ÖZEL RESTORAN HAZIR PAKETLERİ</p><h3>Yüksek kapasitede restoran altyapısı.</h3><p>20 masanın üzerindeki restoranlarda aynı Standart Restoran altyapısı işletmenin kapasitesine göre ölçeklenir. Dijital Menü, çoklu dil, ürün içerikleri, 14 alerjen, yaklaşık kalori, Google performansı, müşteri değerlendirme sistemi ve Uzaktan yönetim mevcut kapsamda devam eder. Masa sayını seç; NFC paket bedeli, QR hesabı ve ek tasarım hizmetleri sağdaki kartta anında hesaplansın.</p><div class="special-ready-tags"><span>Dijital Menü + çoklu dil</span><span>14 alerjen + yaklaşık kalori</span><span>Google performansı + değerlendirme</span><span>Uzaktan yönetim</span></div><div class="nfc-capacity-selector-head"><strong>Masa sayını seç</strong><span>Aşağıdaki kartlardan birine tıkla. Sağdaki hesap anında yenilenir.</span></div><div class="nfc-capacity-chips" role="group" aria-label="Özel Restoran hazır masa kapasitesi">{capacity_chips}</div></div><div class="special-ready-highlight" data-special-package-calculator data-qr-unit="{qr_unit}" data-menu-price="{menu_design}" data-logo-price="{logo_design}"><span class="package-kicker" data-special-title>GÜNCEL {special_default_key} MASA HAZIR PAKETİ</span><div class="special-ready-metrics"><span><b data-special-tables>{special_default_key}</b>Masa</span><span><b data-special-nfc>{special_qr_count}</b>NFC</span></div><div class="special-ready-price"><small data-special-price-year>{year} NFC hazır paket bedeli</small><strong data-special-base-price>{money(special_default.get('price'))}</strong><span data-special-renewal>Yıllık yenileme: {money(special_default.get('renewal'))}</span></div><div class="special-ready-options"><button type="button" data-special-option="qr" aria-pressed="false"><span>QR sistemi</span><b data-special-qr-cost>+{money(special_qr_cost)}</b><small data-special-qr-copy>{special_qr_count} QR × {money(qr_unit)} / QR</small></button><button type="button" data-special-option="menu" aria-pressed="false"><span>Menü Tasarımı</span><b data-special-menu-cost>+{money(menu_design)}</b><small>{esc(menu_scope_copy)}</small></button><button type="button" data-special-option="logo" aria-pressed="false"><span>Logo Tasarımı</span><b data-special-logo-cost>+{money(logo_design)}</b><small>İşletmeye özel logo · stand ve dijital menü kullanımına uyumlu</small></button></div><div class="special-ready-breakdown"><div><span>NFC hazır paket</span><b data-special-line-base>{money(special_default.get('price'))}</b></div><div><span>QR sistemi</span><b data-special-line-qr>Seçilmedi</b></div><div><span>Menü Tasarımı</span><b data-special-line-menu>Seçilmedi</b></div><div><span>Logo Tasarımı</span><b data-special-line-logo>Seçilmedi</b></div></div><div class="special-ready-total"><span>Seçili toplam</span><strong data-special-total>{money(special_default.get('price'))}</strong><small>NFC paket bedeli + seçtiğin ek hizmetler</small></div><a class="secondary-cta" data-special-offer href="../teklif/?tur=nfc&amp;paket=ozel-kapasite&amp;masa={special_default_key}">{special_default_key} masa için teklifi al</a></div></div>
-</section>
-
-<section class="section-pad-sm shell premium-plus-teaser" id="premium-plus" data-premium-plus-roadmap="3.1.61" aria-labelledby="premium-plus-title"><div class="premium-plus-shell"><div class="premium-plus-head"><div class="premium-plus-copy"><p class="eyebrow">YAKINDA</p><h2 id="premium-plus-title">Premium Plus</h2><p>Mevcut Dijital Menü, çoklu dil, ürün içerikleri, 14 alerjen, yaklaşık kalori, Google performansı, müşteri değerlendirme sistemi ile Uzaktan yönetim özellikleri tüm Standart Restoran paketlerinde devam eder.</p><p>Premium Plus bunların üzerine doğrudan masa siparişi, Akıllı Misafir Profili ve CRM, sadakat sistemi, rezervasyon / masa yönetimi ve AI destekli müşteri deneyimi araçlarını ekleyen gelişmiş üst katman olarak konumlandırılacaktır.</p></div><div class="premium-plus-state" aria-label="Premium Plus ürün durumu"><span class="premium-plus-badge">YAKINDA</span><span class="premium-plus-progress">Geliştiriliyor</span><small>Henüz satışta değil</small></div></div><div class="premium-plus-roadmap-head"><div><p class="eyebrow">YAKINDA GELECEK ÖZELLİKLER</p><h3>Restoran deneyiminin bir sonraki katmanı.</h3></div><p>Özellik başlığına tıklayarak planlanan kapsamın ayrıntısını görebilirsin.</p></div><div class="premium-plus-grid">
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">01</span><div><h4>NFC dijital menüden masaya doğrudan sipariş oluşturma</h4><p>Müşteri, Dijital Menü üzerinden seçimini doğrudan bulunduğu masadan iletebilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Müşteri Dijital Menü içerisinden ürünlerini seçerek siparişi doğrudan bulunduğu masadan işletmeye iletebilecek.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">02</span><div><h4>Soğansız gibi müşteri notlarını masa siparişine ekleme</h4><p>Siparişe ürün tercihi ve özel talepler eklenebilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Müşteri siparişine:</p><ul><li>Soğansız</li><li>Acısız</li><li>Buzsuz</li><li>Ekstra sos</li><li>Pişirme tercihi</li><li>veya özel not</li></ul><p>gibi talepler ekleyebilecek.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">03</span><div><h4>Akıllı Misafir Profili ve CRM</h4><p>İzinli müşteri ilişkileri tek misafir profili altyapısında yönetilebilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>İşletmenin izinli müşteri ilişkilerini tek noktada yönetebilmesini sağlayacak gelişmiş misafir profili altyapısı.</p><p>Sistem ileride ziyaret geçmişi, müşteri tercihleri ve işletmeyle olan etkileşimleri kullanarak daha kişiselleştirilmiş müşteri deneyimi sunabilecek.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">04</span><div><h4>Sadakat, puan ve ziyaret ödülleri</h4><p>İşletme kendi sadakat ve ziyaret ödülü kurgusunu yönetebilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>İşletmeler kendi sadakat sistemlerini oluşturabilecek.</p><p>Örnek kullanım:</p><ul><li>5 ziyaret sonrası ödül</li><li>10 ziyaret sonrası özel avantaj</li><li>Puan biriktirme</li><li>Ziyaret bazlı ödül</li><li>İşletmeye özel kampanya veya ayrıcalık</li></ul></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">05</span><div><h4>VIP ve tekrar gelen misafir tanıma</h4><p>İzinli kullanıcılar üzerinden tekrar gelen misafirler ayrıştırılabilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Sistem izinli kullanıcılar üzerinden tekrar gelen misafirleri tanıyabilecek.</p><p>Örnek segmentler:</p><ul><li>İlk kez gelen</li><li>Tekrar gelen</li><li>Sadık misafir</li><li>VIP misafir</li></ul></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">06</span><div><h4>Otomatik segmentler ve geri kazanım</h4><p>Davranışlara göre müşteri segmentleri ve geri kazanım grupları tanımlanabilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>İşletme müşterileri davranışlarına göre segmentleyebilecek.</p><p>Örnekler:</p><ul><li>30 gündür ziyaret etmeyen müşteriler</li><li>3 veya daha fazla kez gelen müşteriler</li><li>VIP müşteriler</li><li>Yüksek memnuniyet bırakan müşteriler</li><li>Geri kazanılması hedeflenen müşteriler</li></ul><p>Bu segmentler gelecekte işletmeye özel kampanya ve müşteri geri kazanım akışlarında kullanılabilecek.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">07</span><div><h4>Rezervasyon, bekleme listesi ve masa yönetimi</h4><p>Ön salon ve masa operasyonları tek akışta yönetilebilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Premium Plus kapsamında gelecekte:</p><ul><li>Online rezervasyon</li><li>Walk-in müşteri kaydı</li><li>Dijital bekleme listesi</li><li>Rezervasyon durumu</li><li>Masa hazır bilgisi</li><li>Müşterinin masaya alınması</li><li>Rezervasyon tamamlandı / gelmedi durumu</li></ul><p>gibi ön salon ve masa operasyon araçları geliştirilecek.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">08</span><div><h4>AI ürün eşleştirme ve akıllı upsell</h4><p>Dijital Menü seçilen ürüne göre tamamlayıcı öneriler sunabilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Dijital Menü müşterinin seçtiği ürüne göre tamamlayıcı ürünler önerebilecek.</p><p>Örnek:</p><ul><li>“Bu ürünle birlikte en çok tercih edilenler”</li><li>“Şefin önerisi”</li><li>“Menünü tamamla”</li><li>“Ana yemeğinin yanında bunu da deneyebilirsin”</li></ul><p>İşletme gerektiğinde öneri ilişkilerini manuel olarak da yönetebilecek.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">09</span><div><h4>AI günlük yönetici özeti</h4><p>İşletme verileri sade günlük özet ve kısa aksiyon önerilerine dönüşebilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Sistem işletme verilerini sade bir günlük özet halinde yöneticinin önüne getirebilecek.</p><p>Örnek:</p><ul><li>Bugünkü NFC etkileşimleri</li><li>Yeni müşteri değerlendirmeleri</li><li>Google performansındaki değişimler</li><li>Memnuniyet kategorilerindeki yükseliş / düşüşler</li><li>Yoğun etkileşim alanları</li><li>Tekrar gelen misafirler</li><li>Dikkat edilmesi gereken müşteri deneyimi sinyalleri</li></ul><p>ve bunlara göre kısa aksiyon önerileri.</p></div></details>
-<details class="premium-plus-feature"><summary><span class="premium-plus-no">10</span><div><h4>Gelişmiş modüllerde öncelikli erişim</h4><p>Yeni CRM, sadakat, rezervasyon ve AI modüllerinde öncelikli kapsama alınabilecek.</p></div><span class="premium-plus-toggle" aria-hidden="true"></span></summary><div class="premium-plus-feature-body"><p>Premium Plus kullanıcıları gelecekte geliştirilecek ileri seviye CRM, sadakat, rezervasyon, müşteri deneyimi ve AI modüllerinde öncelikli kapsama alınabilecek.</p></div></details>
-</div><div class="premium-plus-note-group"><p class="premium-plus-note"><strong>Premium Plus mevcut paket özelliklerini yeniden paketlemez.</strong> Uzaktan yönetim zaten tüm Standart Restoran paketlerinin mevcut kapsamındadır. Premium Plus; NFC menüden doğrudan sipariş, müşteri sipariş notları, Akıllı Misafir Profili ve CRM, sadakat ve ziyaret ödülleri, VIP / tekrar gelen misafir tanıma, otomatik müşteri segmentleri, geri kazanım kampanyaları, rezervasyon ve dijital bekleme listesi, AI ürün önerileri ve AI yönetici özetleri için geliştirilen ayrı bir üst katmandır.</p><p class="premium-plus-release-note">Çıkış tarihi, kesin özellik kapsamı ve fiyatlandırma tamamlandığında BG Studio tarafından duyurulacaktır.</p></div><div class="premium-plus-footer"><span class="premium-plus-follow">Premium Plus gelişmelerini takip et</span><span class="premium-plus-coming">YAKINDA</span></div></div></section>
-
-<section class="section-pad-sm shell reveal solution-detail solution-quick" id="hizli-stand"><div class="solution-heading"><div><p class="eyebrow">02 · BAĞIMSIZ İŞLETME ÇÖZÜMÜ</p><h2>Hızlı Bağlantı Standı</h2><p>Menü altyapısına ihtiyaç duymayan işletmeler için üç bağımsız NFC hedefini tek, işletmeye özel tasarım stand üzerinde birleştiren hızlı bağlantı çözümü.</p></div><div class="solution-price-stack"><small>{year} başlangıç fiyatı</small><strong>{money(quick_price)}</strong><span>{money(quick_renewal)} yıllık yenileme</span><em>3 NFC / stand</em></div></div>
-<div class="solution-two-col"><div class="solution-panel"><h3>Tek stand, üç bağımsız hedef.</h3><p>Her NFC alanı ayrı bir bağlantıya yönlendirilebilir ve hedefler uzaktan değiştirilebilir.</p><div class="channel-cloud">{channels}</div><div class="solution-feature-list"><span>1 özel tasarım fiziksel stand</span><span>Stand başına 3 NFC</span><span>İşletme müşteri paneli</span><span>NFC / QR okutma analitiği</span><span>Google performans takibi</span><span>Uzaktan hedef yönetimi</span></div></div><div class="solution-panel solution-panel-accent"><h3>Opsiyonlar ve liste hesabı</h3><div class="quick-option-summary"><div><span>QR sistemi</span><strong>3 bağlantıda +{money(quick_qr_cost)}</strong><small>{year}: bağlantı başına {money(qr_unit)}</small></div><div><span>Logo Tasarımı</span><strong>+{money(logo_design)}</strong><small>{year} liste bedeli</small></div><div class="disabled-option"><span>Menü Tasarımı</span><strong>Bulunmaz</strong><small>Hızlı Stand menü sistemi içermez.</small></div></div><details class="solution-details"><summary>{year} örnek liste hesaplarını gör</summary><div class="quick-price-examples"><div><span>Sadece Hızlı Stand</span><b>{money(quick_price)}</b></div><div><span>Hızlı Stand + QR</span><b>{money(quick_with_qr)}</b></div><div><span>Hızlı Stand + Logo Tasarımı</span><b>{money(quick_with_logo)}</b></div><div><span>Hızlı Stand + QR + Logo Tasarımı</span><b>{money(quick_full)}</b></div></div><p>Bunlar liste fiyatlarıdır. İşletmeye özel teklif uygulanabilir.</p></details><div class="future-rate"><span>2027 QR opsiyonu: bağlantı başına {money(qr_2027)} · 3 bağlantıda <b>+{money(qr_2027*3)}</b></span><span>2027 Logo Tasarımı: <b>{money(logo_2027)}</b></span></div></div></div>
-<div class="solution-actions"><a class="primary-cta" href="../teklif/?tur=nfc&amp;paket=hizli-stand">Hızlı Stand için teklif al ↗</a><a class="text-cta" href="#referans-koala-petshop">Koala Petshop saha referansını gör ↓</a></div></section>
-
-<section class="section-pad-sm shell reveal solution-detail solution-feedback" id="premium-feedback-duo"><div class="solution-heading"><div><p class="eyebrow">03 · BAĞIMSIZ İŞLETME ÇÖZÜMÜ</p><h2>Premium Feedback Duo</h2><p>Müşteri geri bildirimini, Google değerlendirme devam akışını ve işletmenin seçtiği sosyal / iletişim bağlantısını aynı fiziksel stand üzerinde birleştiren gelişmiş müşteri deneyimi sistemi.</p></div><div class="solution-price-stack dark"><small>{year} başlayan kurulum</small><strong>{money(duo_start_price)}</strong><span>{money(duo_start_renewal)}'den başlayan yıllık yenileme</span><em>2 NFC / stand · 10–120 stand</em></div></div>
-<div class="feedback-duo-flow"><article><span class="flow-no">NFC 1</span><h3>5 sorulu işletme içi değerlendirme</h3><p>Müşteri önce BG Studio feedback akışına alınır. Serbest görüşünü de bırakabilir; sonuç işletmenin müşteri paneline düşer ve ardından Google değerlendirme adımına devam edebilir.</p><div class="feedback-topic-chips">{feedback_topics}</div></article><article><span class="flow-no">NFC 2</span><h3>Seçilebilir sosyal / iletişim hedefi</h3><p>İkinci NFC Instagram'a sabit değildir. İşletmenin ihtiyacına göre sosyal medya, iletişim veya web hedeflerinden biri seçilir ve uzaktan yönetilebilir.</p><div class="channel-cloud compact">{channels}</div></article></div>
-<div class="feedback-feature-grid"><article><h4>Müşteri deneyimi</h4><ul><li>İşletmeye özel fiziksel standlar</li><li>5 sorulu Feedback sistemi</li><li>Serbest müşteri görüşü</li><li>Google değerlendirme devam akışı</li><li>Seçilebilir sosyal / iletişim bağlantısı</li></ul></article><article><h4>Panel ve analitik</h4><ul><li>İşletme müşteri paneli</li><li>Stand bazlı NFC okutma analitiği</li><li>Feedback performans analitiği</li><li>Google puanı ve yorum performansı</li></ul></article><article><h4>Bildirim ve rapor</h4><ul><li>Bildirim Merkezi</li><li>Push bildirim altyapısı</li><li>Haftalık performans raporu</li><li>Genel işletme raporları</li></ul></article><article><h4>Yıllık haklar</h4><ul><li>2 sosyal / iletişim bağlantısı güncellemesi</li><li>1 işletme değerlendirme bağlantısı güncellemesi</li><li>Uzaktan bağlantı yönetimi</li><li>BG Studio yönetim altyapısı</li></ul></article></div>
-<div class="feedback-price-summary"><div><span><b>2 NFC</b> / stand</span><span><b>{first_duo.get('stands',10)} stand / {first_duo.get('nfc',20)} NFC</b>'den başlayan hazır çözümler</span><span><b>{money(duo_start_price)}</b>'den başlayan kurulum</span><span><b>{money(duo_start_renewal)}</b>'den başlayan yıllık yenileme</span><span><b>10–120 stand</b> hazır kapasite</span></div></div>
-<details class="feedback-pricing-details" id="feedback-fiyatlari"><summary><span>Tüm kapasite ve fiyatları gör</span><b>21 hazır kapasite</b></summary><div class="feedback-pricing-body"><div class="feedback-price-table-wrap"><table class="feedback-price-table"><thead><tr><th>Stand</th><th>NFC</th><th>Kurulum / Satış</th><th>Yıllık Yenileme</th></tr></thead><tbody>{duo_table_rows}</tbody></table></div><div class="feedback-price-mobile">{duo_mobile_cards}</div><p class="feedback-price-note">Hazır kapasiteler dışında işletmeye özel adet ve anlaşmalı fiyatlandırma yapılabilir.</p></div></details>
-<p class="renewal-explain">Yıllık yenileme; müşteri paneli, feedback sistemi, analizler, bildirim / push altyapısı, raporlama ve sistem hizmetlerinin devam bedelidir.</p><div class="solution-actions"><a class="primary-cta" href="../teklif/?tur=nfc&amp;paket=feedback-duo&amp;masa={first_duo.get('stands',10)}">Premium Feedback Duo için teklif al ↗</a></div></section>
-
-<section class="section-pad-sm shell reveal solution-compare"><div class="split-title"><div><p class="eyebrow">HANGİ ÇÖZÜM?</p><h2>Hızlı Stand mı, Premium Feedback Duo mu?</h2></div><p>İkisi de bağımsız işletme çözümüdür. Seçim, doğrudan bağlantı mı yoksa gelişmiş müşteri feedback ve raporlama akışı mı gerektiğine göre yapılır.</p></div><div class="compare-grid"><article><p class="eyebrow">HIZLI BAĞLANTI STANDI</p><h3>Doğrudan bağlantı</h3><div class="compare-metrics"><span><b>1–6 NFC</b>/ stand</span><span><b>{money(quick_price)}</b>başlangıç</span><span><b>{money(quick_renewal)}</b>yenileme</span></div><ul><li>3 bağımsız bağlantı hedefi</li><li>Menü sistemi yok</li><li>QR opsiyonel</li><li>Logo Tasarımı opsiyonel</li><li>İşletme paneli ve okutma analitiği</li></ul></article><article class="dark"><p class="eyebrow">PREMIUM FEEDBACK DUO</p><h3>Feedback + Google + raporlama</h3><div class="compare-metrics"><span><b>2 NFC</b>/ stand</span><span><b>{money(duo_start_price)}</b>başlangıç</span><span><b>{money(duo_start_renewal)}</b>'den başlayan yenileme</span></div><ul><li>NFC 1: 5 sorulu feedback + Google devamı</li><li>NFC 2: seçilebilir sosyal / iletişim hedefi</li><li>Feedback analitiği ve Google performansı</li><li>Anlık bildirimler</li><li>Haftalık raporlama · 10–120 stand</li></ul></article></div></section>
-
-<section class="section-pad-sm shell reveal nfc-platform-block-wrap"><div class="nfc-platform-block"><div class="nfc-platform-title"><div><p class="eyebrow">BG STUDIO NFC YÖNETİM PANELİ</p><h3>Fiziksel ürünün arkasında çalışan sistem.</h3></div><p>Çözüme göre özellik seti değişse de işletme paneli, uzaktan hedef yönetimi, analitik ve BG Studio yönetim altyapısı fiziksel standları dijital sisteme bağlar.</p></div><div class="nfc-infra-grid"><article class="nfc-infra-card"><span>01</span><h4>İşletme paneli</h4><p>Kullanım verileri, bildirimler, paket ve sistem durumları tek merkezde takip edilir.</p></article><article class="nfc-infra-card"><span>02</span><h4>Raporlar</h4><p>Masa veya stand bazlı NFC / QR etkileşimleri çözüm tipine göre raporlanır.</p></article><article class="nfc-infra-card"><span>03</span><h4>Uzaktan hedef yönetimi</h4><p>Bağlantılar ve dijital hedefler fiziksel ürünü yeniden üretmeden yönetilebilir.</p></article><article class="nfc-infra-card"><span>04</span><h4>Özel tasarım ve üretim</h4><p>Standlar hazır pleksi üstüne etiket yapıştırılan ürünler değildir; tasarım ve 3D üretim işletmeye göre hazırlanır.</p></article></div></div>
-<div class="nfc-options"><div class="nfc-options-copy"><p class="eyebrow">OPSİYONEL HİZMETLER</p><h3>Çözümüne göre ekle.</h3><p>QR, Menü Tasarımı ve Logo Tasarımı paket hesabına ayrı eklenir. Restoran kartlarında seçimini yapıp toplamı anında görebilirsin.</p></div><div class="nfc-option-list nfc-option-list-three"><div><span>QR sistemi</span><strong>{money(qr_unit)} / QR</strong><small>Restoranlarda masa başına 3 QR · Hızlı Standda 3 QR</small></div><div><span>Menü Tasarımı</span><strong>{money(menu_design)}</strong><small>Tek dijital menü · Türkçe, İngilizce ve 8 dile çeviri · ürün içerikleri · 14 alerjen bilgi katmanı · yaklaşık kalori</small></div><div><span>Logo Tasarımı</span><strong>{money(logo_design)}</strong><small>İşletmeye özel logo · fiziksel stand ve dijital menü kullanımına uyumlu</small></div></div></div></section>
-<p class="package-footnote shell">Fiyatlar {year} dönemindeki güncel website fiyat yapısını gösterir. İşletme kapsamı, adet ve özel anlaşmalara göre teklif ayrıca netleştirilebilir.</p>
-<!-- NFC_PLATFORM_V161_END -->'''
-
-def rebuild_nfc_platform_sections(html_text, theme_overrides=None):
-    """Replace public NFC platform/package copy without touching field references."""
-    rendered = render_nfc_platform_sections(theme_overrides=theme_overrides)
-    marker_pattern = re.compile(
-        r'<!--\s*NFC_PLATFORM_V(?:145|153|154|155|156|159|160|161)_START\s*-->.*?<!--\s*NFC_PLATFORM_V(?:145|153|154|155|156|159|160|161)_END\s*-->',
-        flags=re.I | re.S,
-    )
-    if marker_pattern.search(html_text):
-        html_text = marker_pattern.sub(rendered, html_text, count=1)
-    else:
-        start = re.search(r'<section\b[^>]*class="[^"]*page-hero[^"]*"[^>]*>', html_text, flags=re.I)
-        ref = re.search(r'<section\b[^>]*class="[^"]*custom-band[^"]*"[^>]*>.*?<h2>\s*Sahada çalışan örnekler\.\s*</h2>', html_text, flags=re.I | re.S)
-        if not start or not ref or ref.start() <= start.start():
-            raise RuntimeError('NFC platform bölümü güvenli biçimde bulunamadı; referans alanına dokunulmadı.')
-        html_text = html_text[:start.start()] + rendered + '\n' + html_text[ref.start():]
-
-    desc = ('Restoran ve işletmeler için 3D basılı NFC ve QR stand sistemleri: dijital menü, işletme paneli, '
-            'analitik ve müşteri geri bildirimi tek sistemde.')
-    html_text = re.sub(r'(<meta\s+content=")[^"]*("\s+name="description"\s*/?>)', lambda m: m.group(1)+desc+m.group(2), html_text, count=1, flags=re.I)
-    html_text = re.sub(r'(<meta\s+content=")[^"]*("\s+property="og:description"\s*/?>)', lambda m: m.group(1)+desc+m.group(2), html_text, count=1, flags=re.I)
-    html_text = re.sub(r'(<meta\s+content=")[^"]*("\s+name="twitter:description"\s*/?>)', lambda m: m.group(1)+desc+m.group(2), html_text, count=1, flags=re.I)
-    return html_text
-
-
 def render_nfc_reference_section(cards_html, total_html=''):
     """Return the entire NFC field-reference section from canonical panel data.
 
@@ -3649,17 +3275,21 @@ def validate_reference_theme_output(html_text, items, label):
 NFC_SUBPAGE_SERVICES_V3384 = {
     'restoran': ('Restoran NFC + QR Sistemi', 'Restoranlar için NFC + QR Dijital Menü, feedback, analitik ve işletme paneli; 10–120 masa ölçeklenebilir.',
                  [('baslangic', 'Standart Restoran · Başlangıç'), ('profesyonel', 'Standart Restoran · Profesyonel'), ('premium', 'Standart Restoran · Premium')]),
-    'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, opsiyonel QR’lı, hedefleri uzaktan yönetilen stand.',
+    'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, QR’lı, hedefleri uzaktan yönetilen stand.',
                        [('hizli_stand', 'Hızlı Bağlantı Standı')]),
     'feedback': ('NFC Değerlendirme Standları (Feedback Duo / Trio)', 'İşletme içi müşteri geri bildirimi, Google değerlendirme akışı, seçilebilir dijital hedefler ve analitik.', []),
     'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat ve VIP tanıma için NFC üst katmanı.', []),
 }
 
 
+def _feedback_offers(pricing):
+    rows = [('Duo', NF.ilk(pricing, 'feedback_duo_packages')), ('Trio', NF.ilk(pricing, 'feedback_trio_packages'))]
+    return [{'@type': 'Offer', 'name': f"Premium Feedback {ad} · {r['stands']} Stand / {r['nfc']} NFC", 'price': str(int(r['price'])), 'priceCurrency': 'TRY'} for ad, r in rows]
+
+
 def sync_nfc_subpage_service_schema_v3384(pricing):
     """Service schema on each NFC subpage (Search Console: rich results for services)."""
     packages = pricing.get('packages') or {}
-    duo = pricing.get('feedback_duo_packages') if isinstance(pricing.get('feedback_duo_packages'), dict) else {}
     marker = re.compile(r'<script type="application/ld\+json" data-schema="nfc-service">.*?</script>', flags=re.S)
     for slug, (name, desc, keys) in NFC_SUBPAGE_SERVICES_V3384.items():
         path = ROOT / 'nfc-qr' / slug / 'index.html'
@@ -3671,9 +3301,7 @@ def sync_nfc_subpage_service_schema_v3384(pricing):
             if row.get('price') not in (None, ''):
                 offers.append({'@type': 'Offer', 'name': label, 'price': str(int(row['price'])), 'priceCurrency': 'TRY'})
         if slug == 'feedback':
-            row = duo.get('10') if isinstance(duo.get('10'), dict) else {}
-            if row.get('price') not in (None, ''):
-                offers.append({'@type': 'Offer', 'name': 'Premium Feedback Duo · 10 Stand / 20 NFC', 'price': str(int(row['price'])), 'priceCurrency': 'TRY'})
+            offers += _feedback_offers(pricing)
         schema = {
             '@context': 'https://schema.org',
             '@type': 'Service',
@@ -3696,7 +3324,7 @@ def sync_nfc_subpage_service_schema_v3384(pricing):
 
 
 def sync_nfc_offer_schema(html_text, pricing):
-    year = str(pricing.get('year') or '2026')
+    year = pricing['year']
     packages = pricing.get('packages') or {}
     offers = []
 
@@ -3713,10 +3341,7 @@ def sync_nfc_offer_schema(html_text, pricing):
             continue
         offers.append({'@type': 'Offer', 'name': name, 'price': str(int(price)), 'priceCurrency': 'TRY'})
 
-    duo = pricing.get('feedback_duo_packages') if isinstance(pricing.get('feedback_duo_packages'), dict) else {}
-    duo10 = duo.get('10') if isinstance(duo.get('10'), dict) else {}
-    if duo10.get('price') not in (None, ''):
-        offers.append({'@type': 'Offer', 'name': 'Premium Feedback Duo · 10 Stand / 20 NFC', 'price': str(int(duo10['price'])), 'priceCurrency': 'TRY'})
+    offers += _feedback_offers(pricing)
 
     special = pricing.get('special_restaurant_packages') if isinstance(pricing.get('special_restaurant_packages'), dict) else {}
     ready120 = special.get('120') if isinstance(special.get('120'), dict) else {}
@@ -3839,226 +3464,6 @@ def _nfc_v3167_media(key, alt, prefix='../../'):
     return '<div class="nfc-v3167-media nfc-v3167-media-fallback"><span>BG Studio NFC + QR</span><small>İşletmeye özel fiziksel + dijital sistem</small></div>'
 
 
-def _nfc_v3167_browser_frame(title='İşletme paneli'):
-    modules = ['NFC taramaları','Menü etkileşimleri','Feedback','Google yönlendirme','Sosyal medya','Çoklu dil','Alerjen','Kalori','Bildirimler']
-    module_html = ''.join(f'<span>{esc(x)}</span>' for x in modules)
-    return f'''<div class="nfc-browser-frame" aria-label="BG Studio NFC yazılım arayüzü sunumu"><div class="nfc-browser-top"><span></span><span></span><span></span><b>{esc(title)}</b></div><div class="nfc-browser-body"><aside role="none"><strong>BG NFC</strong><i>Panel</i><i>Raporlar</i><i>Menü</i><i>Değerlendirme Standları</i><i>Ayarlar</i></aside><div class="nfc-browser-content"><div class="nfc-browser-title"><div><small>YÖNETİM PANELİ</small><strong>Standın arkasında neler var?</strong></div><span>Nasıl çalışır?</span></div><div class="nfc-browser-module-grid">{module_html}</div><div class="nfc-browser-panels"><div><small>MİSAFİRİN GÖZÜNDEN</small><strong>Dokun → Aç → Takip et</strong></div><div><small>YÖNETİM</small><strong>Uzaktan hedef ve içerik yönetimi</strong></div></div></div></div></div>'''
-
-
-def _nfc_v3167_flow():
-    return '''<div class="nfc-digital-flow" role="region" tabindex="0" aria-label="BG Studio NFC sistem akışı"><span><b>01</b>Stand</span><i>→</i><span><b>02</b>Telefon</span><i>→</i><span><b>03</b>Dijital deneyim</span><i>→</i><span><b>04</b>İşletme paneli</span></div>'''
-
-
-def _nfc_v3167_option_calculator(code, label, tables, qr_count, base_price, qr_unit, menu_price, logo_price, offer_prefix='../../'):
-    def num(v):
-        try: return str(int(v))
-        except Exception: return ''
-    qr_cost = int(qr_count) * int(qr_unit)
-    menu_scope = 'Tek dijital menü · Türkçe, İngilizce ve 8 dile çeviri · ürün içerikleri · 14 alerjen · yaklaşık kalori'
-    return f'''<div class="nfc-package-configurator" data-nfc-package-calculator data-offer-base="{offer_prefix}teklif/" data-package-code="{esc(code)}" data-package-label="{esc(label)}" data-tables="{int(tables)}" data-base-price="{num(base_price)}" data-qr-count="{int(qr_count)}" data-qr-unit="{int(qr_unit)}" data-menu-price="{int(menu_price)}" data-logo-price="{int(logo_price)}"><div class="nfc-config-head"><strong>Ek hizmetlerini seç</strong><small>Toplam satış anında güncellenir.</small></div><div class="nfc-config-options"><button type="button" data-package-option="qr" aria-pressed="false"><span>QR sistemi</span><b>+{_nfc_money(qr_cost)}</b><small>{int(qr_count)} QR · {_nfc_money(qr_unit)} / QR</small></button><button type="button" data-package-option="menu" aria-pressed="false"><span>Menü Tasarımı</span><b>+{_nfc_money(menu_price)}</b><small>{esc(menu_scope)}</small></button><button type="button" data-package-option="logo" aria-pressed="false"><span>Logo Tasarımı</span><b>+{_nfc_money(logo_price)}</b><small>İşletmeye özel logo · fiziksel ve dijital kullanıma uyumlu</small></button></div><div class="nfc-config-total"><span>Toplam satış</span><strong data-package-total>{_nfc_money(base_price)}</strong><small data-package-breakdown>Paket plan bedeli dahil · Ek hizmet seçilmedi</small></div><a class="primary-cta" data-package-offer href="{offer_prefix}teklif/?tur=nfc&amp;paket={esc(code)}">{esc(label)} için teklif al ↗</a></div>'''
-
-
-def _nfc_v3167_capacity_calculator(pricing, offer_prefix='../../'):
-    year = str(pricing.get('year') or '2026')
-    qr_unit = int(pricing.get('qr_unit') or 0)
-    menu_price = int(pricing.get('menu_design') or 0)
-    logo_price = int(pricing.get('logo_design') or 0)
-    rows = pricing.get('special_restaurant_packages') if isinstance(pricing.get('special_restaurant_packages'), dict) else {}
-    capacities = [25,30,35,40,45,50,55,60,65,70,75,80,85,90,95,100,110,120]
-    first = capacities[0]
-    first_row = rows.get(str(first)) or {'price': None, 'renewal': None}
-    first_nfc = first * 3
-    def num(v):
-        try: return str(int(v))
-        except Exception: return ''
-    buttons = ''.join(
-        f'<button type="button" data-special-capacity="{tables}" data-special-nfc="{tables*3}" data-special-price="{num((rows.get(str(tables)) or {}).get("price"))}" data-special-renewal="{num((rows.get(str(tables)) or {}).get("renewal"))}" aria-pressed="{"true" if tables == first else "false"}"><span>{tables} masa</span><small>{_nfc_money((rows.get(str(tables)) or {}).get("price"))}</small></button>'
-        for tables in capacities
-    )
-    table_rows = ''.join(
-        f'<tr><td>{tables} masa</td><td>{tables*3} NFC</td><td>{_nfc_money((rows.get(str(tables)) or {}).get("price"))}</td><td>{_nfc_money((rows.get(str(tables)) or {}).get("renewal"))}</td></tr>'
-        for tables in capacities
-    )
-    return f'''<div class="nfc-capacity-lab" data-capacity-stepper-root><div class="nfc-capacity-lab-copy"><p class="eyebrow">25–120 MASA</p><h3>Masa sayını seç. Toplamı anında gör.</h3><p>Uzun fiyat listesine bakmak yerine masa sayısını kaydırıcı veya + / − ile değiştir; toplam anında güncellenir.</p><div class="nfc-capacity-stepper"><button type="button" data-capacity-prev aria-label="Önceki kapasite">−</button><div><small>Masa sayısı</small><strong data-capacity-display>{first}</strong><span data-capacity-nfc-display>{first_nfc} NFC</span></div><button type="button" data-capacity-next aria-label="Sonraki kapasite">+</button></div><input class="nfc-capacity-range" data-capacity-range type="range" min="0" max="{len(capacities)-1}" step="1" value="0" aria-label="Masa kapasitesi"><div class="nfc-capacity-range-labels"><span>25</span><span>60</span><span>120 masa</span></div><div class="nfc-capacity-data" hidden>{buttons}</div><details class="nfc-all-prices"><summary>Tüm fiyatları göster <span>{len(capacities)} hazır kapasite</span></summary><div class="nfc-all-prices-table"><table><thead><tr><th>Kapasite</th><th>NFC</th><th>Paket plan bedeli</th><th>Yıllık yenileme</th></tr></thead><tbody>{table_rows}</tbody></table></div></details></div><div class="special-ready-highlight nfc-capacity-live-card" data-special-package-calculator data-offer-base="{offer_prefix}teklif/" data-qr-unit="{qr_unit}" data-menu-price="{menu_price}" data-logo-price="{logo_price}"><span class="package-kicker" data-special-title>GÜNCEL {first} MASA HAZIR PAKETİ</span><div class="special-ready-metrics"><span><b data-special-tables>{first}</b>Masa</span><span><b data-special-nfc>{first_nfc}</b>NFC</span></div><div class="special-ready-price"><small data-special-price-year>{year} paket plan bedeli</small><strong data-special-base-price>{_nfc_money(first_row.get('price'))}</strong><span data-special-renewal>Yıllık yenileme: {_nfc_money(first_row.get('renewal'))}</span></div><div class="special-ready-options"><button type="button" data-special-option="qr" aria-pressed="false"><span>QR sistemi</span><b data-special-qr-cost>+{_nfc_money(first_nfc*qr_unit)}</b><small data-special-qr-copy>{first_nfc} QR × {_nfc_money(qr_unit)} / QR</small></button><button type="button" data-special-option="menu" aria-pressed="false"><span>Menü Tasarımı</span><b data-special-menu-cost>+{_nfc_money(menu_price)}</b><small>Tek dijital menü · Türkçe, İngilizce ve 8 dile çeviri · ürün içerikleri · 14 alerjen · yaklaşık kalori</small></button><button type="button" data-special-option="logo" aria-pressed="false"><span>Logo Tasarımı</span><b data-special-logo-cost>+{_nfc_money(logo_price)}</b><small>İşletmeye özel logo · stand ve dijital menü kullanımına uyumlu</small></button></div><div class="special-ready-breakdown"><div><span>Paket plan bedeli</span><b data-special-line-base>{_nfc_money(first_row.get('price'))}</b></div><div><span>QR</span><b data-special-line-qr>Seçilmedi</b></div><div><span>Menü Tasarımı</span><b data-special-line-menu>Seçilmedi</b></div><div><span>Logo Tasarımı</span><b data-special-line-logo>Seçilmedi</b></div></div><div class="special-ready-total"><span>Toplam satış</span><strong data-special-total>{_nfc_money(first_row.get('price'))}</strong><small>Seçilen kapasite + ek hizmetler</small></div><a class="primary-cta" data-special-offer href="{offer_prefix}teklif/?tur=nfc&amp;paket=ozel-kapasite&amp;masa={first}">{first} masa için teklif al</a></div></div>'''
-
-
-
-def _nfc_v3167_quick_calculator(pricing, offer_prefix='../../'):
-    packages = pricing.get('packages') if isinstance(pricing.get('packages'), dict) else {}
-    row = packages.get('hizli_stand') if isinstance(packages.get('hizli_stand'), dict) else {}
-    qr_unit = int(pricing.get('qr_unit') or 0)
-    logo_price = int(pricing.get('logo_design') or 0)
-    base = row.get('price')
-    renewal = row.get('renewal')
-    qr_count = 3
-    return f'''<div class="nfc-quick-live"><div class="nfc-quick-live-head"><div><p class="eyebrow">CANLI HESAP</p><h3>Hızlı Stand kapsamını seç.</h3></div><span>Yıllık yenileme: {_nfc_money(renewal)}</span></div><div class="nfc-package-configurator" data-nfc-package-calculator data-offer-base="{offer_prefix}teklif/" data-package-code="hizli-stand" data-package-label="Hızlı Bağlantı Standı" data-tables="1" data-base-price="{int(base) if base is not None else ''}" data-qr-count="{qr_count}" data-qr-unit="{qr_unit}" data-menu-price="0" data-logo-price="{logo_price}"><div class="nfc-link-count" role="group" aria-label="Bağlantı sayısı"><span>Bağlantı sayısı</span><div>{''.join(f'<button type="button" data-link-count="{n}" aria-pressed="{str(n == 3).lower()}">{n}</button>' for n in range(2, 7))}</div></div><div class="nfc-config-options nfc-config-options-two"><button type="button" data-package-option="qr" aria-pressed="false"><span data-qr-title>{qr_count} QR ekle</span><b data-qr-cost>+{_nfc_money(qr_count*qr_unit)}</b><small data-qr-copy>{qr_count} × {_nfc_money(qr_unit)} / QR</small></button><button type="button" data-package-option="logo" aria-pressed="false"><span>Logo Tasarımı</span><b>+{_nfc_money(logo_price)}</b><small>İşletmeye özel logo tasarımı</small></button></div><div class="nfc-config-total"><span>Toplam satış</span><strong data-package-total>{_nfc_money(base)}</strong><small data-package-breakdown>Paket plan bedeli dahil · Ek hizmet seçilmedi</small></div><a class="primary-cta" data-package-offer href="{offer_prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Bu kapsamla teklif al ↗</a></div></div>'''
-
-
-def _nfc_v3167_duo_calculator(pricing, offer_prefix='../../'):
-    rows = pricing.get('feedback_duo_packages') if isinstance(pricing.get('feedback_duo_packages'), dict) else {}
-    qr_unit = int(pricing.get('qr_unit') or 0)
-    ordered = sorted((row for row in rows.values() if isinstance(row, dict)), key=lambda row: int(row.get('stands') or 0))
-    if not ordered:
-        return ''
-    def num(value):
-        try: return str(int(value))
-        except Exception: return ''
-    buttons=[]
-    for index,row in enumerate(ordered):
-        stands=int(row.get('stands') or 0); nfc=int(row.get('nfc') or stands*2)
-        buttons.append(f'<button type="button" data-duo-capacity data-duo-stands="{stands}" data-duo-nfc="{nfc}" data-duo-price="{num(row.get("price"))}" data-duo-renewal="{num(row.get("renewal"))}" aria-pressed="{"true" if index == 0 else "false"}">{stands}</button>')
-    first=ordered[0]; stands=int(first.get('stands') or 0); nfc=int(first.get('nfc') or stands*2)
-    return f'''<div class="nfc-duo-calculator" data-duo-calculator data-qr-unit="{qr_unit}" data-offer-base="{offer_prefix}teklif/"><div class="nfc-duo-selector"><div><p class="eyebrow">DUO CANLI HESAP</p><h3>Stand sayısını seç.</h3><p>Paket plan bedeli güncel Duo tarifesidir. QR açılırsa stand başına 2 QR ayrıca hesaplanır.</p></div><div class="nfc-capacity-stepper"><button type="button" data-duo-prev aria-label="Önceki Duo kapasitesi">−</button><div><small>Stand sayısı</small><strong data-duo-stands-display>{stands}</strong><span data-duo-nfc-display>{nfc} NFC</span></div><button type="button" data-duo-next aria-label="Sonraki Duo kapasitesi">+</button></div><input class="nfc-capacity-range" data-duo-range type="range" min="0" max="{len(ordered)-1}" step="1" value="0" aria-label="Duo stand kapasitesi"><div class="nfc-duo-data" hidden>{''.join(buttons)}</div></div><div class="nfc-duo-live-card"><span class="package-kicker">PREMIUM FEEDBACK DUO</span><div class="special-ready-metrics"><span><b data-duo-live-stands>{stands}</b>Stand</span><span><b data-duo-live-nfc>{nfc}</b>NFC</span><span data-duo-live-qr-metric hidden><b data-duo-live-qr>{nfc}</b>QR</span></div><div class="special-ready-price"><small>Paket plan bedeli</small><strong data-duo-base>{_nfc_money(first.get('price'))}</strong><span data-duo-renewal>Yıllık yenileme: {_nfc_money(first.get('renewal'))}</span></div><button class="nfc-duo-qr-toggle" type="button" data-duo-qr-toggle aria-pressed="false"><span>QR sistemini ekle</span><b data-duo-qr-price>+{_nfc_money(nfc*qr_unit)}</b><small data-duo-qr-copy>{nfc} QR × {_nfc_money(qr_unit)}</small></button><div class="special-ready-breakdown"><div><span>Paket plan bedeli</span><b data-duo-line-base>{_nfc_money(first.get('price'))}</b></div><div data-duo-qr-line hidden><span>QR sistemi</span><b data-duo-line-qr>+{_nfc_money(nfc*qr_unit)}</b></div></div><div class="special-ready-total"><span>Toplam satış</span><strong data-duo-total>{_nfc_money(first.get('price'))}</strong><small>QR seçimi değiştikçe toplam güncellenir.</small></div><a class="primary-cta" data-duo-offer href="{offer_prefix}teklif/?tur=nfc&amp;paket=feedback-duo&amp;masa={stands}">{stands} stand için teklif al ↗</a></div></div>'''
-
-def _nfc_v3167_software_showcase():
-    return f'''<section class="section-pad shell nfc-software-showcase" id="yazilim"><div class="split-title"><div><p class="eyebrow">YAZILIM + FİZİKSEL ÜRÜN</p><h2>Standın arkasında sizin yönettiğiniz panel.</h2></div><p>BG Studio NFC yalnızca fiziksel bir stand değildir. NFC ve QR erişimleri dijital deneyim, analitik, feedback ve yönetim araçlarıyla aynı sistemde buluşur.</p></div>{_nfc_v3167_flow()}<div class="nfc-software-grid"><div class="nfc-software-copy"><article><span>01</span><h3>İşletme paneli</h3><p>Kaç kişinin okuttuğunu, menüde neye baktığını ve gelen yorumları tek ekrandan görürsünüz.</p></article><article><span>02</span><h3>Müşteri deneyimi</h3><p>Menünüz çok dilli; alerjen ve kalori bilgisiyle birlikte, misafir telefonunu standa yaklaştırınca açılır.</p></article><article><span>03</span><h3>Raporlar ve bildirimler</h3><p>Hangi masanın ne kadar kullanıldığını ve kaç yorum geldiğini görürsünüz.</p></article><article><span>04</span><h3>Uzaktan yönetim</h3><p>Stand yeniden basılmadan yönlendirdiği linkleri istediğiniz an değiştirirsiniz. Yeni yorum geldiğinde anında haber alırsınız.</p></article></div>{_nfc_v3167_browser_frame()}</div></section>'''
-
-
-
-def _nfc_v3201_standard_comparison(pricing, offer_prefix='../'):
-    """V3.2.01: data-driven comparison for the three standard restaurant packages."""
-    year = str(pricing.get('year') or '2026')
-    qr_unit = int(pricing.get('qr_unit') or 0)
-    menu_price = int(pricing.get('menu_design') or 0)
-    logo_price = int(pricing.get('logo_design') or 0)
-    packages = pricing.get('packages') if isinstance(pricing.get('packages'), dict) else {}
-    specs = [
-        ('baslangic', 'Başlangıç', 10, 30),
-        ('profesyonel', 'Profesyonel', 15, 45),
-        ('premium', 'Premium', 20, 60),
-    ]
-
-    def row_for(code):
-        value = packages.get(code)
-        return value if isinstance(value, dict) else {}
-
-    def cell(value):
-        return esc(str(value))
-
-    plan_headers = []
-    price_cells = []
-    list_cells = []
-    renewal_cells = []
-    qr_cells = []
-    for code, label, tables, nfc in specs:
-        row = row_for(code)
-        featured = ' is-featured' if code == 'profesyonel' else ''
-        badge = '<span class="nfc-compare-badge">ÖNE ÇIKAN</span>' if code == 'profesyonel' else ''
-        plan_headers.append(
-            f'<th class="nfc-compare-plan{featured}" scope="col">{badge}'
-            f'<small>{tables} MASA · {nfc} NFC</small><strong>{esc(label)}</strong>'
-            f'<a href="{offer_prefix}teklif/?tur=nfc&amp;paket={code}">Teklif al ↗</a></th>'
-        )
-        price_cells.append(f'<td class="{featured.strip()}"><strong>{_nfc_money(row.get("price"))}</strong><small>{year} paket plan bedeli</small></td>')
-        list_cells.append(f'<td class="{featured.strip()}">{_nfc_money(row.get("list_price")) if row.get("list_price") else "—"}</td>')
-        renewal_cells.append(f'<td class="{featured.strip()}">{_nfc_money(row.get("renewal"))}</td>')
-        qr_cells.append(f'<td class="{featured.strip()}"><strong>+{_nfc_money(nfc * qr_unit)}</strong><small>{nfc} QR × {_nfc_money(qr_unit)}</small></td>')
-
-    common = ['<span class="nfc-compare-check">✓</span>'] * 3
-    optional = ['<span class="nfc-compare-optional">Opsiyonel</span>'] * 3
-
-    rows = [
-        ('Kapasite', [f'<strong>{tables} masa</strong><small>{tables} özel stand</small>' for _,_,tables,_ in specs]),
-        ('NFC', [f'<strong>{nfc} NFC</strong><small>Stand başına 3 NFC</small>' for *_,nfc in specs]),
-        ('Dijital Menü + çoklu dil', common),
-        ('İşletme müşteri paneli', common),
-        ('Masa bazlı raporlar', common),
-        ("Önce size, sonra Google'a yorum", common),
-        ('Uzaktan hedef yönetimi', common),
-        ('Anlık bildirimler', common),
-        ('Linkleri uzaktan güncelleme', common),
-        ('QR sistemi', qr_cells),
-        ('Menü Tasarımı', [f'<span class="nfc-compare-optional">Opsiyonel</span><small>+{_nfc_money(menu_price)}</small>'] * 3),
-        ('Logo Tasarımı', [f'<span class="nfc-compare-optional">Opsiyonel</span><small>+{_nfc_money(logo_price)}</small>'] * 3),
-        (f'{year} paket plan bedeli', price_cells),
-        ('Normal fiyat', list_cells),
-        ('Yıllık yenileme', renewal_cells),
-    ]
-
-    body = []
-    for label, values in rows:
-        rendered_values = []
-        for value in values:
-            if isinstance(value, str) and value.startswith('<td'):
-                rendered_values.append(value)
-            else:
-                rendered_values.append(f'<td>{value}</td>')
-        body.append(f'<tr><th scope="row">{esc(label)}</th>{"".join(rendered_values)}</tr>')
-
-    return (
-        '<section class="section-pad shell nfc-package-comparison-v3201" id="paket-karsilastirma">'
-        '<div class="split-title"><div><p class="eyebrow">PAKET KARŞILAŞTIRMA</p>'
-        '<h2>Üç paket. Aynı özellikler. Masa sayınıza göre.</h2></div>'
-        '<p>Başlangıç, Profesyonel ve Premium arasındaki ana fark masa, stand ve NFC kapasitesidir. '
-        'Ortak dijital altyapı paketlerin tamamında devam eder.</p></div>'
-        '<div class="nfc-compare-frame"><div class="nfc-compare-scroll" tabindex="0" aria-label="Standart restoran paket karşılaştırma tablosu">'
-        '<table class="nfc-compare-table"><thead><tr><th class="nfc-compare-feature" scope="col">'
-        '<span>Özellik</span><small>Standart Restoran</small></th>'
-        + ''.join(plan_headers) +
-        '</tr></thead><tbody>' + ''.join(body) + '</tbody></table></div>'
-        '<div class="nfc-compare-foot"><span>QR, Menü Tasarımı ve Logo Tasarımı ayrı seçimdir.</span>'
-        '<a href="' + offer_prefix + 'teklif/?tur=nfc&amp;paket=profesyonel">Paket hesabına geç ↗</a></div></div></section>'
-    )
-
-
-
-def render_nfc_platform_sections(theme_overrides=None):
-    """V3.1.66/67 compact NFC product hub. Detailed content lives on SEO subpages."""
-    pricing = active_nfc_pricing()
-    year = str(pricing.get('year') or '2026')
-    packages = pricing.get('packages') if isinstance(pricing.get('packages'), dict) else {}
-    restaurant = packages.get('baslangic') or {}
-    quick = packages.get('hizli_stand') or {}
-    duo = packages.get('feedback_duo') or {}
-    restaurant_media = render_nfc_family_media('restaurant_packages', 'Restoran sistemleri', 'BG Studio NFC restoran sistemleri')
-    quick_media = render_nfc_family_media('quick_stand', 'Hızlı Bağlantı Standı', 'BG Studio NFC Hızlı Bağlantı Standı')
-    feedback_media = render_nfc_family_media('feedback_duo', 'Premium Feedback', 'BG Studio NFC Premium Feedback Duo ve Trio')
-    saved_themes = nfc_family_theme_settings()
-    theme_overrides = theme_overrides if isinstance(theme_overrides, dict) else {}
-    def family_theme(key, fallback='light'):
-        value = str(theme_overrides.get(key) or saved_themes.get(key) or fallback).strip().lower()
-        return 'dark' if value == 'dark' else 'light'
-    restaurant_theme = family_theme('restaurant_packages', 'light')
-    quick_theme = family_theme('quick_stand', 'light')
-    feedback_theme = family_theme('feedback_duo', 'dark')
-    premium_plus_theme = family_theme('premium_plus', 'dark')
-    capacity_preview = _nfc_v3167_capacity_calculator(pricing, offer_prefix='../')
-    nfc_marquee = render_contextual_business_marquee(
-        resolve_nfc_items(),
-        'NFC + QR REFERANSLARI',
-        'NFC + QR sistemimizi kullanan işletmeler.',
-        '',
-        prefix='../',
-        context='nfc',
-    )
-    return f'''<!-- NFC_PLATFORM_V167_START -->
-<section class="page-hero nfc-platform-hero nfc-hub-hero" data-nfc-hub-v3167="main"><div class="shell nfc-hub-hero-grid"><div class="nfc-hub-hero-copy"><p class="eyebrow">BG STUDIO NFC + QR</p><h1>Fiziksel temas. Dijital deneyim. Tek sistem.</h1><p class="lead">İşletmeler için fiziksel + dijital müşteri etkileşim sistemi. Özel tasarım 3D standları NFC, QR, Dijital Menü, feedback, analitik ve yönetim altyapısıyla birleştiriyoruz.</p><div class="hero-actions"><a class="primary-cta" href="#sistemler">Sistemleri İncele ↓</a><a class="secondary-cta" href="../teklif/?tur=nfc">Teklif Al ↗</a></div><div class="nfc-hub-proof"><span>İşletmeye özel 3D üretim</span><span>NFC + QR</span><span>Panel + analitik</span><span>Kuşadası merkezli</span></div></div><div class="nfc-hub-hero-visual"><img src="../assets/images/nfc-stand-semasi.webp" alt="BG Studio NFC ve QR restoran stand sistemi" width="1254" height="1254" fetchpriority="high" decoding="async"><div class="nfc-hub-hero-badge"><strong>Fiziksel + Dijital</strong><span>Stand → Telefon → Sistem</span></div></div></div></section>
-{nfc_marquee}
-<section class="section-pad shell nfc-solution-hub" id="sistemler"><div class="split-title"><div><p class="eyebrow">ÇÖZÜM MERKEZİ</p><h2>İşletmene uygun sistemi seç.</h2></div><p>Sistemleri burada kısaca karşılaştırın; paketler ve güncel fiyatlar için ilgili çözüm sayfasına geçin.</p></div><div class="nfc-solution-grid"><article class="nfc-solution-card nfc-solution-card-large {'dark' if restaurant_theme=='dark' else ''}" id="restoran-sistemleri" data-family-key="restaurant_packages" data-family-theme="{restaurant_theme}">{restaurant_media}<div class="nfc-solution-card-body"><div class="nfc-solution-meta"><span>RESTORAN SİSTEMLERİ</span><b>{year} · {_nfc_money(restaurant.get('price'))}’den başlayan fiyatlarla</b></div><h3>Masadan dijital deneyime.</h3><p>Dijital Menü, çoklu dil, 14 alerjen, yaklaşık kalori, feedback, analitik ve Uzaktan yönetim altyapısı.</p><ul><li>Stand başına 3 NFC</li><li>QR opsiyonel</li><li>10–120 masa ölçeklenebilir</li></ul><a class="primary-cta" href="restoran/">Restoran Sistemlerini İncele ↗</a></div></article><article class="nfc-solution-card {'dark' if quick_theme=='dark' else ''}" data-family-key="quick_stand" data-family-theme="{quick_theme}">{quick_media}<div class="nfc-solution-card-body"><div class="nfc-solution-meta"><span>HIZLI BAĞLANTI</span><b>{_nfc_money(quick.get('price'))}</b></div><h3>Tek stand, üç bağlantı.</h3><p>Instagram, Google, WhatsApp, web veya işletmenin seçtiği farklı hedefleri tek fiziksel noktada birleştir.</p><ul><li>1–6 NFC / stand</li><li>QR opsiyonel</li><li>Uzaktan hedef yönetimi</li></ul><a class="secondary-cta" href="hizli-baglanti/">Hızlı Standı İncele ↗</a></div></article><article class="nfc-solution-card {'dark' if feedback_theme=='dark' else ''}" data-family-key="feedback_duo" data-family-theme="{feedback_theme}">{feedback_media}<div class="nfc-solution-card-body"><div class="nfc-solution-meta"><span>PREMIUM FEEDBACK</span><b>{_nfc_money(duo.get('price'))}’den başlayan fiyatlarla</b></div><h3>Duo + Trio müşteri deneyimi.</h3><p>Feedback, Google devam akışı, sosyal / iletişim hedefleri ve raporlama odaklı gelişmiş işletme çözümü.</p><ul><li>Duo: 2 NFC / stand</li><li>Trio: 3 NFC / stand</li><li>QR paket dışında opsiyonel</li></ul><a class="secondary-cta" href="feedback/">Duo / Trio Detayları ↗</a></div></article><article class="nfc-solution-card nfc-solution-premium-plus {'dark' if premium_plus_theme=='dark' else 'light'}" data-family-key="premium_plus" data-family-theme="{premium_plus_theme}"><div class="nfc-premium-plus-visual"><span>YAKINDA</span><strong>Premium<br>Plus</strong><small>Geliştiriliyor</small></div><div class="nfc-solution-card-body"><div class="nfc-solution-meta"><span>ÜST KATMAN</span><b>Henüz satışta değil</b></div><h3>CRM, sadakat, rezervasyon ve AI.</h3><p>Doğrudan masa siparişi, misafir profili, sadakat, segmentasyon, rezervasyon ve AI araçları için geliştirilen ayrı üst katman.</p><ul><li>Doğrudan masa siparişi</li><li>Misafir CRM + sadakat</li><li>Rezervasyon + AI araçları</li></ul><a class="ghost-cta" href="premium-plus/">Premium Plus Yol Haritası ↗</a></div></article></div></section>
-{_nfc_v3201_standard_comparison(pricing, offer_prefix='../')}
-{_nfc_v3167_software_showcase()}
-<section class="section-pad shell nfc-main-price-preview" id="fiyat-hesap"><div class="split-title"><div><p class="eyebrow">CANLI FİYAT HESABI</p><h2>25–120 masa için tek kontrol.</h2></div><p>Hazır kapasite listesini slider ve stepper ile sadeleştirdik. QR, Menü Tasarımı ve Logo Tasarımı seçimleri toplam satışa ayrı eklenir.</p></div>{capacity_preview}</section>
-<section class="section-pad shell nfc-hub-final"><div class="nfc-final-panel"><div><p class="eyebrow">BG STUDIO NFC + QR</p><h2>İşletmenin ihtiyacını seç, sistemi birlikte netleştirelim.</h2><p>Restoran, hızlı bağlantı, feedback veya özel kapsam için mevcut sistemi ve fiyat yapısını bozmadan teklif hazırlayalım.</p></div><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=nfc">Teklif Al ↗</a><a class="secondary-cta" href="#sistemler">Sistemlere dön ↑</a></div></div></section>
-<!-- NFC_PLATFORM_V167_END -->'''
-
-
-def rebuild_nfc_platform_sections(html_text, theme_overrides=None):
-    rendered = render_nfc_platform_sections(theme_overrides=theme_overrides)
-    marker_pattern = re.compile(r'<!--\s*NFC_PLATFORM_V(?:145|153|154|155|156|159|160|161|167)_START\s*-->.*?<!--\s*NFC_PLATFORM_V(?:145|153|154|155|156|159|160|161|167)_END\s*-->', flags=re.I | re.S)
-    if marker_pattern.search(html_text):
-        html_text = marker_pattern.sub(rendered, html_text, count=1)
-    else:
-        start = re.search(r'<section\b[^>]*class="[^"]*page-hero[^"]*"[^>]*>', html_text, flags=re.I)
-        ref = re.search(r'<section\b[^>]*class="[^"]*custom-band[^"]*"[^>]*>.*?<h2>\s*Sahada çalışan örnekler\.\s*</h2>', html_text, flags=re.I | re.S)
-        if not start or not ref:
-            raise RuntimeError('NFC ana ürün merkezi güvenli biçimde bulunamadı; saha referanslarına dokunulmadı.')
-        html_text = html_text[:start.start()] + rendered + '\n' + html_text[ref.start():]
-    desc = 'BG Studio NFC + QR; restoran sistemleri, Hızlı Bağlantı ve Premium Feedback çözümleriyle fiziksel stand, dijital erişim ve işletme deneyimini birleştirir.'
-    html_text = re.sub(r'(<meta\s+content=")[^"]*("\s+name="description"\s*/?>)', lambda m: m.group(1)+desc+m.group(2), html_text, count=1, flags=re.I)
-    html_text = re.sub(r'(<title>).*?(</title>)', lambda m: m.group(1)+'Restoran NFC ve QR Menü Standı Sistemleri | BG Studio 3D'+m.group(2), html_text, count=1, flags=re.I|re.S)
-    return html_text
-
-
 def _nx_araclar():
     return {'tl': _nfc_money, 'etiket': _etiket_sade, 'proje_url': project_public_url, 'ton': managed_case_theme,
                'kimlik': reference_identity, 'oznitelik': reference_attrs}
@@ -4071,22 +3476,6 @@ def render_nfc_main_v33152(html_text, pricing, items, theme_overrides=None):
                     _nx_araclar(), '../', SITE_ASSET_VERSION)
 
 
-def _nfc_v3167_standard_package_cards(pricing):
-    year = str(pricing.get('year') or '2026')
-    qr_unit = int(pricing.get('qr_unit') or 0)
-    menu_price = int(pricing.get('menu_design') or 0)
-    logo_price = int(pricing.get('logo_design') or 0)
-    packages = pricing.get('packages') or {}
-    specs = [('baslangic','Başlangıç',10,30),('profesyonel','Profesyonel',15,45),('premium','Premium',20,60)]
-    cards=[]
-    for code,label,tables,nfc in specs:
-        row = packages.get(code) or {}
-        normal = _nfc_money(row.get('list_price')) if row.get('list_price') else ''
-        renewal = _nfc_money(row.get('renewal')) if row.get('renewal') else 'Özel teklif'
-        cards.append(f'''<article class="nfc-v3167-package-card{' featured' if code == 'profesyonel' else ''}"><div class="package-head"><span class="package-kicker">{tables} MASA · {nfc} NFC</span><span class="package-badge">{esc(label)}</span></div><h3>{esc(label)}</h3><div class="package-price"><small>{year} paket plan bedeli</small><strong>{_nfc_money(row.get('price'))}</strong><span>{('Normal fiyat: ' + normal + ' · ') if normal else ''}Yıllık yenileme: {renewal}</span></div><ul><li>Stand başına 3 NFC</li><li>Dijital Menü + çoklu dil</li><li>Önce size, sonra Google'a yorum</li><li>Raporlar + yönetim paneli</li><li>Uzaktan hedef yönetimi</li></ul>{_nfc_v3167_option_calculator(code,label,tables,nfc,row.get('price'),qr_unit,menu_price,logo_price)}</article>''')
-    return ''.join(cards)
-
-
 def _nfc_v3167_restaurant_page(nfc_items):
     # v3.3.153: gövde nfc_alt_v33153 modülünde; fiyat, görsel ve kayıtlar yine panelden.
     content = NA.restoran(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar())
@@ -4096,7 +3485,7 @@ def _nfc_v3167_restaurant_page(nfc_items):
 def _nfc_v3167_quick_page(nfc_items):
     # v3.3.153: gövde nfc_alt_v33153 modülünde; fiyat, görsel ve kayıtlar yine panelden.
     content = NA.hizli(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar(), _faq_schema_v3319(C3396.QUICK_QA))
-    return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 1–6 bağlantı, isteğe bağlı QR, uzaktan güncelleme.', 'hizli-baglanti', content)
+    return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 1–6 bağlantı, QR ve logo çizimi dahil, uzaktan güncelleme.', 'hizli-baglanti', content)
 
 
 def _nfc_v3167_feedback_page(nfc_items):
@@ -4750,7 +4139,7 @@ def render_review_stand_page_v33109():
 def _quick_facts_v33127():
     pricing = active_nfc_pricing()
     row = (pricing.get('packages') or {}).get('hizli_stand') or {}
-    return {'price': format_try(row.get('price')), 'renewal': format_try(row.get('renewal')), 'qr': format_try(pricing.get('qr_unit')), 'logo': format_try(pricing.get('logo_design'))}
+    return {'price': format_try(row.get('price')), 'renewal': format_try(row.get('renewal'))}
 
 
 def render_review_qr_page_v33115():
@@ -5052,7 +4441,7 @@ def sync_global_footer():
 
 
 def _quote_package_options(pricing):
-    year = str(pricing.get('year') or '2026')
+    year = pricing['year']
     rows = pricing.get('special_restaurant_packages') or {}
     opts = [
         '<option value="">Çözüm seç</option>',
@@ -5069,7 +4458,7 @@ def _quote_package_options(pricing):
         '<option value="feedback-trio">Premium Feedback Trio</option>',
         '<option value="ozel-kapasite-custom">Farklı kapasite · özel teklif</option>',
     ]
-    duo_opts = ''.join(f'<option value="{qty}">{qty} stand · {qty*2} NFC</option>' for qty in FEEDBACK_DUO_CAPACITIES)
+    duo_opts = ''.join(f'<option value="{qty}">{qty} stand</option>' for qty in FEEDBACK_DUO_CAPACITIES)
     return ''.join(opts), duo_opts, year
 
 
@@ -5096,17 +4485,13 @@ STL_STUDIO_HTML_V3357 = '''<section class="stl-studio" id="stl-studyo" data-stl-
 def render_quote_center_v3170():
     pricing = active_nfc_pricing()
     package_options, duo_options, year = _quote_package_options(pricing)
-    qr = _nfc_money(pricing.get('qr_unit'))
-    menu = _nfc_money(pricing.get('menu_design'))
-    logo = _nfc_money(pricing.get('logo_design'))
     desc = 'Özel üretim, kurumsal iş, prototip, mimari maket ve NFC + QR sistemleri için BG Studio 3D teklif formu. Seçtiğin işe göre yalnız gereken bilgiler sorulur.'
     quote_pricing_payload = {
         'year': year,
-        'qr_unit': pricing.get('qr_unit'),
-        'menu_design': pricing.get('menu_design'),
-        'logo_design': pricing.get('logo_design'),
-        'packages': pricing.get('packages') or {},
-        'feedback_duo_packages': pricing.get('feedback_duo_packages') or {},
+        'packages': pricing['packages'],
+        'feedback_duo_packages': pricing['feedback_duo_packages'],
+        'feedback_trio_packages': pricing['feedback_trio_packages'],
+        'extras': pricing['extras'],
         'special_restaurant_packages': pricing.get('special_restaurant_packages') or {},
     }
     quote_pricing_json = json.dumps(quote_pricing_payload, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/')

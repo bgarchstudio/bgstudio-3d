@@ -15,12 +15,6 @@ TEKLIF = P + 'teklif/?tur=nfc'
 _MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0 0 5 0V3M9.500 3v18M17 21v-7h-2.500V7c0-2.500 1.200-4 2.500-4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 
 
-def _fiyat(pricing):
-    paket = pricing.get('packages') or {}
-    return {'yil': str(pricing.get('year') or '2026'), 'packages': {k: paket.get(k) or {} for k in ('baslangic', 'profesyonel', 'premium', 'hizli_stand', 'feedback_duo')},
-            'qr': int(pricing.get('qr_unit') or 0), 'menu': int(pricing.get('menu_design') or 0), 'logo': int(pricing.get('logo_design') or 0), 'ozel': pricing.get('special_restaurant_packages') or {}}
-
-
 def _giris(ad, yol, h1, lead, dugme, fiyat, medya, anahtar, alt):
     foto = NX._foto((medya.get(anahtar) or {}).get('image'), alt, P, '(max-width:900px) 100vw, 52vw').replace('loading="lazy"', 'fetchpriority="high"')
     return (f'<section class="nx-alt nx-alt-{ad}"><div class="nx-alt-yazi"><nav class="nx-yol" aria-label="Sayfa yolu"><a href="../">NFC + QR</a><span aria-hidden="true">/</span><b>{yol}</b></nav>'
@@ -56,14 +50,19 @@ def _ornekler(items, b, tur, baslik=''):
 
 
 # ---------------------------------------------------------------- Restoran
-REST_SSS = [
-    ('Google yorumundan önce kendi sorularımı sorabilir miyim?', 'Evet, bu bir seçenektir. İsterseniz Google yorumunun önüne değerlendirme ekranı eklenir; istediğiniz soruları sorar, yanıtları anlık alırsınız. İstemezseniz misafir doğrudan Google yorum sayfasına gider.'),
-    ('Zaten web sitem varsa ne olur?', 'Bağlantıyı kendi web sitenize yönlendirebiliriz. Web siteniz yoksa pakete dahil olan sayfa kullanılır, ayrıca alan adı almanız gerekmez.'),
-    ('QR zorunlu mu?', 'Hayır. QR opsiyoneldir. Seçilirse masa başına 3 QR eklenir ve QR bedeli paket plan bedelinden ayrı hesaplanır.'),
-    ('Uzaktan yönetim hangi pakette?', 'Başlangıç, Profesyonel, Premium ve 25–120 masa Özel Restoran Hazır Paketlerinde mevcut ortak sistem özelliğidir.'),
-    ('Menü Tasarımı neleri kapsar?', 'Tek bir dijital menü hazırlanır. Türkçe ve İngilizcenin yanında 8 dile daha çevrilir; her ürünün içindekiler, 14 alerjen ve yaklaşık kalori bilgisi girilir.'),
-    ('Stand yeniden basılmadan bağlantı değişebilir mi?', 'Dijital hedefler sistem yapısına göre uzaktan yönetilebilir. Fiziksel ürünün yeniden üretilmesi her bağlantı değişikliğinde gerekmez.'),
-]
+def _rest_sss(f, tl):
+    ek, duzen = f['ek']['restaurant_stand'], f['ek']['menu_edit']
+    return [
+        ('Google yorumundan önce kendi sorularımı sorabilir miyim?', 'Evet, bu bir seçenektir. İsterseniz Google yorumunun önüne değerlendirme ekranı eklenir; istediğiniz soruları sorar, yanıtları anlık alırsınız. İstemezseniz misafir doğrudan Google yorum sayfasına gider.'),
+        ('Zaten web sitem varsa ne olur?', 'Bağlantıyı kendi web sitenize yönlendirebiliriz. Web siteniz yoksa pakete dahil olan sayfa kullanılır, ayrıca alan adı almanız gerekmez.'),
+        ('QR, menü ya da logo için ayrıca ödeme var mı?', 'Hayır. Masa başına 3 QR, 10 dilde dijital menü, web sitesi, logo çizimi ve kurulum paket fiyatının içindedir.'),
+        ('Yıllık yenileme ne zaman başlar?', 'İlk 12 ay fiyatın içindedir. Sonraki her yıl, paketinizin o yılki listede yazan yenileme tutarı ödenir.'),
+        ('Sonradan masa eklersem?', f'En çok 4 tekli stand eklenir. Her biri {tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. 5 masa ve üzeri artışta iki paketin farkını ödeyip üst pakete geçersiniz.'),
+        ('Menüyü kim günceller?', f'Siz panelden istediğiniz kadar değiştirirsiniz. Bize yaptırmak isterseniz her yıl 2 düzenleme dahildir, biri en çok 20 ürünü kapsar. Sonraki düzenleme {tl(duzen["price"])}.'),
+        ('Uzaktan yönetim hangi pakette?', 'Başlangıç, Profesyonel, Premium ve 25–120 masa Özel Restoran Hazır Paketlerinde mevcut ortak sistem özelliğidir.'),
+        ('Dijital menü neleri kapsar?', 'Tek bir dijital menü hazırlanır. Türkçe ve İngilizcenin yanında 8 dile daha çevrilir; her ürünün içindekiler, 14 alerjen ve yaklaşık kalori bilgisi girilir.'),
+        ('Stand yeniden basılmadan bağlantı değişebilir mi?', 'Evet. Bağlantıları panelden istediğiniz kadar, ücretsiz değiştirirsiniz; stand olduğu gibi kalır.'),
+    ]
 
 
 def _web_sitesi():
@@ -75,38 +74,37 @@ def _web_sitesi():
 
 
 def restoran(pricing, items, medya, b):
-    f, tl = _fiyat(pricing), b['tl']
+    f, tl = NX.ozet(pricing), b['tl']
     is_ = [('Menünüzü açar', 'Dijital Menü telefonda web sitesi gibi açılır. Uygulama indirmek gerekmez.'),
            ('Google yorumu toplar', 'Google yorum sayfanızı açar. İsterseniz öncesine bir değerlendirme ekranı ekleriz: soruları siz seçersiniz, yanıtları anlık görürsünüz.'),
            ('Seçtiğiniz sayfaya götürür', 'Üçüncü nokta Instagram, WhatsApp, web siteniz ya da başka bir bağlantı olabilir. Hedefi sonradan siz değiştirirsiniz.')]
-    ne = f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masadaki stand üç iş görür.</h2><p id="stand">Stand işletmenize özel tasarlanıp 3D basılır; logonuz, renginiz ve masa numaranız ona göre hazırlanır.</p><p>QR isteğe bağlıdır. Seçerseniz NFC’si olmayan telefonlar da aynı yere kamerayla ulaşır.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in is_)}</ul></div></section>'''
+    ne = f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masadaki stand üç iş görür.</h2><p id="stand">Stand işletmenize özel tasarlanıp 3D basılır; logonuz, renginiz ve masa numaranız ona göre hazırlanır.</p><p>Her NFC noktasının yanında QR kodu da vardır; NFC’si olmayan telefon aynı yere kamerayla ulaşır.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in is_)}</ul></div></section>'''
     paket = NX._paketler(f, tl, P).replace('id="paket-karsilastirma"', 'id="paketler"').replace('id="fiyat-hesap"', 'id="kapasite"')
     return '\n'.join([
         _giris('restoran', 'Restoran Sistemleri', 'Restoranınız için NFC ve QR menü tek standda.', 'Misafir telefonunu masadaki standa yaklaştırır, menünüz açılır. Değerlendirme, raporlar ve bağlantılar aynı sistemde toplanır.',
                _btn('acik', '#paketler', 'Paketleri görün') + _btn('cizgi', TEKLIF + '&amp;paket=baslangic', 'Teklif alın'),
-               f'10 masalık paket {tl(f["packages"]["baslangic"].get("price"))}. 120 masaya kadar ölçeklenir.', medya, 'restaurant_packages', 'Restoran için basılmış masa numaralı NFC + QR standlar'),
-        ne, NM.dijital_menu(), _web_sitesi(), paket, NM.panel('restoran'), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', REST_SSS),
+               f'10 masalık paket {tl(f["packages"]["baslangic"].get("price"))}, QR ve dijital menü dahil. 120 masaya kadar ölçeklenir.', medya, 'restaurant_packages', 'Restoran için basılmış masa numaralı NFC + QR standlar'),
+        ne, NM.dijital_menu(), _web_sitesi(), paket, NM.panel('restoran'), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', _rest_sss(f, tl)),
         _son('Masa sayınızı yazın, restoranınızın hesabını hazırlayalım.', '10 masadan 120 masaya kadar aynı sistem kurulur.', TEKLIF + '&amp;paket=baslangic', 'Restoran için teklif alın', 'Merhaba BG Studio 3D, restoranım için NFC + QR menü sistemi hakkında bilgi almak istiyorum.')])
 
 
 # ---------------------------------------------------------------- Premium Feedback
-def _duo_hesap(pricing, tl):
-    satir = pricing.get('feedback_duo_packages') if isinstance(pricing.get('feedback_duo_packages'), dict) else {}
-    satir = sorted((r for r in satir.values() if isinstance(r, dict)), key=lambda r: int(r.get('stands') or 0))
-    if not satir:
-        return ''
-    qr, sayi = int(pricing.get('qr_unit') or 0), lambda v: str(int(v)) if v is not None else ''
-    say = [(int(r.get('stands') or 0), int(r.get('nfc') or int(r.get('stands') or 0) * 2), r) for r in satir]
-    s, n, ilk = say[0]
-    dugme = ''.join(f'<button type="button" data-duo-capacity data-duo-stands="{a}" data-duo-nfc="{c}" data-duo-price="{sayi(r.get("price"))}" data-duo-renewal="{sayi(r.get("renewal"))}" aria-pressed="{"true" if i == 0 else "false"}">{a}</button>' for i, (a, c, r) in enumerate(say))
-    tablo = ''.join(f'<tr><th scope="row">{a} stand</th><td>{c} NFC</td><td>{tl(r.get("price"))}</td><td>{tl(r.get("renewal"))}</td></tr>' for a, c, r in say)
-    return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek" data-duo-calculator data-qr-unit="{qr}" data-offer-base="{P}teklif/"><div class="nx-hesap-sol"><h2>Duo için fiyatınızı hesaplayın.</h2><p>Stand sayısını kaydırın. QR eklerseniz stand başına 2 QR ayrıca hesaplanır.</p>
-<div class="nx-adim"><button type="button" data-duo-prev aria-label="Stand sayısını azalt">−</button><p><strong data-duo-stands-display>{s}</strong> stand<span data-duo-nfc-display>{n} NFC</span></p><button type="button" data-duo-next aria-label="Stand sayısını artır">+</button></div>
-<input class="nx-kaydir" data-duo-range type="range" min="0" max="{len(say) - 1}" step="1" value="0" aria-label="Duo stand sayısı"><p class="nx-olcek"><span>{s}</span><span>{say[-1][0]} stand</span></p><div hidden>{dugme}</div>
-<details class="nx-hepsi"><summary>{len(say)} hazır kapasitenin tüm fiyatları</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm Duo fiyatları"><table><thead><tr><th scope="col">Stand</th><th scope="col">NFC</th><th scope="col">Paket plan bedeli</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
-<div class="nx-hesap-sag"><div class="nx-taban"><p><span>{pricing.get('year') or '2026'} paket plan bedeli</span><small data-duo-renewal>Yıllık yenileme: {tl(ilk.get('renewal'))}</small></p><b data-duo-base>{tl(ilk.get('price'))}</b></div>
-<div class="nx-secenek"><button type="button" data-duo-qr-toggle aria-pressed="false"><i>{NX._TIK}</i><span>QR sistemi<small data-duo-qr-copy>{n} QR × {tl(qr)} / QR</small></span><b data-duo-qr-price>+{tl(n * qr)}</b></button></div>
-<p class="nx-toplam" aria-live="polite"><span>Toplam satış</span><strong data-duo-total>{tl(ilk.get('price'))}</strong></p><a class="nx-btn nx-btn-acik" data-duo-offer href="{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}">{s} stand için bu kapsamla teklif al</a></div></div></div></section>'''
+def _feedback_hesap(pricing, tl):
+    """Duo ve Trio aynı hesaptadır; seçimi ve toplamı nfc-hub.js yapar."""
+    duo, trio, ek = pricing['feedback_duo_packages'], pricing['feedback_trio_packages'], pricing['extras']
+    say = sorted((int(k) for k in duo), key=int)
+    cift = lambda r: f'{int(r["price"])}|{int(r["renewal"])}'
+    s, ilk = say[0], duo[str(say[0])]
+    dugme = ''.join(f'<button type="button" data-fb-stand="{n}" data-duo="{cift(duo[str(n)])}" data-trio="{cift(trio[str(n)])}">{n}</button>' for n in say)
+    tablo = ''.join(f'<tr><th scope="row">{n} stand</th>' + ''.join(f'<td>{tl(t[str(n)]["price"])}</td><td>{tl(t[str(n)]["renewal"])}</td>' for t in (duo, trio)) + '</tr>' for n in say)
+    return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek" data-fb-hesap data-menu="{cift(ek['trio_menu'])}" data-menu-buyuk="{cift(ek['trio_menu_25'])}" data-offer-base="{P}teklif/"><div class="nx-hesap-sol"><h2>Duo ve Trio fiyatınızı görün.</h2><p>Modeli seçin, stand sayısını kaydırın.</p>
+<div class="nx-adet nx-model" role="group" aria-label="Model"><div><button type="button" data-fb-model="duo" aria-pressed="true">Duo</button><button type="button" data-fb-model="trio" aria-pressed="false">Trio</button></div></div>
+<div class="nx-adim"><button type="button" data-fb-az aria-label="Stand sayısını azalt">−</button><p><strong data-fb-sayi>{s}</strong> stand<span data-fb-nfc>{s * 2} NFC</span></p><button type="button" data-fb-cok aria-label="Stand sayısını artır">+</button></div>
+<input class="nx-kaydir" data-fb-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" aria-label="Stand sayısı"><p class="nx-olcek"><span>{s}</span><span>{say[-1]} stand</span></p><div hidden>{dugme}</div>
+<details class="nx-hepsi"><summary>{len(say)} hazır kapasitenin tüm fiyatları</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm Duo ve Trio fiyatları"><table><thead><tr><th scope="col">Stand</th><th scope="col">Duo</th><th scope="col">Duo yenileme</th><th scope="col">Trio</th><th scope="col">Trio yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
+<div class="nx-hesap-sag">{NX.tutar(pricing['year'], tl(ilk['price']), tl(ilk['renewal']), 'data-fb-tutar', 'data-fb-yenileme')}
+<div class="nx-secenek" data-fb-menu-alan hidden><button type="button" data-fb-menu aria-pressed="false"><i>{NX._TIK}</i><span>Dijital menü ekle<small data-fb-menu-not>10 dilde menü ve web sitesi. Yıllık yenilemeye {tl(ek['trio_menu']['renewal'])} ekler.</small></span><b data-fb-menu-tutar>+{tl(ek['trio_menu']['price'])}</b></button></div>
+{NX.dahil(f'<span data-fb-qr>{s * 2}</span> QR kod', 'Logo çizimi', 'İşletme paneli ve raporlar', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-fb-teklif href="{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}">{s} stand Duo için teklif al</a></div></div></div></section>'''
 
 
 def _akis():
@@ -133,19 +131,19 @@ def _circolo():
 
 
 def feedback(pricing, items, medya, b):
-    tl, satir = b['tl'], pricing.get('feedback_duo_packages') or {}
-    ilk = min((r for r in satir.values() if isinstance(r, dict)), key=lambda r: int(r.get('stands') or 0), default={})
-    s, yil = int(ilk.get('stands') or 10), str(pricing.get('year') or '2026')
+    f, tl = NX.ozet(pricing), b['tl']
+    ilk, uc, yil = f['duo'], f['trio'], f['yil']
+    s = ilk['stands']
     nokta = [(RS._G, 'Google yorumu', 'Doğrudan açılır. İsterseniz önce kendi sorularınız gelir.'), (RS._IG, 'Sosyal ya da iletişim', 'Instagram, WhatsApp ya da seçtiğiniz hesap.'), (_MENU, 'Menü ya da bağlantı', 'Dijital menünüz, web siteniz ya da özel bir adres.')]
     dizi = lambda k: '<ol>' + ''.join(f'<li>{i}<div><b>{a}</b><span>{t}</span></div></li>' for i, a, t in nokta[:k]) + '</ol>'
-    kars = f'''<section class="nx-ikili" id="duo-trio"><div class="shell"><div class="nx-bas"><h2>Duo iki, Trio üç temas noktası taşır.</h2><p>İkisi de adisyon tutucuyla birlikte gelir, raporları işletme panelinde görürsünüz. QR ikisinde de isteğe bağlıdır ve pakete dahil değildir.</p></div><div class="nx-ikili-izgara">
-<article><h3>Duo</h3><p class="nx-ikili-alt">2 NFC / stand</p>{dizi(2)}<p class="nx-ikili-fiyat"><strong>{tl(ilk.get('price'))}</strong><span>{yil} paket plan bedeli, {s} stand</span></p>{_btn('koyu', f'{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}', 'Duo için teklif alın')}</article>
-<article class="is-trio"><h3>Trio</h3><p class="nx-ikili-alt">3 NFC / stand</p>{dizi(3)}<p class="nx-ikili-fiyat"><strong>Teklif kapsamında</strong><span>İşletmenizin ihtiyacına göre netleşir</span></p>{_btn('acik', TEKLIF + '&amp;paket=feedback-trio', 'Trio için teklif alın')}</article></div></div></section>'''
+    kars = f'''<section class="nx-ikili" id="duo-trio"><div class="shell"><div class="nx-bas"><h2>Duo iki, Trio üç temas noktası taşır.</h2><p>İkisi de adisyon tutucuyla birlikte gelir, raporları işletme panelinde görürsünüz. QR kodlar ve logo çizimi ikisinde de fiyatın içindedir.</p></div><div class="nx-ikili-izgara">
+<article><h3>Duo</h3><p class="nx-ikili-alt">Stand başına 2 NFC ve 2 QR</p>{dizi(2)}<p class="nx-ikili-fiyat"><strong>{tl(ilk.get('price'))}</strong><span>{s} stand, {yil} fiyatı</span></p>{_btn('koyu', f'{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}', 'Duo için teklif alın')}</article>
+<article class="is-trio"><h3>Trio</h3><p class="nx-ikili-alt">Stand başına 3 NFC ve 3 QR</p>{dizi(3)}<p class="nx-ikili-fiyat"><strong>{tl(uc['price'])}</strong><span>{uc['stands']} stand, {yil} fiyatı</span></p>{_btn('acik', f'{TEKLIF}&amp;paket=feedback-trio&amp;masa={s}', 'Trio için teklif alın')}</article></div></div></section>'''
     soru = '''<section class="nx-ne nx-soru" id="degerlendirme"><div class="shell nx-ne-ic"><div><h2>İsterseniz müşteri önce size anlatır.</h2><p>Bu bir seçenektir. İsteyen işletmede Google yorumunun önüne bir değerlendirme ekranı ekleriz.</p></div><ul><li><h3>Soruları siz seçersiniz</h3><p>Servis, lezzet, temizlik ya da işletmeniz için önemli olan başka bir konu.</p></li><li><h3>Yanıtlar anında gelir</h3><p>Müşteri daha masadayken ne düşündüğünü görürsünüz.</p></li><li><h3>Sonra Google adımı açılır</h3><p>Ekranı istemezseniz müşteri doğrudan Google yorum sayfanıza gider.</p></li></ul></div></section>'''
     return '\n'.join([
         _giris('feedback', 'Premium Feedback', 'Adisyon tutucunuz Google yorumu da toplasın.', 'Premium Feedback Duo ve Trio, adisyon tutucu ile değerlendirme standını birleştirir. Hesap masaya gelir, müşteri telefonunu yaklaştırır, Google yorumunuz ya da Instagram hesabınız açılır.',
-               _btn('acik', '#fiyat', 'Fiyatı hesaplayın') + _btn('cizgi', TEKLIF + '&amp;paket=feedback-duo', 'Teklif alın'), f'{s} standlık Duo paketi {tl(ilk.get("price"))}.', medya, 'feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı'),
-        _akis(), _circolo(), _ornekler(items, b, 'feedback'), kars, soru, _duo_hesap(pricing, tl), NM.panel('feedback'),
+               _btn('acik', '#fiyat', 'Fiyatı görün') + _btn('cizgi', TEKLIF + '&amp;paket=feedback-duo', 'Teklif alın'), f'{s} standlık Duo paketi {tl(ilk["price"])}, QR ve logo çizimi dahil.', medya, 'feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı'),
+        _akis(), _circolo(), _ornekler(items, b, 'feedback'), kars, soru, _feedback_hesap(pricing, tl), NM.panel('feedback'),
         _son('Stand sayınızı yazın, Duo mu Trio mu birlikte seçelim.', 'Kafe, restoran, otel ya da adisyon veren başka bir işletme.', TEKLIF + '&amp;paket=feedback-duo', 'Premium Feedback için teklif alın', 'Merhaba BG Studio 3D, Premium Feedback Duo ve Trio hakkında bilgi almak istiyorum.')])
 
 
@@ -153,16 +151,15 @@ def feedback(pricing, items, medya, b):
 HEDEFLER = ['Instagram', 'Google', 'WhatsApp', 'Web sitesi', 'Facebook', 'TikTok', 'Menü ya da özel URL', 'IBAN ve ödeme bilgileri', 'diğer bağlantılar']
 
 
-def _hizli_hesap(pricing, tl):
-    r = (pricing.get('packages') or {}).get('hizli_stand') or {}
-    qr, logo, taban, n = int(pricing.get('qr_unit') or 0), int(pricing.get('logo_design') or 0), r.get('price'), 3
-    sec = lambda k, ad, alt, tutar, a='', c='', d='': f'<button type="button" data-package-option="{k}" aria-pressed="false"><i>{NX._TIK}</i><span><em{a}>{ad}</em><small{d}>{alt}</small></span><b{c}>+{tl(tutar)}</b></button>'
-    return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek" data-nfc-package-calculator data-offer-base="{P}teklif/" data-package-code="hizli-stand" data-package-label="Hızlı Bağlantı Standı" data-tables="1" data-base-price="{int(taban) if taban is not None else ''}" data-qr-count="{n}" data-qr-unit="{qr}" data-menu-price="0" data-logo-price="{logo}">
-<div class="nx-hesap-sol"><h2>Standınızın fiyatını hesaplayın.</h2><p>Paket plan bedeli bağlantı sayısıyla değişmez. QR isterseniz her bağlantı için bir QR eklenir. Menü Tasarımı bu standın kapsamında yoktur.</p>
-<div class="nx-adet" role="group" aria-labelledby="nx-adet-ad"><p id="nx-adet-ad">Bağlantı sayısı</p><div>{''.join(f'<button type="button" data-link-count="{k}" aria-pressed="{str(k == n).lower()}">{k}</button>' for k in range(2, 7))}</div></div></div>
-<div class="nx-hesap-sag"><div class="nx-taban"><p><span>{pricing.get('year') or '2026'} paket plan bedeli</span><small>Yıllık yenileme: {tl(r.get('renewal'))}</small></p><b>{tl(taban)}</b></div>
-<div class="nx-secenek">{sec('qr', f'{n} QR ekle', f'{n} × {tl(qr)} / QR', n * qr, ' data-qr-title', ' data-qr-cost', ' data-qr-copy')}{sec('logo', 'Logo Tasarımı', 'İşletmeye özel logo tasarımı', logo)}</div>
-<p class="nx-toplam" aria-live="polite"><span>Toplam satış</span><strong data-package-total>{tl(taban)}</strong></p><p class="nx-dokum" data-package-breakdown>Paket plan bedeli dahil · Ek hizmet seçilmedi</p><a class="nx-btn nx-btn-acik" data-package-offer href="{TEKLIF}&amp;paket=hizli-stand">Bu kapsamla teklif al</a></div></div></div></section>'''
+def _hizli_fiyat(pricing, tl):
+    r = pricing['packages']['hizli_stand']
+    ne = [('Bağlantı sayısı', 'Standart stand 3 bağlantılıdır, 1 ile 6 arasında kurulur.', 'Fiyatı değiştirmez'),
+          ('QR kod', 'NFC’si olmayan telefonlar okutarak açar.', 'Her bağlantıya 1'),
+          ('Yıllık yenileme', 'İlk 12 ay fiyatın içindedir.', tl(r['renewal']))]
+    return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek"><div class="nx-hesap-sol"><h2>Tek fiyat, QR ve logo çizimi içinde.</h2>
+<dl class="nx-ekler">{''.join(f'<div><dt>{a}<small>{t}</small></dt><dd>{d}</dd></div>' for a, t, d in ne)}</dl></div>
+<div class="nx-hesap-sag">{NX.tutar(pricing['year'], tl(r['price']), tl(r['renewal']))}
+{NX.dahil('İşletmenize özel tasarlanan stand', '3 bağlantı ve 3 QR kod', 'Logo çizimi', 'Bağlantıları değiştirdiğiniz panel')}<a class="nx-btn nx-btn-acik" href="{TEKLIF}&amp;paket=hizli-stand">Hızlı stand için teklif al</a></div></div></div></section>'''
 
 
 def hizli(pricing, items, medya, b, sema):
@@ -171,6 +168,6 @@ def hizli(pricing, items, medya, b, sema):
     kim = f'''<section class="nx-ne nx-kim"><div class="shell nx-ne-ic"><div><h2>Bankoda, kasada, masada durur.</h2><p>Tek noktadan birkaç kanala yönlendirmek isteyen her işletmeye uyar. İşletmenize özel tasarlanıp 3D basılır, hazır pleksi üzerine etiket değildir.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in C.QUICK_FOR)}</ul></div></section>'''
     return '\n'.join([
         _giris('hizli', 'Hızlı Bağlantı', 'Instagram, Google ve WhatsApp tek standda.', 'Müşteri telefonunu yaklaştırır, istediği sayfanız tarayıcıda açılır. Web sitenizi ya da IBAN bilgilerinizi de ekleyebilirsiniz.',
-               _btn('koyu', '#fiyat', 'Fiyatı hesaplayın') + _btn('cizgi', TEKLIF + '&amp;paket=hizli-stand', 'Teklif alın'), f'Stand {tl(r.get("price"))}, yıllık yenileme {tl(r.get("renewal"))}.', medya, 'quick_stand', 'Koala Petshop için basılmış hızlı bağlantı standı'),
-        hedef, _hizli_hesap(pricing, tl), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), _sss('Hızlı Bağlantı Standı hakkında', C.QUICK_QA), sema,
+               _btn('koyu', '#fiyat', 'Fiyatı görün') + _btn('cizgi', TEKLIF + '&amp;paket=hizli-stand', 'Teklif alın'), f'Stand {tl(r.get("price"))}, QR ve logo çizimi dahil. Yıllık yenileme {tl(r.get("renewal"))}.', medya, 'quick_stand', 'Koala Petshop için basılmış hızlı bağlantı standı'),
+        hedef, _hizli_fiyat(pricing, tl), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), _sss('Hızlı Bağlantı Standı hakkında', C.QUICK_QA), sema,
         _son('Bağlantılarınızı yazın, standınızı hazırlayalım.', 'Kafe, petshop, kuaför, ofis ya da farklı bir işletme.', TEKLIF + '&amp;paket=hizli-stand', 'Hızlı stand için teklif alın', 'Merhaba BG Studio 3D, Hızlı Bağlantı Standı hakkında bilgi almak istiyorum.')])

@@ -37,7 +37,7 @@ def quick_features(q):
     return [
         ('Tek standda 6 bağlantıya kadar', 'Standart stand 3 bağlantılıdır: Google yorum, Instagram, WhatsApp, web sitesi, TikTok, menü ya da IBAN.'),
         ('Dokundurunca açılır', 'Her bağlantının kendi NFC noktası var. Müşteri uygulama indirmez.'),
-        ('İsterseniz QR da eklenir', f'NFC’si olmayan telefonlar okutarak açar. Bağlantı başına {q["qr"]}.'),
+        ('QR kod da üzerinde', 'NFC’si olmayan telefonlar okutarak açar. QR ve logo çizimi fiyatın içindedir.'),
         ('Bağlantı değişir, stand kalır', 'Hedefler panelden güncellenir, yeniden basmak gerekmez.'),
         ('Panelde sayılar', 'Her bağlantının kaç kez açıldığını görürsünüz.'),
         ('IBAN tek dokunuşla kopyalanır', 'Hesaplarınızı kendi panelinizden yönetirsiniz.'),
@@ -94,7 +94,7 @@ def body_html(esc, prefix='../../', asset_version='', quick=None):
 <div class="yqr-stand"><div class="yqr-stand-art"><img src="{prefix}assets/images/references/koala-petshop.webp" alt="Koala Petshop için üretilen, Instagram, Google ve WhatsApp noktalı Hızlı Bağlantı Standı ve QR kartı" loading="lazy" decoding="async" width="1600" height="900"></div>
 <div class="yqr-stand-copy"><h3>Hızlı Bağlantı Standı</h3><p>Google yorumun yanında öteki bağlantılarınızı da tek standda toplar. İşletmeniz için 3D tasarlanıp Kuşadası’ndaki atölyemizde üretilir.</p>
 <ul class="yqr-feats">{feats}</ul>
-<div class="yqr-buy"><p><b>{esc(quick.get("price", ""))}</b><span>3 bağlantılı stand. Yıllık yenileme {esc(quick.get("renewal", ""))}.</span></p><div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/hizli-baglanti/">Fiyatı hesapla</a></div></div></div></div>
+<div class="yqr-buy"><p><b>{esc(quick.get("price", ""))}</b><span>3 bağlantılı stand. Yıllık yenileme {esc(quick.get("renewal", ""))}.</span></p><div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/hizli-baglanti/">Fiyatı gör</a></div></div></div></div>
 <div class="yqr-plain"><div><h3>Yalnızca Google yorumu yeterli mi?</h3><p>Tek hedefli Google yorum standı: QR’lı 990 TL, QR + NFC’li 1.490 TL. Tek ödeme, yıllık ücret ve panel yok.</p></div><a class="secondary-cta" href="{prefix}nfc-qr/google-yorum-standi/#fiyat">Seçenekleri gör</a></div>
 <div class="yqr-compare"><table><caption class="sr-only">Ücretsiz QR ile BG Studio NFC karşılaştırması</caption>
 <thead><tr><th scope="col">Özellik</th><th scope="col">Ücretsiz QR</th><th scope="col">BG Studio NFC</th></tr></thead><tbody>{rows}</tbody></table>

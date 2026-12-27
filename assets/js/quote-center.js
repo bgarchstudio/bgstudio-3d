@@ -42,8 +42,7 @@
   const countWrap = form.querySelector('[data-nfc-adet-alan]');
   const countInput = form.querySelector('#tk-adet');
   const extras = form.querySelector('[data-nfc-ekler]');
-  const qrText = form.querySelector('[data-nfc-qr-metin]');
-  const logoPlaces = form.querySelector('[data-nfc-logo-yer]');
+  const menuText = form.querySelector('[data-nfc-menu-metin]');
   const detail = form.elements.detay;
   const detailLabel = form.querySelector('label[for="quote-detail"]');
   const detailText = { label: detailLabel?.textContent, hint: detail?.placeholder, rows: detail?.rows };
@@ -151,6 +150,8 @@
     'hizli-stand': { title: 'Hızlı Bağlantı Standı', stands: 1, nfc: 3 }
   };
 
+  const isFeedback = key => key === 'feedback-duo' || key === 'feedback-trio';
+
   const selectedPackageFacts = () => {
     const key = packageSelect?.value || '';
     const packages = pricing.packages || {};
@@ -159,18 +160,18 @@
 
     if (!key) return null;
 
-    if (key === 'feedback-duo') {
+    if (isFeedback(key)) {
+      const trio = key === 'feedback-trio', points = trio ? 3 : 2;
       const stands = Number(feedbackSelect?.value || 10);
-      const row = duo[String(stands)] || {};
+      const row = (trio ? pricing.feedback_trio_packages : duo)?.[String(stands)] || {};
       return {
         key,
-        title: 'Premium Feedback Duo',
+        title: `Premium Feedback ${trio ? 'Trio' : 'Duo'}`,
         base: number(row.price),
         renewal: number(row.renewal),
         stands,
-        nfc: number(row.nfc) ?? stands * 2,
-        qrCount: stands * 2,
-        capacityText: `${stands} stand · ${number(row.nfc) ?? stands * 2} NFC`
+        qrCount: stands * points,
+        capacityText: `${stands} stand, ${stands * points} NFC`
       };
     }
 
@@ -183,23 +184,20 @@
         base: number(row.price),
         renewal: number(row.renewal),
         tables,
-        nfc: number(row.nfc) ?? tables * 3,
         qrCount: tables * 3,
-        capacityText: `${tables} masa · ${number(row.nfc) ?? tables * 3} NFC`
+        capacityText: `${tables} masa, ${tables * 3} NFC`
       };
     }
 
-    if (key === 'ozel-kapasite-custom' || key === 'feedback-trio') {
-      const trio = key === 'feedback-trio';
+    if (key === 'ozel-kapasite-custom') {
       const count = Math.max(0, Number.parseInt(countInput?.value || '', 10) || 0);
-      const unit = trio ? 'stand' : 'masa';
       return {
         key,
-        title: trio ? 'Premium Feedback Trio' : 'Restoran · farklı kapasite',
+        title: 'Restoran, farklı kapasite',
         base: null,
         renewal: null,
         qrCount: count * 3,
-        capacityText: count ? `${count} ${unit} · ${count * 3} NFC` : `${trio ? 'Stand' : 'Masa'} başına 3 NFC`
+        capacityText: count ? `${count} masa, ${count * 3} NFC` : 'Masa başına 3 NFC'
       };
     }
 
@@ -218,21 +216,25 @@
       nfc: meta.nfc,
       qrCount: key === 'hizli-stand' ? 3 : (meta.tables || 0) * 3,
       capacityText: meta.tables
-        ? `${meta.tables} masa · ${meta.nfc} NFC`
-        : `${meta.stands} stand · ${meta.nfc} NFC`
+        ? `${meta.tables} masa, ${meta.nfc} NFC`
+        : `${meta.stands} stand, ${meta.nfc} NFC`
     };
   };
 
-  // Seçili pakette hangi ekler var? Sayfadaki hesaplayıcılarla aynıdır.
+  // Fiyatlar her şey dahildir. Tek ek kalem Trio'ya eklenen dijital menüdür; 25 standdan sonra yenilemesi artar.
   const isTable = key => ['baslangic', 'profesyonel', 'premium'].includes(key) || key.startsWith('ozel-kapasite-');
-  const allowedExtras = key => ({ nfc_qr: !!key, nfc_menu_design: isTable(key), nfc_logo_design: isTable(key) || key === 'hizli-stand' });
+  const allowedExtras = key => ({ nfc_menu: key === 'feedback-trio' });
+  const menuAddon = facts => pricing.extras?.[facts.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] || {};
+  const withMenu = () => nfcOptions.some(input => input.name === 'nfc_menu' && input.checked && !input.disabled);
+  const totalOf = items => items.reduce((sum, item) => sum + (Number(item[1]) || 0), 0);
+  const renewalOf = facts => facts.renewal === null ? null : facts.renewal + (withMenu() ? number(menuAddon(facts).renewal) || 0 : 0);
 
   const nfcItems = facts => {
-    const on = name => nfcOptions.some(input => input.name === name && input.checked && !input.disabled);
     const items = [['Paket', facts.base]];
-    if (on('nfc_qr')) items.push([facts.qrCount ? `${facts.qrCount} QR` : 'QR sistemi', facts.qrCount ? facts.qrCount * (number(pricing.qr_unit) || 0) : null]);
-    if (on('nfc_menu_design')) items.push(['Menü Tasarımı', number(pricing.menu_design) || 0]);
-    if (on('nfc_logo_design')) items.push(['Logo Tasarımı', number(pricing.logo_design) || 0]);
+    if (withMenu()) items.push(['Dijital menü', number(menuAddon(facts).price) || 0]);
+    items.push([facts.qrCount ? `${facts.qrCount} QR kod` : 'QR kodlar', 'Dahil']);
+    if (isTable(facts.key)) items.push(['Dijital menü ve web sitesi', 'Dahil']);
+    items.push([isTable(facts.key) ? 'Logo çizimi ve kurulum' : 'Logo çizimi', 'Dahil']);
     return items;
   };
 
@@ -241,16 +243,16 @@
 
     const key = packageSelect?.value || '';
     const table = isTable(key);
-    const counted = key === 'feedback-trio' || key === 'ozel-kapasite-custom';
+    const counted = key === 'ozel-kapasite-custom';
     systemButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.nfcSistem === (table ? 'restoran' : key))));
     if (tableWrap) tableWrap.hidden = !table;
     if (tableSelect && table) tableSelect.value = key;
-    if (feedbackWrap) feedbackWrap.hidden = key !== 'feedback-duo';
-    if (feedbackSelect) feedbackSelect.disabled = key !== 'feedback-duo';
+    if (feedbackWrap) feedbackWrap.hidden = !isFeedback(key);
+    if (feedbackSelect) feedbackSelect.disabled = !isFeedback(key);
     if (countWrap) {
       countWrap.hidden = !counted;
       countInput.disabled = !counted;
-      countWrap.querySelector('label').textContent = table ? 'Masa sayınız' : 'Kaç stand?';
+      countWrap.querySelector('label').textContent = 'Masa sayınız';
     }
     const allowed = allowedExtras(key);
     nfcOptions.forEach(input => {
@@ -259,7 +261,7 @@
       if (!open) input.checked = false;
       input.closest('label').hidden = !open;
     });
-    if (extras) extras.hidden = !key;
+    if (extras) extras.hidden = !Object.values(allowed).some(Boolean);
 
     const facts = selectedPackageFacts();
     if (packageSummary) packageSummary.hidden = !facts;
@@ -268,13 +270,9 @@
 
     if (packageTitle) packageTitle.textContent = facts.title;
     if (packageCapacity) packageCapacity.textContent = facts.capacityText || '';
-    if (logoPlaces) logoPlaces.textContent = table ? 'Standda, dijital menüde ve web sitenizde' : 'Standınızda';
-    if (qrText) {
-      const targets = key === 'feedback-duo' ? 2 : 3;       // standdaki hedef sayısı; her hedefe bir QR
-      const units = facts.qrCount / targets;
-      qrText.textContent = `NFC’ye ek olarak, standdaki ${targets} hedefin her birine QR. ${units ? `${units} ${table ? 'masa' : 'stand'} × ${targets} = ${facts.qrCount} QR, tanesi` : 'Bir QR'} ${money(pricing.qr_unit)}.`;
-    }
-    if (packageRenewal) packageRenewal.textContent = facts.renewal !== null ? `Yıllık yenileme ${money(facts.renewal)}` : '';
+    if (menuText) menuText.textContent = `+${money(menuAddon(facts).price)}, yıllık yenilemeye ${money(menuAddon(facts).renewal)} ekler. Üçüncü nokta 10 dilde menünüzü ve web sitenizi açar.`;
+    const renewal = renewalOf(facts);
+    if (packageRenewal) packageRenewal.textContent = renewal === null ? '' : `İlk 12 ay fiyatın içinde. Sonra yıllık yenileme ${money(renewal)}.`;
     const items = nfcItems(facts);
     if (lineList) {
       lineList.replaceChildren(...items.map(([name, amount]) => {
@@ -282,12 +280,12 @@
         const dt = document.createElement('dt');
         const dd = document.createElement('dd');
         dt.textContent = name;
-        dd.textContent = amount === null ? 'Teklifte' : money(amount);
+        dd.textContent = amount === null ? 'Teklifte' : typeof amount === 'string' ? amount : money(amount);
         row.append(dt, dd);
         return row;
       }));
     }
-    if (totalValue) totalValue.textContent = facts.base === null ? 'Teklifte netleşir' : money(items.reduce((sum, item) => sum + item[1], 0));
+    if (totalValue) totalValue.textContent = facts.base === null ? 'Teklifte netleşir' : money(totalOf(items));
   };
 
   const pickPackage = value => {
@@ -391,9 +389,10 @@
     if (!facts) return [];
     const items = nfcItems(facts);
     const lines = [`Seçili çözüm: ${facts.title}${facts.capacityText ? ` (${facts.capacityText})` : ''}`];
-    items.forEach(([name, amount]) => lines.push(`${name === 'Paket' ? 'Paket bedeli' : name}: ${amount === null ? 'Özel teklif' : money(amount)}`));
-    if (facts.base !== null) lines.push(`Seçili toplam: ${money(items.reduce((sum, item) => sum + item[1], 0))}`);
-    if (facts.renewal !== null) lines.push(`Yıllık yenileme: ${money(facts.renewal)}`);
+    items.forEach(([name, amount]) => lines.push(typeof amount === 'string' ? `${amount}: ${name}` : `${name === 'Paket' ? 'Paket bedeli' : name}: ${amount === null ? 'Özel teklif' : money(amount)}`));
+    if (facts.base !== null) lines.push(`Toplam: ${money(totalOf(items))}`);
+    const renewal = renewalOf(facts);
+    if (renewal !== null) lines.push(`Yıllık yenileme: ${money(renewal)}`);
     return lines;
   };
 
@@ -538,6 +537,9 @@
   if (capacityParam && feedbackSelect && [...feedbackSelect.options].some(opt => opt.value === capacityParam)) {
     feedbackSelect.value = capacityParam;
   }
+
+  const menuInput = nfcOptions.find(input => input.name === 'nfc_menu');
+  if (menuInput && !menuInput.disabled && params.get('menu') === '1') menuInput.checked = true;
 
   // Malzeme testinden gelen: malzeme adreste, cevaplar aynı sekmenin deposunda. Ziyaretçinin yazdığının üstüne yazılmaz.
   const material = params.get('malzeme'), materialSelect = form.elements.prototip_malzeme;

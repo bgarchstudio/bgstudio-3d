@@ -877,12 +877,6 @@ if (backToTop) {
     button.setAttribute('aria-pressed', pressed ? 'true' : 'false');
     button.classList.toggle('is-selected', pressed);
   };
-  const optionFlags = selected => [
-    selected.has('qr') ? 'qr=1' : '',
-    selected.has('menu') ? 'menu=1' : '',
-    selected.has('logo') ? 'logo=1' : ''
-  ].filter(Boolean);
-
   // V3.1.63 keeps the proven V3.1.61 NFC runtime but points stale pages to the current shared stylesheet.
   document.querySelectorAll('link[rel="stylesheet"][href*="assets/css/styles.css"]').forEach(link => {
     try {
@@ -890,14 +884,6 @@ if (backToTop) {
       if (url.searchParams.get('v') !== '3.1.67') { url.searchParams.set('v', '3.1.67'); link.href = url.toString(); }
     } catch (_) {}
   });
-
-  const restaurantReadyFallback = {
-    25:{price:29900,renewal:9900},30:{price:34900,renewal:10900},35:{price:39900,renewal:11900},40:{price:44900,renewal:12900},
-    45:{price:49900,renewal:13900},50:{price:54900,renewal:14900},55:{price:59900,renewal:15900},60:{price:64900,renewal:16900},
-    65:{price:68900,renewal:17900},70:{price:72900,renewal:18900},75:{price:76900,renewal:19900},80:{price:80900,renewal:20900},
-    85:{price:84900,renewal:21900},90:{price:88900,renewal:22900},95:{price:92900,renewal:23900},100:{price:96900,renewal:24900},
-    110:{price:104900,renewal:26900},120:{price:112900,renewal:28900}
-  };
 
   const arrangeNfcTopFlow = () => {
     const main = document.querySelector('main');
@@ -951,44 +937,6 @@ if (backToTop) {
     }
   };
 
-  const ensureReadyRestaurantCalculator = () => {
-    const card = document.querySelector('.special-ready-card');
-    if (!card || card.querySelector('[data-special-package-calculator]')) return;
-    const capacities = Object.keys(restaurantReadyFallback).map(Number);
-    const first = capacities[0];
-    const firstRow = restaurantReadyFallback[first];
-    const chips = capacities.map((tables, index) => {
-      const row = restaurantReadyFallback[tables];
-      return `<button class="nfc-capacity-choice${index === 0 ? ' is-selected' : ''}" type="button" data-special-capacity="${tables}" data-special-nfc="${tables * 3}" data-special-price="${row.price}" data-special-renewal="${row.renewal}" aria-pressed="${index === 0 ? 'true' : 'false'}"><span>${tables} masa</span><small>${money(row.price)}</small></button>`;
-    }).join('');
-    const qrCount = first * 3;
-    const qrUnit = 150;
-    const menuPrice = 2500;
-    const logoPrice = 2500;
-    card.innerHTML = `
-      <div class="special-ready-copy">
-        <p class="eyebrow">ÖZEL RESTORAN HAZIR PAKETLERİ</p>
-        <h3>Yüksek kapasitede restoran altyapısı.</h3>
-        <p>20 masanın üzerindeki restoranlarda aynı Standart Restoran altyapısı işletmenin kapasitesine göre ölçeklenir. Dijital Menü, çoklu dil, ürün içerikleri, 14 alerjen, yaklaşık kalori, Google performansı, müşteri değerlendirme sistemi ve Garson Çağır + Hesap İste mevcut kapsamda devam eder. Masa sayını seç; paket bedeli ve ek hizmet hesabı sağdaki kartta anında yenilensin.</p>
-        <div class="special-ready-tags"><span>Dijital Menü + çoklu dil</span><span>14 alerjen + yaklaşık kalori</span><span>Google performansı + değerlendirme</span><span>Garson Çağır + Hesap İste</span></div>
-        <div class="nfc-capacity-selector-head"><strong>Masa sayını seç</strong><span>Bir karta tıkla. Seçimin ve toplam hesabın sağ tarafta anında görünür.</span></div>
-        <div class="nfc-capacity-chips" role="group" aria-label="Özel Restoran hazır masa kapasitesi">${chips}</div>
-      </div>
-      <div class="special-ready-highlight" data-special-package-calculator data-qr-unit="${qrUnit}" data-menu-price="${menuPrice}" data-logo-price="${logoPrice}">
-        <span class="package-kicker" data-special-title>GÜNCEL ${first} MASA HAZIR PAKETİ</span>
-        <div class="special-ready-metrics"><span><b data-special-tables>${first}</b>Masa</span><span><b data-special-nfc>${qrCount}</b>NFC</span></div>
-        <div class="special-ready-price"><small data-special-price-year>2026 paket plan bedeli</small><strong data-special-base-price>${money(firstRow.price)}</strong><span data-special-renewal>Yıllık yenileme: ${money(firstRow.renewal)}</span></div>
-        <div class="special-ready-options">
-          <button type="button" data-special-option="qr" aria-pressed="false"><span>QR sistemi</span><b data-special-qr-cost>+${money(qrCount * qrUnit)}</b><small data-special-qr-copy>${qrCount} QR × ${money(qrUnit)} / QR</small></button>
-          <button type="button" data-special-option="menu" aria-pressed="false"><span>Menü Tasarımı</span><b data-special-menu-cost>+${money(menuPrice)}</b><small>Tek dijital menü · Türkçe, İngilizce ve 8 dile çeviri · ürün içerikleri · 14 alerjen bilgi katmanı · yaklaşık kalori bilgileri</small></button>
-          <button type="button" data-special-option="logo" aria-pressed="false"><span>Logo Tasarımı</span><b data-special-logo-cost>+${money(logoPrice)}</b><small>İşletmeye özel logo · stand ve dijital menü kullanımına uyumlu</small></button>
-        </div>
-        <div class="special-ready-breakdown"><div><span>NFC hazır paket</span><b data-special-line-base>${money(firstRow.price)}</b></div><div><span>QR sistemi</span><b data-special-line-qr>Seçilmedi</b></div><div><span>Menü Tasarımı</span><b data-special-line-menu>Seçilmedi</b></div><div><span>Logo Tasarımı</span><b data-special-line-logo>Seçilmedi</b></div></div>
-        <div class="special-ready-total"><span>Seçili toplam</span><strong data-special-total>${money(firstRow.price)}</strong><small>Paket plan bedeli + seçtiğin ek hizmetler</small></div>
-        <a class="secondary-cta" data-special-offer href="../teklif/?tur=nfc&amp;paket=ozel-kapasite&amp;masa=${first}">${first} masa için teklifi al</a>
-      </div>`;
-  };
-
   const ensureRestaurantCommonPlatformV160 = () => {
     const packages = document.querySelector('#restoran-sistemleri');
     if (!packages || packages.querySelector('.restaurant-common-platform')) return;
@@ -1026,390 +974,41 @@ if (backToTop) {
   // not receive the old long Premium Plus or capacity-card markup again.
   if (!modernNfcExperience) {
     ensureNfcStandSchematic();
-    ensureReadyRestaurantCalculator();
     ensureRestaurantCommonPlatformV160();
     ensurePremiumPlusRoadmapV161();
   }
   if (document.querySelector('.nfc-platform-hero')) arrangeNfcTopFlow();
 
-  document.querySelectorAll('[data-nfc-package-calculator]').forEach(root => {
-    const base = numberOrNull(root.dataset.basePrice);
-    let qrCount = Number(root.dataset.qrCount || 0);
-    const qrUnit = Number(root.dataset.qrUnit || 0);
-    const menuPrice = Number(root.dataset.menuPrice || 0);
-    // v3.3.99 — Hızlı Stand: bağlantı sayısı (2–6) QR adedini belirler
-    const linkButtons = [...root.querySelectorAll('[data-link-count]')];
-    const logoPrice = Number(root.dataset.logoPrice || 0);
-    const code = root.dataset.packageCode || '';
-    const offerBase = root.dataset.offerBase || '../teklif/';
-    const buttons = [...root.querySelectorAll('[data-package-option]')];
-    const totalEl = root.querySelector('[data-package-total]');
-    const breakdownEl = root.querySelector('[data-package-breakdown]');
-    const offerEl = root.querySelector('[data-package-offer]');
-    const selected = new Set();
-
-    const update = () => {
-      if (linkButtons.length) {
-        const t = root.querySelector('[data-qr-title]'), c = root.querySelector('[data-qr-cost]'), k = root.querySelector('[data-qr-copy]');
-        if (t) t.textContent = `${qrCount} QR ekle`;
-        if (c) c.textContent = `+${money(qrCount * qrUnit)}`;
-        if (k) k.textContent = `${qrCount} × ${money(qrUnit)} / QR`;
-      }
-      const qrCost = selected.has('qr') ? qrCount * qrUnit : 0;
-      const menuCost = selected.has('menu') ? menuPrice : 0;
-      const logoCost = selected.has('logo') ? logoPrice : 0;
-      const total = base == null ? null : base + qrCost + menuCost + logoCost;
-      if (totalEl) totalEl.textContent = total == null ? 'Özel teklif' : money(total);
-      const extras = [];
-      if (selected.has('qr')) extras.push(`QR +${money(qrCost)}`);
-      if (selected.has('menu')) extras.push(`Menü +${money(menuPrice)}`);
-      if (selected.has('logo')) extras.push(`Logo +${money(logoPrice)}`);
-      const linkNote = linkButtons.length ? `${qrCount} bağlantı · ` : '';
-      if (breakdownEl) breakdownEl.textContent = linkNote + (extras.length ? `Paket plan bedeli dahil · ${extras.join(' · ')}` : 'Paket plan bedeli dahil · Ek hizmet seçilmedi');
-      if (offerEl && code) {
-        const flags = optionFlags(selected);
-        if (linkButtons.length) flags.push(`baglanti=${qrCount}`);
-        offerEl.href = `${offerBase}?tur=nfc&paket=${encodeURIComponent(code)}${flags.length ? '&' + flags.join('&') : ''}`;
-      }
-    };
-    buttons.forEach(button => button.addEventListener('click', () => {
-      const key = button.dataset.packageOption;
-      if (!key) return;
-      selected.has(key) ? selected.delete(key) : selected.add(key);
-      setPressed(button, selected.has(key));
-      update();
-    }));
-    linkButtons.forEach(button => button.addEventListener('click', () => {
-      qrCount = Number(button.dataset.linkCount) || qrCount;
-      linkButtons.forEach(b => setPressed(b, b === button));
-      update();
-    }));
-    update();
-  });
-
+  // 25–120 masa: seçilen kapasitenin fiyatı. Tutarlar sayfa üretilirken düğmelere yazılır, QR ve menü fiyatın içindedir.
   const special = document.querySelector('[data-special-package-calculator]');
   const capacityButtons = [...document.querySelectorAll('[data-special-capacity]')];
   if (special && capacityButtons.length) {
-    let qrUnit = Number(special.dataset.qrUnit || 150);
-    let menuPrice = Number(special.dataset.menuPrice || 2500);
-    let logoPrice = Number(special.dataset.logoPrice || 2500);
-    let priceYear = '2026';
-    const optionButtons = [...special.querySelectorAll('[data-special-option]')];
-    const selectedOptions = new Set();
-    let selectedCapacity = capacityButtons.find(btn => btn.getAttribute('aria-pressed') === 'true') || capacityButtons[0];
-
-    const titleEl = special.querySelector('[data-special-title]');
-    const tablesEl = special.querySelector('[data-special-tables]');
-    const nfcEl = special.querySelector('[data-special-nfc]');
-    const priceYearEl = special.querySelector('[data-special-price-year]');
-    const basePriceEl = special.querySelector('[data-special-base-price]');
-    const renewalEl = special.querySelector('[data-special-renewal]');
-    const qrCostEl = special.querySelector('[data-special-qr-cost]');
-    const qrCopyEl = special.querySelector('[data-special-qr-copy]');
-    const menuCostEl = special.querySelector('[data-special-menu-cost]');
-    const logoCostEl = special.querySelector('[data-special-logo-cost]');
-    const baseLineEl = special.querySelector('[data-special-line-base]');
-    const qrLineEl = special.querySelector('[data-special-line-qr]');
-    const menuLineEl = special.querySelector('[data-special-line-menu]');
-    const logoLineEl = special.querySelector('[data-special-line-logo]');
-    const totalEl = special.querySelector('[data-special-total]');
-    const offerEl = special.querySelector('[data-special-offer]');
-    const specialOfferBase = special.dataset.offerBase || '../teklif/';
-
-    const updateSpecial = () => {
-      const tables = Number(selectedCapacity?.dataset.specialCapacity || 0);
-      const nfc = Number(selectedCapacity?.dataset.specialNfc || tables * 3);
-      const base = numberOrNull(selectedCapacity?.dataset.specialPrice);
-      const renewal = numberOrNull(selectedCapacity?.dataset.specialRenewal);
-      const fullQrCost = nfc * qrUnit;
-      const qrCost = selectedOptions.has('qr') ? fullQrCost : 0;
-      const menuCost = selectedOptions.has('menu') ? menuPrice : 0;
-      const logoCost = selectedOptions.has('logo') ? logoPrice : 0;
-      const total = base == null ? null : base + qrCost + menuCost + logoCost;
-      if (titleEl) titleEl.textContent = `GÜNCEL ${tables} MASA HAZIR PAKETİ`;
-      if (tablesEl) tablesEl.textContent = String(tables);
-      if (nfcEl) nfcEl.textContent = String(nfc);
-      if (priceYearEl) priceYearEl.textContent = `${priceYear} paket plan bedeli`;
-      if (basePriceEl) basePriceEl.textContent = base == null ? 'Özel teklif' : money(base);
-      if (renewalEl) renewalEl.textContent = renewal == null ? 'Yıllık yenileme: Özel teklif' : `Yıllık yenileme: ${money(renewal)}`;
-      if (qrCostEl) qrCostEl.textContent = `+${money(fullQrCost)}`;
-      if (qrCopyEl) qrCopyEl.textContent = `${nfc} QR × ${money(qrUnit)} / QR`;
-      if (menuCostEl) menuCostEl.textContent = `+${money(menuPrice)}`;
-      if (logoCostEl) logoCostEl.textContent = `+${money(logoPrice)}`;
-      if (baseLineEl) baseLineEl.textContent = base == null ? 'Özel teklif' : money(base);
-      if (qrLineEl) qrLineEl.textContent = selectedOptions.has('qr') ? `+${money(qrCost)}` : 'Seçilmedi';
-      if (menuLineEl) menuLineEl.textContent = selectedOptions.has('menu') ? `+${money(menuPrice)}` : 'Seçilmedi';
-      if (logoLineEl) logoLineEl.textContent = selectedOptions.has('logo') ? `+${money(logoPrice)}` : 'Seçilmedi';
-      if (totalEl) totalEl.textContent = total == null ? 'Özel teklif' : money(total);
-      if (offerEl) {
-        const flags = optionFlags(selectedOptions);
-        offerEl.href = `${specialOfferBase}?tur=nfc&paket=ozel-kapasite&masa=${tables}${flags.length ? '&' + flags.join('&') : ''}`;
-        offerEl.textContent = `${tables} masa için bu kapsamla teklif al`;
-      }
-    };
-
-    capacityButtons.forEach(button => button.addEventListener('click', () => {
-      selectedCapacity = button;
+    const el = name => special.querySelector(`[data-special-${name}]`);
+    const offerBase = special.dataset.offerBase || '../teklif/';
+    const show = button => {
+      const { specialCapacity: tables, specialNfc: nfc, specialPrice, specialRenewal } = button.dataset;
+      const price = numberOrNull(specialPrice), renewal = numberOrNull(specialRenewal);
       capacityButtons.forEach(item => setPressed(item, item === button));
-      updateSpecial();
-    }));
-    optionButtons.forEach(button => button.addEventListener('click', () => {
-      const key = button.dataset.specialOption;
-      if (!key) return;
-      selectedOptions.has(key) ? selectedOptions.delete(key) : selectedOptions.add(key);
-      setPressed(button, selectedOptions.has(key));
-      updateSpecial();
-    }));
-    capacityButtons.forEach(item => setPressed(item, item === selectedCapacity));
-    updateSpecial();
-
-    // Published site settings win over the built-in 2026 fallback when present.
-    fetch('/data/site_settings.json', { cache: 'no-store' }).then(response => response.ok ? response.json() : null).then(settings => {
-      const nfc = settings?.nfc_site;
-      const year = String(nfc?.active_year || '2026');
-      const yearData = nfc?.years?.[year];
-      if (!yearData || typeof yearData !== 'object') return;
-      priceYear = year;
-      qrUnit = Number(yearData.qr_unit ?? qrUnit) || qrUnit;
-      menuPrice = Number(yearData.menu_design ?? menuPrice) || menuPrice;
-      logoPrice = Number(yearData.logo_design ?? logoPrice) || logoPrice;
-      const rows = yearData.special_restaurant_packages || {};
-      capacityButtons.forEach(button => {
-        const tables = Number(button.dataset.specialCapacity || 0);
-        const row = rows[tables] || rows[String(tables)];
-        if (!row || typeof row !== 'object') return;
-        if (row.price != null) button.dataset.specialPrice = String(Number(row.price));
-        if (row.renewal != null) button.dataset.specialRenewal = String(Number(row.renewal));
-        const priceCopy = button.querySelector('small');
-        if (priceCopy && row.price != null) priceCopy.textContent = money(row.price);
-      });
-      special.dataset.qrUnit = String(qrUnit);
-      special.dataset.menuPrice = String(menuPrice);
-      special.dataset.logoPrice = String(logoPrice);
-      updateSpecial();
-    }).catch(() => {});
+      el('base-price').textContent = price == null ? 'Özel teklif' : money(price);
+      el('renewal').textContent = `Yıllık yenileme: ${renewal == null ? 'Özel teklif' : money(renewal)}`;
+      el('qr').textContent = nfc;
+      el('offer').href = `${offerBase}?tur=nfc&paket=ozel-kapasite&masa=${tables}`;
+      el('offer').textContent = `${tables} masa için teklif al`;
+    };
+    capacityButtons.forEach(button => button.addEventListener('click', () => show(button)));
   }
 })();
 
-// Static-site quote form -> WhatsApp handoff
+// Teklif formu: alanları, fiyatı ve WhatsApp mesajını quote-center.js yönetir. Burası ölçümü yapar;
+// o dosya yüklenemezse formu yine de WhatsApp'a taşır.
 const quoteForm = document.querySelector('[data-quote-form]');
 if (quoteForm) {
   const params = new URLSearchParams(window.location.search);
   const requestedTypeRaw = params.get('tur');
   const requestedType = ({'ozel-uretim':'kisiye-ozel','urun':'diger'}[requestedTypeRaw] || requestedTypeRaw);
-  const requestedPackage = params.get('paket');
-  const requestedCapacity = Number.parseInt(params.get('stand') || params.get('masa') || '', 10);
-  const requestedQr = params.get('qr') === '1';
-  const requestedMenu = params.get('menu') === '1';
-  const requestedLogo = params.get('logo') === '1';
   const typeSelect = quoteForm.querySelector('[name="talep_turu"]');
-  const packageConfig = quoteForm.querySelector('[data-nfc-quote-config]');
   const packageSelect = quoteForm.querySelector('[name="nfc_paket"]');
-  const packageSummary = quoteForm.querySelector('[data-nfc-package-summary]');
-  const packageTitle = quoteForm.querySelector('[data-nfc-package-title]');
-  const packageCapacity = quoteForm.querySelector('[data-nfc-package-capacity]');
-  const packagePrice = quoteForm.querySelector('[data-nfc-package-price]');
-  const packageRenewal = quoteForm.querySelector('[data-nfc-package-renewal]');
-  const priceYearLabel = quoteForm.querySelector('[data-nfc-price-year]');
-  const feedbackCapacityWrap = quoteForm.querySelector('[data-feedback-capacity-wrap]');
-  const feedbackCapacitySelect = quoteForm.querySelector('[name="feedback_duo_capacity"]');
-  const qrCopy = quoteForm.querySelector('[data-nfc-qr-copy]');
-  const menuPriceCopy = quoteForm.querySelector('[data-nfc-menu-price-copy]');
-  const logoPriceCopy = quoteForm.querySelector('[data-nfc-logo-price-copy]');
-  const qrOptionInput = quoteForm.querySelector('[name="nfc_qr"]');
-  const qrOptionLabel = qrOptionInput?.closest('label');
-  const menuOptionInput = quoteForm.querySelector('[name="nfc_menu_design"]');
-  const menuOptionLabel = menuOptionInput?.closest('label');
-  const logoOptionInput = quoteForm.querySelector('[name="nfc_logo_design"]');
-  const logoOptionLabel = logoOptionInput?.closest('label');
-  const totalBox = quoteForm.querySelector('[data-nfc-quote-total]');
-  const totalValue = quoteForm.querySelector('[data-nfc-total-value]');
-  const qtyInput = quoteForm.querySelector('[name="adet"]');
-  const qtyField = qtyInput?.closest('.field');
-  const qtyLabel = qtyField?.querySelector('label');
-  const sizeInput = quoteForm.querySelector('[name="olcu"]');
-  const sizeField = sizeInput?.closest('.field');
-  const colorInput = quoteForm.querySelector('[name="renk"]');
-  const colorLabel = colorInput?.closest('.field')?.querySelector('label');
-  const detailInput = quoteForm.querySelector('[name="detay"]');
-
-  let nfcPricingYear = '2026';
-  let qrUnitPrice = 150;
-  let menuDesignPrice = 2500;
-  let logoDesignPrice = 2500;
-  let feedbackRows = {
-    10:{price:14900,renewal:4900},15:{price:19900,renewal:6900},20:{price:24900,renewal:8900},25:{price:29900,renewal:9900},30:{price:34900,renewal:10900},35:{price:39900,renewal:11900},40:{price:44900,renewal:12900},45:{price:49900,renewal:13900},50:{price:54900,renewal:14900},55:{price:59900,renewal:15900},60:{price:64900,renewal:16900},65:{price:68900,renewal:17900},70:{price:72900,renewal:18900},75:{price:76900,renewal:19900},80:{price:80900,renewal:20900},85:{price:84900,renewal:21900},90:{price:88900,renewal:22900},95:{price:92900,renewal:23900},100:{price:96900,renewal:24900},110:{price:104900,renewal:26900},120:{price:112900,renewal:28900}
-  };
-  let specialRestaurantRows = {25:{price:29900,renewal:9900},30:{price:34900,renewal:10900},35:{price:39900,renewal:11900},40:{price:44900,renewal:12900},45:{price:49900,renewal:13900},50:{price:54900,renewal:14900},55:{price:59900,renewal:15900},60:{price:64900,renewal:16900},65:{price:68900,renewal:17900},70:{price:72900,renewal:18900},75:{price:76900,renewal:19900},80:{price:80900,renewal:20900},85:{price:84900,renewal:21900},90:{price:88900,renewal:22900},95:{price:92900,renewal:23900},100:{price:96900,renewal:24900},110:{price:104900,renewal:26900},120:{price:112900,renewal:28900}};
-
-  const nfcPackages = {
-    'baslangic': { name:'Başlangıç', qty:10, perUnitNfc:3, perUnitQr:3, price:13900, renewal:4900, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true },
-    'profesyonel': { name:'Profesyonel', qty:15, perUnitNfc:3, perUnitQr:3, price:19900, renewal:6900, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true },
-    'premium': { name:'Premium', qty:20, perUnitNfc:3, perUnitQr:3, price:25900, renewal:8900, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true },
-    'feedback-duo': { name:'Premium Feedback Duo', qty:10, perUnitNfc:2, perUnitQr:2, price:14900, renewal:4900, qtyLabel:'Stand adedi', feedback:true, supportsQr:true, supportsMenu:false, supportsLogo:false },
-    'feedback-trio': { name:'Premium Feedback Trio', qty:null, perUnitNfc:3, perUnitQr:3, price:null, renewal:null, custom:true, qtyLabel:'Stand adedi', supportsQr:true, supportsMenu:false, supportsLogo:false },
-    'hizli-stand': { name:'Hızlı Bağlantı Standı', qty:1, perUnitNfc:3, perUnitQr:3, price:2000, renewal:990, quick:true, qtyLabel:'Stand adedi', supportsQr:true, supportsMenu:false, supportsLogo:true },
-    'ozel-kapasite-custom': { name:'Özel Restoran · farklı kapasite', qty:null, perUnitNfc:3, perUnitQr:3, price:null, renewal:null, custom:true, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true }
-  };
-  const money = value => Number(value || 0).toLocaleString('tr-TR') + ' TL';
-  const checked = name => !!quoteForm.querySelector(`[name="${name}"]`)?.checked;
-
   if (requestedType && typeSelect && [...typeSelect.options].some(option => option.value === requestedType)) typeSelect.value = requestedType;
-  if (packageSelect) {
-    let requestedValue = requestedPackage || '';
-    if (requestedPackage === 'ozel-kapasite') requestedValue = Number.isFinite(requestedCapacity) && specialRestaurantRows[requestedCapacity] ? `ozel-kapasite-${requestedCapacity}` : 'ozel-kapasite-custom';
-    if (requestedValue && [...packageSelect.options].some(option => option.value === requestedValue)) packageSelect.value = requestedValue;
-  }
-  if (requestedPackage === 'feedback-duo' && Number.isFinite(requestedCapacity) && feedbackCapacitySelect && [...feedbackCapacitySelect.options].some(o => Number(o.value) === requestedCapacity)) feedbackCapacitySelect.value = String(requestedCapacity);
-  if (requestedQr && qrOptionInput) qrOptionInput.checked = true;
-  if (requestedMenu && menuOptionInput) menuOptionInput.checked = true;
-  if (requestedPackage === 'ozel-kapasite' && packageSelect?.value === 'ozel-kapasite-custom' && Number.isFinite(requestedCapacity) && requestedCapacity > 120 && qtyInput) qtyInput.value = String(requestedCapacity);
-  if (requestedPackage === 'ozel-kapasite-custom' && Number.isFinite(requestedCapacity) && requestedCapacity > 0 && qtyInput) qtyInput.value = String(requestedCapacity);
-  if (requestedLogo && logoOptionInput) logoOptionInput.checked = true;
-
-  const currentNfcPackage = () => {
-    const value = String(packageSelect?.value || '');
-    const readyMatch = value.match(/^ozel-kapasite-(\d+)$/);
-    if (readyMatch) {
-      const qty = Number(readyMatch[1]);
-      const row = specialRestaurantRows[qty] || {};
-      return { name:`Özel Restoran Hazır Paketi · ${qty} Masa`, qty, perUnitNfc:3, perUnitQr:3, price:row.price ?? null, renewal:row.renewal ?? null, readySpecial:true, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true };
-    }
-    return nfcPackages[value] || null;
-  };
-
-  const resolvePackageForContext = () => {
-    const base = currentNfcPackage();
-    if (!base) return null;
-    if (base.feedback) {
-      const qty = Math.max(10, Number.parseInt(feedbackCapacitySelect?.value || '10', 10) || 10);
-      const row = feedbackRows[qty] || {};
-      return {...base, qty, price:row.price ?? null, renewal:row.renewal ?? null};
-    }
-    if (base.custom) {
-      const manualQty = Math.max(0, Number.parseInt(qtyInput?.value || '', 10) || 0);
-      return {...base, qty:manualQty || null};
-    }
-    return base;
-  };
-
-  const computeNfcContext = () => {
-    const pkg = resolvePackageForContext();
-    if (!pkg) return null;
-    const enteredQty = Math.max(0, Number.parseInt(qtyInput?.value || '', 10) || 0);
-    const qty = Number.isFinite(pkg.qty) && pkg.qty > 0 ? pkg.qty : enteredQty;
-    const nfc = qty && pkg.perUnitNfc ? qty * pkg.perUnitNfc : null;
-    const qrCount = pkg.supportsQr !== false && qty && pkg.perUnitQr ? qty * pkg.perUnitQr : null;
-    const qrCost = pkg.supportsQr !== false && checked('nfc_qr') && qrCount ? qrCount * qrUnitPrice : 0;
-    const menuCost = pkg.supportsMenu !== false && checked('nfc_menu_design') ? menuDesignPrice : 0;
-    const logoCost = pkg.supportsLogo !== false && checked('nfc_logo_design') ? logoDesignPrice : 0;
-    const total = pkg.price == null ? null : pkg.price + qrCost + menuCost + logoCost;
-    return { pkg, qty, nfc, qrCount, qrCost, menuCost, logoCost, total };
-  };
-
-  const syncNfcOptionVisibility = (isNfc, pkg) => {
-    const supportsQr = !!(isNfc && pkg && pkg.supportsQr !== false);
-    const supportsMenu = !!(isNfc && pkg && pkg.supportsMenu !== false);
-    const supportsLogo = !!(isNfc && pkg && pkg.supportsLogo !== false);
-    if (qrOptionInput) { if (!supportsQr) qrOptionInput.checked = false; qrOptionInput.disabled = !supportsQr; }
-    if (qrOptionLabel) qrOptionLabel.hidden = !supportsQr;
-    if (menuOptionInput) { if (!supportsMenu) menuOptionInput.checked = false; menuOptionInput.disabled = !supportsMenu; }
-    if (menuOptionLabel) menuOptionLabel.hidden = !supportsMenu;
-    if (logoOptionInput) { if (!supportsLogo) logoOptionInput.checked = false; logoOptionInput.disabled = !supportsLogo; }
-    if (logoOptionLabel) logoOptionLabel.hidden = !supportsLogo;
-  };
-
-  const updateNfcSummary = ({ syncQty = false } = {}) => {
-    if (quoteForm.dataset.quoteCenter === 'hazir') return;       // paket ve fiyat alanlarını quote-center.js yönetir
-    const pkg = resolvePackageForContext();
-    const isNfc = typeSelect?.value === 'nfc';
-    if (packageConfig) packageConfig.hidden = !isNfc;
-    if (feedbackCapacityWrap) feedbackCapacityWrap.hidden = !(isNfc && pkg?.feedback);
-    syncNfcOptionVisibility(isNfc, pkg);
-    if (qtyLabel) qtyLabel.textContent = isNfc ? (pkg?.qtyLabel || 'Masa / stand adedi') : 'Adet';
-    if (qtyInput) {
-      const lock = !!(isNfc && pkg && !pkg.custom && Number.isFinite(pkg.qty) && pkg.qty > 0);
-      qtyInput.placeholder = isNfc ? (pkg?.quick ? '1' : pkg?.feedback ? '10' : pkg?.custom ? 'Örn. 135' : 'Örn. 15') : 'Örn. 50';
-      qtyInput.readOnly = lock;
-      qtyInput.classList.toggle('is-package-locked', lock);
-      qtyInput.title = lock ? 'Bu hazır çözümde adet paket kapasitesinden gelir.' : '';
-      if (syncQty && lock) qtyInput.value = String(pkg.qty);
-      if (syncQty && pkg?.custom && Number.parseInt(qtyInput.value || '', 10) <= 120) qtyInput.value = '';
-    }
-    if (sizeField) sizeField.hidden = isNfc;
-    if (colorLabel) colorLabel.textContent = isNfc ? 'Stand renk / tasarım tercihi' : 'Renk / malzeme tercihi';
-    if (colorInput) colorInput.placeholder = isNfc ? 'Örn. Siyah, işletme renkleri, fark etmez' : 'Örn. Siyah PLA / fark etmez';
-    if (detailInput && isNfc && pkg?.feedback) detailInput.placeholder = 'Feedback Duo için işletme yapısını, seçilecek sosyal / iletişim hedefini ve özel talepleri yazın…';
-    else if (detailInput && isNfc && pkg?.quick) detailInput.placeholder = 'Hızlı Stand için 3 NFC hedefini, varsa QR / logo talebini ve özel notları yazın…';
-    else if (detailInput && isNfc) detailInput.placeholder = 'İşletme yapısını, hedef kanalları, varsa QR / menü / logo taleplerini ve özel notları yazın…';
-    else if (detailInput) detailInput.placeholder = 'Ürün, ölçü, kullanım amacı, adet ve varsa özel talepleri yazın…';
-
-    if (!isNfc || !pkg) {
-      if (packageSummary) packageSummary.hidden = true;
-      if (totalBox) totalBox.hidden = true;
-      return;
-    }
-    const ctx = computeNfcContext();
-    if (!ctx) return;
-    if (packageSummary) packageSummary.hidden = false;
-    if (packageTitle) packageTitle.textContent = ctx.pkg.name;
-    if (packageCapacity) {
-      if (ctx.pkg.feedback) packageCapacity.textContent = `${ctx.qty} stand · ${ctx.nfc} NFC · 2 NFC / stand`;
-      else if (ctx.pkg.readySpecial) packageCapacity.textContent = `${ctx.qty} masa · ${ctx.nfc} NFC · hazır kapasite`;
-      else if (ctx.pkg.custom) packageCapacity.textContent = ctx.qty ? `${ctx.qty} masa · ${ctx.nfc} NFC · özel teklif` : '120 masa üzeri / farklı kapasite · özel teklif';
-      else if (ctx.pkg.quick) packageCapacity.textContent = '1 özel stand · 3 bağımsız NFC erişim noktası';
-      else packageCapacity.textContent = `${ctx.qty} masa · ${ctx.nfc} NFC erişim noktası`;
-    }
-    if (priceYearLabel) priceYearLabel.textContent = `${nfcPricingYear} başlangıç`;
-    if (menuPriceCopy) menuPriceCopy.textContent = `${nfcPricingYear} liste bedeli · +${money(menuDesignPrice)} · Tek dijital menü · Türkçe, İngilizce ve 8 dile çeviri · içerik, 14 alerjen ve yaklaşık kalori bilgisi`;
-    if (logoPriceCopy) logoPriceCopy.textContent = `${nfcPricingYear} liste bedeli · +${money(logoDesignPrice)} · işletmeye özel logo · stand ve dijital menü uyumu`;
-    if (packagePrice) packagePrice.textContent = ctx.pkg.price == null ? 'Özel teklif' : money(ctx.pkg.price);
-    if (packageRenewal) packageRenewal.textContent = ctx.pkg.renewal ? `Yıllık yenileme: ${money(ctx.pkg.renewal)}` : (ctx.pkg.custom ? 'Kapasiteye göre hesaplanır' : 'Proje kapsamına göre');
-    if (qrCopy && ctx.pkg.supportsQr !== false) {
-      if (ctx.pkg.quick) qrCopy.textContent = `3 QR · ${money(qrUnitPrice)} / QR · +${money(qrUnitPrice * 3)}`;
-      else qrCopy.textContent = ctx.qrCount ? `${ctx.qrCount} QR · ${money(qrUnitPrice)} / QR · +${money(ctx.qrCount * qrUnitPrice)}` : `Masa başına 3 QR · ${money(qrUnitPrice)} / QR`;
-    }
-    if (totalBox) totalBox.hidden = ctx.total == null;
-    if (totalValue && ctx.total != null) totalValue.textContent = money(ctx.total);
-  };
-
-  const applyPublishedNfcPricing = async () => {
-    try {
-      const response = await fetch('/data/site_settings.json', { cache:'no-store' });
-      if (!response.ok) return;
-      const settings = await response.json();
-      const nfc = settings?.nfc_site;
-      const year = String(nfc?.active_year || '2026');
-      const yearData = nfc?.years?.[year];
-      if (!yearData || typeof yearData !== 'object') return;
-      nfcPricingYear = year;
-      qrUnitPrice = Number(yearData.qr_unit ?? qrUnitPrice) || qrUnitPrice;
-      menuDesignPrice = Number(yearData.menu_design ?? menuDesignPrice) || menuDesignPrice;
-      logoDesignPrice = Number(yearData.logo_design ?? logoDesignPrice) || logoDesignPrice;
-      const packs = yearData.packages || {};
-      const map = { baslangic:'baslangic', profesyonel:'profesyonel', premium:'premium', hizli_stand:'hizli-stand' };
-      Object.entries(map).forEach(([sourceKey,targetKey]) => {
-        const row = packs[sourceKey];
-        if (!row || !nfcPackages[targetKey]) return;
-        nfcPackages[targetKey].price = row.price == null ? null : Number(row.price);
-        nfcPackages[targetKey].renewal = row.renewal == null ? null : Number(row.renewal);
-      });
-      const duo = yearData.feedback_duo_packages || {};
-      Object.entries(duo).forEach(([key,row]) => { if (row && typeof row === 'object') feedbackRows[Number(key)] = {price:row.price==null?null:Number(row.price),renewal:row.renewal==null?null:Number(row.renewal)}; });
-      const special = yearData.special_restaurant_packages || {};
-      Object.entries(special).forEach(([key,row]) => { if (row && typeof row === 'object') specialRestaurantRows[Number(key)] = {price:row.price==null?null:Number(row.price),renewal:row.renewal==null?null:Number(row.renewal)}; });
-      updateNfcSummary({ syncQty:false });
-    } catch (_) {}
-  };
-
-  const initialNfc = typeSelect?.value === 'nfc';
-  updateNfcSummary({ syncQty: initialNfc && !!requestedPackage });
-  applyPublishedNfcPricing();
-  typeSelect?.addEventListener('change', () => updateNfcSummary());
-  packageSelect?.addEventListener('change', () => updateNfcSummary({ syncQty:true }));
-  feedbackCapacitySelect?.addEventListener('change', () => updateNfcSummary({ syncQty:true }));
-  quoteForm.querySelectorAll('[data-nfc-option]').forEach(input => input.addEventListener('change', () => updateNfcSummary()));
-  qtyInput?.addEventListener('input', () => { if (typeSelect?.value === 'nfc' && packageSelect?.value) updateNfcSummary(); });
 
   quoteForm.addEventListener('submit', event => {
     event.preventDefault();
@@ -1417,17 +1016,10 @@ if (quoteForm) {
     const data = new FormData(quoteForm);
     const labels = {'kisiye-ozel':'Özel Üretim','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal / toplu üretim','nfc':'NFC & QR sistemi','prototip':'Prototip / parça üretimi','maket':'Mimari maket','urun':'Mevcut ürün hakkında','diger':'Diğer'};
     const isNfc = data.get('talep_turu') === 'nfc';
-    const ctx = isNfc ? computeNfcContext() : null;
+    const packageName = isNfc && packageSelect?.value ? packageSelect.selectedOptions[0].textContent.trim() : '';
     const lines = ['Merhaba BG Studio 3D, web sitesinden bir talep oluşturuyorum.','',`Talep türü: ${labels[data.get('talep_turu')] || data.get('talep_turu')}`,`Ad / Soyad: ${data.get('ad') || '-'}`,`İşletme / Marka: ${data.get('isletme') || '-'}`];
-    if (ctx) {
-      const options = [];
-      if (ctx.pkg.supportsQr !== false && checked('nfc_qr')) options.push(`QR sistemi${ctx.qrCount ? ` (${ctx.qrCount} QR / +${money(ctx.qrCost)})` : ''}`);
-      if (ctx.pkg.supportsMenu !== false && checked('nfc_menu_design')) options.push(`Menü Tasarımı (+${money(menuDesignPrice)})`);
-      if (ctx.pkg.supportsLogo !== false && checked('nfc_logo_design')) options.push(`Logo Tasarımı (+${money(logoDesignPrice)})`);
-      lines.push('',`Seçilen çözüm: ${ctx.pkg.name}`,`${ctx.pkg.feedback || ctx.pkg.quick ? 'Stand' : 'Masa'}: ${ctx.qty || data.get('adet') || '-'}`,`NFC erişim noktası: ${ctx.nfc || '-'}`,`Opsiyonlar: ${options.length ? options.join(', ') : 'Ek opsiyon seçilmedi'}`,`Kurulum / başlangıç bedeli: ${ctx.pkg.price == null ? 'Özel teklif' : money(ctx.pkg.price)}`);
-      if (ctx.total != null && ctx.total !== ctx.pkg.price) lines.push(`Seçili opsiyonlarla tahmini başlangıç: ${money(ctx.total)}`);
-      if (ctx.pkg.renewal) lines.push(`Yıllık yenileme: ${money(ctx.pkg.renewal)}`);
-      lines.push(`Stand renk / tasarım: ${data.get('renk') || '-'}`);
+    if (isNfc) {
+      lines.push(`Seçilen çözüm: ${packageName || '-'}`);
     } else {
       lines.push(`Adet: ${data.get('adet') || '-'}`,`Yaklaşık ölçü / ebat: ${data.get('olcu') || '-'}`,`Renk / malzeme: ${data.get('renk') || '-'}`);
       const optionalLines = [
@@ -1442,7 +1034,7 @@ if (quoteForm) {
     const fileSummary = String(data.get('dosya_ozeti') || '').trim();
     if (fileSummary) lines.push(`Seçilen dosyalar: ${fileSummary}`, 'Not: Dosyalar web sitesine yüklenmedi. WhatsApp açıldığında sohbete ayrıca eklenmelidir.');
     lines.push(`Şehir: ${data.get('sehir') || '-'}`,'',`Talep: ${data.get('detay') || '-'}`);
-    const leadPayload = { method:'quote_form_whatsapp', lead_type:data.get('talep_turu')||'unknown', nfc_package:ctx?.pkg?.name||undefined, page_location:canonicalUrl };
+    const leadPayload = { method:'quote_form_whatsapp', lead_type:data.get('talep_turu')||'unknown', nfc_package:packageName||undefined, page_location:canonicalUrl };
     trackEvent('quote_request', leadPayload);
     trackEvent('generate_lead', leadPayload);
     // Mesajı quote-center.js gönderir (dosyaları Drive'a yükleyip bağlantısını ekler). O dosya yüklenemediyse burası devreye girer.
