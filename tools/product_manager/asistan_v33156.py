@@ -42,8 +42,10 @@ DANISMAN = [
 ]
 
 TEKLIF_FORMLARI = ('İki ayrı teklif formu var. NFC + QR formu: restoran sistemi, Duo, Trio ve Hızlı Bağlantı Standı. '
-                   'Genel form: Özel Üretim, Kurumsal, Prototip / Parça, Mimari Maket, Diğer. Genel formda STL, 3MF, OBJ, STEP, PDF ya da görsel eklenir. '
-                   'İkisinde de talep WhatsApp’tan bize ulaşır. Teklif isteyen kişiye ilgili formu öner; düğmesi yanıtın altında çıkar.')
+                   'Genel formda işe göre başlık seçilir: bina, kütle, cephe ve vaziyet maketi (fotoğraftan da olsa) Mimari Maket; figür, hediye ve kişiye özel tasarım Özel Üretim; '
+                   'logolu ve adetli iş Kurumsal; kırılan, yedek ya da teknik parça Prototip / Parça; kalanı Diğer. '
+                   'Genel formda STL, 3MF, OBJ, STEP, PDF ya da görsel eklenir. '
+                   'İkisinde de talep WhatsApp’tan bize ulaşır. Teklif isteyen kişiye ilgili formu öner; services.quote_button varsa düğmenin açtığı başlık odur, başka başlık adı söyleme. Formun adresini yazma, düğmesi yanıtın altında çıkar.')
 
 # words: Türkçe harfleri sadeleştirilmiş kelime başı. plan: önerilen sistem. links: standa konacak bağlantılar.
 ISLETMELER = [

@@ -438,8 +438,9 @@
   };
 
   // Yalnızca teklif soruluyorsa (ürün, NFC, özel üretim gibi bir konu adı geçmiyorsa) teklif sayfası verilir.
+  const partWords = ['prototip','parça','yedek','ölçülü','teknik model','kırık','kırıl','dişli','aynısını'];
   const isQuoteOnly = query => hasAny(query, ['teklif']) && !topicOf(query) && !isNfcIntent(query) && !productMatches(query).length
-    && !hasAny(query, ['özel üretim','kişiye özel','prototip','parça','yedek','kurumsal','toptan','logolu','mimar']);
+    && !hasAny(query, [...partWords,'özel üretim','kişiye özel','yaptır','kurumsal','toptan','logolu','mimar']);
 
   // V3.3.132: hediye tarifi. Kime, neyi sever ve bütçe cümleden (gerekirse önceki mesajlardan) okunur;
   // ürünler hediye bulucunun kurallarıyla seçilir (data.gifts, kaynağı tools/product_manager/hediye_v33127.py).
@@ -535,7 +536,7 @@
   };
 
   // "Kapı numarası yaptırmak istiyorum": katalogda karşılığı yoksa özel üretimdir.
-  const asksCustom = query => hasAny(query, ['özel üretim','model yaptır','tasarım yaptır']) || (hasAny(query, ['kişiye özel','bana özel']) && (/yaptir|uret/.test(fold(query)) || !productMatches(query).length)) || (/yaptir|yapar mi|yapabilir mi|uretir mi|uretebilir mi|bastir/.test(fold(query)) && !productMatches(query).length && !hasAny(query, ['parça','yedek','prototip','kurumsal','mimar']));
+  const asksCustom = query => hasAny(query, ['özel üretim','model yaptır','tasarım yaptır']) || (hasAny(query, ['kişiye özel','bana özel']) && (/yaptir|uret/.test(fold(query)) || !productMatches(query).length)) || (/yaptir|yapar mi|yapabilir mi|uretir mi|uretebilir mi|bastir/.test(fold(query)) && !(/yaptir/.test(fold(query)) ? namesProduct(query) : productMatches(query).length) && !hasAny(query, [...partWords,'kurumsal','mimar']));
 
   // Adı geçen işletmenin proje sayfası ("Circolo kaç yorum kazandı?").
   const projectPage = query => {
@@ -614,7 +615,7 @@
       ];
     }
 
-    if (currentIntent === 'prototype' || hasAny(effective, ['prototip','parça','parca','yedek','ölçülü','olculu','teknik model'])) {
+    if (currentIntent === 'prototype' || hasAny(effective, partWords)) {
       return [
         makeAction('Prototip & Parça', links.prototype),
         makeAction('Teklif oluştur', `${links.quote}?tur=prototip`)
@@ -806,7 +807,7 @@
     if (asksCustom(query)) {
       return { text: data.services?.custom_production || 'Özel üretimde fikir, görsel, ölçü veya mevcut parçadan ilerleyebiliriz.', actions: [makeAction('Özel üretimi incele', links.custom), makeAction('Teklif oluştur', `${links.quote}?tur=ozel-uretim`)] };
     }
-    if (hasAny(query, ['prototip','parça','parca','yedek','ölçülü','olculu','teknik model'])) {
+    if (hasAny(query, partWords)) {
       return { text: data.services?.prototype || 'Prototip ve parça üretiminde ölçü, uyum ve işlev önceliklidir.', actions: [makeAction('Prototip & Parça', links.prototype), makeAction('Teklif oluştur', `${links.quote}?tur=prototip`)] };
     }
     if (hasAny(query, ['kurumsal','toptan','işletme','isletme','logolu','adetli üretim','adetli uretim']) && !namesProduct(query)) {
@@ -920,7 +921,10 @@
     // Sorulan ürünün bütün kaydı (renk, boy ve model seçeneği, kutu içeriği dahil) ayrıca gider; servis products listesindeki yeni alanları okumaz.
     const asked = gift || aboutNfc ? [] : askedProducts(message, effective);
     const palette = !gift && !aboutNfc && /\brenk|siyah|beyaz|pembe|mavi|yesil|kirmizi|\bsari\b|\bmor\b|gri\b/.test(fold(message));
-    const services = { ...data.services,
+    // Yanıtın altında açılacak form başlığı önceden söylenir; yazıdaki ad düğmeyle aynı olur.
+    const QUOTE_NAMES = { nfc: 'NFC + QR teklif formu', maket: 'Mimari Maket', kurumsal: 'Kurumsal', prototip: 'Prototip / Parça', ozel: 'Özel Üretim', 'ozel-uretim': 'Özel Üretim', 'kisiye-ozel': 'Özel Üretim' };
+    const quoteName = QUOTE_NAMES[contextualActions(message, '', priorHistory).map(item => item.href?.match(/\/teklif\/\?tur=([a-z-]+)/)?.[1]).find(Boolean)];
+    const services = { ...data.services, ...(quoteName ? { quote_button: quoteName } : {}),
       ...(asked.length ? { asked_products_note: 'asked_products sorulan ürünlerin tam kaydıdır. options: seçenekler ve varsa her seçeneğin kendi fiyatı. colors: stoktaki renkler.', asked_products: asked } : {}),
       ...(palette ? { colors_by_product: Object.fromEntries((data.products || []).filter(item => item.colors?.length).map(item => [item.name, item.colors.join(', ')])) } : {}), ...(gift ? { gift_request: gift.note } : {}), ...(sitePages.length ? { site_pages_note: 'site_pages bu soruya en yakın site metinleridir ve şirket gerçeğidir. Cevap oradaysa oradan, kısaca ve kendi cümlenle ver.', site_pages: sitePages } : {}) };
     const payload = {
