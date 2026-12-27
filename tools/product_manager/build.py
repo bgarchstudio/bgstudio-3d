@@ -3633,7 +3633,7 @@ NFC_SUBPAGE_SERVICES_V3384 = {
     'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, opsiyonel QR’lı, hedefleri uzaktan yönetilen stand.',
                        [('hizli_stand', 'Hızlı Bağlantı Standı')]),
     'feedback': ('NFC Değerlendirme Standları (Feedback Duo / Trio)', 'İşletme içi müşteri geri bildirimi, Google değerlendirme akışı, seçilebilir dijital hedefler ve analitik.', []),
-    'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat, VIP tanıma ve rezervasyon için NFC üst katmanı.', []),
+    'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat, VIP tanıma ve bekleme listesi için NFC üst katmanı.', []),
 }
 
 
@@ -4092,21 +4092,7 @@ def _nfc_v3167_feedback_page():
 def _nfc_v3167_premium_plus_page():
     premium_plus_theme = nfc_family_theme_settings().get('premium_plus', 'dark')
     premium_plus_theme = 'dark' if str(premium_plus_theme).lower() == 'dark' else 'light'
-    features=[
-        ('01','Doğrudan masa siparişi','Müşteri Akıllı Menü üzerinden ürünlerini seçerek siparişi bulunduğu masadan işletmeye iletebilecek.'),
-        ('02','Sipariş notları','Soğansız, acısız, buzsuz, ekstra sos, pişirme tercihi veya özel not gibi talepler siparişe eklenebilecek.'),
-        ('03','Akıllı Misafir Profili ve CRM','İzinli ziyaret geçmişi, tercihler ve işletme etkileşimleri tek misafir profili altyapısında yönetilebilecek.'),
-        ('04','Sadakat, puan ve ziyaret ödülleri','Ziyaret bazlı ödüller, puan sistemi ve işletmeye özel ayrıcalık kurguları desteklenecek.'),
-        ('05','VIP ve tekrar gelen misafir','İlk kez gelen, tekrar gelen, sadık ve VIP misafir segmentleri izinli kullanıcılar üzerinden ayrıştırılabilecek.'),
-        ('06','Otomatik segmentler ve geri kazanım','Davranışlara göre müşteri grupları ve geri kazanım kampanyası akışları geliştirilecek.'),
-        ('07','Rezervasyon ve bekleme listesi','Online rezervasyon, walk-in kaydı, dijital bekleme listesi ve masa durumu araçları planlanıyor.'),
-        ('08','AI ürün eşleştirme ve upsell','Akıllı Menü seçilen ürüne göre tamamlayıcı ürün ve menü önerileri sunabilecek.'),
-        ('09','AI günlük yönetici özeti','NFC etkileşimleri, feedback, Google performansı ve müşteri deneyimi sinyalleri sade yönetici özetlerine dönüşebilecek.'),
-        ('10','Gelişmiş modüllerde öncelik','Gelecekteki CRM, sadakat, rezervasyon ve AI modüllerinde Premium Plus kapsamına öncelik verilebilecek.'),
-    ]
-    cards=''.join(f'<article><span>{n}</span><h3>{esc(t)}</h3><p>{esc(d)}</p></article>' for n,t,d in features)
-    content=f'''<section class="nfc-sub-hero nfc-premium-plus-page-hero theme-{premium_plus_theme}" data-family-key="premium_plus" data-family-theme="{premium_plus_theme}"><div class="shell"><div class="premium-plus-state"><span class="premium-plus-badge">YAKINDA</span><span class="premium-plus-progress">Geliştiriliyor</span><small>Henüz satışta değil</small></div><p class="eyebrow">PREMIUM PLUS</p><h1>Restoran deneyiminin bir sonraki üst katmanı.</h1><p class="lead">Mevcut Akıllı Menü, çoklu dil, ürün içerikleri, 14 alerjen, yaklaşık kalori, Google performansı, müşteri değerlendirme sistemi ve Uzaktan yönetim Standart Restoran paketlerinde devam eder. Premium Plus bunların üzerine yeni CRM, sadakat, rezervasyon ve AI araçları eklemek için geliştiriliyor.</p><div class="hero-actions"><a class="secondary-cta" href="../../nfc-qr/restoran/">Mevcut Restoran Sistemleri ↗</a><span class="primary-cta is-disabled" aria-disabled="true">Premium Plus · Yakında</span></div></div></section><section class="section-pad shell nfc-premium-plus-roadmap theme-{premium_plus_theme}"><div class="split-title"><div><p class="eyebrow">YOL HARİTASI</p><h2>Planlanan Premium Plus modülleri.</h2></div><p>Bu özellikler geliştirme yol haritasıdır.</p></div><div class="nfc-premium-roadmap-grid">{cards}</div><div class="premium-plus-note-group"><p class="premium-plus-note"><strong>Premium Plus mevcut paket özelliklerini yeniden paketlemez.</strong> Uzaktan yönetim tüm Standart Restoran paketlerinin mevcut kapsamındadır. Premium Plus'ın farkı doğrudan masa siparişi, sipariş notları, Misafir CRM, sadakat, VIP tanıma, segmentasyon, rezervasyon / bekleme listesi, AI upsell ve AI yönetici zekâsıdır.</p><p class="premium-plus-release-note">Çıkış tarihi, kesin özellik kapsamı ve fiyatlandırma tamamlandığında BG Studio tarafından duyurulacaktır.</p></div><div class="nfc-page-cta"><h3>Premium Plus gelişmelerini takip et.</h3><a class="secondary-cta" href="../../nfc-qr/">NFC + QR ana sayfasına dön ↗</a></div></section>'''
-    return _nfc_v3167_page('Premium Plus · Yakında | BG Studio NFC', 'Premium Plus; doğrudan masa siparişi, Misafir CRM, sadakat, VIP tanıma, rezervasyon ve AI araçları için geliştirilen BG Studio NFC üst katmanıdır.', 'premium-plus', content)
+    return _nfc_v3167_page('Premium Plus · Yakında | BG Studio NFC', 'Premium Plus; masadan doğrudan sipariş, misafir CRM, sadakat, VIP tanıma ve bekleme listesi için geliştirilen BG Studio NFC üst katmanıdır.', 'premium-plus', NX.premium_plus(premium_plus_theme))
 
 
 

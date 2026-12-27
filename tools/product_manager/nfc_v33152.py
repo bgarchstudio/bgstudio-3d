@@ -36,6 +36,13 @@ PAKET = [('baslangic', 'Başlangıç', 10, 30), ('profesyonel', 'Profesyonel', 1
 MENU_KAPSAM = 'TR + EN görsel menü, 8 ek dijital dil, ürün içerikleri, 14 alerjen, yaklaşık kalori'
 HEDEF = {'restaurant_packages': 'restoran/', 'quick_stand': 'hizli-baglanti/', 'feedback_duo': 'feedback/'}
 WA = 'https://wa.me/905302466903?text='
+# Kamera ekranındaki kodlar (29x29, satır başına onaltılık; 1 = açık kare). Standdaki kodların görünümünden çizildi,
+# okutulunca bir yere gitmesin ve işletmenin okutma sayısı artmasın diye kareleri bilerek değiştirildi.
+KODLAR = {
+    'instagram': '1fdf1e7f 10469c41 1759145d 1751a85d 1753fa5d 1049a241 1fd5557f 00030a00 1e59099d 0e9cbe69 1bd25037 0e2f94f9 0fefcae9 181e234d 075103ff 17111452 0552ffb8 0489d786 0077dc96 0884b9d5 0c5b9bf0 001ec91d 1fcf3550 1040b91d 174c5bf4 175732e8 175f852c 105c771a 1fd12e77',
+    'google': '1fcf5b7f 105a0241 1742005d 175eb05d 17471d5d 10567541 1fd5557f 0001cb00 1f7f56aa 089c5cfa 056a7180 1d1b056e 1bf4064c 03ad9bb9 05f0042c 1ea91046 1fe0a25e 163d163b 16c738d5 10be55fe 11723bff 0010051f 1fd2b750 10420b14 175a6df7 175810f9 1751777e 1050071b 1fdce8ec',
+    'menu': '1fc58a7f 10564941 174e595d 1753e45d 174dbf5d 1052f041 1fd5557f 00086200 1f7ed2aa 1b9b1c21 14690f97 1e06b7a7 1e7eb069 02a0f359 0af2614c 1d315547 07418c4c 0e1c5202 004fb8c7 08867ddf 1bde5bfd 0010a71e 1fd4ef5c 104c0f1f 175875f5 175c1da6 175b7677 10566b08 1fd6fa30',
+}
 _TIK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 _OK = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7 4l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
 _YILDIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.6l2.9 6 6.5.9-4.7 4.6 1.1 6.5L12 17.5l-5.8 3.1 1.1-6.5L2.6 9.500l6.5-.9z"/></svg>'
@@ -43,6 +50,14 @@ _YILDIZ = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"
 
 def esc(t):
     return html.escape(str(t or ''))
+
+
+def _kod_ciz(ad):
+    yol = ''
+    for y, satir in enumerate(KODLAR[ad].split()):
+        for m in re.finditer('1+', format(int(satir, 16), '029b')):
+            yol += f'M{m.start()} {y}h{len(m[0])}v1h-{len(m[0])}z'
+    return f'<svg data-kod="{ad}" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="currentColor" d="{yol}"/></svg>'
 
 
 def _foto(kaynak, alt, prefix, sizes):
@@ -84,7 +99,7 @@ def _giris(fiyat, tl, prefix):
 <div class="nx-ek" data-nx-ek="menu"><p class="nx-ek-ust"><b>Menü</b><span>TR</span><span>EN</span></p><ul class="nx-ek-sekme"><li>Izgara</li><li>Salata</li><li>Tatlı</li></ul><ul class="nx-ek-liste">{satir('Levrek ızgara', 'Alerjen: balık')}{satir('Izgara köfte', 'Alerjen: gluten')}{satir('Çoban salata', 'Yaklaşık kalorisi yazar')}{satir('Fırın sütlaç', 'Alerjen: süt')}</ul></div>
 <div class="nx-ek" data-nx-ek="google" hidden><p class="nx-ek-logo">{RS._G}</p><p class="nx-ek-soru">Deneyiminiz nasıldı?</p><p class="nx-ek-yildiz">{_YILDIZ * 5}</p><p class="nx-ek-kutu">Birkaç cümle yazın</p><p class="nx-ek-dugme">Yorumu gönder</p></div>
 <div class="nx-ek" data-nx-ek="instagram" hidden><p class="nx-ek-logo">{RS._IG}</p><p class="nx-ek-soru">İşletmenizin sayfası</p><p class="nx-ek-dugme">Takip et</p><p class="nx-ek-izgara">{'<i></i>' * 9}</p></div>
-<div class="nx-kamera" data-nx-kamera hidden aria-hidden="true"><i></i><p>QR kod okutuluyor</p></div>
+<div class="nx-kamera" data-nx-kamera hidden aria-hidden="true"><i>{''.join(_kod_ciz(k) for k in KODLAR)}</i><p>QR kod okutuluyor</p></div>
 </div></div></div>
 <div class="shell nx-ipucu"><span>Standdaki simgelere ya da QR kodlara dokunun, telefonda ne açıldığını görün. Ekranlar örnektir.</span></div></section>'''
 
@@ -225,3 +240,30 @@ def sayfa(html_text, pricing, items, medya, ton, b, prefix='../', surum=''):
     if son.count('NFC_PLATFORM_V167_START') != 1:
         raise RuntimeError('NFC ana sayfası: <main> bulunamadı.')
     return son
+
+
+# Premium Plus: yalnızca bugün hiçbir pakette olmayanlar. NFC sisteminde çalışan bir özellik buraya yazılmaz;
+# kaynak: BG Studio - NFC/src/01-smart-menu-pricing.js içindeki PACKAGE_SHARED_FEATURES.
+PP_YENI = [
+    ('Masadan doğrudan sipariş', 'Misafir ürünlerini menüden seçecek, sipariş oturduğu masadan işletmeye düşecek.'),
+    ('Misafir profili ve CRM', 'İzin veren misafirin ziyaretleri ve tercihleri tek profilde toplanacak.'),
+    ('Sadakat, puan ve ziyaret ödülleri', 'Ziyarete göre ödül, puan ve işletmeye özel ayrıcalıklar tanımlanabilecek.'),
+    ('VIP ve tekrar gelen misafir', 'İlk kez gelen, tekrar gelen ve sadık misafir, izinli kayıtlardan ayırt edilecek.'),
+    ('Misafir grupları ve geri kazanım', 'Davranışa göre gruplar oluşacak, uzun süredir gelmeyene kampanya hazırlanabilecek.'),
+    ('Bekleme listesi ve masa durumu', 'Kapıda bekleyenler sıraya alınacak, boşalan masa aynı ekranda görünecek.'),
+]
+PP_MEVCUT = [
+    'Akıllı Menü ve çoklu dil', 'Ürün içerikleri, 14 alerjen, yaklaşık kalori', 'Sipariş listesi, sipariş notu ve “Garsona göster”',
+    'WhatsApp ile rezervasyon formu', 'Birlikte iyi giden ürün önerileri', 'Panelde günlük özet ve veriye dayalı öneriler',
+    'Google performansı ve müşteri değerlendirmesi', 'Uzaktan yönetim',
+]
+
+
+def premium_plus(ton='dark'):
+    yeni = ''.join(f'<div><dt>{a}</dt><dd>{t}</dd></div>' for a, t in PP_YENI)
+    var = ''.join(f'<li>{_TIK}{t}</li>' for t in PP_MEVCUT)
+    acik = '' if ton == 'dark' else ' is-acik'
+    aile = f'data-family-key="premium_plus" data-family-theme="{ton}"'
+    return f'''<section class="nx-panel nx-pp-giris{acik}" {aile}><div class="shell"><p class="nx-pp-durum">Geliştiriliyor, henüz satışta değil</p><h1>Premium Plus ile sipariş masadan gelecek, misafiriniz tanınacak.</h1><p class="nx-pp-lead">Restoran paketlerinin üzerine eklenecek ayrı bir katman. Çıkış tarihi, kesin kapsam ve fiyat netleşince burada duyurulacak.</p></div></section>
+<section class="nx-panel nx-pp-yeni{acik}" id="yol-haritasi"><div class="shell"><h2>Eklenecek olanlar</h2><dl>{yeni}</dl></div></section>
+<section class="nx-pp-var"><div class="shell nx-pp-var-ic"><div><h2>Bunlar için beklemeyin, bugün bütün restoran paketlerinde var.</h2><p>Premium Plus, paketinizde olan bir özelliği yeniden satmaz.</p><div class="hero-actions"><a class="nx-btn nx-btn-koyu" href="../restoran/">Restoran paketlerini inceleyin</a><a class="nx-btn nx-btn-cizgi" href="../">NFC + QR ana sayfası</a></div></div><ul class="nx-tikli">{var}</ul></div></section>'''
