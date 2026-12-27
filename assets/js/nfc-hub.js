@@ -123,3 +123,55 @@
     motionItems.forEach(item => observer.observe(item));
   }
 })();
+
+/* v3.3.154 Dijital Menü: özelliğe dokununca telefondaki ekran, dile dokununca menünün dili değişir.
+   Dar ekranda telefon açılan maddenin altına taşınır; dokunulan başlık yerinden oynamaz. */
+(() => {
+  const root = document.querySelector('[data-nx-menu]');
+  if (!root) return;
+  const stage = root.querySelector('.nx-dm-sahne');
+  const home = stage.parentNode;
+  const items = [...root.querySelectorAll('[data-dm]')];
+  const views = [...root.querySelectorAll('[data-dm-ek]')];
+  const langs = [...root.querySelectorAll('[data-dm-dil]')];
+  const pages = [...root.querySelectorAll('[data-dm-dilek]')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const narrow = matchMedia('(max-width: 900px)');
+  let active = items[0];
+
+  const enter = el => el.animate(calm.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: calm.matches ? 160 : 260, easing: 'cubic-bezier(.23,1,.32,1)' });
+  const place = () => {
+    const box = narrow.matches ? active.querySelector('.nx-dm-metin') : home;
+    if (stage.parentNode !== box) box.append(stage);
+  };
+  const open = item => {
+    if (item === active) return;
+    const head = item.querySelector('button');
+    const before = head.getBoundingClientRect().top;
+    active = item;
+    items.forEach(li => {
+      const on = li === item;
+      li.classList.toggle('is-acik', on);
+      li.querySelector('h3 button').setAttribute('aria-expanded', String(on));
+    });
+    place();
+    const view = views.find(v => v.dataset.dmEk === item.dataset.dm);
+    views.forEach(v => { v.hidden = v !== view; });
+    const moved = head.getBoundingClientRect().top - before;
+    if (Math.abs(moved) > 1) scrollBy({ top: moved, behavior: 'instant' });
+    enter(view);
+  };
+  const speak = button => {
+    const page = pages.find(p => p.dataset.dmDilek === button.dataset.dmDil);
+    langs.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    if (!page.hidden) return;
+    pages.forEach(p => { p.hidden = p !== page; });
+    enter(page);
+  };
+
+  root.classList.add('is-hazir');
+  place();
+  narrow.addEventListener('change', place);
+  items.forEach(li => li.querySelector('h3 button').addEventListener('click', () => open(li)));
+  langs.forEach(b => b.addEventListener('click', () => speak(b)));
+})();
