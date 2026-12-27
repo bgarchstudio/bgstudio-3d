@@ -42,7 +42,7 @@ NFC_REHBER = {
 MENU_YENI = {
     'saatli_indirim': 'Belirli saatlerde indirim VAR. İşletme gününü, saatini, bölümünü ve oranını seçer; o saat gelince menüde eski fiyatın yanında indirimli fiyat görünür, süre bitince kendiliğinden eski hâline döner. Alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz.',
     'cocuk_onerisi': 'Çocuklu aileye öneri VAR. Misafir “Ne yesem?” asistanına “2 yetişkin 1 çocuk geldik” yazar; asistan menüden çocuk için sade ve tanıdık bir tabak, büyükler için ayrı yemekler seçer. Çocuk için acılı, çiğ ve kafeinli ürünleri önermez. 10 dilde çalışır. Porsiyon, acı ve kılçık için misafiri garsona yönlendirir. Bebek için öneri verilmez.',
-    'misafirler_ne_soruyor': 'İşletme, misafirlerin asistana en çok ne sorduğunu panelde görür: bir konu kaç kez soruldu, menüde kaç uygun yemek var, hangi istek karşılıksız kaldı. En çok sorulanlar haftalık rapora da gelir. Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.',
+    'misafirler_ne_soruyor': 'İşletme, misafirlerin asistana en çok ne sorduğunu panelinin Menü sekmesinde, son 7 ya da 30 gün için görür: bir konu kaç kez soruldu, menüde kaç uygun yemek var, hangi istek karşılıksız kaldı. En çok sorulanlar haftalık rapora da gelir. Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.',
     'fiyat': 'Üçü de dijital menüye dahildir, ek ücreti yoktur. Dijital menü restoran paketinin içindedir; Trio’ya ve Masa Erişim Kartına eklenebilir.',
 }
 
@@ -67,7 +67,7 @@ DANISMAN = [
 TELEFON_TUTUCU = ('Logolu telefon tutucu anahtarlık: cepte anahtarlık, masada telefon tutucu; işletmenin logosu ve renkleriyle basılır. '
                   'Kafe ve restoranda müşteri yemek yerken ya da kahve içerken telefonunu yaslayıp video izler. Oyun alanlı, çocuklu kafelere özellikle uyar: çocuk içeceğini içerken izler, çocuk oyundayken ebeveyn izler. '
                   'Evde ve işte de kullanılır. İşletme müşterisine hediye edebilir ya da adetle satıp kazanç sağlayabilir, satış fiyatını kendisi belirler. Tek adet fiyatı products listesindedir. '
-                  'Toplu siparişte birim fiyat adede göre belirlenir: tutar ya da indirim oranı uydurma, adedi sor ve kurumsal teklif formuna yönlendir. Ürüne “telefon tutucu anahtarlık” de.')
+                  'Toplu siparişte birim fiyat adede göre belirlenir: tutar ya da indirim oranı uydurma, adedi sor ve kurumsal teklif formuna yönlendir. Ürüne “telefon tutucu anahtarlık” de. Tek adet isimlisi de var: anneye çocuklarının adıyla, babaya kendi adıyla; en çok 3 satır yazı.')
 TEKLIF_FORMLARI = ('İki ayrı teklif formu var. NFC + QR formu: restoran sistemi, Masa Erişim Kartı, Duo, Trio ve Hızlı Bağlantı Standı. '
                    'Genel formda işe göre başlık seçilir: bina, kütle, cephe ve vaziyet maketi (fotoğraftan da olsa) Mimari Maket; figür, hediye ve kişiye özel tasarım Özel Üretim; '
                    'logolu ve adetli iş Kurumsal; kırılan, yedek ya da teknik parça Prototip / Parça; kalanı Diğer. '

@@ -57,7 +57,7 @@ GIFTS = {
     'taki-aksesuar-tepsisi': ('bakim kucuk', 'anne', 'es:bakim es:kucuk arkadas:bakim ben:bakim', 'Yüzük, küpe ve kolye için; tekli ya da set.'),
     'arac-guneslik-gozluk-tutucu': ('yol', 'baba is', 'anne es arkadas ben', 'Gözlüğü güneşliğe sabitler.'),
     'kemal-ataturk-imzali-anahtarlik': ('kucuk', 'baba anne is', 'es arkadas ben', 'Atatürk imzası formunda.'),
-    'kisiye-ozel-telefon-standi-anahtarlik': ('ozel duzen kucuk', 'is arkadas', 'baba anne es ben', 'Anahtarlık, açılınca telefon standı olur.'),
+    'kisiye-ozel-telefon-standi-anahtarlik': ('ozel duzen kucuk', 'anne baba', 'is arkadas es ben', 'Çocukların adı ya da kendi adı yazılır; cepte anahtarlık, masada telefon tutucu.'),
     'doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati': ('bakim', 'anne', 'es:bakim arkadas:bakim ben:bakim', 'Suyla doldurulup dondurulur, tekrar kullanılır.'),
     'cizgili-dekor-tepsi-seti': ('ev', 'anne es', 'ben', 'Tepsi, vazo, kapaklı kutu ve ev mumluk bir arada.'),
     'kitsune-kurt-maske-boyanabilir': ('oyun', 'ben arkadas', 'es:oyun is:oyun cocuk:oyun', 'Beyaz gelir, kendi renkleriyle boyar.'),

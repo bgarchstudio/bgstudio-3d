@@ -143,7 +143,7 @@ def panel(tur):
                 ('', 'Hangi stand kaç kez okutuldu', 'Az okutulan standı fark eder, yerini değiştirirsiniz.', _cubuk([('Stand 2', 41), ('Stand 5', 33), ('Stand 1', 12)])),
                 ('', 'Değerlendirme yanıtları', 'Değerlendirme ekranını seçtiyseniz puanlar ve yazılan görüşler burada durur.', _cubuk([('5 yıldız', 58), ('4 yıldız', 16), ('3 yıldız', 4)])), yorum]
         alt = 'Her okutma sayılır. Hangi standın çalıştığını, neyin açıldığını ve yorumlarınızın nasıl arttığını panelde görürsünüz.'
-    soru = ('' if tur != 'restoran' else '<li class="is-tam"><div><h3>Misafirinizin aklından geçeni görün</h3><p>Misafirler asistana en çok ne soruyor, panelinizde görün. Glutensiz kaç kez soruldu, menünüzde kaç uygun yemek var, hangi istek karşılıksız kaldı? Menünüze ne ekleyeceğinize tahminle değil, sorulanlara bakarak karar verin. En çok sorulanlar haftalık raporunuza da gelir.</p>'
+    soru = ('' if tur != 'restoran' else '<li class="is-tam"><div><h3>Misafirinizin aklından geçeni görün</h3><p>Misafirler asistana en çok ne soruyor, panelinizin Menü sekmesinde görün. Glutensiz kaç kez soruldu, menünüzde kaç uygun yemek var, hangi istek karşılıksız kaldı? Menünüze ne ekleyeceğinize tahminle değil, sorulanlara bakarak karar verin. En çok sorulanlar haftalık raporunuza da gelir.</p>'
             f'<p class="nx-pb-not">Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.</p></div>{_sorulanlar()}</li>')
     ic = soru + ''.join(f'<li class="{s}"><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' if s else f'<li><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' for s, a, t, v in kutu)
     mesaj = NX.quote('Merhaba BG Studio 3D, NFC işletme panelini görmek istiyorum.')

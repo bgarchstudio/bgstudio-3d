@@ -40,7 +40,7 @@ def _hikaye():
     return f'''<section class="nx-hk" id="hikayesi"><div class="shell nx-hk-ic"><div class="nx-hk-foto">{foto}</div><div class="nx-hk-yazi"><h2>Çocuklar masadan alamasın diye bir kart tasarladık.</h2>
 <p>LuckyLand Kuşadası, içinde çocuk oyun alanı olan bir kafe. Çocuklar oynarken ebeveynler kahvesini içiyor. Onlar için çalışırken sorunu masada gördük: Stand olsa bir çocuk onu alıp başka yere bırakabilir, oyuncak sanıp yere atabilirdi.</p>
 <p>Çözümümüz, tutup kaldıracak yeri olmayan 3 mm kalınlığında bir kart oldu. Çift taraflı bantla ya da yapıştırıcıyla masaya sabitlenir, QR kodlar yerinden oynamaz.</p>
-<h3>Gerçek sorunlara gerçek çözümler üreten bir stüdyoyuz.</h3><p>Kartın tasarımını da biz yaptık; renkleri, sallanan atı, balonları ve fincanları kafenin oyun ve kahve temasına göre seçtik. Sizin kartınızı da kendi logonuza, renklerinize ve masanızdaki ihtiyaca göre tasarlarız.</p><p class="nx-hk-ek">Çocuklu masalar için bir ürünümüz daha var: <a href="{P}kurumsal/#telefon-tutucu-anahtarlik">logolu telefon tutucu anahtarlık</a>.</p></div></div></section>'''
+<h3>Gerçek sorunlara gerçek çözümler üreten bir stüdyoyuz.</h3><p>Karttaki sallanan at, balonlar ve fincanlar kafenin oyun ve kahve temasından geliyor. Sizin kartınız da logonuza, renklerinize ve masanızdaki ihtiyaca göre tasarlanır.</p><p class="nx-hk-ek">Çocuklu masalar için bir ürünümüz daha var: <a href="{P}kurumsal/#telefon-tutucu-anahtarlik">logolu telefon tutucu anahtarlık</a>.</p></div></div></section>'''
 
 
 def _modeller(pricing, tl):

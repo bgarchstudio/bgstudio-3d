@@ -3998,7 +3998,7 @@ def _telefon_tutucu_alani():
     p = next((x for x in load_products() if x.get('slug') == TELEFON_TUTUCU and x.get('active', True)), None)
     if not p:
         return ''
-    g, en, boy = p['main_image'], int(p.get('main_image_width') or 1200), int(p.get('main_image_height') or 900)
+    g, en, boy = 'assets/images/products/kisiye-ozel-telefon-standi-anahtarlik.webp', 1000, 760     # LuckyLand örneği; ürün sayfasında isimli hâli durur
     kok = g.rsplit('.', 1)[0]
     m = [('Masada telefonu ayakta tutar', 'Müşteriniz kahvesini içerken ya da yemeğini yerken telefonunu yaslar, videosunu izler.'),
          ('Çocuklu masaya uyar', 'Çocuk içeceğini içerken videosunu izler. Çocuk oyun alanındayken ebeveyn de kendi videosunu açar.'),
@@ -4006,7 +4006,7 @@ def _telefon_tutucu_alani():
          ('Hediye edin ya da satın', 'Müşterinize hediye edebilir ya da kasada adetle satıp kazanç sağlayabilirsiniz. Satış fiyatını siz belirlersiniz.')]
     return (f'''<section class="kr-tt" id="telefon-tutucu-anahtarlik"><div class="shell kr-tt-ic"><div class="kr-tt-foto"><img src="../{esc(g)}" srcset="../{esc(kok)}-800.webp 800w, ../{esc(g)} {en}w" sizes="(max-width:900px) 100vw, 50vw" alt="Kafe masasında logolu telefon tutucu anahtarlığa yaslanmış telefon, yanında kapalı hâli" width="{en}" height="{boy}" loading="lazy" decoding="async"></div>'''
             f'''<div class="kr-tt-yazi"><h2>Logolu telefon tutucu anahtarlık, işletmenize özel.</h2><p>Cepte anahtarlık, masada telefon tutucu. Üstünde sizin logonuz ve renkleriniz olur.</p><div class="kr-tt-liste">{"".join(f"<div><h3>{a}</h3><p>{t}</p></div>" for a, t in m)}</div>'''
-            f'''<p class="kr-tt-fiyat"><strong>Tek adet {esc(p["price_text"])}</strong><span>Toplu siparişte birim fiyat adede göre belirlenir. Adedi yazın, fiyatını söyleyelim.</span></p><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=kurumsal">Toplu fiyat alın</a><a class="secondary-cta" href="../urunler/{TELEFON_TUTUCU}/">Ürünü inceleyin</a></div></div></div></section>''')
+            f'''<p class="kr-tt-fiyat"><strong>Tek adet {esc(p["price_text"])}</strong><span>Toplu siparişte birim fiyat adede göre belirlenir. Adedi yazın, fiyatını söyleyelim.</span></p><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=kurumsal">Toplu fiyat alın</a><a class="secondary-cta" href="../urunler/{TELEFON_TUTUCU}/">İsimli hâlini görün</a></div></div></div></section>''')
 
 
 def render_corporate_page_v3169(items):
