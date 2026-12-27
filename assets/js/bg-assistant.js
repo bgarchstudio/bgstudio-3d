@@ -252,7 +252,7 @@
     contact: query => !hasAny(query, ['nfc','qr','stand']),
     local: query => hasAny(query, ['3d','baskı','yazıcı']) && !hasAny(query, ['kargo','teslim','elden']),
     scale: query => hasAny(query, ['maket','ölçek','1/']),
-    figure: query => hasAny(query, ['foto','yaptır','yapar mı','yapıyor mu','benze']) || !decorProduct(query)
+    figure: query => !hasAny(query, ['maket']) && (hasAny(query, ['foto','yaptır','yapar mı','yapıyor mu','benze']) || !decorProduct(query))
   };
   const topicOf = query => isPhotoLamp(query) ? 'photoLamp'
     : (Object.keys(topicWords).find(key => hasAny(query, topicWords[key]) && (!topicGate[key] || topicGate[key](query))) || '');
