@@ -1246,7 +1246,8 @@ if (quoteForm) {
     'baslangic': { name:'Başlangıç', qty:10, perUnitNfc:3, perUnitQr:3, price:13900, renewal:4900, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true },
     'profesyonel': { name:'Profesyonel', qty:15, perUnitNfc:3, perUnitQr:3, price:19900, renewal:6900, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true },
     'premium': { name:'Premium', qty:20, perUnitNfc:3, perUnitQr:3, price:25900, renewal:8900, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true },
-    'feedback-duo': { name:'Premium Feedback Duo', qty:10, perUnitNfc:2, perUnitQr:0, price:14900, renewal:4900, qtyLabel:'Stand adedi', feedback:true, supportsQr:false, supportsMenu:false, supportsLogo:false },
+    'feedback-duo': { name:'Premium Feedback Duo', qty:10, perUnitNfc:2, perUnitQr:2, price:14900, renewal:4900, qtyLabel:'Stand adedi', feedback:true, supportsQr:true, supportsMenu:false, supportsLogo:false },
+    'feedback-trio': { name:'Premium Feedback Trio', qty:null, perUnitNfc:3, perUnitQr:3, price:null, renewal:null, custom:true, qtyLabel:'Stand adedi', supportsQr:true, supportsMenu:false, supportsLogo:false },
     'hizli-stand': { name:'Hızlı Bağlantı Standı', qty:1, perUnitNfc:3, perUnitQr:3, price:2000, renewal:990, quick:true, qtyLabel:'Stand adedi', supportsQr:true, supportsMenu:false, supportsLogo:true },
     'ozel-kapasite-custom': { name:'Özel Restoran · farklı kapasite', qty:null, perUnitNfc:3, perUnitQr:3, price:null, renewal:null, custom:true, qtyLabel:'Masa adedi', supportsQr:true, supportsMenu:true, supportsLogo:true }
   };
@@ -1319,6 +1320,7 @@ if (quoteForm) {
   };
 
   const updateNfcSummary = ({ syncQty = false } = {}) => {
+    if (quoteForm.dataset.quoteCenter === 'hazir') return;       // paket ve fiyat alanlarını quote-center.js yönetir
     const pkg = resolvePackageForContext();
     const isNfc = typeSelect?.value === 'nfc';
     if (packageConfig) packageConfig.hidden = !isNfc;

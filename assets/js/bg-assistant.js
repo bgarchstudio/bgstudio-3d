@@ -55,7 +55,9 @@
     const normalized = fold(query);
     return words.some(word => normalized.includes(fold(word)));
   };
-  const makeAction = (label, href, extra = {}) => ({ label, href, ...extra });
+  // NFC sayfalarındaki genel "Teklif" bağlantısı da NFC teklif formunu açar.
+  const onNfcPage = /\/nfc-qr\//.test(window.location.pathname);
+  const makeAction = (label, href, extra = {}) => ({ label, href: onNfcPage && /^Teklif/.test(label) && /teklif\/$/.test(href || '') ? `${href}?tur=nfc` : href, ...extra });
 
   const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
   const CHEVRON = icon('M9.5 6l6 6-6 6'), OUTSIDE = icon('M8 16L16.5 7.5M9.5 7H17v7.5');
