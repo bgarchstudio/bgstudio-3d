@@ -257,7 +257,11 @@
 
     if (packageTitle) packageTitle.textContent = facts.title;
     if (packageCapacity) packageCapacity.textContent = facts.capacityText || '';
-    if (qrText) qrText.textContent = facts.qrCount ? `${facts.qrCount} QR, tanesi ${money(pricing.qr_unit)}` : `${money(pricing.qr_unit)} / QR`;
+    if (qrText) {
+      const targets = key === 'feedback-duo' ? 2 : 3;       // standdaki hedef sayısı; her hedefe bir QR
+      const units = facts.qrCount / targets;
+      qrText.textContent = `NFC’ye ek olarak, standdaki ${targets} hedefin her birine QR. ${units ? `${units} ${table ? 'masa' : 'stand'} × ${targets} = ${facts.qrCount} QR, tanesi` : 'Bir QR'} ${money(pricing.qr_unit)}.`;
+    }
     if (packageRenewal) packageRenewal.textContent = facts.renewal !== null ? `Yıllık yenileme ${money(facts.renewal)}` : '';
     const items = nfcItems(facts);
     if (lineList) {
