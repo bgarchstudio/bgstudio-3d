@@ -26,7 +26,7 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
     ek = ''.join(f'<label data-nfc-ek="{n}"><input type="checkbox" id="{n}" name="{n}" data-nfc-option><span><strong>{a}</strong><small{d}>{t}</small></span></label>' for n, a, t, d in (
         ('nfc_qr', 'QR sistemi', f'{tl(pricing.get("qr_unit"))} / QR', ' data-nfc-qr-metin'),
         ('nfc_menu_design', 'Menü Tasarımı', f'+{tl(pricing.get("menu_design"))}. Tek dijital menü, 10 dil, 14 alerjen ve yaklaşık kalori.', ''),
-        ('nfc_logo_design', 'Logo Tasarımı', f'+{tl(pricing.get("logo_design"))}. İşletmenize özel logo.', '')))
+        ('nfc_logo_design', 'Logo Tasarımı', f'+{tl(pricing.get("logo_design"))}. <span data-nfc-logo-yer>Standda, dijital menüde ve web sitenizde</span> kullanılır. SVG’ye çevrilir, 3D baskı için özel ayarlanır.', '')))
     return (f'<section class="tk-sistem" data-nfc-quote-config hidden data-quote-scope="nfc" aria-labelledby="tk-baslik"><h2 id="tk-baslik">Hangi sistemi kuralım?</h2>'
             f'<div class="tk-secim" role="group" aria-labelledby="tk-baslik">{kart}</div>'
             f'<div class="sr-only" aria-hidden="true"><label for="quote-nfc-package">Sistem / paket</label><select id="quote-nfc-package" name="nfc_paket" required tabindex="-1">{package_options}</select></div>'

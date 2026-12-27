@@ -43,6 +43,7 @@
   const countInput = form.querySelector('#tk-adet');
   const extras = form.querySelector('[data-nfc-ekler]');
   const qrText = form.querySelector('[data-nfc-qr-metin]');
+  const logoPlaces = form.querySelector('[data-nfc-logo-yer]');
   const detail = form.elements.detay;
   const detailLabel = form.querySelector('label[for="quote-detail"]');
   const detailText = { label: detailLabel?.textContent, hint: detail?.placeholder, rows: detail?.rows };
@@ -257,6 +258,7 @@
 
     if (packageTitle) packageTitle.textContent = facts.title;
     if (packageCapacity) packageCapacity.textContent = facts.capacityText || '';
+    if (logoPlaces) logoPlaces.textContent = table ? 'Standda, dijital menüde ve web sitenizde' : 'Standınızda';
     if (qrText) {
       const targets = key === 'feedback-duo' ? 2 : 3;       // standdaki hedef sayısı; her hedefe bir QR
       const units = facts.qrCount / targets;
