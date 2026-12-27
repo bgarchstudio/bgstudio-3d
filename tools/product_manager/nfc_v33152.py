@@ -169,7 +169,7 @@ def _sistemler(fiyat, medya, ton, tl, prefix):
 def _kart_karti(fiyat, tl):
     import nfc_kart_v33160 as KT      # NX parçalarını kullandığı için burada alınır
     r = fiyat['kart']
-    return (f'<article class="nx-sis nx-sis-genis nx-sis-kart" id="masa-erisim-karti"><div class="nx-sis-foto nx-alt-cizim">{KT.cizim("qr-trio", "is-buyuk")}<p>Çizim örnektir</p></div><div class="nx-sis-govde"><h3>Masa Erişim Kartı</h3>'
+    return (f'<article class="nx-sis nx-sis-genis nx-sis-kart" id="masa-erisim-karti"><div class="nx-sis-foto">{KT.buyuk("masa-erisim-karti-trio-duo", "Yan yana iki Masa Erişim Kartı: üç QR kodlu Trio ve iki QR kodlu Duo", "../", 1600, 1006, "(max-width:900px) 100vw, 58vw")}</div><div class="nx-sis-govde"><h3>Masa Erişim Kartı</h3>'
             f'<p class="nx-sis-fiyat">{tl(r["price"])}’den <small>başlayan fiyatlarla, {r["cards"]} kart</small></p><p>Masada stand istemeyen işletme için, masaya sabitlenen kart. Google yorumu, Instagram, WhatsApp ya da menünüz ayrı ayrı açılır.</p>'
             f'<ul><li>{_TIK}Dört model: 2 ya da 3 QR, isterseniz NFC’li</li><li>{_TIK}QR ve logo çizimi dahil</li><li>{_TIK}Dijital menü eklenebilir</li></ul><a class="nx-btn nx-btn-cizgi" href="masa-erisim-karti/">Kart modellerini inceleyin</a></div></article>')
 

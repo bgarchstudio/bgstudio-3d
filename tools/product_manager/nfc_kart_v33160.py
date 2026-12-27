@@ -1,24 +1,28 @@
 """v3.3.160 — /nfc-qr/masa-erisim-karti/: Masa Erişim Kartı (4 model) ve Kasa Wi-Fi standı.
 
-Fiyatlar nfc_fiyat.py ve panelden gelir. Kartın ölçüsü, malzemesi ve fotoğrafı henüz yok; sayfada yazılmaz, kart çizimle anlatılır.
-Çizimdeki kodlar NX.KODLAR'daki okutulunca bir yere gitmeyen örnek kodlardır. Hesabı assets/js/nfc-hub.js yapar (data-kart-*).
+Fiyatlar nfc_fiyat.py ve panelden gelir. Görseller (assets/images/nfc/kart) LuckyLand kartının kendi
+baskı modelinden render edildi; üstlerindeki QR'lar NX.KODLAR'daki, okutulunca bir yere gitmeyen örnek kodlardır. Hesabı assets/js/nfc-hub.js yapar (data-kart-*).
 """
 import nfc_alt_v33153 as NA
 import nfc_fiyat as NF
 import nfc_v33152 as NX
-import review_stand_v33118 as RS
 
 P, TEKLIF = NA.P, NA.TEKLIF
+GORSEL = 'assets/images/nfc/kart/'
 UYAR = {'qr-duo': 'İki hedef yeter diyene, en uygun fiyat.', 'qr-trio': 'Üç hedef isteyene.',
         'hybrid-duo': 'İki hedef dokunarak da açılsın isteyene.', 'hybrid-trio': 'Üç hedef dokunarak da açılsın isteyene.'}
-_DALGA = '<svg class="nx-kart-nfc" viewBox="0 0 24 24"><path d="M7 9.500a4 4 0 0 1 0 5M11 6.500a9 9 0 0 1 0 11M15 3.500a14 14 0 0 1 0 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+ALT = {'qr-duo': 'QR Duo kart: Instagram ve Google yorumu için iki QR kod', 'qr-trio': 'QR Trio kart: Instagram, Google yorumu ve menü için üç QR kod',
+       'hybrid-duo': 'Hybrid Duo karta yaklaştırılan telefon, kartta iki QR kod', 'hybrid-trio': 'Hybrid Trio karta yaklaştırılan telefon, kartta üç QR kod'}
 
 
-def cizim(model, sinif=''):
-    _, qr, nfc, *_r = NF.KART_MODEL[model]
-    hedef = [('google', RS._G, 'Yorum'), ('instagram', RS._IG, 'Instagram'), ('menu', NA._MENU, 'Menü')][:qr]
-    ic = ''.join(f'<li>{ikon}{NX._kod_ciz(kod)}<span>{ad}</span>{_DALGA if nfc else ""}</li>' for kod, ikon, ad in hedef)
-    return f'<div class="nx-kart {sinif}" aria-hidden="true"><p>Logonuz</p><ul>{ic}</ul></div>'
+def gorsel(model):
+    return f'<div class="nx-km-foto"><img src="{P}{GORSEL}{model}.webp" alt="{ALT[model]}" width="720" height="540" loading="lazy" decoding="async"></div>'
+
+
+def buyuk(ad, alt, prefix, en, boy, sizes, ilk=False):
+    yol = f'{prefix}{GORSEL}{ad}'
+    return (f'<img src="{yol}.webp" srcset="{yol}-800.webp 800w, {yol}.webp {en}w" sizes="{sizes}" alt="{alt}" width="{en}" height="{boy}" '
+            + ('loading="eager" fetchpriority="high"' if ilk else 'loading="lazy" decoding="async"') + '>')
 
 
 def icerik(model):
@@ -34,9 +38,9 @@ def _modeller(pricing, tl):
     kart = ''
     for k, v in NF.KART_MODEL.items():
         r = NF.ilk(pricing, NF.kart_grubu(k))
-        kart += (f'<li>{cizim(k)}<h3>{v[0]}</h3><p class="nx-km-ic">Kartta {icerik(k)}</p><p>{UYAR[k]}</p>'
+        kart += (f'<li>{gorsel(k)}<h3>{v[0]}</h3><p class="nx-km-ic">Kartta {icerik(k)}</p><p>{UYAR[k]}</p>'
                  f'<p class="nx-km-fiyat"><strong>{tl(r["price"])}</strong><span>{r["cards"]} kart</span></p></li>')
-    return f'''<section class="nx-km" id="modeller"><div class="shell"><div class="nx-bas"><h2>Dört model var, fark hedef sayısı ve NFC.</h2><p>Her karttaki hedef ayrı ayrı açılır. QR kodlar ve logo çizimi hepsinde fiyatın içindedir.</p></div><ul class="nx-km-izgara">{kart}</ul><p class="nx-km-not">Çizimler örnektir, kartınız işletmenize özel tasarlanır.</p></div></section>'''
+    return f'''<section class="nx-km" id="modeller"><div class="shell"><div class="nx-bas"><h2>Dört model var, fark hedef sayısı ve NFC.</h2><p>Her karttaki hedef ayrı ayrı açılır. QR kodlar ve logo çizimi hepsinde fiyatın içindedir.</p></div><ul class="nx-km-izgara">{kart}</ul><p class="nx-km-not">Görseller LuckyLand Kuşadası için tasarladığımız karttan hazırlandı; QR kodlar örnektir. Kartınız işletmenize özel tasarlanır.</p></div></section>'''
 
 
 def _hesap(pricing, tl):
@@ -88,7 +92,7 @@ def sayfa(pricing, b, sema=''):
           ('Her hedef ayrı açılır', 'Instagram, Google yorumu, WhatsApp, menü ya da seçtiğiniz başka bir bağlantı.'),
           ('Hangi kart okutuldu, görürsünüz', 'İşletme panelinde her kartın kaç kez okutulduğu ayrı ayrı durur.')]
     return '\n'.join([
-        f'''<section class="nx-alt nx-alt-kart"><div class="nx-alt-yazi"><nav class="nx-yol" aria-label="Sayfa yolu"><a href="../">NFC + QR</a><span aria-hidden="true">/</span><b>Masa Erişim Kartı</b></nav><h1>Masanızda yer kaplamayan QR ve NFC kartı.</h1><p class="nx-alt-lead">Misafir karttaki kodu okutur ya da telefonunu yaklaştırır; Google yorumunuz, Instagram sayfanız, WhatsApp’ınız ya da menünüz açılır.</p><div class="hero-actions">{NA._btn('acik', '#fiyat', 'Fiyatı görün')}{NA._btn('cizgi', TEKLIF + '&amp;paket=kart-qr-duo', 'Teklif alın')}</div><p class="nx-alt-fiyat">{r['cards']} QR Duo kart {tl(r['price'])}, QR ve logo çizimi dahil.</p></div><div class="nx-alt-foto nx-alt-cizim">{cizim('hybrid-trio', 'is-buyuk')}<p>Çizim örnektir</p></div></section>''',
+        f'''<section class="nx-alt nx-alt-kart"><div class="nx-alt-yazi"><nav class="nx-yol" aria-label="Sayfa yolu"><a href="../">NFC + QR</a><span aria-hidden="true">/</span><b>Masa Erişim Kartı</b></nav><h1>Masanızda yer kaplamayan QR ve NFC kartı.</h1><p class="nx-alt-lead">Misafir karttaki kodu okutur ya da telefonunu yaklaştırır; Google yorumunuz, Instagram sayfanız, WhatsApp’ınız ya da menünüz açılır.</p><div class="hero-actions">{NA._btn('acik', '#fiyat', 'Fiyatı görün')}{NA._btn('cizgi', TEKLIF + '&amp;paket=kart-qr-duo', 'Teklif alın')}</div><p class="nx-alt-fiyat">{r['cards']} QR Duo kart {tl(r['price'])}, QR ve logo çizimi dahil.</p></div><div class="nx-alt-foto">{buyuk('masa-erisim-karti', 'Kafe masasında LuckyLand Masa Erişim Kartı: Instagram, Google yorumu ve menü için üç QR kod', P, 1520, 1314, '(max-width:900px) 100vw, 52vw', True)}</div></section>''',
         f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masada stand istemeyen işletme için.</h2><p>LuckyLand Kuşadası’nda 10 adet QR Trio kart ve Kasa Wi-Fi standı çalışıyor.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in ne)}</ul></div></section>''',
         _modeller(pricing, tl), _hesap(pricing, tl), _ekler(pricing, tl), NX.guvence('kart'), NA._sss('Masa Erişim Kartı hakkında', sss(pricing, tl)), sema,
         NA._son('Kart sayınızı yazın, modeli birlikte seçelim.', 'Kafe, restoran, otel ya da farklı bir işletme.', TEKLIF + '&amp;paket=kart-qr-duo', 'Kart için teklif alın', 'Merhaba BG Studio 3D, Masa Erişim Kartı hakkında bilgi almak istiyorum.')])
