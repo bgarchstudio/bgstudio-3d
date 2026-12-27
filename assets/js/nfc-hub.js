@@ -65,7 +65,7 @@
       setText('[data-duo-live-nfc]', String(nfc));
       setText('[data-duo-live-qr]', String(qrCount));
       setText('[data-duo-base]', base ? money(base) : 'Özel teklif');
-      setText('[data-duo-renewal]', renewal ? `Yıllık yenileme: ${money(renewal)}` : 'Yıllık yenileme: Özel teklif');
+      setText('[data-duo-renewal]:not(button)', renewal ? `Yıllık yenileme: ${money(renewal)}` : 'Yıllık yenileme: Özel teklif');
       setText('[data-duo-line-base]', base ? money(base) : 'Özel teklif');
       setText('[data-duo-qr-price]', `+${money(qrCost)}`);
       setText('[data-duo-qr-copy]', `${qrCount} QR × ${money(qrUnit)} / QR`);
@@ -81,7 +81,7 @@
       const offer = get('[data-duo-offer]');
       if (offer) {
         offer.href = `${offerBase}?tur=nfc&paket=feedback-duo&masa=${stands}${qrSelected ? '&qr=1' : ''}`;
-        offer.textContent = `${stands} stand için bu kapsamla teklif al ↗`;
+        offer.textContent = `${stands} stand için bu kapsamla teklif al`;
       }
     };
     range.max = String(buttons.length - 1);
