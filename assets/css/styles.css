@@ -6095,7 +6095,8 @@ img,svg,video,canvas,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 .cat-scroll-btn.is-next{box-shadow:-24px 0 18px 6px rgba(255,255,255,.96),10px 0 0 6px #fff}
 .cat-scroll-btn.is-prev{box-shadow:24px 0 18px 6px rgba(255,255,255,.96),-10px 0 0 6px #fff}
 /* v3.3.112 ürün detayı: masaüstünde görsel sütunu, sağdaki bilgiler kayarken yanında kalır (boş sol sütun yerine). */
-@media(min-width:1041px) and (min-height:760px){
+/* v3.3.164: tek sütun 1100 pikselde başlar; görsel yalnız iki sütunda sabit kalır, yoksa yazı üstüne kayar. */
+@media(min-width:1101px) and (min-height:760px){
   .product-detail-grid>.product-gallery{position:sticky;top:calc(var(--header-h,120px) + 20px);align-self:start}
 }
 
@@ -6706,6 +6707,18 @@ input[type=range].nfc-capacity-range{height:44px}
 .ys-opt i{display:flex;gap:10px;color:#5b3a13}.ys-opt i svg{width:42px;height:42px}
 .ys-opt h3{margin:22px 0 8px;font:500 clamp(1.7rem,2.4vw,2.2rem)/1.1 "Playfair Display",Georgia,serif}
 .ys-opt>p{margin:0;max-width:38ch;line-height:1.55;color:#4d4036}.ys-opt .ys-price{margin:26px 0 22px;color:var(--ink)}
+/* v3.3.164: 3 QR'lı stand; seçilen üçüncü bağlantıya göre görsel ve sipariş düğmesi değişir */
+.ys-uc{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);margin-top:20px;border-radius:28px;overflow:hidden;background:#f4f3f1}
+.ys-uc-foto{position:relative;min-height:340px}.ys-uc-foto>div{position:absolute;inset:0}.ys-uc-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.ys-uc-yazi{display:grid;justify-items:start;align-content:center;padding:clamp(24px,3vw,42px)}
+.ys-uc h3{margin:0 0 8px;font:500 clamp(1.7rem,2.4vw,2.2rem)/1.1 "Playfair Display",Georgia,serif}.ys-uc-yazi>p{margin:0;max-width:42ch;line-height:1.55;color:#4d4036}.ys-uc .ys-price{margin:24px 0 20px;color:var(--ink)}
+.ys-uc-sec{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;border:0}.ys-uc-sec legend{margin-bottom:10px;padding:0;font-weight:600;font-size:.9375rem}
+.ys-uc-sec label{position:relative;cursor:pointer}.ys-uc-sec input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.ys-uc-sec span{display:grid;place-items:center;min-height:44px;padding:0 22px;border-radius:999px;border:1px solid rgba(72,46,25,.22);background:#fff;font-weight:600;transition:background-color .18s ease,color .18s ease}
+.ys-uc-sec input:checked+span{background:#14110f;border-color:#14110f;color:#fff}.ys-uc-sec input:focus-visible+span{outline:3px solid #a8641b;outline-offset:3px}
+.ys-uc:not(:has(input[value="1"]:checked)) [data-uc="1"],.ys-uc:has(input[value="1"]:checked) [data-uc="0"]{display:none!important}
+@media(max-width:900px){.ys-uc{grid-template-columns:minmax(0,1fr)}.ys-uc-foto{min-height:0;aspect-ratio:4/3}}
+@media(max-width:620px){.ys-uc a.primary-cta{width:100%}}
 .ys-price b{font:500 clamp(2.3rem,3.6vw,3.2rem)/1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.02em}.ys-price span{margin-left:6px;font-size:1rem}
 .yqr-stand-copy .yqr-feats{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
 .yqr-feats li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px}.yqr-feats svg{width:18px;height:18px;margin-top:3px;color:#e0a15a}

@@ -248,7 +248,7 @@
     bulk: query => !hasAny(query, ['futbol','takım','galatasaray','fenerbahçe','beşiktaş','trabzon']) || hasAny(query, ['toplu','toptan','promosyon']),
     reviewLink: query => !hasAny(query, ['stand']),
     reviewTool: query => !hasAny(query, ['stand','menü']),
-    quickStand: query => hasAny(query, ['stand','nfc','qr','hızlı bağlantı']) && nfcKind(query) !== 'wifi',
+    quickStand: query => hasAny(query, ['stand','nfc','qr','hızlı bağlantı']) && !['wifi', 'ucqr'].includes(nfcKind(query)),
     contact: query => !hasAny(query, ['nfc','qr','stand']),
     local: query => hasAny(query, ['3d','baskı','yazıcı']) && !hasAny(query, ['kargo','teslim','elden']),
     scale: query => hasAny(query, ['maket','ölçek','1/']),
@@ -321,7 +321,7 @@
     'profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti',
     'feedback duo','feedback trio','adisyon','karekod','alerjen','premium plus','yorum topla','yorum art','yorum al','yorum sayı','yorum kazan','daha fazla yorum',
     'kart yapış','yapışan kart','erişim kart','qr kart','nfc kart','hybrid','hibrit','wifi stand','wi-fi stand','hesap iste','yorumlarım','google puan','menümü','menümüz','wifi şifre','wi-fi şifre','garson'
-  ]) || /\b(trio|duo)(ya|yu|nun|da|dan)?\b|\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || wifiStand(fold(query)) || kidsTable(fold(query)) || businessTalk(query));
+  ]) || /\b(trio|duo)(ya|yu|nun|da|dan)?\b|\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || wifiStand(fold(query)) || threeQr(fold(query)) || kidsTable(fold(query)) || businessTalk(query));
 
   // V3.3.156: işletme sahibi mesleğini yazınca ("kuaför salonum var") ona uyan sistem önerilir. Kurallar: tools/product_manager/asistan_v33156.py
   const SUFFIX = '(?:l[ae]r)?(?:i?m|u?m|i?miz|u?muz|i?n|u?n)?(?:[iuae]|y[iuae]|n[iuae]|d[ae]n?|d[ae]ki|il?e)?\\b';
@@ -352,6 +352,10 @@
 
   /* Kasa Wi-Fi standı: "wifi için stand var mı", "stand wifi şifresini versin". Başka bağlantı ya da masa geçiyorsa ürün o değildir. */
   const wifiStand = folded => (/kasa wi.?fi/.test(folded) || (/\bwi.?fi/.test(folded) && /\bstand/.test(folded))) && !/instagram|google|whatsapp|iban|tek stand|hizli|menu|restoran|masa|feedback|\bduo\b|\btrio\b/.test(folded.replace(/masa (erisim )?kart\w*/g, ''));
+  /* v3.3.164: panelsiz, tek ödemeli 3 QR'lı stand. "3 qr lı stand", "iban için qr stand", "yıllık ücret olmasın" gibi. NFC, panel ya da başka ürün geçiyorsa o değildir. */
+  const threeQr = folded => /\bstand/.test(folded) && !/\bnfc|hizli|menu|restoran|feedback|adisyon|\bduo\b|\btrio\b|wi.?fi|telefon|kart|\b4\b|\bdort|panelli|dis firca/.test(folded)
+    && (/\b(3|uc)(lu| lu)? (adet |tane )?(qr|karekod)|\buclu qr/.test(folded) || (/\biban\b/.test(folded) && /\bqr|karekod/.test(folded))
+      || (/panelsiz|tek odeme|(yillik|panel|aylik)\w*( ucret\w*)? (olmasin|istemi|olmadan|yok)/.test(folded) && /\b(3|uc|uclu)\b|instagram|whatsapp|iban|baglanti/.test(folded)));
   /* Çocuklu masa: "oyun alanlı kafemiz var", "çocuklar standı alıp götürüyor". Çocuk için ürün sorusu (telefon standı, lamba, oyuncak) buraya girmez. */
   const kidsTable = folded => /cocuk|oyun alan/.test(folded) && /oyun alan|\bqr\b|\bnfc|stand\w* (al|kaldir|at|gotur|oyna|dusur)|(kafe|cafe|restoran|isletme)\w*/.test(folded) && !/telefon|tablet|lamba|kalemlik|hediye|dogum gun/.test(folded);
   /* v3.3.162: dijital menüye gelen üç özellik (saatli indirim, çocuk için öneri, misafirler ne soruyor). Mağazamızdaki indirim ve hediye soruları buraya girmez. */
@@ -373,6 +377,7 @@
     const folded = fold(text);
     if (/premium plus/.test(folded)) return 'plus';
     if (wifiStand(folded)) return 'wifi';
+    if (threeQr(folded)) return 'ucqr';
     if (kidsTable(folded)) return 'kart';
     if (!/kartvizit|(kredi|banka|hediye|kimlik) kart/.test(folded) && (/erisim kart|\bhybrid|\bhibrit|yapis\w* kart|kart\w* yapis|\b(masa|qr|nfc|duo|trio) kart/.test(folded) || (/\bkart(a|i|lar|lari|im|la|li|ta|tan)?\b/.test(folded) && /masa|\bqr\b|nfc|menu|\bduo\b|\btrio\b/.test(folded)) || /stand (istemi|olmasin|durmasin|koymak istemi)/.test(folded))) return 'kart';
     if (/\btrio\b/.test(folded)) return 'trio';
@@ -438,6 +443,9 @@
       if (row) plan.size = { name: 'Hızlı Bağlantı Standı', cap: 0, nfc: row.total_nfc, price: row.price, renewal: row.renewal, included: 'QR ve logo çizimi' };
       plan.page = makeAction('Hızlı Bağlantı Standı', links.quick_stand);
       plan.quote = makeAction('Hızlı stand için teklif al', `${form}&paket=hizli-stand`);
+    } else if (plan.kind === 'ucqr') {
+      plan.page = makeAction('3 QR’lı stand', `${links.review_stand}#uc-qr`);
+      plan.quote = makeAction('Panelli Hızlı Bağlantı Standı', links.quick_stand);
     } else if (plan.kind === 'yorum') {
       plan.page = makeAction('Google yorum standı', links.review_stand);
       plan.quote = makeAction('Panelli Hızlı Bağlantı Standı', links.quick_stand);
@@ -465,7 +473,8 @@
     if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. 3 ya da 4 bağlantılı yapılır, standart 3’tür.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
     if (kind === 'kart') return `Masa Erişim Kartı çift taraflı bant ya da yapıştırıcıyla masaya sabitlenir; stand gibi yer kaplamaz, çocuklar alıp oynayamaz. Renkleri ve çizimi logona göre tasarlanır. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de eklenir.'}`;
     if (kind === 'wifi') return `Evet, Kasa Wi-Fi standı var. Kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Masa Erişim Kartı ile birlikte ${formatTl(data.nfc?.extras?.wifi_stand_card?.price)}, tek başına ${formatTl(data.nfc?.extras?.wifi_stand?.price)}; tek ödeme, yıllık ücreti yok. Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
-    if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek ya da Instagram da eklemek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
+    if (kind === 'ucqr') return `Evet, 3 QR’lı stand var: sosyal medya hesabın, Google yorum ekranın ve WhatsApp ya da IBAN’ın yan yana durur.${(price => price ? ` Fiyatı ${price}, tek ödeme; yıllık ücret yok.` : ' Tek ödeme, yıllık ücret yok.')(data.services?.google_review_stand?.match(/3 QR’lı stand[^.]*?([\d.]+ TL)/)?.[1])} NFC ve panel yoktur, basılan QR sonradan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek istersen Hızlı Bağlantı Standı uygun.`;
+    if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
     return 'Premium Plus geliştiriliyor, henüz satışta değil. Masadan sipariş, misafir profili ve ziyaret ödülleri gelecek; tarihi ve fiyatı netleşince duyuracağız. Dijital menü, web sitesi ve panel bugünkü restoran paketlerinde zaten var.';
   };
 
@@ -813,7 +822,7 @@
       return { text: 'Fotoğraftan kişiye özel 3D figür yapıyoruz: fotoğrafı gönderiyorsun, figürü modelleyip PLA ile basıyoruz. Fiyat, renk ve süre figürün boyutuna ve ayrıntısına göre teklifte netleşir. En iyi sonuç için yüzün net göründüğü, önden ve yandan çekilmiş fotoğraflar gönder.', actions: contextualActions(query, '', history) };
     }
     if (topic === 'reviewStand') {
-      return { text: svc.google_review_stand?.replace(/ \(\/[^)]*\)/, '') || 'Google yorum standı: yalnızca QR’lı 990 TL, QR + NFC’li 1.490 TL. Tek ödeme, yıllık ücret yok.', actions: contextualActions(query, '', history) };
+      return { text: svc.google_review_stand?.replace(/ \(\/[^)]*\)/, '') || 'Google yorum standı: yalnızca QR’lı 990 TL, QR + NFC’li 1.490 TL, 3 QR’lı 1.990 TL. Tek ödeme, yıllık ücret yok.', actions: contextualActions(query, '', history) };
     }
     if (topic === 'model') {
       return { text: 'STL, 3MF veya OBJ dosyandan kütle, cephe, vaziyet ve iç mekân maketi basıyoruz. Süre ve fiyat maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra netleşir; jüri veya sunum tarihin varsa ona göre planlarız.', actions: contextualActions(query, '', history) };

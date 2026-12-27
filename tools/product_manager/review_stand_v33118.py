@@ -9,14 +9,16 @@ _CIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 _BANK = _CIZ % '<path d="M4 10h16L12 4 4 10zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>'
 _WEB = _CIZ % '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/>'
 
-PRICES = {'qr': 990, 'nfc': 1490}                       # tek kaynak: sayfa, şema, sık sorulanlar, asistan ve llms.txt buradan okur
+PRICES = {'qr': 990, 'nfc': 1490, 'uc': 1990}                       # tek kaynak: sayfa, şema, sık sorulanlar, asistan ve llms.txt buradan okur
 _tl = lambda n: f'{n:,}'.replace(',', '.') + ' TL'
-PRICE_LINE = f"Yalnızca QR’lı stand {_tl(PRICES['qr'])}, QR + NFC’li stand {_tl(PRICES['nfc'])}. Tek ödeme, yıllık ücret yok"
+PRICE_LINE = f"Yalnızca QR’lı stand {_tl(PRICES['qr'])}, QR + NFC’li stand {_tl(PRICES['nfc'])}, 3 QR’lı stand {_tl(PRICES['uc'])}. Tek ödeme, yıllık ücret yok"
 _WA_ORDER = 'https://wa.me/905302466903?text='
 
 
-def order_link(kind):
+def order_link(kind, son='WhatsApp'):
     from urllib.parse import quote
+    if kind == 'uc':
+        return _WA_ORDER + quote(f'Merhaba BG Studio 3D, 3 QR’lı stand ({_tl(PRICES["uc"])}) istiyorum: sosyal medya, Google yorum, {son}.\nİşletmemin adı: \nStand adedi: ')
     name = 'QR’lı' if kind == 'qr' else 'QR + NFC’li'
     return _WA_ORDER + quote(f'Merhaba BG Studio 3D, {name} Google yorum standı ({_tl(PRICES[kind])}) istiyorum.\nİşletmemin adı: \nStand adedi: ')
 
@@ -58,7 +60,7 @@ def compare_rows(quick_price, quick_renewal):
     quick = (_tl(quick_price) if quick_price else 'Sayfasında') + (f', yıllık yenileme {_tl(quick_renewal)}' if quick_renewal else '')
     return [
         ('Google yorum standı', 'Yalnızca Google yorumu toplamak isteyenler', None,
-         [('Fiyat', f"{_tl(PRICES['qr'])} ya da {_tl(PRICES['nfc'])}, tek ödeme"), ('Bağlantı', '1, doğrudan Google yorum'), ('Panel ve açılış takibi', 'Yok'), ('Memnuniyet soruları', 'Yok')]),
+         [('Fiyat', f"{_tl(PRICES['qr'])} ya da {_tl(PRICES['nfc'])}, 3 QR’lı {_tl(PRICES['uc'])}, tek ödeme"), ('Bağlantı', '1, doğrudan Google yorum; 3 QR’lı standda 3'), ('Panel ve açılış takibi', 'Yok'), ('Memnuniyet soruları', 'Yok')]),
         ('Hızlı Bağlantı Standı', 'Yorumun yanında Instagram, WhatsApp, IBAN isteyenler', '../hizli-baglanti/',
          [('Fiyat', quick), ('Bağlantı', '3 ya da 4, standart 3'), ('Panel ve açılış takibi', 'Var, her bağlantı ayrı'), ('Memnuniyet soruları', 'Yok')]),
         ('Premium Feedback', 'Önce memnuniyeti ölçmek isteyen restoran ve kafeler', '../feedback/',
@@ -68,7 +70,7 @@ def compare_rows(quick_price, quick_renewal):
 
 EXTRA_FAQ = [
     ('Kaç kişinin açtığını görebilir miyim?', 'Bu standda panel yoktur; stand müşteriyi doğrudan Google yorum ekranınıza götürür. Açılışları, saatleri ve bağlantıları görmek isterseniz panelli BG Studio NFC sistemlerinden Hızlı Bağlantı Standı ya da Premium Feedback uygundur.'),
-    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', 'Bu stand tek hedef içindir: Google yorum. Birden fazla bağlantı için Hızlı Bağlantı Standı var; bir standda 3 ya da 4 bağlantı olur.'),
+    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', f'Evet. 3 QR’lı standda sosyal medya hesabınız, Google yorum ekranınız ve WhatsApp ya da IBAN’ınız yan yana durur; {_tl(PRICES["uc"])}, tek ödeme. Bu standda NFC ve panel yoktur, basılan QR sonradan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek isterseniz Hızlı Bağlantı Standı uygundur.'),
 ]
 
 
@@ -110,13 +112,21 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
         f'<article class="ys-opt is-{k}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
         f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'
         for k, n, t, art in OPTIONS)
+    uc = [('WhatsApp', 'uclu-whatsapp', 'WhatsApp'), ('IBAN', 'uclu-iban', 'IBAN')]
+    uclu = ('<article class="ys-uc" id="uc-qr"><div class="ys-uc-foto">'
+            + ''.join(f'<div data-uc="{i}">{image(f"assets/images/nfc/yorum/{dosya}.webp", f"Üstünde Instagram, Google ve {ad} için üç QR kod olan beyaz stand", "(max-width:900px) 92vw, 50vw", False)}</div>' for i, (ad, dosya, _) in enumerate(uc))
+            + '</div><div class="ys-uc-yazi"><h3>3 QR’lı stand</h3><p>Sosyal medya hesabınız, Google yorum ekranınız ve WhatsApp ya da IBAN’ınız yan yana. Müşteri hangisini isterse onu okutur.</p>'
+            '<fieldset class="ys-uc-sec"><legend>Üçüncü QR ne olsun?</legend>'
+            + ''.join(f'<label><input type="radio" name="ys-uc" value="{i}"{" checked" if i == 0 else ""}><span>{esc(ad)}</span></label>' for i, (ad, *_) in enumerate(uc))
+            + f'</fieldset><p class="ys-price"><b>{_tl(PRICES["uc"])}</b> <span>tek ödeme</span></p>'
+            + ''.join(f'<a class="primary-cta" data-uc="{i}" href="{esc(order_link("uc", son))}" rel="noopener" target="_blank">3 QR’lı stand iste</a>' for i, (*_, son) in enumerate(uc)) + '</div></article>')
     return f'''<div class="ys">
 <section class="ys-hero shell"><div><nav class="nfc-breadcrumb" aria-label="Konum"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>
 <h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>
 <div class="hero-actions"><a class="primary-cta" href="#fiyat">Fiyatları gör ↓</a><a class="secondary-cta" href="#karsilastir">Hangi stand size göre? ↓</a></div></div>
-<figure>{image("assets/images/references/koala-petshop.webp", "Koala Petshop için üretilen, Instagram, Google ve WhatsApp noktalı beyaz NFC standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
-<section class="section-pad-sm shell ys-buy" id="fiyat"><div class="split-title"><div><h2>İki seçenek, tek ödeme.</h2></div><p>Stand yalnızca Google yorum ekranınızı açar. Yıllık ücret, üyelik ya da panel yok. Kargo ücreti alıcıya ait; Kuşadası’nda elden teslim alabilirsiniz.</p></div>
-<div class="ys-opts">{options}</div><p class="ys-fine">Yukarıdaki fotoğraf Koala Petshop için üretilen üç bağlantılı standdır; Google yorum standında tek hedef bulunur.</p></section>
+<figure>{image("assets/images/nfc/yorum/google-yorum-standi.webp", "Kafe masasında, üstünde QR kod ve Google G simgesi olan beyaz Google yorum standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
+<section class="section-pad-sm shell ys-buy" id="fiyat"><div class="split-title"><div><h2>Tek ödeme, yıllık ücret yok.</h2></div><p>Yalnız Google yorumu için iki seçenek, üç bağlantı için 3 QR’lı stand. Üyelik ya da panel yok. Kargo ücreti alıcıya ait; Kuşadası’nda elden teslim alabilirsiniz.</p></div>
+<div class="ys-opts">{options}</div>{uclu}<p class="ys-fine">Görsellerdeki QR kodlar örnektir; sizin standınıza işletmenizin bağlantıları basılır.</p></section>
 <section class="section-pad-sm shell ys-why"><h2>Yorum yazacak müşteriyi yolda kaybetmeyin.</h2>
 <div class="ys-paths"><div><h3>Stand yokken</h3><ol><li>Google’ı açar</li><li>İşletmenizin adını arar</li><li>Doğru profili bulur</li><li>Yorum bölümüne iner</li><li>Yorumunu yazar</li></ol></div>
 <div class="is-stand"><h3>Stand varken</h3><ol><li>QR’ı okutur ya da dokundurur</li><li>Yorumunu yazar</li></ol><p>Uygulama indirmez, işletmenizi aramaz. Dokundurarak açma, NFC’li seçenekte bulunur.</p></div></div><ul class="ys-where">{where}</ul></section>

@@ -111,7 +111,7 @@ select.isk-kutu{padding-right:34px;text-overflow:ellipsis;cursor:pointer;backgro
   .isk-bas p{font-size:1rem;margin:0}
   .isk-arac{height:auto;grid-template-columns:minmax(0,1fr);border-radius:24px}
   /* ürün yukarıda sabit kalır: isim yazarken ve renk seçerken sonucu görürsün */
-  .isk-sahne{grid-column:1;grid-row:1;position:sticky;top:var(--isk-ust,70px);z-index:1;height:clamp(250px,42svh,400px);border-radius:24px 24px 0 0}
+  .isk-sahne{grid-column:1;grid-row:1;position:sticky;top:var(--isk-ust,64px);z-index:1;height:clamp(250px,42svh,400px);border-radius:24px 24px 0 0}
   .isk-panel{grid-row:2;position:relative}
   .isk.is-yaziyor .isk-sahne{height:200px}.isk.is-yaziyor .isk-ic,.isk.is-yaziyor .isk-ipucu{visibility:hidden}
   .isk-ad input,.isk-kutu,.isk-gonder{scroll-margin-top:calc(var(--isk-ust,70px) + 246px)}

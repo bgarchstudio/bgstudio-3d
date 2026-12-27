@@ -25,6 +25,8 @@ NFC_REHBER = {
          'what': 'QR’ı okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Tek ödeme, yıllık ücreti yok; kartla birlikte daha uygun. Restoran paketi alana önerme, Wi-Fi bilgisi menünün içindedir.'},
         {'name': 'Google yorum standı', 'for': 'Yalnız Google yorumu isteyen, panel ve yıllık ücret istemeyen işletme.',
          'what': 'Tek hedefi Google yorum ekranıdır. Tek ödeme, panel yok, bağlantı uzaktan değişmez.'},
+        {'name': '3 QR’lı stand', 'for': 'Panel ve yıllık ücret istemeden sosyal medya, Google yorum ve WhatsApp ya da IBAN’ı tek standda isteyen işletme.',
+         'what': 'Yan yana 3 QR, NFC yok. 1.990 TL, tek ödeme; panel yok, basılan QR uzaktan değişmez. Google yorum standı sayfasında satılır.'},
     ],
     'panel': 'Panelde hangi standın ya da masanın kaç kez okutulduğu, neyin açıldığı, en yoğun saat, yeni yorum bildirimi ve web sitesi ziyaretlerinin nereden geldiği görülür. Haftalık rapor, düşük puan uyarısı ve sayılara bakıp öneri yapan Öneri Merkezi vardır; panel telefona uygulama gibi eklenir. Menüyü işletme kendisi yönetir: ürün, fiyat, sıra, “Tükendi”, toplu yüzde zam, önce taslak sonra yayın, son 5 yayına geri dönüş, eksik görsel, çeviri, alerjen ve fiyat uyarısı, kampanya alanı.',
     'link_change': 'Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir, stand ya da kart yeniden basılmaz.',
