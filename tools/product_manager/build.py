@@ -2441,7 +2441,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.166'
+SITE_ASSET_VERSION = '3.3.167'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4171,10 +4171,13 @@ def render_review_stand_page_v33109():
         w, h = _asset_dimensions_v3324(raw) or (1600, 900)
         return (f'<img src="../../{raw}" srcset="{esc(_responsive_srcset_for_asset_v3324(raw, "../../"))}" sizes="{sizes}" width="{w}" height="{h}" alt="{esc(alt)}" '
                 + ('fetchpriority="high"' if eager else 'loading="lazy" decoding="async"') + '>')
-    quick = (active_nfc_pricing().get('packages') or {}).get('hizli_stand') or {}
+    nfc = active_nfc_pricing()
+    quick = (nfc.get('packages') or {}).get('hizli_stand') or {}
+    wifi = [((nfc.get('extras') or {}).get(k) or {}).get('price') for k in ('wifi_stand', 'wifi_stand_card')]
+    wifi = wifi if all(wifi) else None
     offers = {'offers': [{'@type': 'Offer', 'name': n + ' Google yorum standı', 'priceCurrency': 'TRY', 'price': str(RS.PRICES[k]), 'availability': 'https://schema.org/InStock', 'url': BASE_URL + d['path'] + '#fiyat'} for k, n in [(o[0], o[1]) for o in RS.OPTIONS] + [('uc', '3 QR’lı')]]}
     body = (_service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc'], offers) + _faq_schema_v3319(faq)
-            + RS.body_html(esc, d, cases[:2], _faq_block_v33109('Google yorum standı hakkında.', faq), image, quick.get('price'), quick.get('renewal')))
+            + RS.body_html(esc, d, cases[:2], _faq_block_v33109('Google yorum standı hakkında.', faq), image, quick.get('price'), quick.get('renewal'), wifi))
     return _nfc_v3167_page(d['title'], d['description'], 'google-yorum-standi', body)
 
 

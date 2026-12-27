@@ -436,7 +436,7 @@
       plan.over = Boolean(count && !row); plan.unit = 'kart'; plan.page = makeAction('Masa Erişim Kartı', links.card);
       plan.quote = makeAction(row ? `${row[0]} kart için teklif al` : 'Kart için teklif al', `${form}&paket=kart-${key}${row ? `&masa=${row[0]}` : ''}${plan.addon ? '&menu=1' : ''}`);
     } else if (plan.kind === 'wifi') {
-      plan.page = makeAction('Kasa Wi-Fi standı', `${links.card}#kasa-wifi`);
+      plan.page = makeAction('Kasa Wi-Fi standı', `${links.review_stand}#wifi`);
       plan.quote = makeAction('Kartla birlikte teklif al', `${form}&paket=kart-qr-duo&wifi=1`);
     } else if (plan.kind === 'hizli') {
       const row = (nfc.packages || []).find(item => item.key === 'hizli_stand');

@@ -6719,6 +6719,9 @@ input[type=range].nfc-capacity-range{height:44px}
 .ys-uc:not(:has(input[value="1"]:checked)) [data-uc="1"],.ys-uc:has(input[value="1"]:checked) [data-uc="0"]{display:none!important}
 @media(max-width:900px){.ys-uc{grid-template-columns:minmax(0,1fr)}.ys-uc-foto{min-height:0;aspect-ratio:4/3}}
 @media(max-width:620px){.ys-uc a.primary-cta{width:100%}}
+/* v3.3.167: Kasa Wi-Fi standı; geniş ekranda fotoğraf sağda */
+.ys-uc{scroll-margin-top:110px}.ys-uc .ys-uc-kart{margin:-8px 0 22px}.ys-uc-kart b{white-space:nowrap}.ys-uc-kart a{color:inherit;font-weight:600;text-underline-offset:3px}
+@media(min-width:901px){.ys-uc.is-wifi{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}.is-wifi .ys-uc-foto{order:1}}
 .ys-price b{font:500 clamp(2.3rem,3.6vw,3.2rem)/1 "Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;letter-spacing:-.02em}.ys-price span{margin-left:6px;font-size:1rem}
 .yqr-stand-copy .yqr-feats{list-style:none;margin:0 0 30px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 28px}
 .yqr-feats li{display:grid;grid-template-columns:18px minmax(0,1fr);gap:12px}.yqr-feats svg{width:18px;height:18px;margin-top:3px;color:#e0a15a}
