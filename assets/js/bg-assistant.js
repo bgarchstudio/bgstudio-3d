@@ -955,6 +955,8 @@
       });
       const json = await response.json().catch(() => ({}));
       if (!response.ok || !json?.text) throw new Error(json?.error || `HTTP ${response.status}`);
+      // Servisin hazır fiyat cümlesi kısadır. Aynı fiyatı veren kendi önerimiz varsa o gösterilir; menü ya da logo tasarımı eklenmişse servisin toplamı kalır.
+      if (json.source === 'deterministic-pricing' && plan?.size && !/tasarımı/.test(json.text) && [plan.size.price, plan.size.price + plan.size.qr * (Number(data.nfc?.qr_unit) || 0)].some(value => json.text.includes(formatTl(value)))) return { text: planText(plan), intent: 'nfc' };
       return { text: String(json.text).trim(), intent: String(json.intent || '').trim() };
     } finally {
       window.clearTimeout(timer);
