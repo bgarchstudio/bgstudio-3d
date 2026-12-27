@@ -462,7 +462,7 @@
     if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üçüncü nokta seçtiğin bağlantıya gider.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
     if (kind === 'duo') return `Google yorumu için Premium Feedback Duo’yu öneririm: çalışanın hesabı standla masaya getirir, müşteri hesaba bakarken telefonunu yaklaştırır, Google yorumun ya da Instagram’ın açılır. Ayrıca rica etmesi gerekmez.\n\n${price()}`;
     if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç nokta taşır: Google yorumu, sosyal ya da iletişim hesabın, menün ya da başka bir bağlantı.\n\n${price()}`;
-    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. Standart 3 bağlantılıdır, 4’e kadar çıkar.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
+    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. 3 ya da 4 bağlantılı yapılır, standart 3’tür.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
     if (kind === 'kart') return `Masa Erişim Kartı çift taraflı bant ya da yapıştırıcıyla masaya sabitlenir; stand gibi yer kaplamaz, çocuklar alıp oynayamaz. Renkleri ve çizimi logona göre tasarlanır. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de eklenir.'}`;
     if (kind === 'wifi') return `Evet, Kasa Wi-Fi standı var. Kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Masa Erişim Kartı ile birlikte ${formatTl(data.nfc?.extras?.wifi_stand_card?.price)}, tek başına ${formatTl(data.nfc?.extras?.wifi_stand?.price)}; tek ödeme, yıllık ücreti yok. Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
     if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek ya da Instagram da eklemek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
@@ -723,7 +723,7 @@
   const quickStandText = () => {
     const stand = (data.nfc?.packages || []).find(item => fold(item.name).includes('hizli baglanti'));
     const price = stand ? ` Fiyatı ${formatTl(stand.price)}${stand.renewal ? `, yıllık yenilemesi ${formatTl(stand.renewal)}` : ''}.` : '';
-    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi); ihtiyacına göre 1 ile 4 arasında bağlantı kurulur.${price}`;
+    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi). İstersen 4 bağlantılı da yapılır; en fazla 4 olur.${price}`;
   };
 
   // Deterministic site links remain available even when OpenAI is unavailable.

@@ -161,7 +161,7 @@ HEDEFLER = ['Instagram', 'Google', 'WhatsApp', 'Web sitesi', 'Facebook', 'TikTok
 
 def _hizli_fiyat(pricing, tl):
     r = pricing['packages']['hizli_stand']
-    ne = [('Bağlantı sayısı', 'Standart stand 3 bağlantılıdır, 1 ile 4 arasında kurulur.', 'Fiyatı değiştirmez'),
+    ne = [('Bağlantı sayısı', '3 ya da 4 bağlantı; standart stand 3 bağlantılıdır.', 'Fiyatı değiştirmez'),
           ('QR kod', 'NFC’si olmayan telefonlar okutarak açar.', 'Her bağlantıya 1'),
           ('Yıllık yenileme', 'İlk 12 ay fiyatın içindedir.', tl(r['renewal']))]
     return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek"><div class="nx-hesap-sol"><h2>Tek fiyat, QR ve logo çizimi içinde.</h2>
@@ -172,7 +172,7 @@ def _hizli_fiyat(pricing, tl):
 
 def hizli(pricing, items, medya, b, sema):
     tl, r = b['tl'], (pricing.get('packages') or {}).get('hizli_stand') or {}
-    hedef = f'''<section class="nx-hedef" id="baglantilar"><div class="shell"><h2>Standınıza koyabileceğiniz bağlantılar</h2><ul>{''.join(f'<li>{x}</li>' for x in HEDEFLER)}</ul><p>Standart stand 3 bağlantılıdır, 1 ile 4 arasında bağlantı kurulur. Instagram hesabınız ya da kampanya sayfanız değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz.</p></div></section>'''
+    hedef = f'''<section class="nx-hedef" id="baglantilar"><div class="shell"><h2>Standınıza koyabileceğiniz bağlantılar</h2><ul>{''.join(f'<li>{x}</li>' for x in HEDEFLER)}</ul><p>Standart stand 3 bağlantılıdır, isterseniz 4 bağlantılı yapılır. Instagram hesabınız ya da kampanya sayfanız değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz.</p></div></section>'''
     kim = f'''<section class="nx-ne nx-kim"><div class="shell nx-ne-ic"><div><h2>Bankoda, kasada, masada durur.</h2><p>Tek noktadan birkaç kanala yönlendirmek isteyen her işletmeye uyar. İşletmenize özel tasarlanıp 3D basılır, hazır pleksi üzerine etiket değildir.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in C.QUICK_FOR)}</ul></div></section>'''
     return '\n'.join([
         _giris('hizli', 'Hızlı Bağlantı', 'Instagram, Google ve WhatsApp tek standda.', 'Müşteri telefonunu yaklaştırır, istediği sayfanız tarayıcıda açılır. Web sitenizi ya da IBAN bilgilerinizi de ekleyebilirsiniz.',

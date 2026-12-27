@@ -2441,7 +2441,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.162'
+SITE_ASSET_VERSION = '3.3.163'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2821,7 +2821,7 @@ def _bg_assistant_payload(prefix=''):
                 'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir. İşletmenin kendisinin değiştirdiği iki şey dijital menüsü ve IBAN hesaplarıdır.',
                 'cards': 'Masa Erişim Kartı fiyatları card_packages tablosundadır (rows: kart sayısı, fiyat, yıllık yenileme). Karta dijital menü extras.card_menu, kart sayısından bağımsızdır. Kasa Wi-Fi standı kartla extras.wifi_stand_card, tek başına extras.wifi_stand; tek ödeme. Tekli kart sonradan en çok 4 tane: extras.card_qr_duo, card_qr_trio, card_hybrid_duo, card_hybrid_trio.',
                 'trio_menu': 'Trio’ya dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25.',
-                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; ihtiyaca göre 1–4 bağlantı kurulur, fiyat değişmez. Her bağlantının QR kodu dahildir.',
+                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; isteyene 4 bağlantı kurulur, fiyat değişmez. En fazla 4 bağlantı olur; 5 ya da 6 bağlantılı stand yapılmaz, özel üretim olarak da önerilmez. Her bağlantının QR kodu dahildir.',
                 'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her standda 2 NFC ve 2 QR vardır, QR dahildir.',
                 'special_restaurant': '25-120 masa özel restoran hazır paketleri special_restaurant_packages tablosundan seçilir; her masa için 3 NFC hesabı kullanılır.',
             },
@@ -3501,7 +3501,7 @@ def _nfc_v3167_restaurant_page(nfc_items):
 def _nfc_v3167_quick_page(nfc_items):
     # v3.3.153: gövde nfc_alt_v33153 modülünde; fiyat, görsel ve kayıtlar yine panelden.
     content = NA.hizli(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar(), _faq_schema_v3319(C3396.QUICK_QA))
-    return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 1–4 bağlantı, QR ve logo çizimi dahil, uzaktan güncelleme.', 'hizli-baglanti', content)
+    return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 3 ya da 4 bağlantı, QR ve logo çizimi dahil, uzaktan güncelleme.', 'hizli-baglanti', content)
 
 
 def _nfc_v3167_feedback_page(nfc_items):

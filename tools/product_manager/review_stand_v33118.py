@@ -60,7 +60,7 @@ def compare_rows(quick_price, quick_renewal):
         ('Google yorum standı', 'Yalnızca Google yorumu toplamak isteyenler', None,
          [('Fiyat', f"{_tl(PRICES['qr'])} ya da {_tl(PRICES['nfc'])}, tek ödeme"), ('Bağlantı', '1, doğrudan Google yorum'), ('Panel ve açılış takibi', 'Yok'), ('Memnuniyet soruları', 'Yok')]),
         ('Hızlı Bağlantı Standı', 'Yorumun yanında Instagram, WhatsApp, IBAN isteyenler', '../hizli-baglanti/',
-         [('Fiyat', quick), ('Bağlantı', '1 ile 4 arası, standart 3'), ('Panel ve açılış takibi', 'Var, her bağlantı ayrı'), ('Memnuniyet soruları', 'Yok')]),
+         [('Fiyat', quick), ('Bağlantı', '3 ya da 4, standart 3'), ('Panel ve açılış takibi', 'Var, her bağlantı ayrı'), ('Memnuniyet soruları', 'Yok')]),
         ('Premium Feedback', 'Önce memnuniyeti ölçmek isteyen restoran ve kafeler', '../feedback/',
          [('Fiyat', 'Masa sayısına göre, sayfasında'), ('Bağlantı', 'Duo 2, Trio 3'), ('Panel ve açılış takibi', 'Var, her stand ayrı'), ('Memnuniyet soruları', 'Var, ardından Google')]),
     ]
@@ -68,7 +68,7 @@ def compare_rows(quick_price, quick_renewal):
 
 EXTRA_FAQ = [
     ('Kaç kişinin açtığını görebilir miyim?', 'Bu standda panel yoktur; stand müşteriyi doğrudan Google yorum ekranınıza götürür. Açılışları, saatleri ve bağlantıları görmek isterseniz panelli BG Studio NFC sistemlerinden Hızlı Bağlantı Standı ya da Premium Feedback uygundur.'),
-    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', 'Bu stand tek hedef içindir: Google yorum. Birden fazla bağlantı için Hızlı Bağlantı Standı var; bir standda 4 bağlantıya kadar çıkar.'),
+    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', 'Bu stand tek hedef içindir: Google yorum. Birden fazla bağlantı için Hızlı Bağlantı Standı var; bir standda 3 ya da 4 bağlantı olur.'),
 ]
 
 
@@ -124,7 +124,7 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
 <section class="shell ys-track" id="takip"><div class="ys-track-card"><div class="ys-track-copy"><h2>Kaç kişi açtı, görmek isterseniz: BG Studio NFC.</h2>
 <p>Bu bölüm Google yorum standını değil, panelli BG Studio NFC sistemlerini anlatır. Orada her dokunuş işletme panelinize düşer; Google, Instagram, WhatsApp ve IBAN ayrı ayrı sayılır.</p><ul>{learn}</ul></div>
 {_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; hangi açılışın yoruma ya da ödemeye döndüğünü göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
-<section class="section-pad shell ys-links"><div class="split-title"><div><h2>Hızlı Bağlantı Standı’na neler sığar?</h2></div><p>Bir standda 4 bağlantıya kadar çıkabilirsiniz. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz. <a href="../hizli-baglanti/">Hızlı Bağlantı Standı’nı inceleyin</a>.</p></div><ul>{links}</ul></section>
+<section class="section-pad shell ys-links"><div class="split-title"><div><h2>Hızlı Bağlantı Standı’na neler sığar?</h2></div><p>Bir standda 3 ya da 4 bağlantı olur, standart 3’tür. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz. <a href="../hizli-baglanti/">Hızlı Bağlantı Standı’nı inceleyin</a>.</p></div><ul>{links}</ul></section>
 <section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>BG Studio NFC kullanan işletmelerden.</h2></div><p>İki işletmenin BG Studio NFC kayıtları. Google yorumu, sisteme geçtikten sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div></section>
 {faq_block}
 <section class="v3169-dark-cta"><div class="shell"><div><h2>İşletmenizin adını ve stand adedini yazın.</h2><p>{esc(PRICE_LINE)}. Google işletme profilinizin adını yazmanız yeterli.</p></div><a class="primary-cta" href="{esc(order_link("nfc"))}" rel="noopener" target="_blank">WhatsApp’tan stand iste ↗</a></div></section>
