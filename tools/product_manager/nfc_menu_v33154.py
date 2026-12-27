@@ -25,6 +25,8 @@ OZELLIK = [
     ('dil', 'Misafirinizin dilinde açılır', 'Tek menü; Türkçe, İngilizce ve 8 dile çevrilir. Yabancı dilde açan misafire yaklaşık döviz karşılığı da gösterilebilir. Bir dile dokunun.'),
     ('urun', 'Her ürünün bilgisi yanında', 'Görsel, içindekiler, 14 alerjen ve yaklaşık kalori aynı yerde. Misafir kendisine dokunan alerjenleri seçer, o ürünler menüden gizlenir.'),
     ('asistan', '“Ne yesem?” diyene yapay zekâ önerir', 'Misafir canının ne istediğini, bütçesini ve alerjisini yazar; asistan menünüzden ürün seçer. İsteyen işletmede açılır.'),
+    ('cocuk', 'Ailece gelene hazır cevap', '“Çocuğa ne söylesek?” sorusunu artık menünüz de cevaplıyor. Misafir “2\u00a0yetişkin 1\u00a0çocuk geldik” yazar; asistan menünüzden çocuk için sade ve tanıdık bir tabak, büyükler için ayrı yemekler seçer. Çocuk için acılı, çiğ ve kafeinli ürünleri önermez. 10 dilde çalışır.'),
+    ('indirim', 'Boş saatleriniz dolsun', 'Öğleden sonra masalar boş mu kalıyor? Gününü, saatini ve bölümünü seçin, oranı yazın. O saat gelince menüde eski fiyatın yanında indirimli fiyat görünür, süre bitince kendiliğinden eski hâline döner. Siz hiçbir şeye dokunmazsınız.'),
     ('yaninda', 'Yanında ne iyi gider, menü söyler', 'Seçtiğiniz ürünler birbirinin yanında önerilir. Şefin önerileri de ayrıca öne çıkar.'),
     ('wifi', 'Wi-Fi şifresini kimse sormaz', 'Ağ adı ve şifre menüde durur; misafir tek dokunuşla kopyalayıp bağlanır. Şifre yalnız masadan açılan menüde görünür.'),
     ('garson', 'Masadan garson çağırır, hesap ister', 'Bir dokunuş yeter. Talep masa adıyla telefonunuza bildirim olarak düşer. İsteyen işletmede açılır, ek ücreti yoktur.'),
@@ -35,6 +37,10 @@ OZELLIK = [
     ('begeni', 'En çok neyin beğenildiğini görürsünüz', 'Misafir beğendiği ürünü işaretler, favorilerine döner. Siz en çok beğenilenleri görürsünüz.'),
     ('gorunum', 'Menü işletmenizin renkleriyle açılır', 'Koyu ya da açık görünümü siz seçersiniz; isterseniz saate göre kendisi değişir.'),
 ]
+
+# Maddenin altındaki küçük not
+NOT = {'cocuk': 'Porsiyon, acı ve kılçık için misafiri garsona yönlendirir.',
+       'indirim': 'Alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz.'}
 
 
 def _img(ad, boy):
@@ -56,6 +62,11 @@ def _ekranlar():
         'dil': diller,
         'urun': f'<div class="dm-foto">{_img("levrek", 640)}</div><p class="dm-ad">{ad[0]}</p><p class="dm-ek">Levrek, zeytinyağı, limon, roka</p><p class="dm-etiket"><span>Balık</span><span>Yaklaşık 420 kcal</span></p><p class="dm-kucuk">Gizlediğiniz alerjenler</p><p class="dm-etiket is-secim"><span>Süt</span><span>Yumurta</span><span>Susam</span></p>',
         'asistan': f'<p class="dm-bas"><b>Ne yesem?</b></p><p class="dm-balon is-ben">Balık yemiyorum, hafif bir şey olsun.</p><p class="dm-balon">Çoban salata hafif kalır. Doyurucu olsun derseniz yanına köfte ekleyin.</p><ul class="dm-liste">{mini(2)}{mini(1)}</ul>',
+        'cocuk': '<p class="dm-bas"><b>Ne yesem?</b></p><p class="dm-balon is-ben">2 yetişkin 1\u00a0çocuk geldik</p><ul class="dm-liste is-adet">'
+                 + f'<li>{_img("tavuk", 160)}<span><b>Tavuk Izgara</b><i class="dm-cocuk">Çocuk için</i></span></li><li>{_img("levrek", 160)}<span><b>Levrek</b><i>Izgara, roka ile</i></span></li><li>{_img("kofte", 160)}<span><b>Köfte Izgara</b><i>Közlenmiş biberle</i></span></li></ul>'
+                 + '<p class="dm-not">Çocuğun porsiyonunu, acısını ve kılçığını garsona sorun.</p>',
+        'indirim': '<p class="dm-bas"><b>Menü</b></p><div class="dm-indirim"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.200 2"/></svg><p><b>%20 indirim</b><span>Kahveler, Tatlılar</span></p><p><b>Şimdi</b><span>16.00–18.00</span></p></div>'
+                   + f'<ul class="dm-liste"><li>{_img("latte", 160)}<span><b>Latte</b><i class="dm-fiyat"><s>180 TL</s> <b>144 TL</b></i></span></li><li>{_img("sutlac", 160)}<span><b>{ad[3]}</b><i class="dm-fiyat"><s>200 TL</s> <b>160 TL</b></i></span></li></ul>',
         'yaninda': f'<div class="dm-foto is-alcak">{_img("levrek", 640)}</div><p class="dm-ad">{ad[0]}</p><p class="dm-kucuk">Bununla iyi gider</p><ul class="dm-liste">{mini(2, "Yanına")}{mini(3, "Üstüne")}</ul>',
         'wifi': '<p class="dm-bas"><b>Misafir Wi-Fi</b></p><p class="dm-dalga"><svg viewBox="0 0 48 48"><path d="M6 19a26 26 0 0 1 36 0M12.500 26a17 17 0 0 1 23 0M19 33a8 8 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><circle cx="24" cy="39" r="2.600" fill="currentColor"/></svg></p><p class="dm-satir"><i>Ağ</i><b>Restoran Misafir</b></p><p class="dm-satir"><i>Şifre</i><b>hosgeldiniz</b></p><p class="dm-dugme">Şifreyi kopyala</p>',
         'liste': f'<p class="dm-bas"><b>Listem</b></p><ul class="dm-liste is-adet"><li>{_img("levrek", 160)}<span><b>{ad[0]}</b><i>Az tuzlu</i></span><em>1</em></li><li>{_img("salata", 160)}<span><b>{ad[2]}</b><i>Soğansız</i></span><em>2</em></li><li>{_img("sutlac", 160)}<span><b>{ad[3]}</b><i>Sonra gelsin</i></span><em>2</em></li></ul><p class="dm-dugme">Garsona göster</p>',
@@ -73,7 +84,7 @@ def dijital_menu():
     dil = ''.join(f'<button type="button" data-dm-dil="{k}" lang="{k}" aria-pressed="{"true" if k == "tr" else "false"}"><bdi>{v[0]}</bdi></button>' for k, v in DIL.items())
     satir = ''.join(
         f'<li data-dm="{k}"{" class=is-acik" if k == "dil" else ""}><h3><button type="button" aria-expanded="{"true" if k == "dil" else "false"}" aria-controls="dm-{k}">{a}</button></h3>'
-        f'<div class="nx-dm-metin" id="dm-{k}"><p>{t}</p>{f"""<div class="nx-dm-dil" role="group" aria-label="Menünün dili">{dil}</div>""" if k == "dil" else ""}</div></li>' for k, a, t in OZELLIK)
+        f'<div class="nx-dm-metin" id="dm-{k}"><p>{t}</p>{f"""<p class="nx-dm-not">{NOT[k]}</p>""" if k in NOT else ""}{f"""<div class="nx-dm-dil" role="group" aria-label="Menünün dili">{dil}</div>""" if k == "dil" else ""}</div></li>' for k, a, t in OZELLIK)
     return (f'<section class="nx-dm" id="dijital-menu" data-nx-menu><div class="shell nx-dm-ic"><div><h2>Tek dijital menü, misafirinizin dilinde.</h2><ul class="nx-dm-liste">{satir}</ul></div>'
             f'<div class="nx-dm-sahne" aria-hidden="true"><div class="nx-dm-telefon"><div class="nx-dm-ekran">{_ekranlar()}<div class="dm-cubuk">{_CUBUK}</div></div></div><p>Ekranlar örnektir.</p></div></div></section>')
 
@@ -112,6 +123,12 @@ def _cizgi():
             '<path d="M2 104C40 98 62 92 88 80s54-20 84-32 44-12 72-22 46-12 66-16" fill="none" stroke="#e9b679" stroke-width="2.500" stroke-linecap="round"/><circle cx="310" cy="10" r="5" fill="#e9b679" stroke="#2a2019" stroke-width="2"/></svg><p class="nx-pb-eksen"><span>Eylül</span><span>Aralık</span></p>')
 
 
+def _sorulanlar():
+    """Panelde asistana sorulan konular. Sayılar örnektir; kişi değil, kaç kez sorulduğu yazılır."""
+    satir = [('Glutensiz', 14, 'Menünüzde uygun 9 yemek var'), ('Pizza', 6, '6 kez öneri bulunamadı')]
+    return ('<div class="nx-pb-soru"><p>Örnek ekran</p><ul class="nx-pb-cubuk">' + ''.join(f'<li><span>{a}</span><b>{n} kez</b><i style="--w:{n / 14:.3f}"></i><small>{t}</small></li>' for a, n, t in satir) + '</ul></div>')
+
+
 def panel(tur):
     """tur: 'restoran' ya da 'feedback'. Hepsi işletme panelinde bulunan görünümlerdir, sayılar örnektir."""
     saat = ('is-genis', 'En yoğun saatiniz', 'Personeli ve servisi buna göre planlarsınız.', _saatler())
@@ -126,7 +143,9 @@ def panel(tur):
                 ('', 'Hangi stand kaç kez okutuldu', 'Az okutulan standı fark eder, yerini değiştirirsiniz.', _cubuk([('Stand 2', 41), ('Stand 5', 33), ('Stand 1', 12)])),
                 ('', 'Değerlendirme yanıtları', 'Değerlendirme ekranını seçtiyseniz puanlar ve yazılan görüşler burada durur.', _cubuk([('5 yıldız', 58), ('4 yıldız', 16), ('3 yıldız', 4)])), yorum]
         alt = 'Her okutma sayılır. Hangi standın çalıştığını, neyin açıldığını ve yorumlarınızın nasıl arttığını panelde görürsünüz.'
-    ic = ''.join(f'<li class="{s}"><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' if s else f'<li><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' for s, a, t, v in kutu)
+    soru = ('' if tur != 'restoran' else '<li class="is-tam"><div><h3>Misafirinizin aklından geçeni görün</h3><p>Misafirler asistana en çok ne soruyor, panelinizde görün. Glutensiz kaç kez soruldu, menünüzde kaç uygun yemek var, hangi istek karşılıksız kaldı? Menünüze ne ekleyeceğinize tahminle değil, sorulanlara bakarak karar verin. En çok sorulanlar haftalık raporunuza da gelir.</p>'
+            f'<p class="nx-pb-not">Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.</p></div>{_sorulanlar()}</li>')
+    ic = soru + ''.join(f'<li class="{s}"><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' if s else f'<li><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' for s, a, t, v in kutu)
     mesaj = NX.quote('Merhaba BG Studio 3D, NFC işletme panelini görmek istiyorum.')
     return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul><dl class="nx-pb-ek">{"".join(f"<div><dt>{a}</dt><dd>{t}</dd></div>" for a, t in PANEL_EK)}</dl>'
             f'<div class="nx-pb-son"><a class="nx-btn nx-btn-acik" href="{NX.WA}{mesaj}" target="_blank" rel="noopener">Paneli görmek için yazın</a><p>Kutulardaki sayılar örnektir.</p></div></div></section>')

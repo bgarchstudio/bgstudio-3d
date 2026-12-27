@@ -315,7 +315,7 @@
     const words = wordTokens(query).filter(word => !/^masa/.test(word));
     return (data.products || []).some(item => new Set(wordTokens(item.name).filter(word => words.some(other => sameWord(word, other)))).size > 1);
   };
-  const isNfcIntent = query => !phoneHolder(fold(query)) && ((hasAny(query, ['masa']) && !namesProduct(query) && !hasAny(query, ['lamba','masaüst','masa üst','masa alt','masaj','masam','masası','çalışma','bardak','tutucu','kalem','organizer'])) || hasAny(query, [
+  const isNfcIntent = query => !phoneHolder(fold(query)) && (!!menuNew(fold(query)) || (hasAny(query, ['masa']) && !namesProduct(query) && !hasAny(query, ['lamba','masaüst','masa üst','masa alt','masaj','masam','masası','çalışma','bardak','tutucu','kalem','organizer'])) || hasAny(query, [
     'nfc','qr','restoran','dijital menü','dijital menu','feedback','memnuniyet','geri bildirim',
     'google yorum','yorum sistemi','başlangıç paket','baslangic paket',
     'profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti',
@@ -354,6 +354,14 @@
   const wifiStand = folded => (/kasa wi.?fi/.test(folded) || (/\bwi.?fi/.test(folded) && /\bstand/.test(folded))) && !/instagram|google|whatsapp|iban|tek stand|hizli|menu|restoran|masa|feedback|\bduo\b|\btrio\b/.test(folded.replace(/masa (erisim )?kart\w*/g, ''));
   /* Çocuklu masa: "oyun alanlı kafemiz var", "çocuklar standı alıp götürüyor". Çocuk için ürün sorusu (telefon standı, lamba, oyuncak) buraya girmez. */
   const kidsTable = folded => /cocuk|oyun alan/.test(folded) && /oyun alan|\bqr\b|\bnfc|stand\w* (al|kaldir|at|gotur|oyna|dusur)|(kafe|cafe|restoran|isletme)\w*/.test(folded) && !/telefon|tablet|lamba|kalemlik|hediye|dogum gun/.test(folded);
+  /* v3.3.162: dijital menüye gelen üç özellik (saatli indirim, çocuk için öneri, misafirler ne soruyor). Mağazamızdaki indirim ve hediye soruları buraya girmez. */
+  const menuNew = folded => {
+    if (/hediye|oyuncak|dogum gun/.test(folded)) return '';
+    if (/happy hour|saatli indirim/.test(folded) || (/indirim/.test(folded) && /belirli|saatler|saat aralig|bos saat|gunler|menude|menum/.test(folded))) return 'indirim';
+    if (/cocu[kg]/.test(folded) && /oner|tavsiye/.test(folded) && /aile|menu|asistan|misafir|restoran|yemek|tabak/.test(folded)) return 'cocuk';
+    if (/(misafir|musteri)\w* .{0,24}\bne(ler|yi|leri)? .{0,14}sor/.test(folded) || /asistana (ne |neler )?(yaz|sor)|yazismalar/.test(folded)) return 'sorular';
+    return '';
+  };
   /* İşletmeye logolu telefon tutucu anahtarlık: toplu soruluyorsa, müşteriye hediye/satılık ürün aranıyorsa ya da müşteriler masada telefondan video izliyorsa. */
   const phoneHolder = folded => {
     const shop = /kafe|cafe|restoran|isletme|musteri|misafir|dukkan|firma|sirket|oyun alan/.test(folded);
@@ -509,7 +517,7 @@
     };
   };
   const giftOf = (query, history = []) => {
-    if (kidsTable(fold(query)) || phoneHolder(fold(query))) return null;
+    if (kidsTable(fold(query)) || phoneHolder(fold(query)) || menuNew(fold(query))) return null;
     if (!(data.gifts || []).length || topicOf(query) || hasAny(query, ['nfc','restoran','feedback','kurumsal','toptan','logolu','adet','personel','teklif'])) return null;
     const now = readGift(query), asked = fold(query);
     const fresh = now.gift || (now.who && (now.ask || (now.who === 'cocuk' && now.age) || /oyuncak/.test(asked)));
@@ -592,6 +600,7 @@
     if (isQuoteOnly(query)) return onNfcPage ? [makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)] : [makeAction('Özel üretim, kurumsal, parça, maket', links.quote), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
 
     if (phoneHolder(fold(query))) return holderActions();
+    if (menuNew(fold(query))) return [makeAction('Menünün özelliklerini gör', `${links.restaurant}#${menuNew(fold(query)) === 'sorular' ? 'yazilim' : 'dijital-menu'}`), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
 
     const named = namedOf(query);
     if (named && !named.all) return namedActions(named);
@@ -760,6 +769,13 @@
     if (topic === 'photoLamp' || (!topic && !isQuoteOnly(query) && !isNfcIntent(query) && !productMatches(query).length && topicOf(effective) === 'photoLamp')) {
       const price = String(svc.photo_lamp || '').match(/5 fotoğraflı lamba .*?alıcıya ait\./)?.[0] || '';
       return { text: `Fotoğraflı litofan lambanı kendi sayfasında tasarlıyorsun: 4 ya da 5 fotoğrafını yükle, ışıklı hâlini gör, tasarımını WhatsApp’tan gönder. ${price} Teslim süresini WhatsApp’tan yazıyoruz.`.replace(/\s+/g, ' '), actions: contextualActions(query, '', history) };
+    }
+    const fresh = menuNew(fold(query));
+    if (fresh) {
+      const text = { indirim: 'Evet. Gününü, saatini, bölümünü ve oranını sen seçersin. O saat gelince menüde eski fiyatın yanında indirimli fiyat görünür, süre bitince kendiliğinden eski hâline döner. Alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz.',
+        cocuk: 'Evet. Misafir “2 yetişkin 1 çocuk geldik” yazınca asistan menünden çocuk için sade ve tanıdık bir tabak, büyükler için ayrı yemekler seçer. Çocuk için acılı, çiğ ve kafeinli ürünleri önermez; porsiyon, acı ve kılçık için garsona yönlendirir.',
+        sorular: 'Evet, konularını görürsün: bir konu kaç kez soruldu, menünde kaç uygun yemek var, hangi istek karşılıksız kaldı. Yazışmalar ve kimin sorduğu kaydedilmez. En çok sorulanlar haftalık raporuna da gelir.' }[fresh];
+      return { text: `${text}\n\nDijital menüye dahildir, ek ücreti yoktur.`, actions: contextualActions(query, 'nfc', history) };
     }
     if (phoneHolder(fold(query))) {
       const item = holderItem();

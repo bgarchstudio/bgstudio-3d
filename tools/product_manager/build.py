@@ -2810,6 +2810,7 @@ def _bg_assistant_payload(prefix=''):
             'card_packages': [{'key': k, 'name': v[0], 'qr': v[1], 'nfc': v[2], 'rows': [[r['cards'], r['price'], r['renewal']] for r in pricing[NF.kart_grubu(k)].values()]} for k, v in NF.KART_MODEL.items()],
             'extras': pricing['extras'],
             'special_restaurant_packages': restaurant_rows,
+            'menu_new_2026_12': AB.MENU_YENI,
             'guide': AB.NFC_REHBER,
             'advice_rules': AB.DANISMAN,
             'package_rules': {
@@ -3492,7 +3493,8 @@ def render_nfc_main_v33152(html_text, pricing, items, theme_overrides=None):
 
 def _nfc_v3167_restaurant_page(nfc_items):
     # v3.3.153: gövde nfc_alt_v33153 modülünde; fiyat, görsel ve kayıtlar yine panelden.
-    content = NA.restoran(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar())
+    fiyat, b = active_nfc_pricing(), _nx_araclar()
+    content = _faq_schema_v3319(NA.rest_sorular(fiyat, b['tl'])) + NA.restoran(fiyat, nfc_items, nfc_media_settings(), b)
     return _nfc_v3167_page('Restoran QR Menü ve NFC Menü Sistemi | BG Studio 3D', 'Restoranlar için QR menü ve NFC menü: Dijital Menü, müşteri değerlendirmesi, analitik ve işletme paneli tek sistemde. 10–120 masaya göre ölçeklenir.', 'restoran', content)
 
 

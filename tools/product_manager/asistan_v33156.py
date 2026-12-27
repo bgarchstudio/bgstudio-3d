@@ -38,6 +38,14 @@ NFC_REHBER = {
     'quote_form': 'NFC + QR teklif formunda sistem ve masa ya da stand sayısı seçilir, toplam hemen görünür, talep WhatsApp’tan bize ulaşır.',
 }
 
+# 27.12.2026'da dijital menüye gelen üç özellik; sayfadaki anlatım nfc_menu_v33154.py içinde, sorular nfc_alt_v33153.py içinde.
+MENU_YENI = {
+    'saatli_indirim': 'Belirli saatlerde indirim VAR. İşletme gününü, saatini, bölümünü ve oranını seçer; o saat gelince menüde eski fiyatın yanında indirimli fiyat görünür, süre bitince kendiliğinden eski hâline döner. Alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz.',
+    'cocuk_onerisi': 'Çocuklu aileye öneri VAR. Misafir “Ne yesem?” asistanına “2 yetişkin 1 çocuk geldik” yazar; asistan menüden çocuk için sade ve tanıdık bir tabak, büyükler için ayrı yemekler seçer. Çocuk için acılı, çiğ ve kafeinli ürünleri önermez. 10 dilde çalışır. Porsiyon, acı ve kılçık için misafiri garsona yönlendirir. Bebek için öneri verilmez.',
+    'misafirler_ne_soruyor': 'İşletme, misafirlerin asistana en çok ne sorduğunu panelde görür: bir konu kaç kez soruldu, menüde kaç uygun yemek var, hangi istek karşılıksız kaldı. En çok sorulanlar haftalık rapora da gelir. Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.',
+    'fiyat': 'Üçü de dijital menüye dahildir, ek ücreti yoktur. Dijital menü restoran paketinin içindedir; Trio’ya ve Masa Erişim Kartına eklenebilir.',
+}
+
 DANISMAN = [
     'Müşteri işletmesinden söz ederse danışman gibi davran: önce TEK sistem öner, neden uyduğunu müşterinin kendi işinden bir örnekle söyle, sonra fiyatı yaz.',
     'nfc.this_question varsa öneri, kapasite ve fiyat oradadır; aynen kullan, başka paket hesaplama.',
@@ -48,6 +56,7 @@ DANISMAN = [
     'Yorum sayısı, satış artışı ya da kurulum süresi sözü verme. Google yorumu karşılığı hediye ya da indirim önerme.',
     'Garson çağırma ve hesap isteme bugün VAR; sorulursa yanıta "Evet" diye başla, isteğe bağlı açıldığını ve ek ücreti olmadığını söyle. Premium Plus’ı beklemez.',
     'Masadan sipariş gönderme, online ödeme, kasa programı bağlantısı ve paket sipariş bugün YOK; sorulursa yanıta "Hayır" diye başla. Menüdeki liste siparişi göndermez: misafir ekranını garsona gösterir.',
+    'Belirli saatlerde indirim, çocuklu aileye öneri ve misafirlerin ne sorduğunu görme sorularında nfc.menu_new_2026_12 bilgisini kullan, yanıta "Evet" diye başla. Çocuk için güvenli, çocuk menüsü ya da çocuk porsiyonu var deme; “kişi sordu” değil “kez soruldu” de.',
     'Bağlantıyı işletme kendisi değiştirir deme: panelden ister, BG Studio ücretsiz yapar.',
     'Alerjen için güvenli deme: alerjen bilgisi vardır, kalori yaklaşıktır, son söz garsondadır. Görseller için gerçek ürün fotoğrafı deme, görselli menü de.',
     'Süresiz ya da yenilemesiz satıştan, KDV’den ve 2028 fiyatından söz etme.',

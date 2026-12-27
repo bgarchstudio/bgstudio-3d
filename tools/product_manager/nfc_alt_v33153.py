@@ -61,6 +61,8 @@ def _rest_sss(f, tl):
         ('Menüyü kim günceller?', f'Siz panelden istediğiniz kadar değiştirirsiniz. Bize yaptırmak isterseniz her yıl 2 düzenleme dahildir, biri en çok 20 ürünü kapsar. Sonraki düzenleme {tl(duzen["price"])}.'),
         ('Misafir masadan garson çağırabilir mi?', 'Evet. İsterseniz açılır, ek ücreti yoktur. Misafir “Garson çağır” ya da “Hesap iste”ye basar, talep masa adıyla panelinize ve telefonunuza bildirim olarak düşer.'),
         ('Misafir masadan sipariş verebilir mi?', 'Bugün hayır. Misafir beğendiklerini listeye ekler ve garsona gösterir; sipariş menüden gönderilmez. Masadan sipariş Premium Plus için planlanıyor.'),
+        ('Belirli saatlerde indirim yapabilir miyim?', 'Evet. Günü, saati, bölümü ve oranı siz seçersiniz; süre bitince fiyat kendiliğinden eski hâline döner.'),
+        ('Asistana yazılanları görebilir miyim?', 'Yazışmaları göremezsiniz, kaydedilmez. Hangi konuların kaç kez sorulduğunu görürsünüz.'),
         ('Dijital menü neleri kapsar?', 'Tek bir dijital menü hazırlanır. Türkçe ve İngilizcenin yanında 8 dile daha çevrilir; her ürünün içindekiler, 14 alerjen ve yaklaşık kalori bilgisi girilir.'),
         ('Stand yeniden basılmadan bağlantı değişebilir mi?', 'Evet. Değişikliği panelden istersiniz, biz yaparız. Sınırsız ve ücretsizdir.'),
     ]
@@ -72,6 +74,11 @@ def _web_sitesi():
              ('Nereden geldiklerini görürsünüz', 'Panel; web sitesi ve menü açılışlarını Instagram, Google, WhatsApp, Facebook ve doğrudan bağlantı diye ayırır. Masadaki NFC ve QR okutmaları ayrı sayılır.')]
     return (f'<section class="nx-ne" id="web-sitesi"><div class="shell nx-ne-ic"><div><h2>Pakete web siteniz de dahil.</h2><p>Telefon, WhatsApp, rezervasyon, konum, galeri, Google yorumları ve çalışma saatleri tek sayfada durur. Sayfa Google aramalarına açıktır.</p>'
             f'<p>İsterseniz web sitesinde menüyü ya da fiyatları gizlersiniz; masadan açılan menü değişmez.</p></div><ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in madde)}</ul></div></section>')
+
+
+def rest_sorular(pricing, tl):
+    """Sayfadaki sorular; arama motoruna giden FAQPage verisi de buradan üretilir."""
+    return _rest_sss(NX.ozet(pricing), tl)
 
 
 def restoran(pricing, items, medya, b):
@@ -139,7 +146,7 @@ def feedback(pricing, items, medya, b):
     dizi = lambda k: '<ol>' + ''.join(f'<li>{i}<div><b>{a}</b><span>{t}</span></div></li>' for i, a, t in nokta[:k]) + '</ol>'
     kars = f'''<section class="nx-ikili" id="duo-trio"><div class="shell"><div class="nx-bas"><h2>Duo iki, Trio üç temas noktası taşır.</h2><p>İkisi de adisyon tutucuyla birlikte gelir, raporları işletme panelinde görürsünüz. QR kodlar ve logo çizimi ikisinde de fiyatın içindedir.</p></div><div class="nx-ikili-izgara">
 <article><h3>Duo</h3><p class="nx-ikili-alt">Stand başına 2 NFC ve 2 QR</p>{dizi(2)}<p class="nx-ikili-fiyat"><strong>{tl(ilk.get('price'))}</strong><span>{s} stand, {yil} fiyatı</span></p>{_btn('koyu', f'{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}', 'Duo için teklif alın')}</article>
-<article class="is-trio"><h3>Trio</h3><p class="nx-ikili-alt">Stand başına 3 NFC ve 3 QR</p>{dizi(3)}<p class="nx-ikili-fiyat"><strong>{tl(uc['price'])}</strong><span>{uc['stands']} stand, {yil} fiyatı</span></p>{_btn('acik', f'{TEKLIF}&amp;paket=feedback-trio&amp;masa={s}', 'Trio için teklif alın')}</article></div></div></section>'''
+<article class="is-trio"><h3>Trio</h3><p class="nx-ikili-alt">Stand başına 3 NFC ve 3 QR</p>{dizi(3)}<p class="nx-ikili-fiyat"><strong>{tl(uc['price'])}</strong><span>{uc['stands']} stand, {yil} fiyatı</span></p>{_btn('acik', f'{TEKLIF}&amp;paket=feedback-trio&amp;masa={s}', 'Trio için teklif alın')}</article></div><p class="nx-ikili-not">Trio’ya dijital menü eklerseniz saatli indirim, çocuk için öneri ve misafirlerin ne sorduğunu gösteren panel ekranı da içinde gelir. <a href="../restoran/#dijital-menu">Menünün özelliklerini görün</a></p></div></section>'''
     soru = '''<section class="nx-ne nx-soru" id="degerlendirme"><div class="shell nx-ne-ic"><div><h2>İsterseniz müşteri önce size anlatır.</h2><p>Bu bir seçenektir. İsteyen işletmede Google yorumunun önüne bir değerlendirme ekranı ekleriz.</p></div><ul><li><h3>Soruları siz seçersiniz</h3><p>Servis, lezzet, temizlik ya da işletmeniz için önemli olan başka bir konu.</p></li><li><h3>Yanıtlar anında gelir</h3><p>Müşteri daha masadayken ne düşündüğünü görürsünüz.</p></li><li><h3>Sonra Google adımı açılır</h3><p>Ekranı istemezseniz müşteri doğrudan Google yorum sayfanıza gider.</p></li></ul></div></section>'''
     return '\n'.join([
         _giris('feedback', 'Premium Feedback', 'Adisyon tutucunuz Google yorumu da toplasın.', 'Premium Feedback Duo ve Trio, adisyon tutucu ile değerlendirme standını birleştirir. Hesap masaya gelir, müşteri telefonunu yaklaştırır, Google yorumunuz ya da Instagram hesabınız açılır.',
