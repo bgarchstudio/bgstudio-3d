@@ -84,7 +84,7 @@ def menu_yonetimi():
          ('Toplu fiyat değişir', 'Bütün menüye ya da bir kategoriye yüzdeyle zam yapın; kaydetmeden önce yeni fiyatları görün.'),
          ('Önce taslak, sonra yayın', 'Değişiklik siz Yayınla demeden misafire görünmez. Bekleyen değişiklik varsa panel söyler.'),
          ('Eskisine dönmek tek dokunuş', 'Son 5 yayın saklanır, istediğinize geri dönersiniz.'),
-         ('Eksikleri panel gösterir', 'Görseli, çevirisi, alerjeni ya da fiyatı eksik ürünleri panel size söyler.')]
+         ('Menü sağlığı', 'Eksik görseli, çeviriyi, alerjeni ve fiyatı panel size gösterir.')]
     return (f'<section class="nx-ne" id="menu-yonetimi"><div class="shell nx-ne-ic"><div><h2>Menünüzü panelden siz yönetirsiniz.</h2><p>İstediğiniz kadar değiştirirsiniz, bizi beklemeniz gerekmez. Standa ve QR koda dokunmazsınız.</p></div>'
             f'<ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in m)}</ul></div></section>')
 

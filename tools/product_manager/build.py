@@ -2441,7 +2441,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.160'
+SITE_ASSET_VERSION = '3.3.161'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -3481,6 +3481,10 @@ def _nx_araclar():
 def render_nfc_main_v33152(html_text, pricing, items, theme_overrides=None):
     # v3.3.152: ana sayfa gövdesi nfc_v33152 modülünde; kart tonu, fiyat, görsel ve kayıtlar yine panelden.
     tonlar = {**nfc_family_theme_settings(), **{k: v for k, v in (theme_overrides or {}).items() if v}}
+    # v3.3.161: arama motoruna giden soru-cevap verisi sayfadaki listeden (NX.SSS) üretilir, ikisi ayrışmaz.
+    html_text, n = re.subn(r'<script\b[^>]*data-schema="faq"[^>]*>.*?</script>', lambda m: _faq_schema_v3319(NX.SSS), html_text, count=1, flags=re.S)
+    if n != 1:
+        raise RuntimeError('NFC ana sayfasında FAQPage verisi bulunamadı')
     return NX.sayfa(html_text, pricing, items, nfc_media_settings(), lambda k: 'dark' if str(tonlar.get(k)).lower() == 'dark' else 'light',
                     _nx_araclar(), '../', SITE_ASSET_VERSION)
 
