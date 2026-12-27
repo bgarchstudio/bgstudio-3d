@@ -3633,7 +3633,7 @@ NFC_SUBPAGE_SERVICES_V3384 = {
     'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, opsiyonel QR’lı, hedefleri uzaktan yönetilen stand.',
                        [('hizli_stand', 'Hızlı Bağlantı Standı')]),
     'feedback': ('NFC Değerlendirme Standları (Feedback Duo / Trio)', 'İşletme içi müşteri geri bildirimi, Google değerlendirme akışı, seçilebilir dijital hedefler ve analitik.', []),
-    'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat, VIP tanıma ve bekleme listesi için NFC üst katmanı.', []),
+    'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat ve VIP tanıma için NFC üst katmanı.', []),
 }
 
 
@@ -4092,7 +4092,7 @@ def _nfc_v3167_feedback_page():
 def _nfc_v3167_premium_plus_page():
     premium_plus_theme = nfc_family_theme_settings().get('premium_plus', 'dark')
     premium_plus_theme = 'dark' if str(premium_plus_theme).lower() == 'dark' else 'light'
-    return _nfc_v3167_page('Premium Plus · Yakında | BG Studio NFC', 'Premium Plus; masadan doğrudan sipariş, misafir CRM, sadakat, VIP tanıma ve bekleme listesi için geliştirilen BG Studio NFC üst katmanıdır.', 'premium-plus', NX.premium_plus(premium_plus_theme))
+    return _nfc_v3167_page('Premium Plus · Yakında | BG Studio NFC', 'Premium Plus; masadan doğrudan sipariş, misafir CRM, sadakat ve VIP tanıma için geliştirilen BG Studio NFC üst katmanıdır.', 'premium-plus', NX.premium_plus(premium_plus_theme))
 
 
 

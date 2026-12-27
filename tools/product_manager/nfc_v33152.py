@@ -250,7 +250,6 @@ PP_YENI = [
     ('Sadakat, puan ve ziyaret ödülleri', 'Ziyarete göre ödül, puan ve işletmeye özel ayrıcalıklar tanımlanabilecek.'),
     ('VIP ve tekrar gelen misafir', 'İlk kez gelen, tekrar gelen ve sadık misafir, izinli kayıtlardan ayırt edilecek.'),
     ('Misafir grupları ve geri kazanım', 'Davranışa göre gruplar oluşacak, uzun süredir gelmeyene kampanya hazırlanabilecek.'),
-    ('Bekleme listesi ve masa durumu', 'Kapıda bekleyenler sıraya alınacak, boşalan masa aynı ekranda görünecek.'),
 ]
 PP_MEVCUT = [
     'Akıllı Menü ve çoklu dil', 'Ürün içerikleri, 14 alerjen, yaklaşık kalori', 'Sipariş listesi, sipariş notu ve “Garsona göster”',
