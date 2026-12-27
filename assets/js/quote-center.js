@@ -285,6 +285,7 @@
     if (extras) extras.hidden = !Object.values(allowed).some(Boolean);
 
     const facts = selectedPackageFacts();
+    sliders.forEach(slider => slider.sync(facts));
     if (packageSummary) packageSummary.hidden = !facts;
     if (emptyNote) emptyNote.hidden = !!facts;
     if (!facts) return;
@@ -328,6 +329,70 @@
   packageSelect?.addEventListener('change', updateNfc);
   feedbackSelect?.addEventListener('change', updateNfc);
   nfcOptions.forEach(input => input.addEventListener('change', updateNfc));
+
+  // Masa, stand ve kart sayısı fiyat sayfalarındaki gibi kaydırılarak seçilir. Liste (select) yerinde durur:
+  // fiyat, WhatsApp özeti ve ?masa= bağlantıları değeri ondan okur; kaydırıcı yalnızca listeyi değiştirir.
+  const customTable = 'ozel-kapasite-custom';
+  const sliders = [[tableSelect, 'masa', 'Masa'], [feedbackSelect, 'stand', 'Stand'], [cardCount, 'kart', 'Kart']].filter(([select]) => select).map(([select, unit, name]) => {
+    const field = select.closest('.field');
+    const label = field.querySelector('label');
+    const sizes = [...select.options].filter(option => option.value !== customTable);
+    const count = option => Number.parseInt(option.textContent, 10);
+    const box = document.createElement('div');
+    box.className = 'tk-hesap';
+    box.innerHTML = `<div data-tk-kaydirma><div class="nx-adim"><button type="button" aria-label="${name} sayısını azalt">−</button><p><strong></strong> ${unit}<span></span></p><button type="button" aria-label="${name} sayısını artır">+</button></div>
+<input class="nx-kaydir" type="range" min="0" max="${sizes.length - 1}" step="1" value="0" aria-label="${name} sayısı"><p class="nx-olcek"><span>${count(sizes[0])}</span><span>${count(sizes[sizes.length - 1])} ${unit}</span></p></div>`;
+    const slide = box.firstElementChild;
+    const [less, more] = box.querySelectorAll('button');
+    const range = box.querySelector('input'), number = box.querySelector('strong'), points = box.querySelector('p span');
+    const choose = value => {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+    const go = value => choose(sizes[Math.max(0, Math.min(sizes.length - 1, Number(value) || 0))].value);
+    range.addEventListener('input', () => go(range.value));
+    less.addEventListener('click', () => go(Number(range.value) - 1));
+    more.addEventListener('click', () => go(Number(range.value) + 1));
+
+    // Listede olmayan masa sayısı elle yazılır; kaydırıcı o sırada kapanır.
+    let other = null;
+    if (select === tableSelect && countWrap) {
+      other = document.createElement('button');
+      other.type = 'button';
+      other.className = 'tk-farkli';
+      other.addEventListener('click', () => {
+        const back = select.value === customTable;
+        if (back) go(range.value); else choose(customTable);
+        if (back) range.focus({ preventScroll: true });
+      });
+      box.append(countWrap, other);
+    }
+    label.addEventListener('click', event => {
+      event.preventDefault();
+      (slide.hidden ? countInput : range).focus();
+    });
+    box.prepend(label);
+    field.classList.add('tk-genis');
+    field.append(box);
+    select.tabIndex = -1;
+    select.classList.add('sr-only');
+    select.setAttribute('aria-hidden', 'true');
+
+    return { sync(facts) {
+      if (field.hidden) return;
+      const index = sizes.findIndex(option => option.value === select.value);
+      slide.hidden = index < 0;
+      if (other) other.textContent = index < 0 ? 'Hazır masa sayılarına dönün' : 'Farklı bir sayı yazın';
+      if (index < 0) return;
+      const detailText = (facts?.capacityText || '').split(', ')[1] || '';
+      range.value = String(index);
+      range.setAttribute('aria-valuetext', `${count(sizes[index])} ${unit}${detailText ? `, ${detailText}` : ''}`);
+      number.textContent = count(sizes[index]);
+      points.textContent = detailText;
+      less.disabled = index <= 0;
+      more.disabled = index >= sizes.length - 1;
+    } };
+  });
 
   const validFile = file => {
     const max = 15 * 1024 * 1024;

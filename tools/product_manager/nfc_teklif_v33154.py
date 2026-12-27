@@ -38,7 +38,7 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
             f'<div class="field" data-feedback-capacity-wrap hidden><label for="quote-feedback-capacity">Kaç stand?</label><select id="quote-feedback-capacity" name="feedback_duo_capacity">{duo_options}</select></div>'
             f'<div class="field" data-nfc-kart-alan hidden><label for="tk-kart-model">Hangi model?</label><select id="tk-kart-model" data-nfc-kart-model>{model}</select></div>'
             f'<div class="field" data-nfc-kart-alan hidden><label for="tk-kart">Kaç kart?</label><select id="tk-kart" data-nfc-kart>{adet}</select></div>'
-            f'<div class="field" data-nfc-adet-alan hidden><label for="tk-adet">Kaç stand?</label><input id="tk-adet" name="nfc_adet" type="number" inputmode="numeric" min="1" max="9999" placeholder="Örn. 10"></div></div>'
+            f'<div class="field" data-nfc-adet-alan hidden><label for="tk-adet">Kaç stand?</label><input id="tk-adet" name="nfc_adet" type="number" inputmode="numeric" min="1" max="9999" placeholder="Örn. 130"></div></div>'
             f'<fieldset class="tk-ek" data-nfc-ekler hidden><legend>Eklemek ister misiniz?</legend>{menu}</fieldset></section>'
             '<aside class="tk-ozet" data-quote-scope="nfc" hidden aria-label="Teklif özetiniz" aria-live="polite"><p class="tk-bos" data-nfc-bos>Sistemi seçin, fiyat burada görünür.</p>'
             '<div data-nfc-package-summary hidden><strong class="tk-ad" data-nfc-package-title></strong><p data-nfc-package-capacity></p><dl data-nfc-kalem></dl>'

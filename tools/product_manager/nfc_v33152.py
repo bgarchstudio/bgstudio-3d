@@ -148,7 +148,6 @@ def _sonuclar(items, b, prefix):
 
 def _sistemler(fiyat, medya, ton, tl, prefix):
     p, yil = fiyat['packages'], fiyat['yil']
-    qr, nfc = RS.PRICES['qr'], RS.PRICES['nfc']
 
     def koyu(k):
         return ' is-koyu' if ton(k) == 'dark' else ''
@@ -168,7 +167,22 @@ def _sistemler(fiyat, medya, ton, tl, prefix):
 <article class="nx-sis{koyu('quick_stand')}" {aile('quick_stand')}>{foto('quick_stand', 'Koala Petshop için basılmış hızlı bağlantı standı', '(max-width:1000px) 94vw, 44vw')}<div class="nx-sis-govde"><h3>Hızlı Bağlantı Standı</h3><p class="nx-sis-fiyat">{tl(p['hizli_stand'].get('price'))}</p><p>Instagram, Google, WhatsApp, web ya da seçtiğiniz başka hedefler tek standda birleşir.</p>{liste('3 ya da 4 bağlantı, standart 3', 'QR ve logo çizimi dahil', 'Bağlantı değişikliği ücretsiz')}<a class="nx-btn nx-btn-cizgi" href="{HEDEF['quick_stand']}">Hızlı standı inceleyin</a></div></article>
 <article class="nx-sis{koyu('feedback_duo')}" {aile('feedback_duo')}>{foto('feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı', '(max-width:1000px) 94vw, 44vw')}<div class="nx-sis-govde"><h3>Premium Feedback Duo ve Trio</h3><p class="nx-sis-fiyat">{tl(fiyat['duo'].get('price'))}’den <small>başlayan fiyatlarla</small></p><p>Adisyon tutucu ile değerlendirme standı bir arada: Google yorumu, isteğe bağlı değerlendirme ekranı, sosyal ve iletişim hedefleri, raporlama.</p>{liste('Duo: stand başına 2 NFC ve 2 QR', 'Trio: stand başına 3 NFC ve 3 QR', 'Logo çizimi dahil')}<a class="nx-btn nx-btn-cizgi" href="{HEDEF['feedback_duo']}">Duo ve Trio’yu inceleyin</a></div></article>
 {_kart_karti(fiyat, tl)}
-</div><ul class="nx-ek-urun"><li><a href="google-yorum-standi/"><strong>Google yorum standı</strong><span>Yalnızca QR’lı {tl(qr)}, QR + NFC’li {tl(nfc)}, 3 QR’lı {tl(RS.PRICES['uc'])}, 3 QR + 3 NFC’li {tl(RS.PRICES['ucn'])}. Tek ödeme, yıllık ücret yok.</span>{_OK}</a></li><li><a href="google-yorum-qr/"><strong>Ücretsiz Google yorum QR kodu</strong><span>Yorum bağlantınızı yapıştırın, QR kodunuzu ve masa kartınızı indirin.</span>{_OK}</a></li><li {aile('premium_plus')}><a href="premium-plus/"><strong>Premium Plus</strong><span>Restoranlar için üst katman. Geliştiriliyor, henüz satışta değil.</span>{_OK}</a></li></ul></div></section>'''
+</div><ul class="nx-ek-urun"><li><a href="google-yorum-qr/"><strong>Ücretsiz Google yorum QR kodu</strong><span>Yorum bağlantınızı yapıştırın, QR kodunuzu ve masa kartınızı indirin.</span>{_OK}</a></li><li {aile('premium_plus')}><a href="premium-plus/"><strong>Premium Plus</strong><span>Restoranlar için üst katman. Geliştiriliyor, henüz satışta değil.</span>{_OK}</a></li></ul></div></section>
+{_tekli(fiyat, tl, prefix)}'''
+
+
+def _tekli(fiyat, tl, prefix):
+    """Paket olmayan, tek ödemeli standlar; sayfası google-yorum-standi/, fiyatı RS.PRICES ve Wi-Fi için nfc_fiyat.py."""
+    wifi = fiyat['ek']['wifi_stand'].get('price')
+    kart = [('google-yorum-standi', 'Google yorum standı', 'QR’ı okutan müşteri doğrudan Google yorum ekranınıza gelir.', RS.PRICES['qr'], '#fiyat', 'Üstünde QR kod ve Google simgesi olan beyaz stand'),
+            ('google-yorum-nfc', 'QR + NFC’li Google yorum standı', 'QR’ın yanında NFC de var; telefonunu yaklaştıran da yorum ekranını açar.', RS.PRICES['nfc'], '#fiyat', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand; yanındaki telefonda yorum ekranı açık'),
+            ('wifi-standi', 'Wi-Fi QR standı', 'QR’ı okutan misafir şifre yazmadan Wi-Fi’nize bağlanır.', wifi, '#wifi', 'Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand'),
+            ('uclu-whatsapp', '3 QR’lı stand', 'Sosyal medya hesabınız, Google yorumunuz ve WhatsApp ya da IBAN’ınız yan yana.', RS.PRICES['uc'], '#uc-qr', 'Üstünde Instagram, Google ve WhatsApp için üç QR kod olan beyaz stand'),
+            ('uclu-nfc-whatsapp', '3 QR + 3 NFC’li stand', 'Aynı üç bağlantı, telefon yaklaştırılarak da açılır.', RS.PRICES['ucn'], '#uc-nfc', 'Üç QR kodu ve üç dokunma noktası olan beyaz stand; yanındaki telefonda yorum ekranı açık')]
+    d = f'{prefix}assets/images/nfc/yorum/'
+    li = ''.join(f'<li><figure><img src="{d}{g}-640.webp" srcset="{d}{g}-640.webp 640w, {d}{g}-1200.webp 1200w" sizes="(max-width:600px) 94vw, (max-width:900px) 46vw, {"46vw" if i > 2 else "30vw"}" width="640" height="488" alt="{alt}" loading="lazy" decoding="async"></figure>'
+                 f'<h3>{ad}</h3><p>{metin}</p><div class="nx-tekli-son"><strong>{tl(f)}</strong><a href="google-yorum-standi/{yer}" aria-label="{ad}: inceleyin">İnceleyin</a></div></li>' for i, (g, ad, metin, f, yer, alt) in enumerate(kart))
+    return f'''<section class="nx-tekli" id="tekli-standlar"><div class="shell"><div class="nx-bas"><h2>Paket almadan tek stand.</h2><p>Bir kez ödersiniz, yıllık ücreti yoktur. İşletme paneli bu standlarda bulunmaz.</p></div><ul class="nx-tekli-iz">{li}</ul></div></section>'''
 
 
 def _kart_karti(fiyat, tl):
