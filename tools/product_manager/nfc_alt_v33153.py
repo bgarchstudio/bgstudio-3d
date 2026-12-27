@@ -170,6 +170,19 @@ def _hizli_fiyat(pricing, tl):
 {NX.dahil('İşletmenize özel tasarlanan stand', '3 bağlantı ve 3 QR kod', 'Logo çizimi', 'Bağlantı değişikliği istediğiniz ve açılışları gördüğünüz panel')}<a class="nx-btn nx-btn-acik" href="{TEKLIF}&amp;paket=hizli-stand">Hızlı stand için teklif al</a></div></div></div></section>'''
 
 
+# v3.3.165: 3 ve 4 bağlantılı hâlin görseli. Defne uydurma bir örnek işletmedir, QR'lar da örnektir; ikisi de sayfada yazar.
+SECENEK = (
+    ('uc', '3 bağlantı', 'Standart stand. Taban genişliği yaklaşık 16&nbsp;cm.', 'Beyaz Hızlı Bağlantı Standı: örnek Defne logosu, altında 3 QR kod, önünde Instagram, Google ve WhatsApp dokunma noktaları'),
+    ('dort', '4 bağlantı', 'IBAN, menü ya da web siteniz için bir yer daha. Taban genişliği yaklaşık 21&nbsp;cm.', 'Siyah Hızlı Bağlantı Standı: örnek Defne logosu, altında 4 QR kod, önünde Google, Instagram, WhatsApp ve IBAN dokunma noktaları'),
+)
+
+
+def _secenek():
+    g = '../../assets/images/nfc/vitrin/hizli-stand-'
+    kart = ''.join(f'<li><img src="{g}{k}.webp" srcset="{g}{k}-800.webp 800w, {g}{k}.webp 1500w" sizes="(max-width:900px) 92vw, 46vw" width="1500" height="1000" alt="{alt}" loading="lazy" decoding="async"><h3>{ad}</h3><p>{t}</p></li>' for k, ad, t, alt in SECENEK)
+    return f'<section class="nx-secenek" id="secenek"><div class="shell"><div class="nx-bas"><h2>3 ya da 4 bağlantı, fiyatı aynı.</h2><p>Her bağlantının önünde dokunma noktası, üstünde kendi QR kodu olur. Standınız kendi logonuz ve renklerinizle hazırlanır.</p></div><ul>{kart}</ul><p class="nx-secenek-not">Görsellerdeki Defne örnek bir işletmedir, QR kodlar da örnektir.</p></div></section>'
+
+
 def hizli(pricing, items, medya, b, sema):
     tl, r = b['tl'], (pricing.get('packages') or {}).get('hizli_stand') or {}
     hedef = f'''<section class="nx-hedef" id="baglantilar"><div class="shell"><h2>Standınıza koyabileceğiniz bağlantılar</h2><ul>{''.join(f'<li>{x}</li>' for x in HEDEFLER)}</ul><p>Standart stand 3 bağlantılıdır, isterseniz 4 bağlantılı yapılır. Instagram hesabınız ya da kampanya sayfanız değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz.</p></div></section>'''
@@ -177,5 +190,5 @@ def hizli(pricing, items, medya, b, sema):
     return '\n'.join([
         _giris('hizli', 'Hızlı Bağlantı', 'Instagram, Google ve WhatsApp tek standda.', 'Müşteri telefonunu yaklaştırır, istediği sayfanız tarayıcıda açılır. Web sitenizi ya da IBAN bilgilerinizi de ekleyebilirsiniz.',
                _btn('koyu', '#fiyat', 'Fiyatı görün') + _btn('cizgi', TEKLIF + '&amp;paket=hizli-stand', 'Teklif alın'), f'Stand {tl(r.get("price"))}, QR ve logo çizimi dahil. Yıllık yenileme {tl(r.get("renewal"))}.', medya, 'quick_stand', 'Koala Petshop için basılmış hızlı bağlantı standı'),
-        hedef, _hizli_fiyat(pricing, tl), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), NX.guvence('stand'), _sss('Hızlı Bağlantı Standı hakkında', C.QUICK_QA), sema,
+        _secenek(), hedef, _hizli_fiyat(pricing, tl), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), NX.guvence('stand'), _sss('Hızlı Bağlantı Standı hakkında', C.QUICK_QA), sema,
         _son('Bağlantılarınızı yazın, standınızı hazırlayalım.', 'Kafe, petshop, kuaför, ofis ya da farklı bir işletme.', TEKLIF + '&amp;paket=hizli-stand', 'Hızlı stand için teklif alın', 'Merhaba BG Studio 3D, Hızlı Bağlantı Standı hakkında bilgi almak istiyorum.')])
