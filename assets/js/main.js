@@ -1415,7 +1415,7 @@ if (quoteForm) {
     event.preventDefault();
     if (!quoteForm.reportValidity()) return;
     const data = new FormData(quoteForm);
-    const labels = {'kisiye-ozel':'Özel Üretim','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal / toplu üretim','nfc':'NFC & QR sistemi','prototip':'Prototip / parça üretimi','urun':'Mevcut ürün hakkında','diger':'Diğer'};
+    const labels = {'kisiye-ozel':'Özel Üretim','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal / toplu üretim','nfc':'NFC & QR sistemi','prototip':'Prototip / parça üretimi','maket':'Mimari maket','urun':'Mevcut ürün hakkında','diger':'Diğer'};
     const isNfc = data.get('talep_turu') === 'nfc';
     const ctx = isNfc ? computeNfcContext() : null;
     const lines = ['Merhaba BG Studio 3D, web sitesinden bir talep oluşturuyorum.','',`Talep türü: ${labels[data.get('talep_turu')] || data.get('talep_turu')}`,`Ad / Soyad: ${data.get('ad') || '-'}`,`İşletme / Marka: ${data.get('isletme') || '-'}`];

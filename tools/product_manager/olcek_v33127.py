@@ -39,7 +39,7 @@ def body_html(esc, prefix, asset_version):
 <fieldset class="ok-scales"><legend>Ölçek</legend>{rows}
 <label class="ok-row is-custom"><input type="radio" name="ok-scale" value="ozel"><span class="ok-ratio">1/<input id="ok-ozel" inputmode="numeric" maxlength="5" value="250" aria-label="Başka ölçek"></span><span class="ok-use">Başka ölçek</span><span class="ok-size" data-size="ozel"></span></label>
 <label class="ok-field ok-room"><span>Masada ayırdığınız en uzun kenar <small>isteğe bağlı</small></span><span class="ok-input"><input id="ok-yer" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="Örn. 60"><i>cm</i></span></label></fieldset>
-<div class="ok-act"><a class="primary-cta" data-ok-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">Bu ölçüyle teklif isteyin</a><a class="secondary-cta" href="{prefix}teklif/#stl-studyo">Dosyanızı yükleyin</a></div>
+<div class="ok-act"><a class="primary-cta" data-ok-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">Bu ölçüyle teklif isteyin</a><a class="secondary-cta" href="{prefix}teklif/?tur=maket#stl-studyo">Dosyanızı yükleyin</a></div>
 </section>
 <section class="ok-below shell"><div class="ok-thick"><h2>Bu ölçekte hangi ayrıntı kalır?</h2><p>Küçülen ayrıntı bir noktadan sonra basılamaz. Bu yüzden çok ince duvar ve çerçeveleri dosyada birlikte kalınlaştırır ya da sadeleştiririz. Sınırları <a href="{prefix}rehber/3d-baski-icin-dosya-hazirlama/">dosya hazırlama rehberinde</a> anlattık.</p><ul>{parts}</ul></div>
 <div class="ok-convert"><h2>Tek bir ölçüyü çevirin</h2><p>Seçili ölçek: <b data-ok-current>1/{scale}</b></p><div>{field("gercek", "Gerçekte", 3, "m")}<span aria-hidden="true">=</span>{field("maket", "Makette", "1,5", "cm")}</div></div></section>

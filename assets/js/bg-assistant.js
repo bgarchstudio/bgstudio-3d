@@ -55,8 +55,8 @@
     const normalized = fold(query);
     return words.some(word => normalized.includes(fold(word)));
   };
-  // NFC sayfalarındaki genel "Teklif" bağlantısı da NFC teklif formunu açar.
-  const onNfcPage = /\/nfc-qr\//.test(window.location.pathname);
+  // NFC sayfalarında (alt menüdeki düğmesi NFC formuna giden sayfalar) genel "Teklif" bağlantısı da NFC teklif formunu açar.
+  const onNfcPage = !!document.querySelector('.footer-v3202-primary[href*="tur=nfc"]');
   const makeAction = (label, href, extra = {}) => ({ label, href: onNfcPage && /^Teklif/.test(label) && /teklif\/$/.test(href || '') ? `${href}?tur=nfc` : href, ...extra });
 
   const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
@@ -431,7 +431,7 @@
     if (topic === 'scale') return [makeAction('Maket ölçek hesaplayıcı', links.scale_calculator), makeAction('Mimari maket', links.model)];
     if (topic === 'figure') return [makeAction('Fotoğraftan 3D figür', links.figure), makeAction('Teklif oluştur', `${links.quote}?tur=ozel`)];
     if (topic === 'reviewStand') return [makeAction('Google yorum standı fiyatları', links.review_stand), makeAction('WhatsApp', links.whatsapp)];
-    if (topic === 'model') return [makeAction('Mimari maket', links.model), makeAction('Teklif oluştur', links.quote)];
+    if (topic === 'model') return [makeAction('Mimari maket', links.model), makeAction('Teklif oluştur', `${links.quote}?tur=maket`)];
     if (topic === 'material') return [makeAction('Malzeme testini çöz: PLA mı PETG mi?', links.material_test)];
     if (topic === 'file') return [makeAction('Dosya hazırlama', links.guide_file), makeAction('Dosya yükle (STL Stüdyo)', links.quote)];
     if (topic === 'priceHow') return [makeAction('Fiyatı ne belirler?', links.guide_price), makeAction('Teklif al', links.quote)];

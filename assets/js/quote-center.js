@@ -74,8 +74,17 @@
     'kisiye-ozel': 'Özel Üretim',
     'kurumsal': 'Kurumsal',
     'prototip': 'Prototip / Parça',
+    'maket': 'Mimari Maket',
     'nfc': 'NFC & QR',
     'diger': 'Diğer'
+  };
+
+  const detailByType = {
+    'kisiye-ozel': ['Ne yapmak istiyorsun?', 'Fikrini, nerede kullanacağını ve üzerinde olmasını istediğin isim ya da yazıyı anlat…'],
+    'kurumsal': ['Ne üretelim?', 'Ürünü ve nerede kullanılacağını anlat…'],
+    'prototip': ['Parçayı anlat', 'Parça nerede çalışıyor, neye bağlanıyor, ısı ya da yük görüyor mu?'],
+    'maket': ['Projeni anlat', 'Yapıyı, maketin neyi göstereceğini ve istediğin rengi yaz…'],
+    'nfc': ['Notunuz (isteğe bağlı)', 'Örn. masa planı, açılış tarihi ya da standın rengi']
   };
 
   const setScopedEnabled = (node, visible) => {
@@ -110,14 +119,15 @@
       setScopedEnabled(node, allowed.includes(next));
     });
 
-    // NFC teklifinde paket zaten seçilir; not yazmak isteğe bağlıdır.
+    // Her iş kendi sorusunu sorar. NFC teklifinde paket zaten seçilir; not yazmak isteğe bağlıdır.
     if (detail) {
-      const nfc = next === 'nfc';
-      detail.required = !nfc;
-      detail.rows = nfc ? 4 : detailText.rows;
-      detail.placeholder = nfc ? 'Örn. masa planı, açılış tarihi ya da standın rengi' : detailText.hint;
-      if (detailLabel) detailLabel.textContent = nfc ? 'Notunuz (isteğe bağlı)' : detailText.label;
+      const [label, hint] = detailByType[next] || [detailText.label, detailText.hint];
+      detail.required = next !== 'nfc';
+      detail.rows = next === 'nfc' ? 4 : detailText.rows;
+      detail.placeholder = hint;
+      if (detailLabel) detailLabel.textContent = label;
     }
+    if (form.elements.adet) form.elements.adet.placeholder = next === 'kurumsal' ? 'Örn. 50' : 'Örn. 1';
 
     // NFC config itself is a scoped node, but keep its pricing UI synchronized.
     if (next === 'nfc') updateNfc();
@@ -344,6 +354,7 @@
 
   const labelFor = control => {
     if (!control) return '';
+    if (control === detail) return typeSelect?.value === 'nfc' ? 'Not' : 'Talep';       // ekrandaki soru mesajda kısa başlık olur
     if (control.id) {
       const label = form.querySelector(`label[for="${CSS.escape(control.id)}"]`);
       if (label) return (label.textContent || '').trim();
@@ -501,7 +512,9 @@
     nfc: 'nfc',
     kurumsal: 'kurumsal',
     prototip: 'prototip',
+    maket: 'maket',
     'kisiye-ozel': 'kisiye-ozel',
+    'ozel-uretim': 'kisiye-ozel',
     ozel: 'kisiye-ozel',
     özel: 'kisiye-ozel',
     diger: 'diger',
