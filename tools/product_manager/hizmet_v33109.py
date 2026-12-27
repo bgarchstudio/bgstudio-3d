@@ -51,10 +51,10 @@ FIGURE = {
 REVIEW_STAND = {
     'path': '/nfc-qr/google-yorum-standi/',
     'title': 'Google Yorum Standı Fiyatı: QR ve NFC | BG Studio 3D',
-    'description': 'Google yorum standı: QR’lı 990 TL, QR + NFC’li 1.490 TL, 3 QR’lı 1.990 TL. Tek ödeme, yıllık ücret yok. Müşteri okutur, yorum ekranı açılır.',
+    'description': 'Google yorum standı: QR’lı 990 TL, QR + NFC’li 1.490 TL, 3 QR’lı 1.990 TL, 3 QR + 3 NFC’li 2.990 TL. Tek ödeme, yıllık ücret yok.',
     'eyebrow': 'GOOGLE YORUM STANDI',
     'h1': 'Okut ya da dokundur, Google’da yorum bırak.',
-    'lead': 'Müşteriniz standdaki QR’ı okutur ya da NFC’li modelde telefonunu dokundurur; işletmenizin Google yorum ekranı açılır. Stand işletmeniz için 3D olarak tasarlanıp üretilir. QR’lı 990 TL, QR + NFC’li 1.490 TL, 3 QR’lı 1.990 TL; tek ödeme.',
+    'lead': 'Müşteriniz standdaki QR’ı okutur ya da NFC’li modelde telefonunu dokundurur; işletmenizin Google yorum ekranı açılır. Stand işletmeniz için 3D olarak tasarlanıp üretilir. QR’lı 990 TL, QR + NFC’li 1.490 TL, 3 QR’lı 1.990 TL, 3 QR + 3 NFC’li 2.990 TL; tek ödeme.',
     'service_name': 'Google Yorum Standı',
     'service_type': 'QR ve NFC’li Google yorum standı üretimi',
     'service_desc': 'İşletmenin Google yorum ekranını QR ile ya da QR + NFC ile açan, işletmeye özel 3D tasarlanıp üretilen masa ve kasa standı.',
@@ -74,7 +74,7 @@ REVIEW_STAND = {
         ('Resepsiyon', 'Kuaför, klinik, ofis ve otel resepsiyonunda işlem bittiğinde kolayca uzanılan yerde durur.'),
     ],
     'faq': [
-        ('Google yorum standı fiyatı ne kadar?', 'Yalnızca QR’lı stand 990 TL, QR + NFC’li stand 1.490 TL, 3 QR’lı stand (sosyal medya, Google yorum, WhatsApp ya da IBAN) 1.990 TL. Hepsi tek ödemedir; yıllık yenileme ücreti yoktur. Kargo ücreti alıcıya aittir.'),
+        ('Google yorum standı fiyatı ne kadar?', 'Yalnızca QR’lı stand 990 TL, QR + NFC’li stand 1.490 TL, 3 QR’lı stand (sosyal medya, Google yorum, WhatsApp ya da IBAN) 1.990 TL, 3 QR + 3 NFC’li stand 2.990 TL. Hepsi tek ödemedir; yıllık yenileme ücreti yoktur. Kargo ücreti alıcıya aittir.'),
         ('NFC olmayan telefonlarda çalışır mı?', 'Evet. Her seçenekte QR kod bulunur; NFC\'si olmayan ya da kapalı telefonlar QR kodu kamerayla okutarak aynı yorum ekranına ulaşır.'),
         ('Müşterinin uygulama indirmesi gerekir mi?', 'Hayır. NFC dokunuşu ve QR kod, telefonun kendi özellikleriyle bağlantıyı açar.'),
         ('Stand Google yorum sayısını garanti eder mi?', 'Hayır. Stand yorum bırakmayı kolaylaştırır; yorum yazıp yazmamak müşterinin kararıdır. Google da yorum karşılığında indirim veya hediye verilmesine izin vermez.'),
