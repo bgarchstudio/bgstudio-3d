@@ -158,17 +158,25 @@
     const box = narrow.matches ? active.querySelector('.nx-dm-metin') : home;
     if (stage.parentNode !== box) box.append(stage);
   };
+  const spread = (li, on) => {
+    li.classList.toggle('is-acik', on);
+    li.querySelector('h3 button').setAttribute('aria-expanded', String(on));
+  };
   const open = item => {
-    if (item === active) return;
+    const wide = !narrow.matches, shown = item.classList.contains('is-acik');
+    if (wide && shown) { spread(item, false); return; }
+    if (item === active && shown) return;
     const head = item.querySelector('button');
     const before = head.getBoundingClientRect().top;
+    const changed = item !== active;
     active = item;
+    // v3.3.162: geniş ekranda önceki madde açık kalır; kapansaydı üstteki yazı kadar sayfa kayardı.
     items.forEach(li => {
-      const on = li === item;
-      li.classList.toggle('is-acik', on);
-      li.querySelector('h3 button').setAttribute('aria-expanded', String(on));
+      if (li === item) spread(li, true); else if (!wide) spread(li, false);
+      li.classList.toggle('is-secili', li === item);
     });
     place();
+    if (!changed) return;
     const view = views.find(v => v.dataset.dmEk === item.dataset.dm);
     views.forEach(v => { v.hidden = v !== view; });
     const moved = head.getBoundingClientRect().top - before;
@@ -184,8 +192,9 @@
   };
 
   root.classList.add('is-hazir');
+  active.classList.add('is-secili');
   place();
-  narrow.addEventListener('change', place);
+  narrow.addEventListener('change', () => { if (narrow.matches) spread(active, true); place(); });
   items.forEach(li => li.querySelector('h3 button').addEventListener('click', () => open(li)));
   langs.forEach(b => b.addEventListener('click', () => speak(b)));
 })();

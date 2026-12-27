@@ -134,7 +134,7 @@ QUICK_QA = [
     ('Hangi telefonlar dokunarak açar?', 'NFC özelliği olan Android telefonlar ve iPhone XS ile sonraki iPhone modelleri. NFC’si kapalı veya olmayan telefonlar standdaki QR kodu okutur.'),
     ('Müşterinin bir uygulama indirmesi gerekir mi?', 'Hayır. Bağlantı telefonun kendi tarayıcısında açılır.'),
     ('Bağlantıları sonradan değiştirebilir miyim?', 'Evet. Değişikliği panelden istersiniz, biz yaparız. Sınırsız ve ücretsizdir, stand yeniden basılmaz.'),
-    ('Standa kaç bağlantı eklenebilir?', 'Standart stand 3 bağlantılıdır. İhtiyaca göre 1 ile 6 arasında bağlantı kurulur; her bağlantının bir de QR kodu olur. Fiyat bağlantı sayısıyla değişmez.'),
+    ('Standa kaç bağlantı eklenebilir?', 'Standart stand 3 bağlantılıdır. İhtiyaca göre 1 ile 4 arasında bağlantı kurulur; her bağlantının bir de QR kodu olur. Fiyat bağlantı sayısıyla değişmez.'),
     ('IBAN / ödeme bilgisi eklenebilir mi?', 'Evet. Bir bağlantı IBAN / ödeme bilgilerine ayarlanırsa müşteri hesaplarınızı görür ve IBAN’ı tek dokunuşla kopyalar. Hesapları kendi panelinizden yönetirsiniz.'),
     ('Hangi bağlantının ne kadar kullanıldığını görebilir miyim?', 'Evet. BG Studio NFC panelinde her bağlantının kaç kez açıldığı görünür.'),
 ]

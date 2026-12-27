@@ -2820,12 +2820,13 @@ def _bg_assistant_payload(prefix=''):
                 'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir. İşletmenin kendisinin değiştirdiği iki şey dijital menüsü ve IBAN hesaplarıdır.',
                 'cards': 'Masa Erişim Kartı fiyatları card_packages tablosundadır (rows: kart sayısı, fiyat, yıllık yenileme). Karta dijital menü extras.card_menu, kart sayısından bağımsızdır. Kasa Wi-Fi standı kartla extras.wifi_stand_card, tek başına extras.wifi_stand; tek ödeme. Tekli kart sonradan en çok 4 tane: extras.card_qr_duo, card_qr_trio, card_hybrid_duo, card_hybrid_trio.',
                 'trio_menu': 'Trio’ya dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25.',
-                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; ihtiyaca göre 1–6 bağlantı kurulur, fiyat değişmez. Her bağlantının QR kodu dahildir.',
+                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; ihtiyaca göre 1–4 bağlantı kurulur, fiyat değişmez. Her bağlantının QR kodu dahildir.',
                 'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her standda 2 NFC ve 2 QR vardır, QR dahildir.',
                 'special_restaurant': '25-120 masa özel restoran hazır paketleri special_restaurant_packages tablosundan seçilir; her masa için 3 NFC hesabı kullanılır.',
             },
         },
         'businesses': AB.ISLETMELER,
+        'phone_holder': AB.TELEFON_TUTUCU,
         'services': {
             'quote_forms': AB.TEKLIF_FORMLARI,
             'custom_production': 'Fikir, fotoğraf, eskiz, ölçü veya örnek üründen başlanabilir. Üretilebilir geometri, malzeme ve kullanım koşulu değerlendirilir; kapsam netleşince teklif hazırlanır.',
@@ -3498,7 +3499,7 @@ def _nfc_v3167_restaurant_page(nfc_items):
 def _nfc_v3167_quick_page(nfc_items):
     # v3.3.153: gövde nfc_alt_v33153 modülünde; fiyat, görsel ve kayıtlar yine panelden.
     content = NA.hizli(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar(), _faq_schema_v3319(C3396.QUICK_QA))
-    return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 1–6 bağlantı, QR ve logo çizimi dahil, uzaktan güncelleme.', 'hizli-baglanti', content)
+    return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 1–4 bağlantı, QR ve logo çizimi dahil, uzaktan güncelleme.', 'hizli-baglanti', content)
 
 
 def _nfc_v3167_feedback_page(nfc_items):
@@ -3987,6 +3988,25 @@ def _corporate_sector(item):
     return 'Kurumsal'
 
 
+TELEFON_TUTUCU = 'kisiye-ozel-telefon-standi-anahtarlik'
+
+
+def _telefon_tutucu_alani():
+    """Kurumsal sayfa: işletmeye logolu telefon tutucu anahtarlık. Tek adet fiyatı üründen gelir; adetli fiyat girilmediği için sayı yazılmaz, teklife yönlendirilir."""
+    p = next((x for x in load_products() if x.get('slug') == TELEFON_TUTUCU and x.get('active', True)), None)
+    if not p:
+        return ''
+    g, en, boy = p['main_image'], int(p.get('main_image_width') or 1200), int(p.get('main_image_height') or 900)
+    kok = g.rsplit('.', 1)[0]
+    m = [('Masada telefonu ayakta tutar', 'Müşteriniz kahvesini içerken ya da yemeğini yerken telefonunu yaslar, videosunu izler.'),
+         ('Çocuklu masaya uyar', 'Çocuk içeceğini içerken videosunu izler. Çocuk oyun alanındayken ebeveyn de kendi videosunu açar.'),
+         ('Eve de gider', 'Kapanınca anahtarlık olur, cepte taşınır. Evde, işte, yolda; logonuz da yanında gider.'),
+         ('Hediye edin ya da satın', 'Müşterinize hediye edebilir ya da kasada adetle satıp kazanç sağlayabilirsiniz. Satış fiyatını siz belirlersiniz.')]
+    return (f'''<section class="kr-tt" id="telefon-tutucu-anahtarlik"><div class="shell kr-tt-ic"><div class="kr-tt-foto"><img src="../{esc(g)}" srcset="../{esc(kok)}-800.webp 800w, ../{esc(g)} {en}w" sizes="(max-width:900px) 100vw, 50vw" alt="Kafe masasında logolu telefon tutucu anahtarlığa yaslanmış telefon, yanında kapalı hâli" width="{en}" height="{boy}" loading="lazy" decoding="async"></div>'''
+            f'''<div class="kr-tt-yazi"><h2>Logolu telefon tutucu anahtarlık, işletmenize özel.</h2><p>Cepte anahtarlık, masada telefon tutucu. Üstünde sizin logonuz ve renkleriniz olur.</p><div class="kr-tt-liste">{"".join(f"<div><h3>{a}</h3><p>{t}</p></div>" for a, t in m)}</div>'''
+            f'''<p class="kr-tt-fiyat"><strong>Tek adet {esc(p["price_text"])}</strong><span>Toplu siparişte birim fiyat adede göre belirlenir. Adedi yazın, fiyatını söyleyelim.</span></p><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=kurumsal">Toplu fiyat alın</a><a class="secondary-cta" href="../urunler/{TELEFON_TUTUCU}/">Ürünü inceleyin</a></div></div></div></section>''')
+
+
 def render_corporate_page_v3169(items):
     page_copy = read_site_content_v3175()['corporate']
     sectors=[]
@@ -4009,7 +4029,7 @@ def render_corporate_page_v3169(items):
         prefix='../',
         context='corporate',
     )
-    body=f'''<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p><div class="hero-actions"><a class="primary-cta" href="{esc(page_copy["primary_url"])}">{esc(page_copy["primary_label"])}</a><a class="secondary-cta" href="{esc(page_copy["secondary_url"])}">{esc(page_copy["secondary_label"])}</a></div></div><div class="v3169-sector-cloud"><small>ÇALIŞTIĞIMIZ İHTİYAÇ TİPLERİ</small>{sector_html}</div></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">SÜREÇ</p><h2>İhtiyaçtan teslimata.</h2></div><p>Kurumsal işlerde ürün biçimi hazır kalıba göre değil, nasıl kullanılacağına göre netleşir.</p></div><div class="v3169-process"><article><span>01</span><h3>İhtiyaç</h3><p>Adet, kullanım noktası, ölçü ve marka gereksinimini netleştiririz.</p></article><article><span>02</span><h3>Tasarım</h3><p>Ürünü marka kimliği ve üretim koşullarına göre geliştiririz.</p></article><article><span>03</span><h3>Üretim</h3><p>Onaylanan modeli 3D baskı üretime alırız.</p></article><article><span>04</span><h3>Teslim</h3><p>Kontrol, paketleme ve teslim / kargo adımıyla işi tamamlarız.</p></article></div></section><section class="section-pad shell v3169-reference-section"><div class="split-title"><div><p class="eyebrow">SAHADAN KURUMSAL İŞLER</p><h2>Farklı sektörler. Tek üretim disiplini.</h2></div><p>Kurumsal üretim ve NFC kurulumlarından seçili işler. Ayrıntısı olan işlerin proje sayfasına geçebilirsiniz.</p></div><div class="case-grid">{cards}</div></section>{corporate_marquee}<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TOPLU ÜRETİM</p><h2>Adedi ve ihtiyacı gönder.</h2><p>Kurumsal anahtarlık, masaüstü ürün, stand veya işletmeye özel parça için kapsamı birlikte netleştirelim.</p></div><a class="primary-cta" href="../teklif/?tur=kurumsal">Toplu sipariş için teklif al ↗</a></div></section>'''
+    body=f'''<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p><div class="hero-actions"><a class="primary-cta" href="{esc(page_copy["primary_url"])}">{esc(page_copy["primary_label"])}</a><a class="secondary-cta" href="{esc(page_copy["secondary_url"])}">{esc(page_copy["secondary_label"])}</a></div></div><div class="v3169-sector-cloud"><small>ÇALIŞTIĞIMIZ İHTİYAÇ TİPLERİ</small>{sector_html}</div></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">SÜREÇ</p><h2>İhtiyaçtan teslimata.</h2></div><p>Kurumsal işlerde ürün biçimi hazır kalıba göre değil, nasıl kullanılacağına göre netleşir.</p></div><div class="v3169-process"><article><span>01</span><h3>İhtiyaç</h3><p>Adet, kullanım noktası, ölçü ve marka gereksinimini netleştiririz.</p></article><article><span>02</span><h3>Tasarım</h3><p>Ürünü marka kimliği ve üretim koşullarına göre geliştiririz.</p></article><article><span>03</span><h3>Üretim</h3><p>Onaylanan modeli 3D baskı üretime alırız.</p></article><article><span>04</span><h3>Teslim</h3><p>Kontrol, paketleme ve teslim / kargo adımıyla işi tamamlarız.</p></article></div></section><section class="section-pad shell v3169-reference-section"><div class="split-title"><div><p class="eyebrow">SAHADAN KURUMSAL İŞLER</p><h2>Farklı sektörler. Tek üretim disiplini.</h2></div><p>Kurumsal üretim ve NFC kurulumlarından seçili işler. Ayrıntısı olan işlerin proje sayfasına geçebilirsiniz.</p></div><div class="case-grid">{cards}</div></section>{corporate_marquee}{_telefon_tutucu_alani()}<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TOPLU ÜRETİM</p><h2>Adedi ve ihtiyacı gönder.</h2><p>Kurumsal anahtarlık, masaüstü ürün, stand veya işletmeye özel parça için kapsamı birlikte netleştirelim.</p></div><a class="primary-cta" href="../teklif/?tur=kurumsal">Toplu sipariş için teklif al ↗</a></div></section>'''
     corp_faq = [
         ('Kurumsal 3D baskıda kaç adet üretim yapılabilir?', 'Adet, ürün geometrisi ve üretim süresine göre değerlendirilir. Tek numuneden küçük ve daha yüksek adetli serilere kadar uygun üretim planı proje kapsamında netleştirilir.'),
         ('Logo veya marka bilgisi ürüne eklenebilir mi?', 'Uygun tasarımlarda logo, marka adı, renk ve benzeri kurumsal detaylar üretim öncesinde tasarıma dahil edilebilir.'),

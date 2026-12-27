@@ -16,6 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOSYA = ROOT / 'data' / 'nfc_kazanim.json'
 KAYNAK = 'https://nfc.bgstudio.com.tr/kazanim.json'
 ESLEME = {'circolo-kusadasi': 'circolo', 'luckyland-kusadasi': 'luckyland'}
+UYGULANMADI = {'luckyland'}   # NFC tasarımı yapıldı ama işletmede kullanılmadı: kazanım gösterilmez
 EN_AZ_OKUTMA = 50   # bunun altındaki okutma sayısı gösterilmez (main.js ile aynı)
 _veri = None
 
@@ -54,6 +55,8 @@ def anahtar(slug):
 
 def sayilar(slug):
     """{'bas','simdi','fark','okutma'}; gösterilecek bir şey yoksa None."""
+    if anahtar(slug) in UYGULANMADI:
+        return None
     row = veri().get(anahtar(slug)) or {}
     bas, simdi, okutma = _sayi(row.get('bas')), _sayi(row.get('simdi')), _sayi(row.get('okutma')) or 0
     fark = simdi - bas if bas is not None and simdi is not None else 0

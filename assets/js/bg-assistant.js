@@ -315,13 +315,13 @@
     const words = wordTokens(query).filter(word => !/^masa/.test(word));
     return (data.products || []).some(item => new Set(wordTokens(item.name).filter(word => words.some(other => sameWord(word, other)))).size > 1);
   };
-  const isNfcIntent = query => (hasAny(query, ['masa']) && !namesProduct(query) && !hasAny(query, ['lamba','masaüst','masa üst','masa alt','masaj','masam','masası','çalışma','bardak','tutucu','kalem','organizer'])) || hasAny(query, [
+  const isNfcIntent = query => !phoneHolder(fold(query)) && ((hasAny(query, ['masa']) && !namesProduct(query) && !hasAny(query, ['lamba','masaüst','masa üst','masa alt','masaj','masam','masası','çalışma','bardak','tutucu','kalem','organizer'])) || hasAny(query, [
     'nfc','qr','restoran','dijital menü','dijital menu','feedback','memnuniyet','geri bildirim',
     'google yorum','yorum sistemi','başlangıç paket','baslangic paket',
     'profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti',
     'feedback duo','feedback trio','adisyon','karekod','alerjen','premium plus','yorum topla','yorum art','yorum al','yorum sayı','yorum kazan','daha fazla yorum',
     'kart yapış','yapışan kart','erişim kart','qr kart','nfc kart','hybrid','hibrit','wifi stand','wi-fi stand','hesap iste','yorumlarım','google puan','menümü','menümüz','wifi şifre','wi-fi şifre','garson'
-  ]) || /\b(trio|duo)(ya|yu|nun|da|dan)?\b|\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || wifiStand(fold(query)) || kidsTable(fold(query)) || businessTalk(query);
+  ]) || /\b(trio|duo)(ya|yu|nun|da|dan)?\b|\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || wifiStand(fold(query)) || kidsTable(fold(query)) || businessTalk(query));
 
   // V3.3.156: işletme sahibi mesleğini yazınca ("kuaför salonum var") ona uyan sistem önerilir. Kurallar: tools/product_manager/asistan_v33156.py
   const SUFFIX = '(?:l[ae]r)?(?:i?m|u?m|i?miz|u?muz|i?n|u?n)?(?:[iuae]|y[iuae]|n[iuae]|d[ae]n?|d[ae]ki|il?e)?\\b';
@@ -354,6 +354,13 @@
   const wifiStand = folded => (/kasa wi.?fi/.test(folded) || (/\bwi.?fi/.test(folded) && /\bstand/.test(folded))) && !/instagram|google|whatsapp|iban|tek stand|hizli|menu|restoran|masa|feedback|\bduo\b|\btrio\b/.test(folded.replace(/masa (erisim )?kart\w*/g, ''));
   /* Çocuklu masa: "oyun alanlı kafemiz var", "çocuklar standı alıp götürüyor". Çocuk için ürün sorusu (telefon standı, lamba, oyuncak) buraya girmez. */
   const kidsTable = folded => /cocuk|oyun alan/.test(folded) && /oyun alan|\bqr\b|\bnfc|stand\w* (al|kaldir|at|gotur|oyna|dusur)|(kafe|cafe|restoran|isletme)\w*/.test(folded) && !/telefon|tablet|lamba|kalemlik|hediye|dogum gun/.test(folded);
+  /* İşletmeye logolu telefon tutucu anahtarlık: toplu soruluyorsa, müşteriye hediye/satılık ürün aranıyorsa ya da müşteriler masada telefondan video izliyorsa. */
+  const phoneHolder = folded => {
+    const shop = /kafe|cafe|restoran|isletme|musteri|misafir|dukkan|firma|sirket|oyun alan/.test(folded);
+    if (/telefon\w* (tutucu|stand|tutan)\w*( anahtarlik)?/.test(folded) && !/masaustu|\bqr\b|\bnfc/.test(folded)) return shop || /logo|toplu|toptan|promosyon|\b\d{2,} ?(adet|tane)|adetli/.test(folded);
+    if (/telefon|video|cizgi film|\bdizi/.test(folded) && /izl|seyre/.test(folded)) return shop;
+    return shop && /promosyon|(musteri|misafir)\w* (hediye|dagit|sat)|hediye ed|dagitabil|satabil/.test(folded) && !/\bqr\b|\bnfc|menu|yorum|lamba|figur|magnet|maket|tabela|sevgili|dogum gun/.test(folded);
+  };
   const nfcKind = text => {
     const folded = fold(text);
     if (/premium plus/.test(folded)) return 'plus';
@@ -447,7 +454,7 @@
     if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üçüncü nokta seçtiğin bağlantıya gider.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
     if (kind === 'duo') return `Google yorumu için Premium Feedback Duo’yu öneririm: çalışanın hesabı standla masaya getirir, müşteri hesaba bakarken telefonunu yaklaştırır, Google yorumun ya da Instagram’ın açılır. Ayrıca rica etmesi gerekmez.\n\n${price()}`;
     if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç nokta taşır: Google yorumu, sosyal ya da iletişim hesabın, menün ya da başka bir bağlantı.\n\n${price()}`;
-    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. Standart 3 bağlantılıdır, 6’ya kadar çıkar.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
+    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. Standart 3 bağlantılıdır, 4’e kadar çıkar.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
     if (kind === 'kart') return `Masa Erişim Kartı çift taraflı bant ya da yapıştırıcıyla masaya sabitlenir; stand gibi yer kaplamaz, çocuklar alıp oynayamaz. Renkleri ve çizimi logona göre tasarlanır. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de eklenir.'}`;
     if (kind === 'wifi') return `Evet, Kasa Wi-Fi standı var. Kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Masa Erişim Kartı ile birlikte ${formatTl(data.nfc?.extras?.wifi_stand_card?.price)}, tek başına ${formatTl(data.nfc?.extras?.wifi_stand?.price)}; tek ödeme, yıllık ücreti yok. Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
     if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek ya da Instagram da eklemek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
@@ -502,7 +509,7 @@
     };
   };
   const giftOf = (query, history = []) => {
-    if (kidsTable(fold(query))) return null;
+    if (kidsTable(fold(query)) || phoneHolder(fold(query))) return null;
     if (!(data.gifts || []).length || topicOf(query) || hasAny(query, ['nfc','restoran','feedback','kurumsal','toptan','logolu','adet','personel','teklif'])) return null;
     const now = readGift(query), asked = fold(query);
     const fresh = now.gift || (now.who && (now.ask || (now.who === 'cocuk' && now.age) || /oyuncak/.test(asked)));
@@ -563,6 +570,8 @@
     return row ? makeAction(row.title, row.path) : null;
   };
 
+  const holderItem = () => (data.products || []).find(item => /telefon standi anahtarlik|telefon tutucu anahtarlik/.test(fold(item.name)));
+  const holderActions = () => [makeAction('Logolu telefon tutucu anahtarlık', `${data.links?.corporate}#telefon-tutucu-anahtarlik`), makeAction('Toplu fiyat al', `${data.links?.quote}?tur=kurumsal`), ...productActions([holderItem()].filter(Boolean))].slice(0, 3);
   const contextualActions = (query, intent = '', history = [], answerText = '') => {
     const links = data.links || {};
     const effective = effectiveQuery(query, history);
@@ -581,6 +590,8 @@
     }
 
     if (isQuoteOnly(query)) return onNfcPage ? [makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)] : [makeAction('Özel üretim, kurumsal, parça, maket', links.quote), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
+
+    if (phoneHolder(fold(query))) return holderActions();
 
     const named = namedOf(query);
     if (named && !named.all) return namedActions(named);
@@ -703,7 +714,7 @@
   const quickStandText = () => {
     const stand = (data.nfc?.packages || []).find(item => fold(item.name).includes('hizli baglanti'));
     const price = stand ? ` Fiyatı ${formatTl(stand.price)}${stand.renewal ? `, yıllık yenilemesi ${formatTl(stand.renewal)}` : ''}.` : '';
-    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi); ihtiyacına göre 1 ile 6 arasında bağlantı kurulur.${price}`;
+    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi); ihtiyacına göre 1 ile 4 arasında bağlantı kurulur.${price}`;
   };
 
   // Deterministic site links remain available even when OpenAI is unavailable.
@@ -749,6 +760,10 @@
     if (topic === 'photoLamp' || (!topic && !isQuoteOnly(query) && !isNfcIntent(query) && !productMatches(query).length && topicOf(effective) === 'photoLamp')) {
       const price = String(svc.photo_lamp || '').match(/5 fotoğraflı lamba .*?alıcıya ait\./)?.[0] || '';
       return { text: `Fotoğraflı litofan lambanı kendi sayfasında tasarlıyorsun: 4 ya da 5 fotoğrafını yükle, ışıklı hâlini gör, tasarımını WhatsApp’tan gönder. ${price} Teslim süresini WhatsApp’tan yazıyoruz.`.replace(/\s+/g, ' '), actions: contextualActions(query, '', history) };
+    }
+    if (phoneHolder(fold(query))) {
+      const item = holderItem();
+      return { text: `İşletmene logolu telefon tutucu anahtarlık uyar: cepte anahtarlık, masada telefon tutucu. Müşterin yemek yerken ya da kahve içerken telefonunu yaslayıp videosunu izler; çocuklu masalarda da işe yarar. İstersen hediye edersin, istersen adetle satarsın.\n\n${item ? `Tek adet ${item.price}. ` : ''}Toplu siparişte birim fiyat adede göre belirlenir; adedi yazman yeterli.`, actions: holderActions() };
     }
     const named = namedOf(query);
     const namedText = found => found.all ? 'İsme özel tasarımlarımız bunlar. Adını sayfasında yazıp rengini seçiyor, 3B görüyor ve WhatsApp’tan sipariş veriyorsun:'
@@ -946,7 +961,7 @@
     // Yanıtın altında açılacak form başlığı önceden söylenir; yazıdaki ad düğmeyle aynı olur.
     const QUOTE_NAMES = { nfc: 'NFC + QR teklif formu', maket: 'Mimari Maket', kurumsal: 'Kurumsal', prototip: 'Prototip / Parça', ozel: 'Özel Üretim', 'ozel-uretim': 'Özel Üretim', 'kisiye-ozel': 'Özel Üretim' };
     const quoteName = QUOTE_NAMES[contextualActions(message, '', priorHistory).map(item => item.href?.match(/\/teklif\/\?tur=([a-z-]+)/)?.[1]).find(Boolean)];
-    const services = { ...data.services, ...(quoteName ? { quote_button: quoteName } : {}),
+    const services = { ...data.services, ...(phoneHolder(fold(message)) ? { phone_holder_keychain: data.phone_holder } : {}), ...(quoteName ? { quote_button: quoteName } : {}),
       ...(asked.length ? { asked_products_note: 'asked_products sorulan ürünlerin tam kaydıdır. options: seçenekler ve varsa her seçeneğin kendi fiyatı. colors: stoktaki renkler.', asked_products: asked } : {}),
       ...(palette ? { colors_by_product: Object.fromEntries((data.products || []).filter(item => item.colors?.length).map(item => [item.name, item.colors.join(', ')])) } : {}), ...(gift ? { gift_request: gift.note } : {}), ...(sitePages.length ? { site_pages_note: 'site_pages bu soruya en yakın site metinleridir ve şirket gerçeğidir. Cevap oradaysa oradan, kısaca ve kendi cümlenle ver.', site_pages: sitePages } : {}) };
     const payload = {

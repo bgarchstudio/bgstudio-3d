@@ -35,7 +35,7 @@ COMPARE = [
 def quick_features(q):
     """Hızlı Bağlantı Standı'nın kendi sayfasındaki özellikler; tutarlar panel ayarından gelir."""
     return [
-        ('Tek standda 6 bağlantıya kadar', 'Standart stand 3 bağlantılıdır: Google yorum, Instagram, WhatsApp, web sitesi, TikTok, menü ya da IBAN.'),
+        ('Tek standda 4 bağlantıya kadar', 'Standart stand 3 bağlantılıdır: Google yorum, Instagram, WhatsApp, web sitesi, TikTok, menü ya da IBAN.'),
         ('Dokundurunca açılır', 'Her bağlantının kendi NFC noktası var. Müşteri uygulama indirmez.'),
         ('QR kod da üzerinde', 'NFC’si olmayan telefonlar okutarak açar. QR ve logo çizimi fiyatın içindedir.'),
         ('Bağlantı değişir, stand kalır', 'Değişikliği panelden istersiniz, ücretsiz yapılır. Yeniden basmak gerekmez.'),
