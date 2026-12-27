@@ -3285,6 +3285,10 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
       if (!row || !ok(row.bas) || !ok(row.simdi) || !ok(row.okutma)) return;
       const gain = row.simdi - row.bas;
       put(root, 'fark', `+${fmt(Math.max(0, gain))}`); put(root, 'bas', fmt(row.bas)); put(root, 'simdi', fmt(row.simdi)); put(root, 'okutma', fmt(row.okutma));
+      if (row.bas > 0 && gain > 0) {
+        put(root, 'yuzde', fmt(Math.round(gain / row.bas * 100))); put(root, 'kat', new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(row.simdi / row.bas));
+        root.style.setProperty('--oran', (row.bas / row.simdi).toFixed(4));
+      }
       show(root, 'yorum', gain > 0); show(root, 'okutma', row.okutma >= 50);
     });
     if (!total) return;

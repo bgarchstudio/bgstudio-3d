@@ -2563,7 +2563,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.153'
+SITE_ASSET_VERSION = '3.3.154'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2934,7 +2934,7 @@ def _bg_assistant_payload(prefix=''):
             'system_summary': 'BG Studio NFC + QR sistemi yalnızca dijital menü değildir; masa/stand bazlı erişim, dijital menü, sosyal yönlendirmeler, Google yorum yönlendirmesi, isteğe bağlı işletme içi değerlendirme ekranı, müşteri paneli ve etkileşim analitiği gibi modülleri işletmeye göre bir araya getirir.',
             'feedback_rule': 'Google yorumundan önceki değerlendirme ekranı zorunlu değildir, isteyen işletmeye açılan bir seçenektir. Seçilirse işletme istediği soruları sorar, yanıtları anlık görür, ardından Google yorum adımı gelir. Seçilmezse müşteri doğrudan Google yorum sayfasına gider.',
             'feedback_trio': {'name': 'Premium Feedback Trio', 'pricing_mode': 'quote_only', 'nfc_per_stand': 3, 'qr_optional': True, 'pricing_note': 'Premium Feedback Trio için sabit hazır tarife yayınlanmıyor; güncel fiyat stand adedi ve kapsam netleştikten sonra teklif kapsamında belirlenir.'},
-            'menu': 'Tek dijital menü 10 dilde açılır (Türkçe, İngilizce ve 8 dile çeviri). Ürün görseli, içindekiler, 14 alerjen ve yaklaşık kalori, alerjen filtresi, birlikte iyi giden ürünler, konum ve yol tarifi, WhatsApp rezervasyonu, garsona gösterilen sipariş listesi vardır. Yapay zekâ destekli "Ne yesem?" ürün seçici isteyen işletmede açılır.',
+            'menu': 'Tek dijital menü 10 dilde açılır (Türkçe, İngilizce ve 8 dile çeviri). Ürün görseli, içindekiler, 14 alerjen ve yaklaşık kalori, alerjen filtresi, birlikte iyi giden ürünler, konum ve yol tarifi, WhatsApp rezervasyonu, garsona gösterilen sipariş listesi vardır. Yapay zekâ destekli "Ne yesem?" ürün seçici isteyen işletmede açılır. Misafir Wi-Fi adı ve şifresi menüdedir, tek dokunuşla kopyalanır. Restoran paketlerine web sitesi dahildir; Google işletme sayfasına ve Instagram biyografisine eklenir, ziyaretlerin nereden geldiği panelden izlenir.',
             'analytics': 'İşletmeye göre masa, NFC tarama, menü tıklaması, değerlendirme/yorum ve sosyal medya gibi etkileşimler panelde izlenebilir.',
             'premium_plus': 'Premium Plus geliştiriliyor/yakında. Aktif olmayan özellikleri varmış gibi vaat etme; garson çağır veya hesap iste gibi özellikleri güncel paketin parçası diye söyleme.',
             'qr_unit': pricing.get('qr_unit'),

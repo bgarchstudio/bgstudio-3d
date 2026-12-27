@@ -6,6 +6,7 @@ data-* adları main.js ve nfc-hub.js içindeki hesapların kancalarıdır, deği
 """
 import content_v3396 as C
 import nfc_v33152 as NX
+import kazanim_v33137 as KZ
 import review_stand_v33118 as RS
 
 P = '../../'
@@ -56,6 +57,7 @@ def _ornekler(items, b, tur, baslik=''):
 # ---------------------------------------------------------------- Restoran
 REST_SSS = [
     ('Google yorumundan önce kendi sorularımı sorabilir miyim?', 'Evet, bu bir seçenektir. İsterseniz Google yorumunun önüne değerlendirme ekranı eklenir; istediğiniz soruları sorar, yanıtları anlık alırsınız. İstemezseniz misafir doğrudan Google yorum sayfasına gider.'),
+    ('Zaten web sitem varsa ne olur?', 'Bağlantıyı kendi web sitenize yönlendirebiliriz. Web siteniz yoksa pakete dahil olan sayfa kullanılır, ayrıca alan adı almanız gerekmez.'),
     ('QR zorunlu mu?', 'Hayır. QR opsiyoneldir. Seçilirse masa başına 3 QR eklenir ve QR bedeli paket plan bedelinden ayrı hesaplanır.'),
     ('Uzaktan yönetim hangi pakette?', 'Başlangıç, Profesyonel, Premium ve 25–120 masa Özel Restoran Hazır Paketlerinde mevcut ortak sistem özelliğidir.'),
     ('Menü Tasarımı neleri kapsar?', 'Tek bir dijital menü hazırlanır. Türkçe ve İngilizcenin yanında 8 dile daha çevrilir; her ürünün içindekiler, 14 alerjen ve yaklaşık kalori bilgisi girilir.'),
@@ -69,8 +71,11 @@ MENU_OZELLIK = [
     ('Her ürünün bilgisi yanında', 'Görsel, içindekiler, 14 alerjen ve yaklaşık kalori aynı yerde. Misafir kendisine dokunan alerjenleri seçer, o ürünler menüden gizlenir.'),
     ('“Ne yesem?” diyene yapay zekâ önerir', 'Misafir canının ne istediğini, bütçesini ve alerjisini yazar; asistan menünüzden ürün seçer. İsteyen işletmede açılır.'),
     ('Yanında ne iyi gider, menü söyler', 'Seçtiğiniz ürünler birbirinin yanında önerilir. Şefin önerileri de ayrıca öne çıkar.'),
-    ('Arkadaşını tek bağlantıyla çağırır', 'Menü bağlantınız arkadaşa gönderilir. Açan kişi konumunuzu, yol tarifini ve çalışma saatlerini görür, WhatsApp’tan masa ayırtır.'),
+    ('Wi-Fi şifresini sormaz', 'Ağ adı ve şifre menüde durur; misafir tek dokunuşla kopyalayıp bağlanır. Şifre yalnız masadan açılan menüde görünür.'),
+    ('Garsonu ve hesabı menüden çağırır', 'Garson Çağır ve Hesap İste düğmeleri masa numarasıyla size ulaşır. İsteyen işletmede açılır.'),
     ('Siparişini garsona gösterir', 'Beğendiklerini listeye ekler, adedini ve notunu yazar, tek ekranda garsona uzatır.'),
+    ('Arkadaşını tek bağlantıyla çağırır', 'Bağlantınızı açan kişi konumunuzu, yol tarifini ve çalışma saatlerini görür, WhatsApp’tan masa ayırtır.'),
+    ('Günlük fiyatı siz yazarsınız', 'Balık gibi fiyatı her gün değişen ürünlerin o günkü fiyatını panelden girersiniz.'),
     ('Değişikliği panelden yaparsınız', 'Ürün ya da fiyat değişince menüyü yeniden yayınlarsınız. Standa ve QR koda dokunmak gerekmez.'),
 ]
 
@@ -79,6 +84,14 @@ def _dijital_menu():
     dil = ''.join(f'<li lang="{k}"><bdi>{a}</bdi></li>' for k, a in DILLER)
     return (f'<section class="nx-menu" id="dijital-menu"><div class="shell"><h2>Tek dijital menü, misafirinizin dilinde.</h2><ul class="nx-diller" aria-label="Menünün açıldığı 10 dil">{dil}</ul>'
             f'<div class="nx-menu-liste">{"".join(f"<div><h3>{a}</h3><p>{t}</p></div>" for a, t in MENU_OZELLIK)}</div></div></section>')
+
+
+def _web_sitesi():
+    madde = [('Google işletme sayfanıza eklersiniz', 'Sizi haritada bulan kişi web sitesi düğmesine basınca sayfanız açılır.'),
+             ('Instagram biyografinize koyarsınız', 'Aynı bağlantı WhatsApp, Facebook ve TikTok’ta da kullanılır. Adresi hiç değişmez.'),
+             ('Nereden geldiklerini görürsünüz', 'Panel; web sitesi ve menü açılışlarını Instagram, Google, WhatsApp, Facebook ve doğrudan bağlantı diye ayırır. Masadaki NFC ve QR okutmaları ayrı sayılır.')]
+    return (f'<section class="nx-ne" id="web-sitesi"><div class="shell nx-ne-ic"><div><h2>Pakete web siteniz de dahil.</h2><p>Telefon, WhatsApp, rezervasyon, konum, galeri, Google yorumları ve çalışma saatleri tek sayfada durur. Sayfa Google aramalarına açıktır.</p>'
+            f'<p>İsterseniz web sitesinde menüyü ya da fiyatları gizlersiniz; masadan açılan menü değişmez.</p></div><ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in madde)}</ul></div></section>')
 
 
 def restoran(pricing, items, medya, b):
@@ -92,7 +105,7 @@ def restoran(pricing, items, medya, b):
         _giris('restoran', 'Restoran Sistemleri', 'Restoranınız için NFC ve QR menü tek standda.', 'Misafir telefonunu masadaki standa yaklaştırır, menünüz açılır. Değerlendirme, raporlar ve bağlantılar aynı sistemde toplanır.',
                _btn('acik', '#paketler', 'Paketleri görün') + _btn('cizgi', TEKLIF + '&amp;paket=baslangic', 'Teklif alın'),
                f'10 masalık paket {tl(f["packages"]["baslangic"].get("price"))}. 120 masaya kadar ölçeklenir.', medya, 'restaurant_packages', 'Restoran için basılmış masa numaralı NFC + QR standlar'),
-        ne, _dijital_menu(), paket, NX._panel(), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', REST_SSS),
+        ne, _dijital_menu(), _web_sitesi(), paket, NX._panel(), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', REST_SSS),
         _son('Masa sayınızı yazın, restoranınızın hesabını hazırlayalım.', '10 masadan 120 masaya kadar aynı sistem kurulur.', TEKLIF + '&amp;paket=baslangic', 'Restoran için teklif alın', 'Merhaba BG Studio 3D, restoranım için NFC + QR menü sistemi hakkında bilgi almak istiyorum.')])
 
 
@@ -116,6 +129,29 @@ def _duo_hesap(pricing, tl):
 <p class="nx-toplam" aria-live="polite"><span>Toplam satış</span><strong data-duo-total>{tl(ilk.get('price'))}</strong></p><a class="nx-btn nx-btn-acik" data-duo-offer href="{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}">{s} stand için bu kapsamla teklif al</a></div></div></div></section>'''
 
 
+def _akis():
+    adim = [('Çalışanınız adisyonu standa takar', 'Hesap zaten masaya gidecek. Kâğıt, standın tutucu bölümüne yerleşir.'),
+            ('Stand hesapla birlikte masaya gelir', 'Müşteri hesabına bakarken Google ve Instagram simgelerini de görür.'),
+            ('Müşteri telefonunu yaklaştırır', 'Google yorum sayfanız ya da Instagram hesabınız açılır. İşletmenizi internette aratması gerekmez.'),
+            ('Siz panelden izlersiniz', 'Hangi stand kaç kez okutuldu, Google mı Instagram mı açıldı, yeni yorum geldi mi; hepsi tek ekranda.')]
+    return (f'<section class="nx-ne nx-akis" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Hesap masaya gelirken yorum ve takip de istenir.</h2><p>Çalışanınızın ayrıca rica etmesi gerekmez. Hesabı getirdiği stand, Google yorumunu ve Instagram takibini kendisi ister.</p></div>'
+            f'<ol>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in adim)}</ol></div></section>')
+
+
+# Başlangıç günü NFC sistemindeki "Etki başlangıcı" kaydıdır (27.12.2026'da okundu). Sayılar canlı güncellenir.
+ORNEK_BASLANGIC = '16 Eylül 2026'
+
+
+def _circolo():
+    s = KZ.sayilar('circolo-kusadasi')
+    if not s or not s['bas'] or s['fark'] <= 0:
+        return ''
+    kat = f"{s['simdi'] / s['bas']:.1f}".replace('.', ',').removesuffix(',0')
+    return f'''<section class="nx-kazanc" id="ornek" data-kazanim="{KZ.anahtar('circolo-kusadasi')}" style="--oran:{s['bas'] / s['simdi']:.4f}"><div class="shell nx-kazanc-ic"><div><h2>Circolo Kuşadası’nın Google yorumu <span class="nx-tek"><span data-k="kat">{kat}</span> katına</span> çıktı.</h2>
+<p>{ORNEK_BASLANGIC}’da 5 adisyon tutuculu Duo stand ile başladı. O günden bugüne toplam yorum sayısı yüzde <span data-k="yuzde">{round(s['fark'] / s['bas'] * 100)}</span> arttı, standlar <span data-k="okutma">{KZ.tr(s['okutma'])}</span> kez okutuldu.</p><a class="nx-btn nx-btn-cizgi" href="{P}projeler/circolo-kusadasi/">Circolo projesini inceleyin</a></div>
+<div class="nx-kazanc-grafik"><dl><div><dt>{ORNEK_BASLANGIC}</dt><dd><i></i><b data-k="bas">{KZ.tr(s['bas'])}</b></dd></div><div class="is-son"><dt>Bugün</dt><dd><i></i><b data-k="simdi">{KZ.tr(s['simdi'])}</b></dd></div></dl><p>İşletmenin toplam Google yorum sayısıdır, başka yollardan yazılan yorumlar da içindedir. Sayılar sistemden otomatik güncellenir.</p></div></div></section>'''
+
+
 def feedback(pricing, items, medya, b):
     tl, satir = b['tl'], pricing.get('feedback_duo_packages') or {}
     ilk = min((r for r in satir.values() if isinstance(r, dict)), key=lambda r: int(r.get('stands') or 0), default={})
@@ -127,9 +163,9 @@ def feedback(pricing, items, medya, b):
 <article class="is-trio"><h3>Trio</h3><p class="nx-ikili-alt">3 NFC / stand</p>{dizi(3)}<p class="nx-ikili-fiyat"><strong>Teklif kapsamında</strong><span>İşletmenizin ihtiyacına göre netleşir</span></p>{_btn('acik', TEKLIF, 'Trio için teklif alın')}</article></div></div></section>'''
     soru = '''<section class="nx-ne nx-soru" id="degerlendirme"><div class="shell nx-ne-ic"><div><h2>İsterseniz müşteri önce size anlatır.</h2><p>Bu bir seçenektir. İsteyen işletmede Google yorumunun önüne bir değerlendirme ekranı ekleriz.</p></div><ul><li><h3>Soruları siz seçersiniz</h3><p>Servis, lezzet, temizlik ya da işletmeniz için önemli olan başka bir konu.</p></li><li><h3>Yanıtlar anında gelir</h3><p>Müşteri daha masadayken ne düşündüğünü görürsünüz.</p></li><li><h3>Sonra Google adımı açılır</h3><p>Ekranı istemezseniz müşteri doğrudan Google yorum sayfanıza gider.</p></li></ul></div></section>'''
     return '\n'.join([
-        _giris('feedback', 'Premium Feedback', 'Adisyon tutucunuz Google yorumu da toplasın.', 'Premium Feedback Duo ve Trio, adisyon tutucu ile değerlendirme standını birleştirir. Müşteri telefonunu yaklaştırır, Google yorum sayfanız açılır.',
+        _giris('feedback', 'Premium Feedback', 'Adisyon tutucunuz Google yorumu da toplasın.', 'Premium Feedback Duo ve Trio, adisyon tutucu ile değerlendirme standını birleştirir. Hesap masaya gelir, müşteri telefonunu yaklaştırır, Google yorumunuz ya da Instagram hesabınız açılır.',
                _btn('acik', '#fiyat', 'Fiyatı hesaplayın') + _btn('cizgi', TEKLIF + '&amp;paket=feedback-duo', 'Teklif alın'), f'{s} standlık Duo paketi {tl(ilk.get("price"))}.', medya, 'feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı'),
-        _ornekler(items, b, 'feedback'), kars, soru, _duo_hesap(pricing, tl), NX._panel(),
+        _akis(), _circolo(), _ornekler(items, b, 'feedback'), kars, soru, _duo_hesap(pricing, tl), NX._panel(),
         _son('Stand sayınızı yazın, Duo mu Trio mu birlikte seçelim.', 'Kafe, restoran, otel ya da adisyon veren başka bir işletme.', TEKLIF + '&amp;paket=feedback-duo', 'Premium Feedback için teklif alın', 'Merhaba BG Studio 3D, Premium Feedback Duo ve Trio hakkında bilgi almak istiyorum.')])
 
 
