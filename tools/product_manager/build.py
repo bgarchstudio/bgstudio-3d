@@ -27,6 +27,7 @@ import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
 import litofan_v33116 as LT
 import isimli_v33143 as IS
+import nfc_v33152 as NX
 ensure_initialized()
 BASE_URL = 'https://3d.bgstudio.com.tr'
 CATEGORY_LABELS = {
@@ -2561,7 +2562,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.151'
+SITE_ASSET_VERSION = '3.3.152'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -4037,6 +4038,15 @@ def rebuild_nfc_platform_sections(html_text, theme_overrides=None):
     html_text = re.sub(r'(<meta\s+content=")[^"]*("\s+name="description"\s*/?>)', lambda m: m.group(1)+desc+m.group(2), html_text, count=1, flags=re.I)
     html_text = re.sub(r'(<title>).*?(</title>)', lambda m: m.group(1)+'Restoran NFC ve QR Menü Standı Sistemleri | BG Studio 3D'+m.group(2), html_text, count=1, flags=re.I|re.S)
     return html_text
+
+
+def render_nfc_main_v33152(html_text, pricing, items, theme_overrides=None):
+    # v3.3.152: ana sayfa gövdesi nfc_v33152 modülünde; kart tonu, fiyat, görsel ve kayıtlar yine panelden.
+    tonlar = {**nfc_family_theme_settings(), **{k: v for k, v in (theme_overrides or {}).items() if v}}
+    araclar = {'tl': _nfc_money, 'etiket': _etiket_sade, 'proje_url': project_public_url, 'ton': managed_case_theme,
+               'kimlik': reference_identity, 'oznitelik': reference_attrs}
+    return NX.sayfa(html_text, pricing, items, nfc_media_settings(), lambda k: 'dark' if str(tonlar.get(k)).lower() == 'dark' else 'light',
+                    araclar, '../', SITE_ASSET_VERSION)
 
 
 def _nfc_v3167_standard_package_cards(pricing):
@@ -6605,15 +6615,8 @@ def build_site(nfc_family_theme_overrides=None):
     nfc_html = nfc_path.read_text(encoding='utf-8')
     # V3.1.43+: canonical platform/package content, independent from references.
     nfc_pricing = active_nfc_pricing()
-    nfc_html = rebuild_nfc_platform_sections(nfc_html, theme_overrides=nfc_family_theme_overrides)
+    nfc_html = render_nfc_main_v33152(nfc_html, nfc_pricing, nfc_items, nfc_family_theme_overrides)
     nfc_html = sync_nfc_offer_schema(nfc_html, nfc_pricing)
-    nfc_cards = '\n'.join(render_nfc_case(x, '../') for x in nfc_items)
-    # V3.1.42: rebuild the *entire* reference section from persistent AppData.
-    # This prevents any future static nfc-qr/index.html patch from downgrading
-    # the live reference list to an older subset.
-    nfc_html = rebuild_nfc_reference_section(nfc_html, nfc_cards, KZ.toplam([x.get('slug') for x in nfc_items], '../'))
-    # V3.1.67 main flow: Hero -> Sahadan İşler -> Stand Şeması -> solution hub.
-    nfc_html = ensure_nfc_v3167_stand_schema_after_references(nfc_html)
     validate_nfc_reference_output(nfc_html, nfc_items)
     validate_reference_theme_output(nfc_html, nfc_items, 'NFC & QR')
     nfc_path.write_text(nfc_html, encoding='utf-8')
