@@ -99,11 +99,13 @@ def body_html(esc, cards, prefix, asset_version):
     may = lambda c: suits(c, 'who') or suits(c, 'also')
     fits = lambda c: love in c['loves'].split() and c['value'] <= limit
     cards = sorted(cards, key=lambda c: (not may(c), not fits(c), -suits(c, 'who'), -c['personal'], -c['value']))
-    items = ''
+    items = ['', '']                                          # seçime tam uyanlar, aynı kişiye uygun diğerleri
     for i, c in enumerate(cards):
-        items += (f'<li data-s="{esc(c["loves"])}" data-k="{esc(c["who"])}" data-a="{esc(c["also"])}" data-f="{c["value"]:g}" data-o="{c["personal"]}" data-n="{c["featured"]}"{"" if may(c) and c["value"] <= limit else " hidden"}>'
+        items[not (may(c) and fits(c))] += (f'<li data-s="{esc(c["loves"])}" data-k="{esc(c["who"])}" data-a="{esc(c["also"])}" data-f="{c["value"]:g}" data-o="{c["personal"]}" data-n="{c["featured"]}"{"" if may(c) and c["value"] <= limit else " hidden"}>'
                   f'<a href="{esc(c["href"])}"><img src="{esc(c["img"])}" srcset="{esc(c["srcset"])}" sizes="(max-width:760px) 46vw, (max-width:1100px) 30vw, 24vw" width="1000" height="760" alt="{esc(c["name"])}" loading="{"eager" if i < 3 else "lazy"}" decoding="async">'
                   f'<span class="hb-text"><strong>{esc(c["name"])}</strong><small>{esc(c["why"])}</small></span><span class="hb-foot"><b>{esc(c["price"]).replace(" başlayan fiyatlarla", " <small class=\"fiyat-bas\">başlayan fiyatlarla</small>")}</b>{"<em>Kişiye özel</em>" if c["personal"] else ""}</span></a></li>')
+    tam = sum(may(c) and fits(c) for c in cards)
+    diger = sum(may(c) and c['value'] <= limit for c in cards) - tam
     word = lambda key, text: f'<button type="button" class="hb-word" data-key="{key}" aria-controls="hb-{key}" aria-expanded="{"true" if key == "kime" else "false"}">{esc(text)}</button>'
     faq = ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q, a in FAQ)
     only, notes = (esc(json.dumps(x, ensure_ascii=False, separators=(',', ':'))) for x in (ONLY, NOTES))
@@ -111,10 +113,12 @@ def body_html(esc, cards, prefix, asset_version):
 <section class="hb-hero"><div class="shell"><h1>Hediye bulucu</h1><p class="hb-hint">Altı çizili yerlere dokunup değiştirin, öneriler hemen yenilenir.</p>
 <p class="hb-say"><span>{word("kime", W[who])} için hediye arıyorum.</span> <span>{word("sever", L[love])} <span data-hb-verb>seviyor</span>.</span> <span>Bütçem {word("butce", B[budget])}.</span></p>
 <div class="hb-panels">{_chips(esc, "kime", "Kime alıyorsunuz?", WHO, who)}{_chips(esc, "sever", "Neyi sever?", LOVES, love)}{_chips(esc, "butce", "Bütçe", BUDGET[-1:] + BUDGET[:-1], budget)}</div></div></section>
-<section class="hb-results shell" aria-labelledby="hb-status"><div class="hb-head"><h2 id="hb-status" role="status" aria-live="polite">Size uygun hediyeler</h2><p data-hb-note>Fiyatlar tekli üründür, kargo alıcıya ait.</p></div>
+<section class="hb-results shell" aria-labelledby="hb-status"><div class="hb-head"><h2 id="hb-status" role="status" aria-live="polite">Seçiminize tam uyan {tam} hediye</h2><p data-hb-note>Fiyatlar tekli üründür, kargo alıcıya ait.</p></div>
 <noscript><style>.hb-list li[hidden]{{display:block!important}}.hb-panels{{display:none}}</style></noscript>
-<ul class="hb-list">{items}</ul>
-<div class="hb-more"><p>İçinize sinen çıkmadı mı? Kime aldığınızı yazın, birlikte bulalım.</p><a class="primary-cta" data-hb-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan sorun</a><a class="secondary-cta" href="{prefix}urunler/">Tüm ürünleri görün</a></div></section>
+<ul class="hb-list hb-tam">{items[0]}</ul></section>
+<section class="hb-rest" aria-labelledby="hb-rest-title"><div class="shell"><div data-hb-rest><div class="hb-head"><h2 id="hb-rest-title">Aynı kişiye uygun {diger} hediye daha</h2></div>
+<ul class="hb-list hb-diger">{items[1]}</ul></div>
+<div class="hb-more"><p>İçinize sinen çıkmadı mı? Kime aldığınızı yazın, birlikte bulalım.</p><a class="primary-cta" data-hb-wa href="https://wa.me/905302466903" rel="noopener" target="_blank">WhatsApp’tan sorun</a><a class="secondary-cta" href="{prefix}urunler/">Tüm ürünleri görün</a></div></div></section>
 <section class="hb-own shell"><h2>Listede yoksa sıfırdan yaparız.</h2><ul>
 <li><a href="{prefix}litofan-lamba/"><strong>Fotoğraflarından gece lambası</strong><span>4 ya da 5 fotoğraf yükleyin, lambayı 3B görün.</span></a></li>
 <li><a href="{prefix}kisiye-ozel-3d-figur/"><strong>Fotoğraftan 3D figür</strong><span>Sevdiğiniz birinin ya da hayvanınızın figürü; fiyatı teklifle.</span></a></li>

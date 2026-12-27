@@ -6743,13 +6743,13 @@ input[type=range].nfc-capacity-range{height:44px}
 .hb-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 30px;margin-bottom:24px}
 .hb-head h2{margin:0;font-size:1.375rem;font-weight:700;line-height:1.3}.hb-head p{margin:0;color:var(--ink-soft)}
 .hb-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 20px}
-.hb-list li[hidden]{display:none}.hb-list li:first-child{grid-column:span 2;grid-row:span 2}
+.hb-list li[hidden]{display:none}.hb-tam li:first-child{grid-column:span 2;grid-row:span 2}
 .hb-list a{display:flex;flex-direction:column;height:100%;color:inherit;text-decoration:none}
 .hb-list img{display:block;width:100%;height:auto;aspect-ratio:1000/760;object-fit:cover;border-radius:20px;background:#eceae6;transition:filter .2s ease}
-.hb-list li:first-child img{flex:1;min-height:0;aspect-ratio:auto;border-radius:28px}
+.hb-tam li:first-child img{flex:1;min-height:0;aspect-ratio:auto;border-radius:28px}
 .hb-text{display:block;margin-top:14px}.hb-text strong{display:block;font-size:1.0625rem;line-height:1.3}.hb-text small{display:block;margin-top:5px;font-size:.9375rem;line-height:1.45;color:var(--ink-soft)}
 .hb-foot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:9px}.hb-foot b{font-variant-numeric:tabular-nums}.hb-foot em{padding:3px 10px;border-radius:999px;background:#eadcc9;color:#5b3a13;font-size:.8125rem;font-style:normal;font-weight:650}
-.hb-list li:first-child .hb-text{margin-top:20px}.hb-list li:first-child strong{font:500 clamp(1.7rem,2.6vw,2.4rem)/1.12 "Playfair Display",Georgia,serif}.hb-list li:first-child small{font-size:1.0625rem}.hb-list li:first-child .hb-foot b{font-size:1.25rem}
+.hb-tam li:first-child .hb-text{margin-top:20px}.hb-tam li:first-child strong{font:500 clamp(1.7rem,2.6vw,2.4rem)/1.12 "Playfair Display",Georgia,serif}.hb-tam li:first-child small{font-size:1.0625rem}.hb-tam li:first-child .hb-foot b{font-size:1.25rem}
 @media(hover:hover) and (pointer:fine){.hb-list a:hover img{filter:brightness(.94)}.hb-list a:hover strong{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}.hb-panel button:not([aria-pressed="true"]):hover,.hb-word:hover{background-color:#eadcc9}}
 .hb-more{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-top:48px;padding-top:28px;border-top:1px solid var(--line)}.hb-say>span{display:block}.hb-say>span[hidden]{display:none}.hb-more p{flex:1 1 320px;max-width:none!important;margin:0;font-size:1.0625rem}
 .hb-own{padding-bottom:clamp(56px,6vw,90px)}
@@ -6763,8 +6763,8 @@ input[type=range].nfc-capacity-range{height:44px}
 .hb-faq summary{display:flex;justify-content:space-between;align-items:center;gap:20px;min-height:60px;font-weight:650;cursor:pointer;list-style:none}.hb-faq summary::-webkit-details-marker{display:none}
 .hb-faq summary::after{content:"";flex:none;width:9px;height:9px;margin-right:6px;border:solid var(--brown);border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s ease}.hb-faq details[open] summary::after{transform:rotate(-135deg)}
 .hb-faq details p{margin:0 0 22px;max-width:66ch;line-height:1.6;color:var(--ink-soft)}
-@media(max-width:1000px){.hb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.hb-list li:first-child{grid-row:auto}.hb-list li:first-child img{flex:none;aspect-ratio:4/3}.hb-faq{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:760px){.hb-say{line-height:1.36}.hb-say>span+span{margin-top:.18em}.hb-list{gap:26px 12px}.hb-list img{border-radius:16px}.hb-list li:first-child img{border-radius:22px}.hb-panel{gap:8px}.hb-panel button{min-height:46px;padding:0 17px;font-size:.9375rem}.hb-more a{width:100%}.hb-own a{grid-template-columns:minmax(0,1fr) 22px}.hb-own a span{grid-column:1}.hb-own a::after{grid-column:2;grid-row:1}}
+@media(max-width:1000px){.hb-list{grid-template-columns:repeat(2,minmax(0,1fr))}.hb-tam li:first-child{grid-row:auto}.hb-tam li:first-child img{flex:none;aspect-ratio:4/3}.hb-faq{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.hb-say{line-height:1.36}.hb-say>span+span{margin-top:.18em}.hb-list{gap:26px 12px}.hb-list img{border-radius:16px}.hb-tam li:first-child img{border-radius:22px}.hb-panel{gap:8px}.hb-panel button{min-height:46px;padding:0 17px;font-size:.9375rem}.hb-more a{width:100%}.hb-own a{grid-template-columns:minmax(0,1fr) 22px}.hb-own a span{grid-column:1}.hb-own a::after{grid-column:2;grid-row:1}}
 
 .ok-hero{padding-block:clamp(34px,4vw,56px) 30px}.ok-hero h1{margin:0 0 14px;font:500 clamp(2.3rem,4.6vw,4rem)/1.05 "Playfair Display",Georgia,serif;letter-spacing:-.025em}
 .ok-hero .lead{margin:0;max-width:60ch;font-size:1.0625rem;line-height:1.6;color:var(--ink-soft)}
@@ -7412,3 +7412,12 @@ main h1,main h2,main h3{text-wrap:balance}
 .mt-sonuc ul{margin:0 0 22px;padding:0 0 0 1.15em;max-width:60ch}.mt-sonuc li{margin:0 0 6px;line-height:1.55;color:var(--ink)}.mt-dugme{display:flex;flex-wrap:wrap;gap:10px}
 @media(hover:hover) and (pointer:fine){.mt-sec input:not(:checked):hover+span{background:#eadcc9}}
 @media(max-width:640px){.mt{margin-inline:-6px;border-radius:22px}.mt-sec span{padding:8px 16px}.mt-dugme a{flex:1 1 100%;justify-content:center}}
+
+/* v3.3.151 hediye bulucu: tam uyanlar beyazda büyük, aynı kişiye uygun diğerleri ayrı zeminde küçük kartla */
+.hb-rest{padding-block:clamp(40px,4.5vw,68px) clamp(56px,6vw,90px);background:#f4f3f1}.hb-rest+.hb-own{padding-top:clamp(56px,6vw,90px)}
+.hb-diger{grid-template-columns:repeat(5,minmax(0,1fr));gap:28px 16px}.hb-diger small:not(.fiyat-bas){display:none}
+.hb-diger .hb-text{margin-top:11px}.hb-diger .hb-text strong{font-size:1rem;font-weight:600}.hb-diger .hb-foot{margin-top:5px}.hb-diger .hb-foot b{font-weight:600}.hb-diger img{border-radius:16px;background:#e6e3de}
+[data-hb-rest][hidden]+.hb-more{margin-top:0;padding-top:0;border-top:0}
+@media(min-width:1001px){.hb-tam li:only-child{grid-column:1/-1}.hb-tam li:only-child a{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto;column-gap:40px}.hb-tam li:only-child img{grid-row:1/3;aspect-ratio:1000/760}.hb-tam li:only-child .hb-text{align-self:end;margin-top:0}.hb-tam li:only-child .hb-foot{align-self:start;margin-top:14px}}
+@media(max-width:1000px){.hb-diger{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.hb-diger{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}}

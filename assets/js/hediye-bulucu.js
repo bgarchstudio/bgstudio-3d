@@ -2,8 +2,9 @@
 (() => {
   const root = document.querySelector('[data-hediye]');
   if (!root) return;
-  const list = root.querySelector('.hb-list');
-  const cards = [...list.children];
+  const best = root.querySelector('.hb-tam'), others = root.querySelector('.hb-diger');     // tam uyanlar ayrı bölümde: kişi saymadan görsün
+  const cards = [...best.children, ...others.children];
+  const restBox = root.querySelector('[data-hb-rest]'), restTitle = document.getElementById('hb-rest-title');
   const words = [...root.querySelectorAll('.hb-word')];
   const panels = words.map(w => document.getElementById(w.getAttribute('aria-controls')));
   const status = document.getElementById('hb-status');
@@ -48,19 +49,20 @@
     const score = c => (has(c, 's', love) ? 100 : 0) + (suits(c, 'k', who, love) ? 10 : 0) + (love === 'ozel' ? 0 : Number(c.dataset.o) * 2) + Number(c.dataset.n);
     const fit = cards.filter(c => allowed(c, who, love));
     const inside = fit.filter(c => price(c) <= max).sort((a, b) => score(b) - score(a) || price(b) - price(a));
-    const exact = inside.filter(c => has(c, 's', love)).length;
-    const visible = [...inside];                                          // kişiye ve bütçeye uyan her ürün; bütçe esnekse hepsi
-    const near = exact ? null : fit.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b))[0];
-    if (near) visible.unshift(near);                                      // bütçeyi aşsa da en yakını gösterilir, fiyatı kartında yazar
-    const rest = cards.filter(c => !visible.includes(c));
+    const exact = inside.filter(c => has(c, 's', love));
+    // Bütçeye tam uyan yoksa bütçeyi aşan en yakını gösterilir, fiyatı başlıkta ve kartında yazar.
+    const top = exact.length ? exact : fit.filter(c => has(c, 's', love)).sort((a, b) => price(a) - price(b)).slice(0, 1);
+    const rest = inside.filter(c => !top.includes(c));
+    const visible = [...top, ...rest];
+    const gone = cards.filter(c => !visible.includes(c));
     visible.forEach(c => { c.hidden = false; });
-    rest.forEach(c => { c.hidden = true; });
-    list.append(...visible, ...rest);
+    gone.forEach(c => { c.hidden = true; });
+    best.append(...top);
+    others.append(...rest, ...gone);
 
-    const shown = Math.min(exact, visible.length);
-    if (!exact) {
-      status.textContent = near ? `Bu bütçede tam uyan yok; en yakını ${tl(price(near))}, ilk sırada` : 'Bu bütçeye uyan hediyeler';
-    } else status.textContent = shown === visible.length ? `Size uygun ${shown} hediye` : `${visible.length} hediye, ${shown === 1 ? 'ilki' : `ilk ${shown} tanesi`} seçiminize tam uyuyor`;
+    status.textContent = !exact.length ? `Bu bütçede tam uyan yok, en yakını ${tl(price(top[0]))}` : exact.length === 1 ? 'Seçiminize tam uyan hediye' : `Seçiminize tam uyan ${exact.length} hediye`;
+    restTitle.textContent = `Aynı kişiye ${limit === '0' ? '' : 've bütçeye '}uygun ${rest.length} hediye daha`;
+    restBox.hidden = !rest.length;
 
     note.textContent = notes[who] ? `${baseNote} ${notes[who]}` : baseNote;
     const say = [...root.querySelectorAll('.hb-say > span')].filter(line => !line.hidden).map(line => line.textContent).join(' ').replace(/\s+/g, ' ').trim();

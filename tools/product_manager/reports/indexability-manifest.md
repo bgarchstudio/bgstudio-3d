@@ -1,6 +1,6 @@
 # BG Studio 3D · Indexability Manifest
 
-- Asset version: **3.3.150**
+- Asset version: **3.3.151**
 - Physical HTML: **100**
 - Canonical + indexable + sitemap: **97**
 - Noindex: **3**
