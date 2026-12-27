@@ -129,7 +129,8 @@ def check():
         report['ready'] = False
         return report
 
-    forbidden = ('Garson Çağır', 'Hesap İste')
+    # Rehberdeki 'Yazılmayacaklar' (BG Studio - NFC/3D-SITE-NFC-GUNCELLEME.md, bölüm 5)
+    forbidden = ('Alerjiniz için güvenli', 'Google’da ilk sıra', 'KDV dahil', 'KDV hariç')
     generated_routes = {html_route(path) for path in pages}
     local_asset_refs = 0
     checked_links = 0
@@ -265,7 +266,7 @@ def check():
                 report['critical'].append(f'{rel}: proje hero görseli eager/high değil')
             elif not tag_attr(hero.group(1), 'srcset'):
                 report['warnings'].append(f'{rel}: proje hero responsive srcset eksik')
-        if rel in ('nfc-qr/restoran/index.html','nfc-qr/hizli-baglanti/index.html','nfc-qr/feedback/index.html'):
+        if rel in ('nfc-qr/restoran/index.html','nfc-qr/hizli-baglanti/index.html','nfc-qr/feedback/index.html','nfc-qr/masa-erisim-karti/index.html'):
             hero = re.search(r'<div class="nfc-v3167-media[^>]*>\s*(<img\b[^>]*>)', text, flags=re.I)
             if hero and (tag_attr(hero.group(1), 'loading').casefold() != 'eager' or tag_attr(hero.group(1), 'fetchpriority').casefold() != 'high'):
                 report['critical'].append(f'{rel}: NFC hero görseli eager/high değil')

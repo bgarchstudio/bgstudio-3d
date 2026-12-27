@@ -111,7 +111,7 @@ const userConversationText = (history, message) => [
 
 const classifyIntent = (text, context) => {
   if (includesAny(text, ['berkant gökbel','berkant gokbel','bg studio sahibi','bg studio kurucusu','kurucu kim','sahibi kim'])) return 'founder';
-  if (includesAny(text, ['nfc','qr','restoran','masa','feedback','duo','trio','google yorum','dijital menü','dijital menu','başlangıç paket','baslangic paket','profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti'])) return 'nfc';
+  if (includesAny(text, ['nfc','qr','restoran','masa','feedback','duo','trio','erişim kart','erisim kart','google yorum','dijital menü','dijital menu','başlangıç paket','baslangic paket','profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti'])) return 'nfc';
   if (includesAny(text, ['özel üretim','ozel uretim','kişiye özel','kisiye ozel','model yaptır','tasarım yaptır'])) return 'custom';
   if (includesAny(text, ['prototip','teknik parça','yedek parça','ölçülü parça','olculu parca'])) return 'prototype';
   if (includesAny(text, ['kurumsal','toptan','logolu','adetli üretim','adetli uretim'])) return 'corporate';
@@ -141,8 +141,9 @@ const formatTl = value => {
 
 const resolveNfcTopic = text => {
   const normalized = fold(text);
-  if (includesAny(normalized, ['feedback trio','premium feedback trio']) || /(^|\s)trio(?:\s|$)/i.test(normalized)) return 'feedback_trio';
-  if (includesAny(normalized, ['feedback duo','premium feedback duo']) || /(^|\s)duo(?:\s|$)/i.test(normalized)) return 'feedback_duo';
+  if (/(^|\s)kart(a|ı|i|lar|ları|lari|la|lı|li|ta)?(\s|$|[?.,!])/i.test(normalized) || includesAny(normalized, ['hybrid','hibrit'])) return 'masa_karti';
+  if (includesAny(normalized, ['feedback trio','premium feedback trio']) || /(^|\s)trio(?:[^a-zçğıöşü]|$)/i.test(normalized)) return 'feedback_trio';
+  if (includesAny(normalized, ['feedback duo','premium feedback duo']) || /(^|\s)duo(?:[^a-zçğıöşü]|$)/i.test(normalized)) return 'feedback_duo';
   if (includesAny(normalized, ['başlangıç paket','baslangic paket','başlangıç','baslangic'])) return 'baslangic';
   if (includesAny(normalized, ['profesyonel paket','profesyonel'])) return 'profesyonel';
   if (includesAny(normalized, ['premium paket']) && !includesAny(normalized, ['feedback','duo','trio'])) return 'premium';
@@ -184,9 +185,7 @@ const resolveNfcConversationState = (message, history) => {
     topic: '',
     tables: null,
     stands: null,
-    qr: false,
-    menu_design: false,
-    logo_design: false,
+    menu_addon: false,
     last_user_text: String(message || ''),
     current_price_question: isPriceQuestion(message),
     prior_price_question: false
@@ -199,9 +198,7 @@ const resolveNfcConversationState = (message, history) => {
       if (state.topic && explicitTopic !== state.topic) {
         state.tables = null;
         state.stands = null;
-        state.qr = false;
-        state.menu_design = false;
-        state.logo_design = false;
+        state.menu_addon = false;
       }
       state.topic = explicitTopic;
     }
@@ -223,17 +220,9 @@ const resolveNfcConversationState = (message, history) => {
       }
     }
 
-    const qrNegative = /(qr[^.]{0,22}(?:istemiyorum|olmasin|olmasın|haric|hariç|yok|çıkar|cikar))|((?:istemiyorum|olmasin|olmasın|haric|hariç|yok|çıkar|cikar)[^.]{0,22}qr)/i.test(normalized);
-    if (qrNegative) state.qr = false;
-    else if (/\bqr\b/i.test(normalized)) state.qr = true;
-
-    const menuNegative = /(men[uü][^.]{0,22}(?:istemiyorum|olmasin|olmasın|haric|hariç|yok|çıkar|cikar))/i.test(normalized);
-    if (menuNegative) state.menu_design = false;
-    else if (includesAny(normalized, ['menü tasarım','menu tasarim','menü tasarımı','menu tasarimi'])) state.menu_design = true;
-
-    const logoNegative = /(logo[^.]{0,22}(?:istemiyorum|olmasin|olmasın|haric|hariç|yok|çıkar|cikar))/i.test(normalized);
-    if (logoNegative) state.logo_design = false;
-    else if (includesAny(normalized, ['logo tasarım','logo tasarim','logo tasarımı','logo tasarimi'])) state.logo_design = true;
+    // 2027: QR, logo ve kurulum fiyatın içindedir. Tek ek kalem Trio'ya eklenen dijital menüdür.
+    if (/men[uü][^.]{0,22}(istemiyorum|olmasin|olmasın|haric|hariç|çıkar|cikar)/i.test(normalized)) state.menu_addon = false;
+    else if (/dijital men[uü]|men[uü][^\s]*\s*(de |da )?(ekle|olsun|dahil|iste)/i.test(normalized)) state.menu_addon = true;
 
     if (index < turns.length - 1 && isPriceQuestion(text)) state.prior_price_question = true;
   });
@@ -252,67 +241,47 @@ const deriveNfcFacts = (message, history, context) => {
   if (!state.topic && !includesAny(conversation, ['nfc','qr','restoran','masa','paket','feedback','duo','trio','dijital menu'])) return null;
 
   const packages = Array.isArray(nfc.packages) ? nfc.packages : [];
-  const duoRows = Array.isArray(nfc.feedback_duo_packages) ? nfc.feedback_duo_packages : [];
   const specialRows = Array.isArray(nfc.special_restaurant_packages) ? nfc.special_restaurant_packages : [];
-  const qrUnit = numeric(nfc.qr_unit);
-  const menuCost = state.menu_design ? (numeric(nfc.menu_design) || 0) : 0;
-  const logoCost = state.logo_design ? (numeric(nfc.logo_design) || 0) : 0;
 
-  if (state.topic === 'feedback_trio') {
-    return {
-      state,
-      topic: state.topic,
-      year: nfc.year || '',
-      selected_package: nfc.feedback_trio?.name || 'Premium Feedback Trio',
-      pricing_mode: 'quote_only',
-      requested_stands: state.stands,
-      nfc_per_stand: numeric(nfc.feedback_trio?.nfc_per_stand) || 3,
-      qr_optional: nfc.feedback_trio?.qr_optional !== false,
-      pricing_note: nfc.feedback_trio?.pricing_note || 'Premium Feedback Trio için sabit hazır tarife yayınlanmıyor; fiyat teklif kapsamında belirlenir.'
-    };
+  if (state.topic === 'masa_karti') {
+    return { state, topic: state.topic, year: nfc.year || '', selected_package: 'Masa Erişim Kartı', note: 'Fiyat SITE_CONTEXT.nfc.card_packages tablosundadır; this_question varsa onu aynen kullan.' };
   }
 
-  if (state.topic === 'feedback_duo') {
-    const ordered = duoRows.slice().sort((a,b) => Number(a.stands || 0) - Number(b.stands || 0));
+  if (state.topic === 'feedback_duo' || state.topic === 'feedback_trio') {
+    const trio = state.topic === 'feedback_trio';
+    const name = trio ? 'Premium Feedback Trio' : 'Premium Feedback Duo';
+    const rows = trio ? nfc.feedback_trio_packages : nfc.feedback_duo_packages;
+    const ordered = (Array.isArray(rows) ? rows : []).slice().sort((a,b) => Number(a.stands || 0) - Number(b.stands || 0));
     const requested = state.stands;
     const chosen = requested
       ? ordered.find(row => numeric(row.stands) !== null && Number(row.stands) >= requested)
       : ordered[0];
-    if (!chosen) return { state, topic: state.topic, year: nfc.year || '', selected_package: 'Premium Feedback Duo', note: 'Duo hazır kapasite tablosu bulunamadı.' };
+    if (!chosen) return { state, topic: state.topic, year: nfc.year || '', selected_package: name, note: 'Hazır kapasite tablosunda karşılığı yok; fiyat teklif kapsamında netleşir.' };
 
     const packageStands = numeric(chosen.stands);
-    const totalNfc = numeric(chosen.nfc) ?? (packageStands ? packageStands * 2 : null);
     const basePrice = numeric(chosen.price);
-    const qrPerStand = numeric(chosen.qr_per_stand_if_selected) ?? 2;
-    const qrCount = state.qr && packageStands ? packageStands * qrPerStand : 0;
-    const qrCost = state.qr && qrUnit !== null ? qrCount * qrUnit : 0;
-    const total = basePrice === null ? null : basePrice + qrCost + menuCost + logoCost;
+    const menu = trio && state.menu_addon ? nfc.extras?.[packageStands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
+    const menuPrice = numeric(menu?.price) || 0;
+    const total = basePrice === null ? null : basePrice + menuPrice;
+    const renewal = numeric(chosen.renewal);
 
     return {
       state,
       topic: state.topic,
       year: nfc.year || '',
-      selected_package: 'Premium Feedback Duo',
+      selected_package: name,
       pricing_mode: 'fixed_capacity',
       requested_stands: requested,
       package_stands: packageStands,
-      total_nfc: totalNfc,
+      total_nfc: numeric(chosen.nfc) ?? (packageStands ? packageStands * (trio ? 3 : 2) : null),
       base_price: basePrice,
       base_price_text: formatTl(basePrice),
-      renewal: numeric(chosen.renewal),
-      qr_optional: true,
-      qr_requested: state.qr,
-      qr_per_stand: qrPerStand,
-      qr_count: qrCount,
-      qr_unit: qrUnit,
-      qr_cost: qrCost,
-      menu_design_requested: state.menu_design,
-      menu_design_cost: menuCost,
-      logo_design_requested: state.logo_design,
-      logo_design_cost: logoCost,
+      menu_addon_price: menuPrice,
+      renewal: renewal === null ? null : renewal + (numeric(menu?.renewal) || 0),
       calculated_scope_total: total,
       calculated_scope_total_text: total === null ? '' : formatTl(total),
-      note: 'Duo hazır kapasitesi konuşmadaki en son stand sayısına göre seçildi. QR seçilirse stand başına 2 QR ayrıca hesaplanır.'
+      included: 'QR ve logo çizimi fiyatın içindedir.',
+      note: 'Hazır kapasite konuşmadaki en son stand sayısına göre seçildi. renewal menü ekini de içerir.'
     };
   }
 
@@ -342,33 +311,20 @@ const deriveNfcFacts = (message, history, context) => {
 
   const packageTables = numeric(selected.tables) || state.tables;
   const basePrice = numeric(selected.price);
-  const qrPerTable = numeric(selected.qr_per_table_if_selected) ?? 3;
-  const qrCount = state.qr && packageTables ? packageTables * qrPerTable : 0;
-  const qrCost = state.qr && qrUnit !== null ? qrCount * qrUnit : 0;
-  const total = basePrice === null ? null : basePrice + qrCost + menuCost + logoCost;
-
   return {
     state,
     topic: state.topic || String(selected.key || ''),
     year: nfc.year || '',
-    selected_package: selected.name || `${selected.tables || ''} masa paket`,
+    selected_package: selected.name || 'restoran paketi',
     pricing_mode: 'fixed_capacity',
     requested_tables: state.tables,
     package_tables: packageTables,
     base_price: basePrice,
     base_price_text: basePrice === null ? '' : formatTl(basePrice),
     renewal: numeric(selected.renewal),
-    qr_requested: state.qr,
-    qr_per_table: qrPerTable,
-    qr_count: qrCount,
-    qr_unit: qrUnit,
-    qr_cost: qrCost,
-    menu_design_requested: state.menu_design,
-    menu_design_cost: menuCost,
-    logo_design_requested: state.logo_design,
-    logo_design_cost: logoCost,
-    calculated_scope_total: total,
-    calculated_scope_total_text: total === null ? '' : formatTl(total),
+    calculated_scope_total: basePrice,
+    calculated_scope_total_text: basePrice === null ? '' : formatTl(basePrice),
+    included: state.topic === 'hizli_stand' ? 'QR ve logo çizimi fiyatın içindedir.' : 'QR, dijital menü, web sitesi, logo çizimi ve kurulum fiyatın içindedir.',
     note: 'Durum kronolojik kullanıcı mesajlarından çıkarılır. En son sayı ve en son paket seçimi önceki değerlerin üzerine yazar.'
   };
 };
@@ -381,37 +337,19 @@ const deterministicNfcPriceReply = (currentMessage, history, facts) => {
   const pricingTurn = isPriceQuestion(currentMessage) || ((bareCount(currentMessage) !== null || contextualCount(currentMessage) !== null) && isPriceQuestion(latestPriorUser));
   if (!pricingTurn) return '';
 
-  if (facts.pricing_mode === 'quote_only' || facts.topic === 'feedback_trio') {
-    const standText = facts.requested_stands ? `${facts.requested_stands} stand için ` : '';
-    return `${facts.selected_package || 'Premium Feedback Trio'} için sabit hazır tarife yayınlanmıyor. ${standText}güncel fiyat stand adedi ve kapsam netleştikten sonra teklif kapsamında belirlenir.`;
-  }
-
-  if (facts.topic === 'feedback_duo') {
-    if (facts.base_price === null || facts.base_price === undefined) return '';
-    const lines = [];
-    if (facts.requested_stands && facts.package_stands && facts.package_stands !== facts.requested_stands) {
-      lines.push(`${facts.requested_stands} stand isteği için bir üst hazır kapasite olan ${facts.package_stands} stand seçilir.`);
-    }
-    const nfcText = facts.total_nfc ? `, ${facts.total_nfc} NFC` : '';
-    lines.push(`Premium Feedback Duo ${facts.package_stands} stand${nfcText}: ${formatTl(facts.base_price)}.`);
-    if (facts.qr_requested) {
-      lines.push(`QR ek maliyeti: ${facts.package_stands} stand × ${facts.qr_per_stand} QR × ${formatTl(facts.qr_unit)} = ${formatTl(facts.qr_cost)}.`);
-    }
-    if (facts.menu_design_requested && facts.menu_design_cost) lines.push(`Menü tasarımı: ${formatTl(facts.menu_design_cost)}.`);
-    if (facts.logo_design_requested && facts.logo_design_cost) lines.push(`Logo tasarımı: ${formatTl(facts.logo_design_cost)}.`);
-    if (facts.calculated_scope_total !== null && facts.calculated_scope_total !== undefined) lines.push(`Toplam: ${formatTl(facts.calculated_scope_total)}.`);
-    if (facts.renewal) lines.push(`Yıllık yenileme: ${formatTl(facts.renewal)}.`);
-    return lines.join(' ');
-  }
-
   if (!facts.selected_package || facts.base_price === null || facts.base_price === undefined) return '';
   const lines = [];
-  const tableLabel = facts.package_tables ? `${facts.package_tables} masalık ` : '';
-  lines.push(`${tableLabel}${facts.selected_package}: ${formatTl(facts.base_price)}.`);
-  if (facts.qr_requested) lines.push(`QR ek maliyeti: ${facts.package_tables} masa × ${facts.qr_per_table} QR × ${formatTl(facts.qr_unit)} = ${formatTl(facts.qr_cost)}.`);
-  if (facts.menu_design_requested && facts.menu_design_cost) lines.push(`Menü tasarımı: ${formatTl(facts.menu_design_cost)}.`);
-  if (facts.logo_design_requested && facts.logo_design_cost) lines.push(`Logo tasarımı: ${formatTl(facts.logo_design_cost)}.`);
-  if (facts.calculated_scope_total !== null && facts.calculated_scope_total !== undefined) lines.push(`Toplam: ${formatTl(facts.calculated_scope_total)}.`);
+  if (facts.package_stands) {
+    if (facts.requested_stands && facts.package_stands !== facts.requested_stands) {
+      lines.push(`${facts.requested_stands} stand isteği için bir üst hazır kapasite olan ${facts.package_stands} stand seçilir.`);
+    }
+    lines.push(`${facts.selected_package} ${facts.package_stands} stand${facts.total_nfc ? `, ${facts.total_nfc} NFC` : ''}: ${formatTl(facts.base_price)}.`);
+    if (facts.menu_addon_price) lines.push(`Dijital menü: ${formatTl(facts.menu_addon_price)}. Toplam: ${formatTl(facts.calculated_scope_total)}.`);
+  } else {
+    lines.push(`${facts.package_tables ? `${facts.package_tables} masalık ` : ''}${facts.selected_package}: ${formatTl(facts.base_price)}.`);
+  }
+  if (facts.included) lines.push(facts.included);
+  if (facts.renewal) lines.push(`İlk 12 aydan sonra yıllık yenileme: ${formatTl(facts.renewal)}.`);
   return lines.join(' ');
 };
 
@@ -476,13 +414,13 @@ export default {
       'SITE_CONTEXT içinde olmayan stok, indirim, garanti, malzeme, ölçü, kesin teslim tarihi, aktif özellik veya fiyat uydurma.',
       'BG Studio kurucusu sorulursa SITE_CONTEXT.business.founder bilgisini kullan. Berkant Gökbel’i tanımıyorum deme.',
       'NFC fiyatı/paketi sorularında SITE_CONTEXT.nfc verilerini kullan. DERIVED_NFC_FACTS varsa paket seçimi ve aritmetik için bunu öncelikli gerçek kabul et.',
-      'DERIVED_NFC_FACTS.state konuşmanın çözülmüş durumudur. Özellikle son seçilen paket, son stand/masa sayısı ve QR tercihi için geçmiş metni yeniden yorumlayıp daha eski bir değere dönme.',
+      'DERIVED_NFC_FACTS.state konuşmanın çözülmüş durumudur. Özellikle son seçilen paket ve son stand/masa sayısı için geçmiş metni yeniden yorumlayıp daha eski bir değere dönme.',
       'Türkçe miktar kısaltmalarını bağlama göre yorumla: “100lü Feedback Duo”, “100 lü Duo”, “100’lük Duo” = 100 standlık Feedback Duo kapasitesi.',
-      'DERIVED_NFC_FACTS içindeki calculated_scope_total, qr_cost veya base_price değerlerini ASLA yeniden zihinden toplama/hesaplama; verilen sayıları aynen kullan.',
-      'Kullanıcı yalnızca paket fiyatını soruyorsa başka ek kalem ekleme. QR, menü tasarımı veya logo tasarımı yalnızca kullanıcı açıkça istediyse toplam hesaba dahil edilir.',
+      'DERIVED_NFC_FACTS içindeki calculated_scope_total veya base_price değerlerini ASLA yeniden zihinden toplama/hesaplama; verilen sayıları aynen kullan.',
+      'Fiyatlar tek fiyattır: QR, logo çizimi, restoran paketinde dijital menü ve kurulum fiyatın içindedir. Bunlar için ayrı ücret yazma, toplama ekleme.',
       'Kullanıcı masa sayısı verirse mevcut kapasitelere göre uygun paketi belirt. Tam eşleşme yoksa bir üst mevcut kapasiteyi söyle ve bunun paket kapasitesi olduğunu açıkça belirt.',
       'NFC sistemini yalnızca dijital menü veya doğrudan Google yorum linki diye daraltma. system_summary ve feedback_rule bilgilerini esas al.',
-      'Premium Plus geliştirme aşamasındadır. Garson çağır / hesap iste gibi aktif olmayan özellikleri güncel pakette varmış gibi söyleme.',
+      'Premium Plus geliştirme aşamasındadır; masadan sipariş gönderme, misafir CRM ve sadakat henüz yoktur, varmış gibi söyleme. Garson çağırma ve hesap isteme ise bugün vardır: dijital menüsü olan işletmede isteğe bağlı açılır, ek ücreti yoktur.',
       'Ürün önerisinde yalnızca SITE_CONTEXT.products içindeki gerçek ürünleri öner ve görünen fiyatı aynen kullan. En fazla 3 seçenek ver.',
       '“Hangisi bana uygun?” sorusunda önceki mesajlardan ihtiyaç, masa/adet, kullanım alanı, bütçe veya ürün tipini çıkar. Yeterli veri varsa soru sormadan öneri yap.',
       'Özel üretim/prototip/kurumsal işte teklif için kritik tek bilgi eksikse sadece BİR netleştirici soru sor. Bir mesajda soru yağmuru yapma.',

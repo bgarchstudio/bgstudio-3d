@@ -23,7 +23,7 @@ _V = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2
 _STAR = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2 3 6.6 7 .7-5.3 4.8 1.5 7L12 17.6 5.8 21l1.5-7L2 9.3l7-.7z"/></svg>'
 
 COMPARE = [
-    ('Bağlantıyı yeniden basmadan değiştirme', 'Baskıya gömülü', 'Panelden güncellenir'),
+    ('Bağlantıyı yeniden basmadan değiştirme', 'Baskıya gömülü', 'Panelden istersiniz, ücretsiz'),
     ('Kaç kişi okuttu, NFC mi QR mı, hangi masa', 'Bilinmez', 'Raporlanır'),
     ('Memnuniyet formu ve düşük puanda anında bildirim', 'Yok', 'Var'),
     ('Canlı Google puanı, yorum sayısı ve son yorumlar', 'Yok', 'Panelde'),
@@ -38,7 +38,7 @@ def quick_features(q):
         ('Tek standda 6 bağlantıya kadar', 'Standart stand 3 bağlantılıdır: Google yorum, Instagram, WhatsApp, web sitesi, TikTok, menü ya da IBAN.'),
         ('Dokundurunca açılır', 'Her bağlantının kendi NFC noktası var. Müşteri uygulama indirmez.'),
         ('QR kod da üzerinde', 'NFC’si olmayan telefonlar okutarak açar. QR ve logo çizimi fiyatın içindedir.'),
-        ('Bağlantı değişir, stand kalır', 'Hedefler panelden güncellenir, yeniden basmak gerekmez.'),
+        ('Bağlantı değişir, stand kalır', 'Değişikliği panelden istersiniz, ücretsiz yapılır. Yeniden basmak gerekmez.'),
         ('Panelde sayılar', 'Her bağlantının kaç kez açıldığını görürsünüz.'),
         ('IBAN tek dokunuşla kopyalanır', 'Hesaplarınızı kendi panelinizden yönetirsiniz.'),
     ]

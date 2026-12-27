@@ -1,7 +1,7 @@
 """v3.3.153 — NFC alt sayfaları: /nfc-qr/restoran/, /nfc-qr/feedback/, /nfc-qr/hizli-baglanti/.
 
 Ana NFC sayfasının (nfc_v33152) parçalarını kullanır. Fiyatlar panelden, işletmeler kayıtlardan gelir; burada fiyat yazılmaz.
-Stand şeması, standın arka yüzü ve panelin modül listesi bilerek gösterilmez (rakiplere yol göstermemek için).
+Stand şeması, standın arka yüzü ve panelin ekran görüntüsü bilerek gösterilmez (rakiplere yol göstermemek için).
 data-* adları main.js ve nfc-hub.js içindeki hesapların kancalarıdır, değiştirilmez.
 """
 import content_v3396 as C
@@ -57,11 +57,12 @@ def _rest_sss(f, tl):
         ('Zaten web sitem varsa ne olur?', 'Bağlantıyı kendi web sitenize yönlendirebiliriz. Web siteniz yoksa pakete dahil olan sayfa kullanılır, ayrıca alan adı almanız gerekmez.'),
         ('QR, menü ya da logo için ayrıca ödeme var mı?', 'Hayır. Masa başına 3 QR, 10 dilde dijital menü, web sitesi, logo çizimi ve kurulum paket fiyatının içindedir.'),
         ('Yıllık yenileme ne zaman başlar?', 'İlk 12 ay fiyatın içindedir. Sonraki her yıl, paketinizin o yılki listede yazan yenileme tutarı ödenir.'),
-        ('Sonradan masa eklersem?', f'En çok 4 tekli stand eklenir. Her biri {tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. 5 masa ve üzeri artışta iki paketin farkını ödeyip üst pakete geçersiniz.'),
+        ('Sonradan masa eklersem?', f'En çok 4 tekli stand eklenir. Her biri {tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. 5 masa ve üzeri artışta iki paketin farkını ödeyip üst pakete geçersiniz; yenileme tarihiniz değişmez, yeni yıllık tutar o tarihte başlar. İsteği panelinizdeki “Paketim” ekranından gönderirsiniz.'),
         ('Menüyü kim günceller?', f'Siz panelden istediğiniz kadar değiştirirsiniz. Bize yaptırmak isterseniz her yıl 2 düzenleme dahildir, biri en çok 20 ürünü kapsar. Sonraki düzenleme {tl(duzen["price"])}.'),
-        ('Uzaktan yönetim hangi pakette?', 'Başlangıç, Profesyonel, Premium ve 25–120 masa Özel Restoran Hazır Paketlerinde mevcut ortak sistem özelliğidir.'),
+        ('Misafir masadan garson çağırabilir mi?', 'Evet. İsterseniz açılır, ek ücreti yoktur. Misafir “Garson çağır” ya da “Hesap iste”ye basar, talep masa adıyla panelinize ve telefonunuza bildirim olarak düşer.'),
+        ('Misafir masadan sipariş verebilir mi?', 'Bugün hayır. Misafir beğendiklerini listeye ekler ve garsona gösterir; sipariş menüden gönderilmez. Masadan sipariş Premium Plus için planlanıyor.'),
         ('Dijital menü neleri kapsar?', 'Tek bir dijital menü hazırlanır. Türkçe ve İngilizcenin yanında 8 dile daha çevrilir; her ürünün içindekiler, 14 alerjen ve yaklaşık kalori bilgisi girilir.'),
-        ('Stand yeniden basılmadan bağlantı değişebilir mi?', 'Evet. Bağlantıları panelden istediğiniz kadar, ücretsiz değiştirirsiniz; stand olduğu gibi kalır.'),
+        ('Stand yeniden basılmadan bağlantı değişebilir mi?', 'Evet. Değişikliği panelden istersiniz, biz yaparız. Sınırsız ve ücretsizdir.'),
     ]
 
 
@@ -77,14 +78,14 @@ def restoran(pricing, items, medya, b):
     f, tl = NX.ozet(pricing), b['tl']
     is_ = [('Menünüzü açar', 'Dijital Menü telefonda web sitesi gibi açılır. Uygulama indirmek gerekmez.'),
            ('Google yorumu toplar', 'Google yorum sayfanızı açar. İsterseniz öncesine bir değerlendirme ekranı ekleriz: soruları siz seçersiniz, yanıtları anlık görürsünüz.'),
-           ('Seçtiğiniz sayfaya götürür', 'Üçüncü nokta Instagram, WhatsApp, web siteniz ya da başka bir bağlantı olabilir. Hedefi sonradan siz değiştirirsiniz.')]
+           ('Seçtiğiniz sayfaya götürür', 'Üçüncü nokta Instagram, WhatsApp, web siteniz ya da başka bir bağlantı olabilir. Hedef sonradan ücretsiz değişir, stand yeniden basılmaz.')]
     ne = f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masadaki stand üç iş görür.</h2><p id="stand">Stand işletmenize özel tasarlanıp 3D basılır; logonuz, renginiz ve masa numaranız ona göre hazırlanır.</p><p>Her NFC noktasının yanında QR kodu da vardır; NFC’si olmayan telefon aynı yere kamerayla ulaşır.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in is_)}</ul></div></section>'''
     paket = NX._paketler(f, tl, P).replace('id="paket-karsilastirma"', 'id="paketler"').replace('id="fiyat-hesap"', 'id="kapasite"')
     return '\n'.join([
         _giris('restoran', 'Restoran Sistemleri', 'Restoranınız için NFC ve QR menü tek standda.', 'Misafir telefonunu masadaki standa yaklaştırır, menünüz açılır. Değerlendirme, raporlar ve bağlantılar aynı sistemde toplanır.',
                _btn('acik', '#paketler', 'Paketleri görün') + _btn('cizgi', TEKLIF + '&amp;paket=baslangic', 'Teklif alın'),
                f'10 masalık paket {tl(f["packages"]["baslangic"].get("price"))}, QR ve dijital menü dahil. 120 masaya kadar ölçeklenir.', medya, 'restaurant_packages', 'Restoran için basılmış masa numaralı NFC + QR standlar'),
-        ne, NM.dijital_menu(), _web_sitesi(), paket, NM.panel('restoran'), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', _rest_sss(f, tl)),
+        ne, NM.dijital_menu(), NM.menu_yonetimi(), _web_sitesi(), paket, NX.guvence('menu'), NM.panel('restoran'), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', _rest_sss(f, tl)),
         _son('Masa sayınızı yazın, restoranınızın hesabını hazırlayalım.', '10 masadan 120 masaya kadar aynı sistem kurulur.', TEKLIF + '&amp;paket=baslangic', 'Restoran için teklif alın', 'Merhaba BG Studio 3D, restoranım için NFC + QR menü sistemi hakkında bilgi almak istiyorum.')])
 
 
@@ -143,7 +144,7 @@ def feedback(pricing, items, medya, b):
     return '\n'.join([
         _giris('feedback', 'Premium Feedback', 'Adisyon tutucunuz Google yorumu da toplasın.', 'Premium Feedback Duo ve Trio, adisyon tutucu ile değerlendirme standını birleştirir. Hesap masaya gelir, müşteri telefonunu yaklaştırır, Google yorumunuz ya da Instagram hesabınız açılır.',
                _btn('acik', '#fiyat', 'Fiyatı görün') + _btn('cizgi', TEKLIF + '&amp;paket=feedback-duo', 'Teklif alın'), f'{s} standlık Duo paketi {tl(ilk["price"])}, QR ve logo çizimi dahil.', medya, 'feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı'),
-        _akis(), _circolo(), _ornekler(items, b, 'feedback'), kars, soru, _feedback_hesap(pricing, tl), NM.panel('feedback'),
+        _akis(), _circolo(), _ornekler(items, b, 'feedback'), kars, soru, _feedback_hesap(pricing, tl), NM.panel('feedback'), NX.guvence('stand'),
         _son('Stand sayınızı yazın, Duo mu Trio mu birlikte seçelim.', 'Kafe, restoran, otel ya da adisyon veren başka bir işletme.', TEKLIF + '&amp;paket=feedback-duo', 'Premium Feedback için teklif alın', 'Merhaba BG Studio 3D, Premium Feedback Duo ve Trio hakkında bilgi almak istiyorum.')])
 
 
@@ -159,15 +160,15 @@ def _hizli_fiyat(pricing, tl):
     return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek"><div class="nx-hesap-sol"><h2>Tek fiyat, QR ve logo çizimi içinde.</h2>
 <dl class="nx-ekler">{''.join(f'<div><dt>{a}<small>{t}</small></dt><dd>{d}</dd></div>' for a, t, d in ne)}</dl></div>
 <div class="nx-hesap-sag">{NX.tutar(pricing['year'], tl(r['price']), tl(r['renewal']))}
-{NX.dahil('İşletmenize özel tasarlanan stand', '3 bağlantı ve 3 QR kod', 'Logo çizimi', 'Bağlantıları değiştirdiğiniz panel')}<a class="nx-btn nx-btn-acik" href="{TEKLIF}&amp;paket=hizli-stand">Hızlı stand için teklif al</a></div></div></div></section>'''
+{NX.dahil('İşletmenize özel tasarlanan stand', '3 bağlantı ve 3 QR kod', 'Logo çizimi', 'Bağlantı değişikliği istediğiniz ve açılışları gördüğünüz panel')}<a class="nx-btn nx-btn-acik" href="{TEKLIF}&amp;paket=hizli-stand">Hızlı stand için teklif al</a></div></div></div></section>'''
 
 
 def hizli(pricing, items, medya, b, sema):
     tl, r = b['tl'], (pricing.get('packages') or {}).get('hizli_stand') or {}
-    hedef = f'''<section class="nx-hedef" id="baglantilar"><div class="shell"><h2>Standınıza koyabileceğiniz bağlantılar</h2><ul>{''.join(f'<li>{x}</li>' for x in HEDEFLER)}</ul><p>Standart stand 3 bağlantılıdır, 1 ile 6 arasında bağlantı kurulur. Instagram hesabınız ya da kampanya sayfanız değişirse hedefi panelden değiştirirsiniz, stand yeniden basılmaz.</p></div></section>'''
+    hedef = f'''<section class="nx-hedef" id="baglantilar"><div class="shell"><h2>Standınıza koyabileceğiniz bağlantılar</h2><ul>{''.join(f'<li>{x}</li>' for x in HEDEFLER)}</ul><p>Standart stand 3 bağlantılıdır, 1 ile 6 arasında bağlantı kurulur. Instagram hesabınız ya da kampanya sayfanız değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz.</p></div></section>'''
     kim = f'''<section class="nx-ne nx-kim"><div class="shell nx-ne-ic"><div><h2>Bankoda, kasada, masada durur.</h2><p>Tek noktadan birkaç kanala yönlendirmek isteyen her işletmeye uyar. İşletmenize özel tasarlanıp 3D basılır, hazır pleksi üzerine etiket değildir.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in C.QUICK_FOR)}</ul></div></section>'''
     return '\n'.join([
         _giris('hizli', 'Hızlı Bağlantı', 'Instagram, Google ve WhatsApp tek standda.', 'Müşteri telefonunu yaklaştırır, istediği sayfanız tarayıcıda açılır. Web sitenizi ya da IBAN bilgilerinizi de ekleyebilirsiniz.',
                _btn('koyu', '#fiyat', 'Fiyatı görün') + _btn('cizgi', TEKLIF + '&amp;paket=hizli-stand', 'Teklif alın'), f'Stand {tl(r.get("price"))}, QR ve logo çizimi dahil. Yıllık yenileme {tl(r.get("renewal"))}.', medya, 'quick_stand', 'Koala Petshop için basılmış hızlı bağlantı standı'),
-        hedef, _hizli_fiyat(pricing, tl), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), _sss('Hızlı Bağlantı Standı hakkında', C.QUICK_QA), sema,
+        hedef, _hizli_fiyat(pricing, tl), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), NX.guvence('stand'), _sss('Hızlı Bağlantı Standı hakkında', C.QUICK_QA), sema,
         _son('Bağlantılarınızı yazın, standınızı hazırlayalım.', 'Kafe, petshop, kuaför, ofis ya da farklı bir işletme.', TEKLIF + '&amp;paket=hizli-stand', 'Hızlı stand için teklif alın', 'Merhaba BG Studio 3D, Hızlı Bağlantı Standı hakkında bilgi almak istiyorum.')])

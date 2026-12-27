@@ -52,7 +52,7 @@ ABOUT_WORK = [
     ('Kurumsal üretim', 'Logolu anahtarlık, telefon standı gibi promosyon ürünleri. 30, 50 ve 100 adetlik kurumsal işler projeler sayfasında.'),
     ('Prototip ve yedek parça', 'Bulunamayan ya da kırılan parçalar ölçüye göre modellenip üretilir: bir bot pompası ara parçası, bir çikolata şelalesi spiral aksamı gibi.'),
     ('Mimari maket', 'STL, 3MF veya OBJ dosyasından kütle, cephe ve vaziyet maketleri. Ölçek ve parçalama kararları mimari çizim bilgisiyle verilir.'),
-    ('NFC + QR işletme sistemleri', 'Restoran masa standları, hızlı bağlantı standları ve yorum kartları. Bağlantılar panelden yönetilir, stand yeniden üretilmez.'),
+    ('NFC + QR işletme sistemleri', 'Restoran masa standları, hızlı bağlantı standları ve masa kartları. Bağlantı sonradan ücretsiz değişir, stand yeniden üretilmez.'),
 ]
 
 ABOUT_MATERIAL = [
@@ -120,7 +120,7 @@ def contact_extra():
 QUICK_HOW = [
     ('Dokun', 'Müşteri NFC’si açık telefonunu standdaki noktaya yaklaştırır. Uygulama gerekmez; bağlantı doğrudan tarayıcıda açılır.'),
     ('Okut', 'NFC’si olmayan telefonlar standdaki QR kodu kameradan okutarak aynı hedefe ulaşır.'),
-    ('Yönet', 'Hedef bağlantılar BG Studio NFC panelinden değiştirilir. Instagram hesabı ya da kampanya sayfası değişse bile stand yeniden üretilmez.'),
+    ('Yönet', 'Bağlantı değişikliğini BG Studio NFC panelinden istersiniz, ücretsiz yapılır. Instagram hesabı ya da kampanya sayfası değişse bile stand yeniden üretilmez.'),
 ]
 
 QUICK_FOR = [
@@ -133,7 +133,7 @@ QUICK_FOR = [
 QUICK_QA = [
     ('Hangi telefonlar dokunarak açar?', 'NFC özelliği olan Android telefonlar ve iPhone XS ile sonraki iPhone modelleri. NFC’si kapalı veya olmayan telefonlar standdaki QR kodu okutur.'),
     ('Müşterinin bir uygulama indirmesi gerekir mi?', 'Hayır. Bağlantı telefonun kendi tarayıcısında açılır.'),
-    ('Bağlantıları sonradan değiştirebilir miyim?', 'Evet. Standdaki hedefler panelden güncellenir; fiziksel ürün olduğu gibi kalır.'),
+    ('Bağlantıları sonradan değiştirebilir miyim?', 'Evet. Değişikliği panelden istersiniz, biz yaparız. Sınırsız ve ücretsizdir, stand yeniden basılmaz.'),
     ('Standa kaç bağlantı eklenebilir?', 'Standart stand 3 bağlantılıdır. İhtiyaca göre 1 ile 6 arasında bağlantı kurulur; her bağlantının bir de QR kodu olur. Fiyat bağlantı sayısıyla değişmez.'),
     ('IBAN / ödeme bilgisi eklenebilir mi?', 'Evet. Bir bağlantı IBAN / ödeme bilgilerine ayarlanırsa müşteri hesaplarınızı görür ve IBAN’ı tek dokunuşla kopyalar. Hesapları kendi panelinizden yönetirsiniz.'),
     ('Hangi bağlantının ne kadar kullanıldığını görebilir miyim?', 'Evet. BG Studio NFC panelinde her bağlantının kaç kez açıldığı görünür.'),
@@ -158,7 +158,7 @@ PROJECT_PROCESS = {
         ('Kurulum planı', 'Masa veya stand sayısı ve misafirin yönlendirileceği hesaplar belirlenir: Google, Tripadvisor, Instagram, WhatsApp, menü.'),
         ('Tasarım', 'Stand ya da kart işletmenin logosu ve renkleriyle tasarlanır; QR ve NFC noktaları misafirin kolay ulaşacağı yere yerleştirilir.'),
         ('Üretim ve bağlantı', 'Ürünler 3D baskıyla üretilir. Her NFC ve QR noktası işletmenin hedef bağlantısına tanımlanır.'),
-        ('Teslim ve panel', 'Kurulumdan sonra hedefler BG Studio NFC panelinden güncellenebilir ve hangi bağlantının ne kadar açıldığı izlenebilir.'),
+        ('Teslim ve panel', 'Kurulumdan sonra bağlantı değişikliği BG Studio NFC panelinden ücretsiz istenir ve hangi bağlantının ne kadar açıldığı izlenebilir.'),
     ]),
     'prototype': ('BU TÜR İŞ NASIL İLERLER', 'Ölçüden çalışan parçaya.', '', [
         ('Parça bilgisi', 'Parçanın fotoğrafları, ölçüleri ve nerede çalışacağı paylaşılır. Kırık parça varsa ölçü için o da kullanılır.'),

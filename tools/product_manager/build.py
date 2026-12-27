@@ -28,6 +28,7 @@ import reviews_v3397 as R3397
 import litofan_v33116 as LT
 import isimli_v33143 as IS
 import nfc_fiyat as NF
+import nfc_kart_v33160 as KT
 import nfc_v33152 as NX
 import nfc_alt_v33153 as NA
 import nfc_teklif_v33154 as NT
@@ -2440,7 +2441,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.159'
+SITE_ASSET_VERSION = '3.3.160'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2802,10 +2803,11 @@ def _bg_assistant_payload(prefix=''):
             'feedback_trio': {'name': 'Premium Feedback Trio', 'pricing_mode': 'table', 'nfc_per_stand': 3, 'qr_optional': False, 'pricing_note': 'Trio’nun hazır fiyatı vardır: ' + ', '.join(f"{r['stands']} stand {_nfc_money(r['price'])}" for r in trio_rows[:4]) + '. Kalanı feedback_trio_packages tablosundadır. Sabit tarife yok deme.'},
             'menu': 'Tek dijital menü 10 dilde açılır (Türkçe, İngilizce ve 8 dile çeviri). Ürün görseli, içindekiler, 14 alerjen ve yaklaşık kalori, alerjen filtresi, birlikte iyi giden ürünler, konum ve yol tarifi, WhatsApp rezervasyonu, garsona gösterilen sipariş listesi vardır. Yapay zekâ destekli "Ne yesem?" ürün seçici isteyen işletmede açılır. Misafir Wi-Fi adı ve şifresi menüdedir, tek dokunuşla kopyalanır. Restoran paketlerine web sitesi dahildir; Google işletme sayfasına ve Instagram biyografisine eklenir, ziyaretlerin nereden geldiği panelden izlenir.',
             'analytics': 'İşletmeye göre masa, NFC tarama, menü tıklaması, değerlendirme/yorum ve sosyal medya gibi etkileşimler panelde izlenebilir.',
-            'premium_plus': 'Premium Plus geliştiriliyor/yakında. Aktif olmayan özellikleri varmış gibi vaat etme; garson çağır veya hesap iste gibi özellikleri güncel paketin parçası diye söyleme.',
+            'premium_plus': 'Premium Plus geliştiriliyor/yakında. Masadan sipariş gönderme, misafir CRM ve sadakat henüz YOK. Garson çağırma ve hesap isteme ise bugün VAR: dijital menüsü olan işletmede isteğe bağlı açılır, ek ücreti yoktur, Premium Plus’ı beklemez.',
             'packages': package_rows,
             'feedback_duo_packages': duo_rows,
             'feedback_trio_packages': trio_rows,
+            'card_packages': [{'key': k, 'name': v[0], 'qr': v[1], 'nfc': v[2], 'rows': [[r['cards'], r['price'], r['renewal']] for r in pricing[NF.kart_grubu(k)].values()]} for k, v in NF.KART_MODEL.items()],
             'extras': pricing['extras'],
             'special_restaurant_packages': restaurant_rows,
             'guide': AB.NFC_REHBER,
@@ -2815,7 +2817,8 @@ def _bg_assistant_payload(prefix=''):
                 'included': 'Bütün fiyatlar her şey dahildir. Restoran paketinde QR (masa başına 3), 10 dilde dijital menü, web sitesi, logo çizimi, kurulum ve ilk 12 ay; Duo, Trio ve Hızlı Bağlantı Standında QR ve logo çizimi fiyatın içindedir. QR, menü ya da logo için ayrı ücret söyleme.',
                 'renewal': 'Yıllık yenileme, paketin o yılki listesindeki tutardır; her yıl aynı kalacağı söylenmez.',
                 'extra_stand': 'Tekli masa ya da stand ilk satışta verilmez; sonradan en çok 4 tane eklenir (extras.restaurant_stand, duo_stand, trio_stand; renewal yıllık yenilemeye eklenir). 5 ve üzerinde iki paketin farkı ödenip üst pakete geçilir.',
-                'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliği sınırsız ve ücretsizdir.',
+                'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir. İşletmenin kendisinin değiştirdiği iki şey dijital menüsü ve IBAN hesaplarıdır.',
+                'cards': 'Masa Erişim Kartı fiyatları card_packages tablosundadır (rows: kart sayısı, fiyat, yıllık yenileme). Karta dijital menü extras.card_menu, kart sayısından bağımsızdır. Kasa Wi-Fi standı kartla extras.wifi_stand_card, tek başına extras.wifi_stand; tek ödeme. Tekli kart sonradan en çok 4 tane: extras.card_qr_duo, card_qr_trio, card_hybrid_duo, card_hybrid_trio.',
                 'trio_menu': 'Trio’ya dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25.',
                 'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; ihtiyaca göre 1–6 bağlantı kurulur, fiyat değişmez. Her bağlantının QR kodu dahildir.',
                 'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her standda 2 NFC ve 2 QR vardır, QR dahildir.',
@@ -2869,6 +2872,7 @@ def _bg_assistant_payload(prefix=''):
             'feedback': f'{prefix}nfc-qr/feedback/',
             'premium_plus': f'{prefix}nfc-qr/premium-plus/',
             'quick_stand': f'{prefix}nfc-qr/hizli-baglanti/',
+            'card': f'{prefix}nfc-qr/masa-erisim-karti/',
             'photo_lamp': f'{prefix}litofan-lamba/',
             'review_qr': f'{prefix}nfc-qr/google-yorum-qr/',
             'model': f'{prefix}mimari-maket-3d-baski/',
@@ -3275,9 +3279,10 @@ def validate_reference_theme_output(html_text, items, label):
 NFC_SUBPAGE_SERVICES_V3384 = {
     'restoran': ('Restoran NFC + QR Sistemi', 'Restoranlar için NFC + QR Dijital Menü, feedback, analitik ve işletme paneli; 10–120 masa ölçeklenebilir.',
                  [('baslangic', 'Standart Restoran · Başlangıç'), ('profesyonel', 'Standart Restoran · Profesyonel'), ('premium', 'Standart Restoran · Premium')]),
-    'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, QR’lı, hedefleri uzaktan yönetilen stand.',
+    'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, QR’lı, bağlantıları ücretsiz güncellenen stand.',
                        [('hizli_stand', 'Hızlı Bağlantı Standı')]),
     'feedback': ('NFC Değerlendirme Standları (Feedback Duo / Trio)', 'İşletme içi müşteri geri bildirimi, Google değerlendirme akışı, seçilebilir dijital hedefler ve analitik.', []),
+    'masa-erisim-karti': ('Masa Erişim Kartı', 'Masaya sabitlenen, işletmeye özel QR ve NFC kartı: Google yorumu, Instagram, WhatsApp, menü ya da seçilen bağlantı.', []),
     'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat ve VIP tanıma için NFC üst katmanı.', []),
 }
 
@@ -3302,6 +3307,10 @@ def sync_nfc_subpage_service_schema_v3384(pricing):
                 offers.append({'@type': 'Offer', 'name': label, 'price': str(int(row['price'])), 'priceCurrency': 'TRY'})
         if slug == 'feedback':
             offers += _feedback_offers(pricing)
+        if slug == 'masa-erisim-karti':
+            for k, v in NF.KART_MODEL.items():
+                r = NF.ilk(pricing, NF.kart_grubu(k))
+                offers.append({'@type': 'Offer', 'name': f"{v[0]} · {r['cards']} Kart", 'price': str(int(r['price'])), 'priceCurrency': 'TRY'})
         schema = {
             '@context': 'https://schema.org',
             '@type': 'Service',
@@ -3410,7 +3419,7 @@ def verify_v3164_public_shell(include_home=True, include_catalog=True):
             missing.extend(token for token in catalog_required if token not in text)
         if rel.startswith('nfc-qr/'):
             nfc_required = (f'assets/js/nfc-hub.js?v={SITE_ASSET_VERSION}',)
-            if rel in ('nfc-qr/restoran/index.html','nfc-qr/hizli-baglanti/index.html','nfc-qr/feedback/index.html','nfc-qr/premium-plus/index.html'):
+            if rel in ('nfc-qr/restoran/index.html','nfc-qr/hizli-baglanti/index.html','nfc-qr/feedback/index.html','nfc-qr/masa-erisim-karti/index.html','nfc-qr/premium-plus/index.html'):
                 nfc_required += ('data-nfc-hub-v3167="subpage"',)
             missing.extend(token for token in nfc_required if token not in text)
         if rel.startswith('projeler/'):
@@ -3494,6 +3503,12 @@ def _nfc_v3167_feedback_page(nfc_items):
     return _nfc_v3167_page('Premium Feedback Duo & Trio | BG Studio NFC', 'Adisyon tutuculu NFC stand: Google yorumu, isteğe bağlı değerlendirme ekranı, sosyal ve menü bağlantıları, raporlar. Premium Feedback Duo ve Trio.', 'feedback', content)
 
 
+def _nfc_v33160_card_page():
+    fiyat, b = active_nfc_pricing(), _nx_araclar()
+    content = KT.sayfa(fiyat, b, _faq_schema_v3319(KT.sss(fiyat, b['tl'])))
+    return _nfc_v3167_page('Masa Erişim Kartı: QR ve NFC Masa Kartı | BG Studio 3D', 'Masaya sabitlenen, işletmeye özel QR ve NFC kartı. Google yorumu, Instagram, WhatsApp ya da menünüzü açar. Dört model, QR ve logo çizimi dahil.', 'masa-erisim-karti', content)
+
+
 def _nfc_v3167_premium_plus_page():
     premium_plus_theme = nfc_family_theme_settings().get('premium_plus', 'dark')
     premium_plus_theme = 'dark' if str(premium_plus_theme).lower() == 'dark' else 'light'
@@ -3530,6 +3545,7 @@ def build_nfc_v3167_subpages(nfc_items):
         'restoran': _nfc_v3167_restaurant_page(nfc_items),
         'hizli-baglanti': _nfc_v3167_quick_page(nfc_items),
         'feedback': _nfc_v3167_feedback_page(nfc_items),
+        'masa-erisim-karti': _nfc_v33160_card_page(),
         'premium-plus': _nfc_v3167_premium_plus_page(),
     }
     written=[]
@@ -4406,7 +4422,7 @@ def render_global_footer(prefix=''):
   <div class="footer-v3202-grid" aria-label="Alt site haritası">
     <nav aria-label="Ürünler"><strong>ÜRÜNLER</strong><a href="{prefix}urunler/">Tüm Ürünler</a><a href="{prefix}urunler/?sirala=newest">Yeni Ürünler</a><a href="{prefix}urunler/?one-cikan=1">Öne Çıkanlar</a><a href="{prefix}hediye-bulucu/">Hediye Bulucu</a></nav>
     <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}litofan-lamba/">Fotoğraflı Litofan Lamba</a>{IS.alt_menu(prefix)}<a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a><a href="{prefix}mimari-maket-3d-baski/olcek-hesaplayici/">Maket Ölçek Hesaplayıcı</a></nav>
-    <nav aria-label="İşletmeler"><strong>İŞLETMELER</strong><a href="{prefix}nfc-qr/">NFC + QR Sistemleri</a><a href="{prefix}nfc-qr/restoran/">Restoran Sistemleri</a><a href="{prefix}nfc-qr/hizli-baglanti/">Hızlı Bağlantı</a><a href="{prefix}nfc-qr/feedback/">Değerlendirme Standları</a><a href="{prefix}nfc-qr/google-yorum-qr/">Ücretsiz Google Yorum QR</a></nav>
+    <nav aria-label="İşletmeler"><strong>İŞLETMELER</strong><a href="{prefix}nfc-qr/">NFC + QR Sistemleri</a><a href="{prefix}nfc-qr/restoran/">Restoran Sistemleri</a><a href="{prefix}nfc-qr/masa-erisim-karti/">Masa Erişim Kartı</a><a href="{prefix}nfc-qr/hizli-baglanti/">Hızlı Bağlantı</a><a href="{prefix}nfc-qr/feedback/">Değerlendirme Standları</a><a href="{prefix}nfc-qr/google-yorum-qr/">Ücretsiz Google Yorum QR</a></nav>
     <nav aria-label="BG Studio"><strong>BG STUDIO</strong><a href="{prefix}projeler/">Projeler</a><a href="{prefix}hakkimizda/">Hakkımızda</a><a href="https://bgstudio.com.tr" rel="noopener" target="_blank">Architecture ↗</a><a href="{prefix}iletisim/">İletişim</a></nav>
     <nav aria-label="Destek"><strong>DESTEK</strong><a href="{prefix}siparis-bilgilendirme/">Sipariş Bilgilendirme</a><a href="{prefix}teslimat-iade/">Teslimat / İade</a><a href="{prefix}kisiye-ozel-urun-kosullari/">Kişiye Özel Ürün Koşulları</a><a href="{prefix}gizlilik/">Gizlilik</a><a href="{prefix}kvkk/">KVKK</a></nav>
   </div>
@@ -4454,6 +4470,7 @@ def _quote_package_options(pricing):
             opts.append(f'<option value="ozel-kapasite-{qty}">Özel Restoran · {qty} masa</option>')
     opts += [
         '<option value="hizli-stand">Hızlı Bağlantı Standı</option>',
+        *(f'<option value="kart-{k}">Masa Erişim Kartı · {v[0]}</option>' for k, v in NF.KART_MODEL.items()),
         '<option value="feedback-duo">Premium Feedback Duo</option>',
         '<option value="feedback-trio">Premium Feedback Trio</option>',
         '<option value="ozel-kapasite-custom">Farklı kapasite · özel teklif</option>',
@@ -4491,6 +4508,7 @@ def render_quote_center_v3170():
         'packages': pricing['packages'],
         'feedback_duo_packages': pricing['feedback_duo_packages'],
         'feedback_trio_packages': pricing['feedback_trio_packages'],
+        **{NF.kart_grubu(k): pricing[NF.kart_grubu(k)] for k in NF.KART_MODEL},
         'extras': pricing['extras'],
         'special_restaurant_packages': pricing.get('special_restaurant_packages') or {},
     }
@@ -5010,7 +5028,7 @@ def sync_seo_accessibility_performance_v3171():
         if is_home:
             updated=updated.replace('</head>',_schema_script(_bg_website_schema_v3317(),'website')+'</head>',1)
         if route != '/' and 'data-schema="breadcrumb"' not in updated:
-            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','google-yorum-qr':'Google Yorum QR Oluşturucu','litofan-lamba':'Fotoğraflı Litofan Lamba','hediye-bulucu':'Hediye Bulucu','olcek-hesaplayici':'Maket Ölçek Hesaplayıcı','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
+            label_map={'urunler':'Ürünler','ozel-uretim':'Özel Üretim','kurumsal':'Kurumsal','nfc-qr':'NFC & QR','restoran':'Restoran Sistemleri','hizli-baglanti':'Hızlı Bağlantı','feedback':'Premium Feedback','masa-erisim-karti':'Masa Erişim Kartı','premium-plus':'Premium Plus','prototip-parca':'Prototip & Parça','mimari-maket-3d-baski':'Mimari Maket','kisiye-ozel-3d-figur':'3D Figür','google-yorum-standi':'Google Yorum Standı','google-yorum-qr':'Google Yorum QR Oluşturucu','litofan-lamba':'Fotoğraflı Litofan Lamba','hediye-bulucu':'Hediye Bulucu','olcek-hesaplayici':'Maket Ölçek Hesaplayıcı','rehber':'3D Baskı Rehberi','projeler':'Projeler','hakkimizda':'Hakkımızda','iletisim':'İletişim','teklif':'Teklif','gizlilik':'Gizlilik','kvkk':'KVKK','teslimat-iade':'Teslimat / İade','kisiye-ozel-urun-kosullari':'Kişiye Özel Ürün Koşulları'}
             parts=[part for part in route.strip('/').split('/') if part]
             items=[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'}]
             current=''
@@ -5190,6 +5208,7 @@ def _sitemap_priority_v3321(url):
         '/urunler/': .90,
         '/nfc-qr/feedback/': .90,
         '/nfc-qr/hizli-baglanti/': .88,
+        '/nfc-qr/masa-erisim-karti/': .88,
         '/teklif/': .85,
         '/iletisim/': .80,
         '/nfc-qr/premium-plus/': .72,

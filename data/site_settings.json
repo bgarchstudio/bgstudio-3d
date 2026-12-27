@@ -464,6 +464,490 @@
             "renewal": 28900
           }
         },
+        "card_qr_duo_packages": {
+          "10": {
+            "cards": 10,
+            "qr": 20,
+            "nfc": 0,
+            "price": 11900,
+            "renewal": 2900
+          },
+          "15": {
+            "cards": 15,
+            "qr": 30,
+            "nfc": 0,
+            "price": 15900,
+            "renewal": 3400
+          },
+          "20": {
+            "cards": 20,
+            "qr": 40,
+            "nfc": 0,
+            "price": 19900,
+            "renewal": 3900
+          },
+          "25": {
+            "cards": 25,
+            "qr": 50,
+            "nfc": 0,
+            "price": 23900,
+            "renewal": 4400
+          },
+          "30": {
+            "cards": 30,
+            "qr": 60,
+            "nfc": 0,
+            "price": 27900,
+            "renewal": 4900
+          },
+          "35": {
+            "cards": 35,
+            "qr": 70,
+            "nfc": 0,
+            "price": 31900,
+            "renewal": 5400
+          },
+          "40": {
+            "cards": 40,
+            "qr": 80,
+            "nfc": 0,
+            "price": 35900,
+            "renewal": 5900
+          },
+          "45": {
+            "cards": 45,
+            "qr": 90,
+            "nfc": 0,
+            "price": 39900,
+            "renewal": 6400
+          },
+          "50": {
+            "cards": 50,
+            "qr": 100,
+            "nfc": 0,
+            "price": 43900,
+            "renewal": 6900
+          },
+          "55": {
+            "cards": 55,
+            "qr": 110,
+            "nfc": 0,
+            "price": 47900,
+            "renewal": 7400
+          },
+          "60": {
+            "cards": 60,
+            "qr": 120,
+            "nfc": 0,
+            "price": 51900,
+            "renewal": 7900
+          },
+          "70": {
+            "cards": 70,
+            "qr": 140,
+            "nfc": 0,
+            "price": 57900,
+            "renewal": 8900
+          },
+          "80": {
+            "cards": 80,
+            "qr": 160,
+            "nfc": 0,
+            "price": 63900,
+            "renewal": 9900
+          },
+          "90": {
+            "cards": 90,
+            "qr": 180,
+            "nfc": 0,
+            "price": 69900,
+            "renewal": 10900
+          },
+          "100": {
+            "cards": 100,
+            "qr": 200,
+            "nfc": 0,
+            "price": 75900,
+            "renewal": 11900
+          },
+          "110": {
+            "cards": 110,
+            "qr": 220,
+            "nfc": 0,
+            "price": 81900,
+            "renewal": 12900
+          },
+          "120": {
+            "cards": 120,
+            "qr": 240,
+            "nfc": 0,
+            "price": 87900,
+            "renewal": 13900
+          }
+        },
+        "card_qr_trio_packages": {
+          "10": {
+            "cards": 10,
+            "qr": 30,
+            "nfc": 0,
+            "price": 12900,
+            "renewal": 3400
+          },
+          "15": {
+            "cards": 15,
+            "qr": 45,
+            "nfc": 0,
+            "price": 17900,
+            "renewal": 3900
+          },
+          "20": {
+            "cards": 20,
+            "qr": 60,
+            "nfc": 0,
+            "price": 22900,
+            "renewal": 4400
+          },
+          "25": {
+            "cards": 25,
+            "qr": 75,
+            "nfc": 0,
+            "price": 27900,
+            "renewal": 4900
+          },
+          "30": {
+            "cards": 30,
+            "qr": 90,
+            "nfc": 0,
+            "price": 32900,
+            "renewal": 5400
+          },
+          "35": {
+            "cards": 35,
+            "qr": 105,
+            "nfc": 0,
+            "price": 37900,
+            "renewal": 5900
+          },
+          "40": {
+            "cards": 40,
+            "qr": 120,
+            "nfc": 0,
+            "price": 42900,
+            "renewal": 6400
+          },
+          "45": {
+            "cards": 45,
+            "qr": 135,
+            "nfc": 0,
+            "price": 47900,
+            "renewal": 6900
+          },
+          "50": {
+            "cards": 50,
+            "qr": 150,
+            "nfc": 0,
+            "price": 52900,
+            "renewal": 7400
+          },
+          "55": {
+            "cards": 55,
+            "qr": 165,
+            "nfc": 0,
+            "price": 57900,
+            "renewal": 7900
+          },
+          "60": {
+            "cards": 60,
+            "qr": 180,
+            "nfc": 0,
+            "price": 62900,
+            "renewal": 8400
+          },
+          "70": {
+            "cards": 70,
+            "qr": 210,
+            "nfc": 0,
+            "price": 70900,
+            "renewal": 9400
+          },
+          "80": {
+            "cards": 80,
+            "qr": 240,
+            "nfc": 0,
+            "price": 78900,
+            "renewal": 10400
+          },
+          "90": {
+            "cards": 90,
+            "qr": 270,
+            "nfc": 0,
+            "price": 86900,
+            "renewal": 11400
+          },
+          "100": {
+            "cards": 100,
+            "qr": 300,
+            "nfc": 0,
+            "price": 94900,
+            "renewal": 12400
+          },
+          "110": {
+            "cards": 110,
+            "qr": 330,
+            "nfc": 0,
+            "price": 102900,
+            "renewal": 13400
+          },
+          "120": {
+            "cards": 120,
+            "qr": 360,
+            "nfc": 0,
+            "price": 110900,
+            "renewal": 14400
+          }
+        },
+        "card_hybrid_duo_packages": {
+          "10": {
+            "cards": 10,
+            "qr": 20,
+            "nfc": 20,
+            "price": 16900,
+            "renewal": 3900
+          },
+          "15": {
+            "cards": 15,
+            "qr": 30,
+            "nfc": 30,
+            "price": 22900,
+            "renewal": 4400
+          },
+          "20": {
+            "cards": 20,
+            "qr": 40,
+            "nfc": 40,
+            "price": 28900,
+            "renewal": 4900
+          },
+          "25": {
+            "cards": 25,
+            "qr": 50,
+            "nfc": 50,
+            "price": 34900,
+            "renewal": 5400
+          },
+          "30": {
+            "cards": 30,
+            "qr": 60,
+            "nfc": 60,
+            "price": 40900,
+            "renewal": 5900
+          },
+          "35": {
+            "cards": 35,
+            "qr": 70,
+            "nfc": 70,
+            "price": 46900,
+            "renewal": 6400
+          },
+          "40": {
+            "cards": 40,
+            "qr": 80,
+            "nfc": 80,
+            "price": 52900,
+            "renewal": 6900
+          },
+          "45": {
+            "cards": 45,
+            "qr": 90,
+            "nfc": 90,
+            "price": 58900,
+            "renewal": 7400
+          },
+          "50": {
+            "cards": 50,
+            "qr": 100,
+            "nfc": 100,
+            "price": 64900,
+            "renewal": 7900
+          },
+          "55": {
+            "cards": 55,
+            "qr": 110,
+            "nfc": 110,
+            "price": 70900,
+            "renewal": 8400
+          },
+          "60": {
+            "cards": 60,
+            "qr": 120,
+            "nfc": 120,
+            "price": 76900,
+            "renewal": 8900
+          },
+          "70": {
+            "cards": 70,
+            "qr": 140,
+            "nfc": 140,
+            "price": 86900,
+            "renewal": 9900
+          },
+          "80": {
+            "cards": 80,
+            "qr": 160,
+            "nfc": 160,
+            "price": 96900,
+            "renewal": 10900
+          },
+          "90": {
+            "cards": 90,
+            "qr": 180,
+            "nfc": 180,
+            "price": 106900,
+            "renewal": 11900
+          },
+          "100": {
+            "cards": 100,
+            "qr": 200,
+            "nfc": 200,
+            "price": 116900,
+            "renewal": 12900
+          },
+          "110": {
+            "cards": 110,
+            "qr": 220,
+            "nfc": 220,
+            "price": 126900,
+            "renewal": 13900
+          },
+          "120": {
+            "cards": 120,
+            "qr": 240,
+            "nfc": 240,
+            "price": 136900,
+            "renewal": 14900
+          }
+        },
+        "card_hybrid_trio_packages": {
+          "10": {
+            "cards": 10,
+            "qr": 30,
+            "nfc": 30,
+            "price": 18900,
+            "renewal": 4400
+          },
+          "15": {
+            "cards": 15,
+            "qr": 45,
+            "nfc": 45,
+            "price": 25900,
+            "renewal": 4900
+          },
+          "20": {
+            "cards": 20,
+            "qr": 60,
+            "nfc": 60,
+            "price": 32900,
+            "renewal": 5400
+          },
+          "25": {
+            "cards": 25,
+            "qr": 75,
+            "nfc": 75,
+            "price": 39900,
+            "renewal": 5900
+          },
+          "30": {
+            "cards": 30,
+            "qr": 90,
+            "nfc": 90,
+            "price": 46900,
+            "renewal": 6400
+          },
+          "35": {
+            "cards": 35,
+            "qr": 105,
+            "nfc": 105,
+            "price": 53900,
+            "renewal": 6900
+          },
+          "40": {
+            "cards": 40,
+            "qr": 120,
+            "nfc": 120,
+            "price": 60900,
+            "renewal": 7400
+          },
+          "45": {
+            "cards": 45,
+            "qr": 135,
+            "nfc": 135,
+            "price": 67900,
+            "renewal": 7900
+          },
+          "50": {
+            "cards": 50,
+            "qr": 150,
+            "nfc": 150,
+            "price": 74900,
+            "renewal": 8400
+          },
+          "55": {
+            "cards": 55,
+            "qr": 165,
+            "nfc": 165,
+            "price": 81900,
+            "renewal": 8900
+          },
+          "60": {
+            "cards": 60,
+            "qr": 180,
+            "nfc": 180,
+            "price": 88900,
+            "renewal": 9400
+          },
+          "70": {
+            "cards": 70,
+            "qr": 210,
+            "nfc": 210,
+            "price": 100900,
+            "renewal": 10400
+          },
+          "80": {
+            "cards": 80,
+            "qr": 240,
+            "nfc": 240,
+            "price": 112900,
+            "renewal": 11400
+          },
+          "90": {
+            "cards": 90,
+            "qr": 270,
+            "nfc": 270,
+            "price": 124900,
+            "renewal": 12400
+          },
+          "100": {
+            "cards": 100,
+            "qr": 300,
+            "nfc": 300,
+            "price": 136900,
+            "renewal": 13400
+          },
+          "110": {
+            "cards": 110,
+            "qr": 330,
+            "nfc": 330,
+            "price": 148900,
+            "renewal": 14400
+          },
+          "120": {
+            "cards": 120,
+            "qr": 360,
+            "nfc": 360,
+            "price": 160900,
+            "renewal": 15400
+          }
+        },
         "extras": {
           "restaurant_stand": {
             "price": 1990,
@@ -487,6 +971,34 @@
           },
           "menu_edit": {
             "price": 1000,
+            "renewal": null
+          },
+          "card_qr_duo": {
+            "price": 990,
+            "renewal": 100
+          },
+          "card_qr_trio": {
+            "price": 1190,
+            "renewal": 100
+          },
+          "card_hybrid_duo": {
+            "price": 1490,
+            "renewal": 100
+          },
+          "card_hybrid_trio": {
+            "price": 1690,
+            "renewal": 100
+          },
+          "card_menu": {
+            "price": 8000,
+            "renewal": 2000
+          },
+          "wifi_stand": {
+            "price": 1290,
+            "renewal": null
+          },
+          "wifi_stand_card": {
+            "price": 990,
             "renewal": null
           }
         }

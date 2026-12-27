@@ -1,0 +1,94 @@
+"""v3.3.160 — /nfc-qr/masa-erisim-karti/: Masa Erişim Kartı (4 model) ve Kasa Wi-Fi standı.
+
+Fiyatlar nfc_fiyat.py ve panelden gelir. Kartın ölçüsü, malzemesi ve fotoğrafı henüz yok; sayfada yazılmaz, kart çizimle anlatılır.
+Çizimdeki kodlar NX.KODLAR'daki okutulunca bir yere gitmeyen örnek kodlardır. Hesabı assets/js/nfc-hub.js yapar (data-kart-*).
+"""
+import nfc_alt_v33153 as NA
+import nfc_fiyat as NF
+import nfc_v33152 as NX
+import review_stand_v33118 as RS
+
+P, TEKLIF = NA.P, NA.TEKLIF
+UYAR = {'qr-duo': 'İki hedef yeter diyene, en uygun fiyat.', 'qr-trio': 'Üç hedef isteyene.',
+        'hybrid-duo': 'İki hedef dokunarak da açılsın isteyene.', 'hybrid-trio': 'Üç hedef dokunarak da açılsın isteyene.'}
+_DALGA = '<svg class="nx-kart-nfc" viewBox="0 0 24 24"><path d="M7 9.500a4 4 0 0 1 0 5M11 6.500a9 9 0 0 1 0 11M15 3.500a14 14 0 0 1 0 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>'
+
+
+def cizim(model, sinif=''):
+    _, qr, nfc, *_r = NF.KART_MODEL[model]
+    hedef = [('google', RS._G, 'Yorum'), ('instagram', RS._IG, 'Instagram'), ('menu', NA._MENU, 'Menü')][:qr]
+    ic = ''.join(f'<li>{ikon}{NX._kod_ciz(kod)}<span>{ad}</span>{_DALGA if nfc else ""}</li>' for kod, ikon, ad in hedef)
+    return f'<div class="nx-kart {sinif}" aria-hidden="true"><p>Logonuz</p><ul>{ic}</ul></div>'
+
+
+def icerik(model):
+    _, qr, nfc, *_r = NF.KART_MODEL[model]
+    return f'{qr} QR ve {nfc} NFC' if nfc else f'{qr} QR'
+
+
+def _satirlar(pricing, model):
+    return pricing[NF.kart_grubu(model)]
+
+
+def _modeller(pricing, tl):
+    kart = ''
+    for k, v in NF.KART_MODEL.items():
+        r = NF.ilk(pricing, NF.kart_grubu(k))
+        kart += (f'<li>{cizim(k)}<h3>{v[0]}</h3><p class="nx-km-ic">Kartta {icerik(k)}</p><p>{UYAR[k]}</p>'
+                 f'<p class="nx-km-fiyat"><strong>{tl(r["price"])}</strong><span>{r["cards"]} kart</span></p></li>')
+    return f'''<section class="nx-km" id="modeller"><div class="shell"><div class="nx-bas"><h2>Dört model var, fark hedef sayısı ve NFC.</h2><p>Her karttaki hedef ayrı ayrı açılır. QR kodlar ve logo çizimi hepsinde fiyatın içindedir.</p></div><ul class="nx-km-izgara">{kart}</ul><p class="nx-km-not">Çizimler örnektir, kartınız işletmenize özel tasarlanır.</p></div></section>'''
+
+
+def _hesap(pricing, tl):
+    ek, kod = pricing['extras'], next(iter(NF.KART_MODEL))
+    say = sorted((int(n) for n in _satirlar(pricing, kod)))
+    cift = lambda r: f'{int(r["price"])}|{int(r["renewal"] or 0)}'
+    ilk = _satirlar(pricing, kod)[str(say[0])]
+    model = ''.join(f'<button type="button" data-kart-model="{k}" data-qr="{v[1]}" data-nfc="{v[2]}" aria-pressed="{"true" if k == kod else "false"}">{v[0]}</button>' for k, v in NF.KART_MODEL.items())
+    boy = ''.join(f'<button type="button" data-kart-adet="{n}" ' + ' '.join(f'data-{k}="{cift(_satirlar(pricing, k)[str(n)])}"' for k in NF.KART_MODEL) + f'>{n}</button>' for n in say)
+    tablo = ''.join(f'<tr><th scope="row">{n} kart</th>' + ''.join(f'<td>{tl(_satirlar(pricing, k)[str(n)]["price"])}<small>Yenileme {tl(_satirlar(pricing, k)[str(n)]["renewal"])}</small></td>' for k in NF.KART_MODEL) + '</tr>' for n in say)
+    menu, wifi = ek['card_menu'], ek['wifi_stand_card']
+
+    def secenek(ad, yazi, alt, r):
+        return f'<button type="button" data-kart-{ad}="{cift(r)}" aria-pressed="false"><i>{NX._TIK}</i><span>{yazi}<small>{alt}</small></span><b>+{tl(r["price"])}</b></button>'
+
+    return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek" data-kart-hesap data-offer-base="{P}teklif/"><div class="nx-hesap-sol"><h2>Kart fiyatınızı görün.</h2><p>Modeli seçin, kart sayısını kaydırın.</p>
+<div class="nx-adet nx-model nx-model-kart" role="group" aria-label="Model"><div>{model}</div></div>
+<div class="nx-adim"><button type="button" data-kart-az aria-label="Kart sayısını azalt">−</button><p><strong data-kart-sayi>{say[0]}</strong> kart<span data-kart-icerik>{say[0] * 2} QR</span></p><button type="button" data-kart-cok aria-label="Kart sayısını artır">+</button></div>
+<input class="nx-kaydir" data-kart-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" aria-label="Kart sayısı"><p class="nx-olcek"><span>{say[0]}</span><span>{say[-1]} kart</span></p><div hidden>{boy}</div>
+<details class="nx-hepsi"><summary>{len(say)} hazır adedin tüm fiyatları</summary><div class="nx-tablo nx-tablo-kart" tabindex="0" role="region" aria-label="Tüm kart fiyatları"><table><thead><tr><th scope="col">Adet</th>{''.join(f'<th scope="col">{v[0]}</th>' for v in NF.KART_MODEL.values())}</tr></thead><tbody>{tablo}</tbody></table></div></details></div>
+<div class="nx-hesap-sag">{NX.tutar(pricing['year'], tl(ilk['price']), tl(ilk['renewal']), 'data-kart-tutar', 'data-kart-yenileme')}
+<div class="nx-secenek">{secenek('menu', 'Dijital menü ekle', f'10 dilde menü ve web sitesi. Yıllık yenilemeye {tl(menu["renewal"])} ekler, kart sayısıyla değişmez.', menu)}{secenek('wifi', 'Kasa Wi-Fi standı ekle', 'Tek ödeme, yıllık ücreti yok.', wifi)}</div>
+{NX.dahil(f'<span data-kart-kod>{say[0] * 2} QR kod</span>', 'Logo çizimi', 'İşletme paneli ve kart bazlı raporlar', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-kart-teklif href="{TEKLIF}&amp;paket=kart-{kod}&amp;masa={say[0]}">{say[0]} kart için teklif al</a></div></div></div></section>'''
+
+
+def _ekler(pricing, tl):
+    ek = pricing['extras']
+    m, w, wk = ek['card_menu'], ek['wifi_stand'], ek['wifi_stand_card']
+    return f'''<section class="nx-ikili nx-ikili-ek" id="ekler"><div class="shell"><div class="nx-bas"><h2>Yanına menü ya da Wi-Fi standı ekleyin.</h2></div><div class="nx-ikili-izgara">
+<article><h3>Dijital menü</h3><p>Karttaki hedeflerden biri menünüzü 10 dilde açar. Web siteniz ve “Ne yesem?” asistanı da birlikte gelir; isterseniz misafir masadan garson çağırır, hesap ister.</p><p class="nx-ikili-fiyat"><strong>+{tl(m['price'])}</strong><span>Yıllık yenilemeye {tl(m['renewal'])} ekler, kart sayısıyla değişmez</span></p>{NA._btn('cizgi', '../restoran/#dijital-menu', 'Menünün özelliklerini görün')}</article>
+<article id="kasa-wifi"><h3>Kasa Wi-Fi standı</h3><p>Kasada durur, QR kodu okutan misafir Wi-Fi’ye bağlanır; şifre sorulmaz. Restoran paketi alıyorsanız gerekmez, Wi-Fi bilgisi menünün içindedir.</p><p class="nx-ikili-fiyat"><strong>{tl(wk['price'])}</strong><span>Kartla birlikte. Tek başına {tl(w['price'])}. Tek ödeme, yıllık ücreti yok</span></p><a class="nx-btn nx-btn-cizgi" href="{NX.WA}{NX.quote('Merhaba BG Studio 3D, Kasa Wi-Fi standı hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp’tan yazın</a></article></div></div></section>'''
+
+
+def sss(pricing, tl):
+    ek = [pricing['extras'][f"card_{k.replace('-', '_')}"] for k in NF.KART_MODEL]
+    return [
+        ('Kart mı, stand mı almalıyım?', 'Masada stand istemiyorsanız kart uyar. Menünüz de açılsın isterseniz karta dijital menü eklenir. Masada stand dursun, menü de içinde olsun derseniz restoran paketi size göredir.'),
+        ('QR model ile Hybrid modelin farkı nedir?', 'QR modelde misafir kodu kamerayla okutur. Hybrid modelde QR kodun yanında NFC de vardır; NFC’si olan telefon dokunarak da açar.'),
+        ('Karttaki bağlantı sonradan değişir mi?', 'Evet. Değişikliği panelden istersiniz, biz yaparız. Sınırsız ve ücretsizdir, kart yeniden basılmaz.'),
+        ('Yıllık yenileme ne zaman başlar?', 'İlk 12 ay fiyatın içindedir. Sonraki her yıl, paketinizin o yılki listede yazan yenileme tutarı ödenir.'),
+        ('Sonradan kart eklersem?', f'En çok 4 tekli kart eklenir. Modele göre biri {tl(min(r["price"] for r in ek))} ile {tl(max(r["price"] for r in ek))} arasındadır, her biri yıllık yenilemeye {tl(ek[0]["renewal"])} ekler. 5 ve üzeri artışta iki paketin farkını ödeyip üst pakete geçersiniz.'),
+    ]
+
+
+def sayfa(pricing, b, sema=''):
+    tl = b['tl']
+    r = NF.ilk(pricing, NF.kart_grubu('qr-duo'))
+    ne = [('Masada yer kaplamaz', 'Kart masaya sabitlenir. İşletmenize özel tasarlanır, logonuz üzerinde olur.'),
+          ('Her hedef ayrı açılır', 'Instagram, Google yorumu, WhatsApp, menü ya da seçtiğiniz başka bir bağlantı.'),
+          ('Hangi kart okutuldu, görürsünüz', 'İşletme panelinde her kartın kaç kez okutulduğu ayrı ayrı durur.')]
+    return '\n'.join([
+        f'''<section class="nx-alt nx-alt-kart"><div class="nx-alt-yazi"><nav class="nx-yol" aria-label="Sayfa yolu"><a href="../">NFC + QR</a><span aria-hidden="true">/</span><b>Masa Erişim Kartı</b></nav><h1>Masanızda yer kaplamayan QR ve NFC kartı.</h1><p class="nx-alt-lead">Misafir karttaki kodu okutur ya da telefonunu yaklaştırır; Google yorumunuz, Instagram sayfanız, WhatsApp’ınız ya da menünüz açılır.</p><div class="hero-actions">{NA._btn('acik', '#fiyat', 'Fiyatı görün')}{NA._btn('cizgi', TEKLIF + '&amp;paket=kart-qr-duo', 'Teklif alın')}</div><p class="nx-alt-fiyat">{r['cards']} QR Duo kart {tl(r['price'])}, QR ve logo çizimi dahil.</p></div><div class="nx-alt-foto nx-alt-cizim">{cizim('hybrid-trio', 'is-buyuk')}<p>Çizim örnektir</p></div></section>''',
+        f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masada stand istemeyen işletme için.</h2><p>LuckyLand Kuşadası’nda 10 adet QR Trio kart ve Kasa Wi-Fi standı çalışıyor.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in ne)}</ul></div></section>''',
+        _modeller(pricing, tl), _hesap(pricing, tl), _ekler(pricing, tl), NX.guvence('kart'), NA._sss('Masa Erişim Kartı hakkında', sss(pricing, tl)), sema,
+        NA._son('Kart sayınızı yazın, modeli birlikte seçelim.', 'Kafe, restoran, otel ya da farklı bir işletme.', TEKLIF + '&amp;paket=kart-qr-duo', 'Kart için teklif alın', 'Merhaba BG Studio 3D, Masa Erişim Kartı hakkında bilgi almak istiyorum.')])

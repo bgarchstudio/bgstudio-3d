@@ -9,7 +9,8 @@ const GRUPLAR=[
   ['special_restaurant_packages','Restoran, 25 masa ve üzeri','Her şey dahil',sayili('masa',3)],
   ['feedback_duo_packages','Premium Feedback Duo','QR ve logo çizimi dahil',sayili('stand',2)],
   ['feedback_trio_packages','Premium Feedback Trio','QR ve logo çizimi dahil',sayili('stand',3)],
-  ['extras','Ek kalemler','Yenileme, yıllık yenilemeye eklenen tutardır',sabit([['restaurant_stand','Restorana tekli stand','Sonradan, en çok 4'],['duo_stand','Duo tekli stand','Sonradan, en çok 4'],['trio_stand','Trio tekli stand','Sonradan, en çok 4'],['trio_menu','Trio’ya dijital menü','20 standa kadar'],['trio_menu_25','Trio’ya dijital menü','25 stand ve üzeri'],['menu_edit','Ek menü düzenleme','Yılda 2 haktan sonra']])],
+  ...[['qr_duo','QR Duo',2,0],['qr_trio','QR Trio',3,0],['hybrid_duo','Hybrid Duo',2,2],['hybrid_trio','Hybrid Trio',3,3]].map(([k,ad,qr,nfc])=>[`card_${k}_packages`,`Masa Erişim Kartı, ${ad}`,'QR ve logo çizimi dahil',rows=>Object.keys(rows).map(Number).sort((a,b)=>a-b).map(n=>[String(n),`${n} kart`,`${n*qr} QR${nfc?`, ${n*nfc} NFC`:''}`])]),
+  ['extras','Ek kalemler','Yenileme, yıllık yenilemeye eklenen tutardır',sabit([['restaurant_stand','Restorana tekli stand','Sonradan, en çok 4'],['duo_stand','Duo tekli stand','Sonradan, en çok 4'],['trio_stand','Trio tekli stand','Sonradan, en çok 4'],['trio_menu','Trio’ya dijital menü','20 standa kadar'],['trio_menu_25','Trio’ya dijital menü','25 stand ve üzeri'],['card_qr_duo','Tekli kart QR Duo','Sonradan, en çok 4'],['card_qr_trio','Tekli kart QR Trio','Sonradan, en çok 4'],['card_hybrid_duo','Tekli kart Hybrid Duo','Sonradan, en çok 4'],['card_hybrid_trio','Tekli kart Hybrid Trio','Sonradan, en çok 4'],['card_menu','Karta dijital menü','Kart sayısından bağımsız'],['wifi_stand_card','Kasa Wi-Fi standı','Kartla birlikte, tek ödeme'],['wifi_stand','Kasa Wi-Fi standı','Tek başına, tek ödeme'],['menu_edit','Ek menü düzenleme','Yılda 2 haktan sonra']])],
 ];
 const mediaDefs={restaurant_packages:{label:'Standart Restoran Sistemleri',defaultTheme:'light'},quick_stand:{label:'Hızlı Bağlantı Standı',defaultTheme:'light'},feedback_duo:{label:'Premium Feedback Duo',defaultTheme:'dark'},premium_plus:{label:'Premium Plus',defaultTheme:'dark',themeOnly:true}};
 let data=null;
@@ -23,7 +24,7 @@ function renderList(){
   const liste=data.nfc_site.years[YIL];
   return GRUPLAR.map(([grup,baslik,alt,satirlar,acik])=>{
     const rows=liste[grup]||{};
-    const body=satirlar(rows).map(([k,ad,not])=>`<div class="capacity-row"><div class="fixed"><b>${ad}</b><small>${not}</small></div>${hucre(grup,k,'price','Satış fiyatı',rows[k]?.price)}${k==='menu_edit'?'<div class="fixed"></div>':hucre(grup,k,'renewal','Yıllık yenileme',rows[k]?.renewal)}</div>`).join('');
+    const body=satirlar(rows).map(([k,ad,not])=>`<div class="capacity-row"><div class="fixed"><b>${ad}</b><small>${not}</small></div>${hucre(grup,k,'price','Satış fiyatı',rows[k]?.price)}${['menu_edit','wifi_stand','wifi_stand_card'].includes(k)?'<div class="fixed"></div>':hucre(grup,k,'renewal','Yıllık yenileme',rows[k]?.renewal)}</div>`).join('');
     return `<details class="price-manager"${acik?' open':''}><summary><span>${baslik}<small style="display:block;color:var(--soft);font-weight:500;margin-top:2px">${alt}</small></span></summary><div class="price-manager-body">${body}</div></details>`;
   }).join('');
 }

@@ -1,13 +1,13 @@
 {
   "site": "https://3d.bgstudio.com.tr/",
-  "asset_version": "3.3.159",
+  "asset_version": "3.3.160",
   "generated_at": "2026-12-27",
   "summary": {
-    "physical_html_pages": 100,
-    "canonical_indexable_pages": 97,
+    "physical_html_pages": 101,
+    "canonical_indexable_pages": 98,
     "noindex_pages": 3,
-    "index_html_aliases": 99,
-    "sitemap_urls": 97,
+    "index_html_aliases": 100,
+    "sitemap_urls": 98,
     "indexable_not_in_sitemap": 0,
     "duplicate_canonicals": 0
   },
@@ -257,6 +257,16 @@
       "route": "/nfc-qr/",
       "url": "https://3d.bgstudio.com.tr/nfc-qr/",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/",
+      "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+      "indexable": true,
+      "in_sitemap": true,
+      "expected_treatment": "canonical-indexable"
+    },
+    {
+      "file": "nfc-qr/masa-erisim-karti/index.html",
+      "route": "/nfc-qr/masa-erisim-karti/",
+      "url": "https://3d.bgstudio.com.tr/nfc-qr/masa-erisim-karti/",
+      "canonical": "https://3d.bgstudio.com.tr/nfc-qr/masa-erisim-karti/",
       "robots": "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
       "indexable": true,
       "in_sitemap": true,
@@ -1156,6 +1166,12 @@
       "url": "https://3d.bgstudio.com.tr/nfc-qr/index.html",
       "canonical": "https://3d.bgstudio.com.tr/nfc-qr/",
       "source_file": "nfc-qr/index.html",
+      "expected_google_treatment": "alternate-canonical-or-redirect"
+    },
+    {
+      "url": "https://3d.bgstudio.com.tr/nfc-qr/masa-erisim-karti/index.html",
+      "canonical": "https://3d.bgstudio.com.tr/nfc-qr/masa-erisim-karti/",
+      "source_file": "nfc-qr/masa-erisim-karti/index.html",
       "expected_google_treatment": "alternate-canonical-or-redirect"
     },
     {

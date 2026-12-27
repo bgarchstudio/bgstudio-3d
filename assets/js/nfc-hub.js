@@ -70,6 +70,43 @@
     render();
   });
 
+  // Masa Erişim Kartı: dört model, kart sayısı, isteğe bağlı dijital menü ve Kasa Wi-Fi standı.
+  document.querySelectorAll('[data-kart-hesap]').forEach(root => {
+    const get = name => root.querySelector(`[data-kart-${name}]`);
+    const sizes = [...root.querySelectorAll('[data-kart-adet]')];
+    const models = [...root.querySelectorAll('[data-kart-model]')];
+    const range = get('kaydir');
+    const extras = ['menu', 'wifi'].map(name => ({ name, button: get(name) }));
+    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`;
+    const pair = text => text.split('|').map(Number);
+    let index = 0, model = models[0];
+    const render = () => {
+      const size = sizes[index], cards = Number(size.dataset.kartAdet), qr = cards * model.dataset.qr, nfc = cards * model.dataset.nfc;
+      const added = extras.filter(item => item.on);
+      const [price, renewal] = [pair(size.getAttribute(`data-${model.dataset.kartModel}`)), ...added.map(item => pair(item.button.getAttribute(`data-kart-${item.name}`)))]
+        .reduce((sum, row) => [sum[0] + row[0], sum[1] + row[1]], [0, 0]);
+      range.value = String(index);
+      models.forEach(button => button.setAttribute('aria-pressed', String(button === model)));
+      extras.forEach(item => item.button.setAttribute('aria-pressed', String(Boolean(item.on))));
+      get('sayi').textContent = cards;
+      get('icerik').textContent = `${qr} QR${nfc ? ` ve ${nfc} NFC` : ''}`;
+      get('kod').textContent = `${qr} QR kod${nfc ? ` ve ${nfc} NFC` : ''}`;
+      get('tutar').textContent = money(price);
+      get('yenileme').textContent = `Yıllık yenileme: ${money(renewal)}`;
+      get('az').toggleAttribute('disabled', index <= 0);
+      get('cok').toggleAttribute('disabled', index >= sizes.length - 1);
+      get('teklif').href = `${root.dataset.offerBase}?tur=nfc&paket=kart-${model.dataset.kartModel}&masa=${cards}${added.map(item => `&${item.name}=1`).join('')}`;
+      get('teklif').textContent = `${cards} kart için teklif al`;
+    };
+    const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(); };
+    range.addEventListener('input', () => go(range.value));
+    get('az').addEventListener('click', () => go(index - 1));
+    get('cok').addEventListener('click', () => go(index + 1));
+    models.forEach(button => button.addEventListener('click', () => { model = button; render(); }));
+    extras.forEach(item => item.button.addEventListener('click', () => { item.on = !item.on; render(); }));
+    render();
+  });
+
   // Sticky section navigation on detail pages, without interfering with the global header.
   const sectionNav = document.querySelector('.nfc-section-nav');
   if (sectionNav) {

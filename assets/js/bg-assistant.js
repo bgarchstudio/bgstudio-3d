@@ -248,7 +248,7 @@
     bulk: query => !hasAny(query, ['futbol','takım','galatasaray','fenerbahçe','beşiktaş','trabzon']) || hasAny(query, ['toplu','toptan','promosyon']),
     reviewLink: query => !hasAny(query, ['stand']),
     reviewTool: query => !hasAny(query, ['stand','menü']),
-    quickStand: query => hasAny(query, ['stand','nfc','qr','hızlı bağlantı']),
+    quickStand: query => hasAny(query, ['stand','nfc','qr','hızlı bağlantı']) && nfcKind(query) !== 'wifi',
     contact: query => !hasAny(query, ['nfc','qr','stand']),
     local: query => hasAny(query, ['3d','baskı','yazıcı']) && !hasAny(query, ['kargo','teslim','elden']),
     scale: query => hasAny(query, ['maket','ölçek','1/']),
@@ -320,8 +320,8 @@
     'google yorum','yorum sistemi','başlangıç paket','baslangic paket',
     'profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti',
     'feedback duo','feedback trio','adisyon','karekod','alerjen','premium plus','yorum topla','yorum art','yorum al','yorum sayı','yorum kazan','daha fazla yorum',
-    'yorumlarım','google puan','menümü','menümüz','wifi şifre','wi-fi şifre','garson'
-  ]) || /\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || businessTalk(query);
+    'kart yapış','yapışan kart','erişim kart','qr kart','nfc kart','hybrid','hibrit','wifi stand','wi-fi stand','hesap iste','yorumlarım','google puan','menümü','menümüz','wifi şifre','wi-fi şifre','garson'
+  ]) || /\b(trio|duo)(ya|yu|nun|da|dan)?\b|\bmenu|\d ?masa(m|miz|li|lik|si|ya)?\b|\bhesa(p|bi)\b.{0,24}(getir|gotur|stand|tutucu)|\biban\b.*(stand|paylas|goster|okut)|menu\w* telefon/.test(fold(query)) || businessTalk(query);
 
   // V3.3.156: işletme sahibi mesleğini yazınca ("kuaför salonum var") ona uyan sistem önerilir. Kurallar: tools/product_manager/asistan_v33156.py
   const SUFFIX = '(?:l[ae]r)?(?:i?m|u?m|i?miz|u?muz|i?n|u?n)?(?:[iuae]|y[iuae]|n[iuae]|d[ae]n?|d[ae]ki|il?e)?\\b';
@@ -353,6 +353,8 @@
   const nfcKind = text => {
     const folded = fold(text);
     if (/premium plus/.test(folded)) return 'plus';
+    if (/\bwi-?fi (icin )?(bir )?stand|kasa wi-?fi/.test(folded) && !/instagram|google|whatsapp|iban|tek stand/.test(folded)) return 'wifi';
+    if (!/kartvizit|(kredi|banka|hediye|kimlik) kart/.test(folded) && (/erisim kart|\bhybrid|\bhibrit|yapis\w* kart|kart\w* yapis|\b(masa|qr|nfc|duo|trio) kart/.test(folded) || (/\bkart(a|i|lar|lari|im|la|li|ta|tan)?\b/.test(folded) && /masa|\bqr\b|nfc|menu|\bduo\b|\btrio\b/.test(folded)) || /stand (istemi|olmasin|durmasin|koymak istemi)/.test(folded))) return 'kart';
     if (/\btrio\b/.test(folded)) return 'trio';
     if (/\bduo\b|feedback|adisyon|memnuniyet|geri bildirim|\bhesa(p|bi|bin)\b.{0,24}(getir|gotur|gel|ver|stand|tutucu)/.test(folded)) return 'duo';
     if (/hizli (baglanti|stand)|\biban\b|\b(kasa|banko|resepsiyon|tezgah)(da|ya|ye|de|m|mda|mizda|nin|nda|sinda)?\b/.test(folded)) return 'hizli';
@@ -369,9 +371,11 @@
       let kind = nfcKind(text);
       plan.reviews = kind === 'yorum' && plan.kind === 'restoran';      // menü konuşulurken "yorum da" denirse aynı stand yeter
       if (plan.reviews) kind = '';
+      if (plan.kind === 'kart' && ['duo', 'trio', 'restoran', 'yorum'].includes(kind) && !/feedback|adisyon|\bstand|restoran paket/.test(folded)) kind = '';      // kart konuşulurken "trio olsun" ya da "menü de olsun" kart modelidir
+      if (/dijital menu|menu\w* (de |da )?(ekle|olsun|iste|dahil|koy|ac)|menulu/.test(folded)) plan.menu = !/menu\w* (istemi|olmasin)/.test(folded);
       if (kind && kind !== plan.kind) { if (plan.kind) plan.count = 0; plan.kind = kind; plan.named = null; }
       if (business && business !== plan.business) { if (plan.business && !kind) { plan.kind = ''; plan.count = 0; } plan.business = business; }
-      const count = folded.match(/(\d{1,3}) ?(?:adet |tane )?(?:masa|stand|adisyon)/)?.[1] || (/^\D{0,12}\d{1,3}\D{0,14}$/.test(folded.trim()) && !/tl|lira|cm|yas/.test(folded) ? folded.match(/\d{1,3}/)[0] : contextualCount(text));
+      const count = folded.match(/(\d{1,3}) ?(?:adet |tane )?(?:masa|stand|adisyon|kart|(?:qr|hybrid|hibrit) (?:duo|trio))/)?.[1] || (/^\D{0,12}\d{1,3}\D{0,14}$/.test(folded.trim()) && !/tl|lira|cm|yas/.test(folded) ? folded.match(/\d{1,3}/)[0] : contextualCount(text));
       if (Number(count)) plan.count = Number(count);
       const named = nfcPackageMatch(text);
       if (named?.tables && /paket|baslangic|profesyonel|premium/.test(folded)) plan.named = named;
@@ -394,9 +398,21 @@
     } else if (plan.kind === 'duo' || plan.kind === 'trio') {
       const title = plan.kind === 'duo' ? 'Duo' : 'Trio', rows = fits(nfc[`feedback_${plan.kind}_packages`], 'stands'), row = count ? rows.find(item => item.stands >= count) : null;
       if (row) plan.size = { name: `Premium Feedback ${title}`, cap: row.stands, nfc: row.nfc, price: row.price, renewal: row.renewal, included: `${row.nfc} QR ve logo çizimi` };
+      plan.addon = plan.menu && plan.kind === 'trio' ? nfc.extras?.[row?.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
       plan.over = Boolean(count && !row);
       plan.from = rows[0]; plan.unit = 'stand'; plan.page = makeAction('Premium Feedback Duo ve Trio', links.feedback);
-      plan.quote = makeAction(row ? `${row.stands} stand ${title} için teklif al` : `${title} için teklif al`, `${form}&paket=feedback-${plan.kind}${row ? `&masa=${row.stands}` : ''}`);
+      plan.quote = makeAction(row ? `${row.stands} stand ${title} için teklif al` : `${title} için teklif al`, `${form}&paket=feedback-${plan.kind}${row ? `&masa=${row.stands}` : ''}${plan.addon ? '&menu=1' : ''}`);
+    } else if (plan.kind === 'kart') {
+      const talk = fold(turns.join(' ')), key = `${/hybrid|hibrit|dokun|nfc/.test(talk) ? 'hybrid' : 'qr'}-${/\btrio\b|\b(3|uc) (qr|hedef|baglanti)/.test(talk) ? 'trio' : 'duo'}`;
+      const model = (nfc.card_packages || []).find(item => item.key === key) || { rows: [] };
+      const row = model.rows.find(item => item[0] >= count) || null;      // sayı söylenmediyse en küçük paket
+      if (row) plan.size = { name: `${row[0]} ${model.name} kart`, cap: row[0], code: `${row[0] * model.qr} QR${model.nfc ? ` ve ${row[0] * model.nfc} NFC` : ''}`, price: row[1], renewal: row[2], included: 'QR ve logo çizimi' };
+      plan.addon = plan.menu ? nfc.extras?.card_menu : null;
+      plan.over = Boolean(count && !row); plan.unit = 'kart'; plan.page = makeAction('Masa Erişim Kartı', links.card);
+      plan.quote = makeAction(row ? `${row[0]} kart için teklif al` : 'Kart için teklif al', `${form}&paket=kart-${key}${row ? `&masa=${row[0]}` : ''}${plan.addon ? '&menu=1' : ''}`);
+    } else if (plan.kind === 'wifi') {
+      plan.page = makeAction('Kasa Wi-Fi standı', `${links.card}#kasa-wifi`);
+      plan.quote = makeAction('Kartla birlikte teklif al', `${form}&paket=kart-qr-duo&wifi=1`);
     } else if (plan.kind === 'hizli') {
       const row = (nfc.packages || []).find(item => item.key === 'hizli_stand');
       if (row) plan.size = { name: 'Hızlı Bağlantı Standı', cap: 0, nfc: row.total_nfc, price: row.price, renewal: row.renewal, included: 'QR ve logo çizimi' };
@@ -415,9 +431,10 @@
   const planText = plan => {
     const { kind, business, size, count, from } = plan;
     const price = () => {
-      if (plan.over) return `${plan.unit === 'masa' ? '120 masanın' : '120 standın'} üstünde fiyatı kapsama göre teklifte netleştiriyoruz.`;
+      if (plan.over) return `120 ${{ masa: 'masanın', kart: 'kartın' }[plan.unit] || 'standın'} üstünde fiyatı kapsama göre teklifte netleştiriyoruz.`;
       if (!size) return from ? `${from.tables || from.stands} ${plan.unit === 'masa' ? 'masalık' : 'standlık'} paket ${formatTl(from.price)}. Kaç ${plan.unit === 'masa' ? 'masan var' : 'stand istersin'}?` : '';
-      const head = size.cap ? `${count && count !== size.cap ? `${count} ${plan.unit} için ` : ''}${size.name}${size.name.startsWith(String(size.cap)) ? '' : ` ${size.cap} ${plan.unit}`}, ${size.nfc} NFC: ${formatTl(size.price)}` : `Fiyatı ${formatTl(size.price)}`;
+      if (plan.addon) return `${size.name}${kind === 'kart' ? '' : ` ${size.cap} ${plan.unit}`} ${formatTl(size.price)}, dijital menü ${formatTl(plan.addon.price)}: toplam ${formatTl(size.price + plan.addon.price)}. İlk 12 aydan sonra yıllık yenileme ${formatTl(size.renewal + plan.addon.renewal)}. QR ve logo çizimi fiyatın içinde, menüyle birlikte web siten de gelir.`;
+      const head = kind === 'kart' ? `${count && count !== size.cap ? `${count} kart için ` : ''}${size.name}, ${size.code}: ${formatTl(size.price)}` : size.cap ? `${count && count !== size.cap ? `${count} ${plan.unit} için ` : ''}${size.name}${size.name.startsWith(String(size.cap)) ? '' : ` ${size.cap} ${plan.unit}`}, ${size.nfc} NFC: ${formatTl(size.price)}` : `Fiyatı ${formatTl(size.price)}`;
       return `${head}. ${size.included[0].toLocaleUpperCase('tr-TR')}${size.included.slice(1)} fiyatın içinde.${size.renewal ? ` İlk 12 aydan sonra yıllık yenileme ${formatTl(size.renewal)}.` : ''}`;
     };
     const also = business?.also && business.plan === kind ? ` ${business.also}` : '';
@@ -425,7 +442,9 @@
     if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üçüncü nokta seçtiğin bağlantıya gider.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
     if (kind === 'duo') return `Google yorumu için Premium Feedback Duo’yu öneririm: çalışanın hesabı standla masaya getirir, müşteri hesaba bakarken telefonunu yaklaştırır, Google yorumun ya da Instagram’ın açılır. Ayrıca rica etmesi gerekmez.\n\n${price()}`;
     if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç nokta taşır: Google yorumu, sosyal ya da iletişim hesabın, menün ya da başka bir bağlantı.\n\n${price()}`;
-    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. Standart 3 bağlantılıdır, 6’ya kadar çıkar.'}\n\n${price()} Bağlantıları sonradan panelden değiştirirsin.${also}`;
+    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. Standart 3 bağlantılıdır, 6’ya kadar çıkar.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
+    if (kind === 'kart') return `Masa Erişim Kartı masaya sabitlenir, stand gibi yer kaplamaz. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de eklenir.'}`;
+    if (kind === 'wifi') return `Kasa Wi-Fi standı kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Masa Erişim Kartı ile birlikte ${formatTl(data.nfc?.extras?.wifi_stand_card?.price)}, tek başına ${formatTl(data.nfc?.extras?.wifi_stand?.price)}; tek ödeme, yıllık ücreti yok. Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
     if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek ya da Instagram da eklemek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
     return 'Premium Plus geliştiriliyor, henüz satışta değil. Masadan sipariş, misafir profili ve ziyaret ödülleri gelecek; tarihi ve fiyatı netleşince duyuracağız. Dijital menü, web sitesi ve panel bugünkü restoran paketlerinde zaten var.';
   };
@@ -782,6 +801,9 @@
     }
     if (isNfcIntent(effective)) {
       const plan = nfcPlan(query, history);
+      const asked = fold(query);
+      if (/siparis/.test(asked) && /masa|menu|misafir|musteri|telefon/.test(asked) && !/kargo|teslim/.test(asked)) return { text: 'Hayır, masadan sipariş gönderme bugün yok. Misafir ürünleri menüde listesine ekler, garsona gösterir; isterseniz masadan garson da çağırır.', actions: contextualActions(query, 'nfc', history) };
+      if (/garson|hesap iste/.test(asked) && !/fiyat|kac (tl|para|lira)|ne kadar/.test(asked)) return { text: 'Evet. Dijital menüsü olan işletmede misafir masadan garson çağırabilir ya da hesap isteyebilir; masanın adı panele ve telefonunuza bildirim olarak düşer. İsteğe bağlıdır, ek ücreti yoktur.', actions: contextualActions(query, 'nfc', history) };
       if (plan) return { text: planText(plan), actions: contextualActions(query, 'nfc', history) };
       const near = pagesFor(query, 1)[0];
       if (near?.score >= .55) return { text: clip(near.row.text.replaceAll(' | ', ' '), 420), actions: contextualActions(query, 'nfc', history) };
@@ -904,8 +926,9 @@
     const effective = effectiveQuery(message, priorHistory);
     const aboutNfc = !gift && (isNfcIntent(effective) || ['reviewLink','reviewTool','quickStand','reviewStand'].includes(topicOf(message)) || (onNfcPage && !productMatches(message).length));
     const plan = aboutNfc ? nfcPlan(message, priorHistory) : null;
-    const { guide: nfcGuide, advice_rules, feedback_duo_packages, feedback_trio_packages, special_restaurant_packages, ...nfcShort } = data.nfc || {};
+    const { guide: nfcGuide, advice_rules, feedback_duo_packages, feedback_trio_packages, special_restaurant_packages, card_packages, ...nfcShort } = data.nfc || {};
     const nfc = !aboutNfc ? nfcShort : { ...data.nfc, ...(plan ? { this_question: { suggestion: planText(plan), quote_button: plan.quote.label } } : {}) };
+    if (aboutNfc && plan?.kind !== 'kart') delete nfc.card_packages;      // kart tablosu yalnız kart konuşulurken gider
     if (aboutNfc && /referans|ornek|ise yara|sonuc|basari|kazan|art(ti|is|ir)|kac yorum|kimler|hangi isletme/.test(fold(message))) {
       const live = await Promise.race([liveResults(), wait(2500)]);
       if (live) nfc.live_results = { note: 'İşletmenin toplam Google yorum sayısı: standa geçtiği gün ve bugün. Artışın hepsi standdan değildir, aynı sonuç sözü verilmez. taps: standın okutulma sayısı.', ...live };

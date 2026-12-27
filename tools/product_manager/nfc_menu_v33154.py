@@ -27,9 +27,13 @@ OZELLIK = [
     ('asistan', '“Ne yesem?” diyene yapay zekâ önerir', 'Misafir canının ne istediğini, bütçesini ve alerjisini yazar; asistan menünüzden ürün seçer. İsteyen işletmede açılır.'),
     ('yaninda', 'Yanında ne iyi gider, menü söyler', 'Seçtiğiniz ürünler birbirinin yanında önerilir. Şefin önerileri de ayrıca öne çıkar.'),
     ('wifi', 'Wi-Fi şifresini kimse sormaz', 'Ağ adı ve şifre menüde durur; misafir tek dokunuşla kopyalayıp bağlanır. Şifre yalnız masadan açılan menüde görünür.'),
+    ('garson', 'Masadan garson çağırır, hesap ister', 'Bir dokunuş yeter. Talep masa adıyla telefonunuza bildirim olarak düşer. İsteyen işletmede açılır, ek ücreti yoktur.'),
     ('liste', 'Siparişini garsona gösterir', 'Beğendiklerini listeye ekler, adedini ve notunu yazar, tek ekranda garsona uzatır.'),
     ('konum', 'Arkadaşını tek bağlantıyla çağırır', 'Bağlantınızı açan kişi konumunuzu, yol tarifini ve çalışma saatlerini görür, WhatsApp’tan masa ayırtır.'),
     ('gunluk', 'Günün fiyatı her gün doğru', 'Balık gibi fiyatı değişen ürünlerin o günkü fiyatını panelden yazarsınız, menüde o görünür. Standa ve QR koda dokunmazsınız.'),
+    ('kampanya', 'Kampanyanız gününde görünür, gününde kalkar', 'Kampanyanızı ya da canlı müzik gecenizi yazarsınız; başlangıç gününde menüde görünür, bitince kendiliğinden kalkar.'),
+    ('begeni', 'En çok neyin beğenildiğini görürsünüz', 'Misafir beğendiği ürünü işaretler, favorilerine döner. Siz en çok beğenilenleri görürsünüz.'),
+    ('gorunum', 'Menü işletmenizin renkleriyle açılır', 'Koyu ya da açık görünümü siz seçersiniz; isterseniz saate göre kendisi değişir.'),
 ]
 
 
@@ -55,6 +59,10 @@ def _ekranlar():
         'yaninda': f'<div class="dm-foto is-alcak">{_img("levrek", 640)}</div><p class="dm-ad">{ad[0]}</p><p class="dm-kucuk">Bununla iyi gider</p><ul class="dm-liste">{mini(2, "Yanına")}{mini(3, "Üstüne")}</ul>',
         'wifi': '<p class="dm-bas"><b>Misafir Wi-Fi</b></p><p class="dm-dalga"><svg viewBox="0 0 48 48"><path d="M6 19a26 26 0 0 1 36 0M12.500 26a17 17 0 0 1 23 0M19 33a8 8 0 0 1 10 0" fill="none" stroke="currentColor" stroke-width="3.400" stroke-linecap="round"/><circle cx="24" cy="39" r="2.600" fill="currentColor"/></svg></p><p class="dm-satir"><i>Ağ</i><b>Restoran Misafir</b></p><p class="dm-satir"><i>Şifre</i><b>hosgeldiniz</b></p><p class="dm-dugme">Şifreyi kopyala</p>',
         'liste': f'<p class="dm-bas"><b>Listem</b></p><ul class="dm-liste is-adet"><li>{_img("levrek", 160)}<span><b>{ad[0]}</b><i>Az tuzlu</i></span><em>1</em></li><li>{_img("salata", 160)}<span><b>{ad[2]}</b><i>Soğansız</i></span><em>2</em></li><li>{_img("sutlac", 160)}<span><b>{ad[3]}</b><i>Sonra gelsin</i></span><em>2</em></li></ul><p class="dm-dugme">Garsona göster</p>',
+        'garson': '<p class="dm-bas"><b>Bahçe 4</b></p><p class="dm-ek">Size nasıl yardımcı olalım?</p><p class="dm-dugme">Garson çağır</p><p class="dm-dugme is-acik">Hesap iste</p><p class="dm-kucuk">İşletmenin telefonuna düşen bildirim</p><p class="dm-balon"><b>Bahçe 4</b><br>Hesap istiyor</p>',
+        'kampanya': f'<div class="dm-foto is-alcak">{_img("levrek", 640)}</div><p class="dm-ad">Canlı müzik gecesi</p><p class="dm-ek">Cuma akşamı bahçede. Levrek ızgaranın yanında salata ikram.</p><p class="dm-satir"><i>Başlangıç</i><b>Cuma 19.00</b></p><p class="dm-satir"><i>Bitiş</i><b>Cuma 23.30</b></p>',
+        'begeni': f'<p class="dm-bas"><b>Favorilerim</b></p><ul class="dm-liste is-adet">' + ''.join(f'<li>{_img(YEMEK[i], 160)}<span><b>{ad[i]}</b><i>{DIL["tr"][3][i]}</i></span><em class="is-kalp"><svg viewBox="0 0 24 24"><path d="M12 20S4 15 4 9a4 4 0 0 1 8-1.500A4 4 0 0 1 20 9c0 6-8 11-8 11z" fill="currentColor"/></svg></em></li>' for i in (0, 3, 1)) + '</ul>',
+        'gorunum': f'<div class="dm-koyu"><p class="dm-bas"><b>Menü</b></p><ul class="dm-liste">{"".join(mini(i) for i in range(4))}</ul></div>',
         'konum': '<div class="dm-harita"><svg viewBox="0 0 200 150" preserveAspectRatio="xMidYMid slice"><path fill="#e6e1d8" d="M0 0h200v150H0z"/><path fill="#cfdccb" d="M0 0h62v48H0zM138 96h62v54h-62z"/><path d="M-5 62 78 54l126 22M70-5l18 160M150-5l-14 160M-5 116l98-6 112 4" fill="none" stroke="#fff" stroke-width="9"/><path d="M100 88c-13-15-19-23-19-32a19 19 0 0 1 38 0c0 9-6 17-19 32z" fill="#8a4e0e"/><circle cx="100" cy="56" r="7" fill="#fff"/></svg></div><p class="dm-ad">Restoranınız</p><p class="dm-ek"><u></u>Şu an açık, kapanış 23.30</p><p class="dm-dugme">Yol tarifi</p><p class="dm-dugme is-acik">WhatsApp’tan masa ayırt</p>',
         'gunluk': f'<div class="dm-foto is-alcak">{_img("levrek", 640)}</div><p class="dm-ad">{ad[0]}</p><p class="dm-satir"><i>Dün</i><b>620 TL</b></p><p class="dm-satir is-bugun"><i>Bugünün fiyatı</i><b>650 TL</b></p><p class="dm-ek">Fiyatı sabah panelden siz yazdınız.</p>',
     }
@@ -68,6 +76,23 @@ def dijital_menu():
         f'<div class="nx-dm-metin" id="dm-{k}"><p>{t}</p>{f"""<div class="nx-dm-dil" role="group" aria-label="Menünün dili">{dil}</div>""" if k == "dil" else ""}</div></li>' for k, a, t in OZELLIK)
     return (f'<section class="nx-dm" id="dijital-menu" data-nx-menu><div class="shell nx-dm-ic"><div><h2>Tek dijital menü, misafirinizin dilinde.</h2><ul class="nx-dm-liste">{satir}</ul></div>'
             f'<div class="nx-dm-sahne" aria-hidden="true"><div class="nx-dm-telefon"><div class="nx-dm-ekran">{_ekranlar()}<div class="dm-cubuk">{_CUBUK}</div></div></div><p>Ekranlar örnektir.</p></div></div></section>')
+
+
+def menu_yonetimi():
+    """Restoran sayfası: işletmenin menüsünü panelden kendisinin yönetmesi."""
+    m = [('Ürün, fiyat ve sıra sizde', 'Ürün ekleyin, fiyat değiştirin, sırayı sürükleyin. Biten ürüne “Tükendi” deyin ya da menüden gizleyin.'),
+         ('Toplu fiyat değişir', 'Bütün menüye ya da bir kategoriye yüzdeyle zam yapın; kaydetmeden önce yeni fiyatları görün.'),
+         ('Önce taslak, sonra yayın', 'Değişiklik siz Yayınla demeden misafire görünmez. Bekleyen değişiklik varsa panel söyler.'),
+         ('Eskisine dönmek tek dokunuş', 'Son 5 yayın saklanır, istediğinize geri dönersiniz.'),
+         ('Eksikleri panel gösterir', 'Görseli, çevirisi, alerjeni ya da fiyatı eksik ürünleri panel size söyler.')]
+    return (f'<section class="nx-ne" id="menu-yonetimi"><div class="shell nx-ne-ic"><div><h2>Menünüzü panelden siz yönetirsiniz.</h2><p>İstediğiniz kadar değiştirirsiniz, bizi beklemeniz gerekmez. Standa ve QR koda dokunmazsınız.</p></div>'
+            f'<ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in m)}</ul></div></section>')
+
+
+PANEL_EK = [('Haftalık rapor', 'Her hafta okutma, yorum ve öne çıkanlar tek raporda.'),
+            ('Düşük puan uyarısı', 'Değerlendirme ekranında düşük puan gelirse hemen haberiniz olur.'),
+            ('Öneri Merkezi', 'Panel, sayılara bakıp ne yapabileceğinizi kısa cümlelerle söyler.'),
+            ('Telefona kurulur', 'Panel telefona uygulama gibi eklenir, bildirim gönderir.')]
 
 
 # ---------------------------------------------------------------- Panelde görülenler
@@ -103,5 +128,5 @@ def panel(tur):
         alt = 'Her okutma sayılır. Hangi standın çalıştığını, neyin açıldığını ve yorumlarınızın nasıl arttığını panelde görürsünüz.'
     ic = ''.join(f'<li class="{s}"><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' if s else f'<li><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' for s, a, t, v in kutu)
     mesaj = NX.quote('Merhaba BG Studio 3D, NFC işletme panelini görmek istiyorum.')
-    return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul>'
+    return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul><dl class="nx-pb-ek">{"".join(f"<div><dt>{a}</dt><dd>{t}</dd></div>" for a, t in PANEL_EK)}</dl>'
             f'<div class="nx-pb-son"><a class="nx-btn nx-btn-acik" href="{NX.WA}{mesaj}" target="_blank" rel="noopener">Paneli görmek için yazın</a><p>Kutulardaki sayılar örnektir.</p></div></div></section>')
