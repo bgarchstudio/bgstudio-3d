@@ -1685,6 +1685,85 @@ def write_llms_products_v33105(products):
     return {'written': True, 'products': len(rows)}
 
 
+def _llms_sayfa_v33169(yol):
+    """Sayfanın kendi fiyatları (şemadaki ad -> fiyat), başlığı ve açıklaması."""
+    f = ROOT / yol / 'index.html'
+    if not f.exists():
+        return None
+    t = f.read_text(encoding='utf-8')
+    fiyat = {}
+
+    def gez(o):
+        if isinstance(o, dict):
+            if o.get('@type') == 'Offer' and o.get('name') and o.get('price'):
+                fiyat[o['name']] = format_try(o['price'])
+            for v in o.values():
+                gez(v)
+        elif isinstance(o, list):
+            for v in o:
+                gez(v)
+    for x in re.findall(r'<script[^>]*ld\+json[^>]*>(.*?)</script>', t, re.S):
+        gez(json.loads(x))
+    baslik = html.unescape(re.search(r'<title>(.*?)</title>', t, re.S).group(1)).strip()
+    m = re.search(r'<meta\b[^>]*name="description"[^>]*>', t)
+    m = m and re.search(r'content="([^"]*)"', m.group(0))
+    return {'fiyat': fiyat, 'baslik': baslik, 'aciklama': html.unescape(m.group(1)).strip() if m else ''}
+
+
+def write_llms_sections_v33169():
+    """V3.3.169: isme özel tasarımlar, NFC ürünleri ve projeler llms.txt'e sayfalardan yazılır;
+    fiyat elle yazılmaz, sayfanın şemasından okunur."""
+    path = ROOT / 'llms.txt'
+    if not path.exists():
+        return {'written': False}
+
+    def satir(ad, yol, metin, adlar=()):
+        s = _llms_sayfa_v33169(yol)
+        if not s:
+            return None
+        # Şemada bulunmayan fiyat yazılmaz; satır fiyatsız kalır.
+        f = [(etiket, s['fiyat'].get(k)) for k, etiket in adlar]
+        f = ', '.join(f'{e} {v}'.strip() for e, v in f if v)
+        return f"- [{ad}]({BASE_URL}/{yol}/): {metin}{'; ' + f if f else ''}"
+
+    isme = [
+        satir('İsme özel hediyeler', 'isme-ozel-hediyeler', 'Dört isimli tasarımın hepsi; müşteri adını yazar, rengini seçer, 3B görür, WhatsApp’tan sipariş verir'),
+        satir('İsimli kalemlik', 'isimli-kalemlik', 'Önü ismin harflerinden oluşan masa kalemliği', [('3 harf', '3 harf'), ('4–5 harf', '4–5 harf'), ('6–8 harf', '6–8 harf')]),
+        satir('İsimli makyaj organizeri', 'isimli-makyaj-organizeri', 'İsim kabartmalı, iki katlı ve 7 gözlü makyaj düzenleyici', [('İsimli makyaj organizeri', '')]),
+        satir('İsimli takı standı', 'isimli-taki-standi', 'Baş harf biçiminde küpe panosu, önünde isim; küpe ve kolye için', [('İsimli takı standı', '')]),
+        satir('Doğum bilgili bebek harfi', 'bebek-dogum-harfi', 'Bebeğin adı, doğum tarihi, saati, boyu ve kilosu 30 cm’lik baş harfin üzerinde', [('Doğum bilgili bebek harfi', '')]),
+    ]
+    nfc = [
+        satir('Restoran QR menü ve NFC menü sistemi', 'nfc-qr/restoran', 'Masa standı, 10 dilde dijital menü, değerlendirme ve işletme paneli', [('Standart Restoran · Başlangıç', '10 masa'), ('Standart Restoran · Profesyonel', '15 masa'), ('Standart Restoran · Premium', '20 masa')]),
+        satir('Premium Feedback Duo ve Trio', 'nfc-qr/feedback', 'Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, Trio’da menü bağlantısı', [('Premium Feedback Duo · 5 Stand / 10 NFC', '5 standlık Duo'), ('Premium Feedback Trio · 5 Stand / 15 NFC', '5 standlık Trio')]),
+        satir('Masa Erişim Kartı', 'nfc-qr/masa-erisim-karti', 'Masaya sabitlenen, işletmeye özel QR ya da QR + NFC kartı, 10 kartlık paketler', [('QR Duo · 10 Kart', 'QR Duo'), ('QR Trio · 10 Kart', 'QR Trio'), ('Hybrid Duo · 10 Kart', 'Hybrid Duo'), ('Hybrid Trio · 10 Kart', 'Hybrid Trio')]),
+        satir('Hızlı Bağlantı Standı', 'nfc-qr/hizli-baglanti', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarından 3 ya da 4 tanesi tek standda', [('Hızlı Bağlantı Standı', '')]),
+        satir('Premium Plus', 'nfc-qr/premium-plus', 'Yakında; henüz satışta değil'),
+    ]
+    projeler = []
+    for f in sorted((ROOT / 'projeler').glob('*/index.html')):
+        yol = f'projeler/{f.parent.name}'
+        s = _llms_sayfa_v33169(yol)
+        if s and f'{BASE_URL}/{yol}/<' in (ROOT / 'sitemap.xml').read_text(encoding='utf-8'):
+            ad = re.split(r'\s[|–]\s| - BG Studio', s['baslik'])[0]
+            projeler.append(f"- [{ad}]({BASE_URL}/{yol}/): {s['aciklama']}")
+
+    text = path.read_text(encoding='utf-8')
+    for ad, baslik, not_, rows, once in (
+        ('isme-ozel', '## İsme özel tasarımlar', 'Kargo ücreti alıcıya aittir.', isme, '## Ücretsiz araçlar'),
+        ('nfc', '## NFC + QR ürünleri ve fiyatlar', 'Fiyatlara QR ve logo çizimi ile ilk 12 ay dahildir; yıllık yenileme ve diğer adetler sayfadadır.', nfc, '## Ücretsiz araçlar'),
+        ('projeler', '## Yapılan işler', '', projeler, '## Rehber'),
+    ):
+        start, end = f'<!-- {ad}:start -->', f'<!-- {ad}:end -->'
+        block = '\n'.join([start, baslik, '', *([not_, ''] if not_ else []), *[r for r in rows if r], end])
+        if start in text and end in text:
+            text = text[:text.index(start)] + block + text[text.index(end) + len(end):]
+        else:
+            text = text.replace(once, block + '\n\n' + once, 1)
+    path.write_text(text, encoding='utf-8')
+    return {'written': True, 'isme': len(isme), 'nfc': len(nfc), 'projeler': len(projeler)}
+
+
 def build_product_feeds_v3399(products):
     """V3.3.99: product feeds for Google Merchant Center and Meta Commerce (WhatsApp catalog).
 
@@ -2441,7 +2520,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.168'
+SITE_ASSET_VERSION = '3.3.169'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -6132,6 +6211,7 @@ def build_site(nfc_family_theme_overrides=None):
     sitemap_sync = build_canonical_sitemap_v3321()
     product_feeds = build_product_feeds_v3399(products)
     llms_products = write_llms_products_v33105(products)
+    write_llms_sections_v33169()
     indexability_sync = build_indexability_manifest_v3322()
     asset_sync = sync_site_asset_versions()
     AB.bilgi_yaz(ROOT)

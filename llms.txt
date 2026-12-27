@@ -14,6 +14,30 @@
 - [NFC + QR işletme sistemleri](https://3d.bgstudio.com.tr/nfc-qr/): Restoran menü standı, Google yorum ve hızlı bağlantı standları
 - [Google yorum standı](https://3d.bgstudio.com.tr/nfc-qr/google-yorum-standi/): İşletmenin Google yorum ekranını açan tek hedefli stand; yalnızca QR 990 TL, QR + NFC 1.490 TL, 3 QR’lısı (sosyal medya, Google yorum, WhatsApp ya da IBAN) 1.990 TL, 3 QR + 3 NFC’lisi 2.990 TL, tek ödeme, panel yok, kargo alıcıya ait. Aynı sayfada Kasa Wi-Fi standı: QR’ı okutan misafir Wi-Fi’ye bağlanır, 1.290 TL, Masa Erişim Kartı ile birlikte 990 TL, tek ödeme
 
+<!-- isme-ozel:start -->
+## İsme özel tasarımlar
+
+Kargo ücreti alıcıya aittir.
+
+- [İsme özel hediyeler](https://3d.bgstudio.com.tr/isme-ozel-hediyeler/): Dört isimli tasarımın hepsi; müşteri adını yazar, rengini seçer, 3B görür, WhatsApp’tan sipariş verir
+- [İsimli kalemlik](https://3d.bgstudio.com.tr/isimli-kalemlik/): Önü ismin harflerinden oluşan masa kalemliği; 3 harf 799 TL, 4–5 harf 899 TL, 6–8 harf 999 TL
+- [İsimli makyaj organizeri](https://3d.bgstudio.com.tr/isimli-makyaj-organizeri/): İsim kabartmalı, iki katlı ve 7 gözlü makyaj düzenleyici; 899 TL
+- [İsimli takı standı](https://3d.bgstudio.com.tr/isimli-taki-standi/): Baş harf biçiminde küpe panosu, önünde isim; küpe ve kolye için; 999 TL
+- [Doğum bilgili bebek harfi](https://3d.bgstudio.com.tr/bebek-dogum-harfi/): Bebeğin adı, doğum tarihi, saati, boyu ve kilosu 30 cm’lik baş harfin üzerinde; 1.999 TL
+<!-- isme-ozel:end -->
+
+<!-- nfc:start -->
+## NFC + QR ürünleri ve fiyatlar
+
+Fiyatlara QR ve logo çizimi ile ilk 12 ay dahildir; yıllık yenileme ve diğer adetler sayfadadır.
+
+- [Restoran QR menü ve NFC menü sistemi](https://3d.bgstudio.com.tr/nfc-qr/restoran/): Masa standı, 10 dilde dijital menü, değerlendirme ve işletme paneli; 10 masa 28.900 TL, 15 masa 36.900 TL, 20 masa 44.900 TL
+- [Premium Feedback Duo ve Trio](https://3d.bgstudio.com.tr/nfc-qr/feedback/): Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, Trio’da menü bağlantısı; 5 standlık Duo 13.900 TL, 5 standlık Trio 14.900 TL
+- [Masa Erişim Kartı](https://3d.bgstudio.com.tr/nfc-qr/masa-erisim-karti/): Masaya sabitlenen, işletmeye özel QR ya da QR + NFC kartı, 10 kartlık paketler; QR Duo 11.900 TL, QR Trio 12.900 TL, Hybrid Duo 16.900 TL, Hybrid Trio 18.900 TL
+- [Hızlı Bağlantı Standı](https://3d.bgstudio.com.tr/nfc-qr/hizli-baglanti/): Instagram, Google, WhatsApp, web ve IBAN bağlantılarından 3 ya da 4 tanesi tek standda; 3.900 TL
+- [Premium Plus](https://3d.bgstudio.com.tr/nfc-qr/premium-plus/): Yakında; henüz satışta değil
+<!-- nfc:end -->
+
 ## Ücretsiz araçlar
 
 - [Hediye bulucu](https://3d.bgstudio.com.tr/hediye-bulucu/): Kime, neyi sever ve bütçe seçimine göre katalogdan hediye önerisi
@@ -73,6 +97,28 @@ Fiyatlar standart seçeneğe aittir; renk, adet ve kişiselleştirme ürün sayf
 - [Çizgili Dekor Tepsi Seti](https://3d.bgstudio.com.tr/urunler/cizgili-dekor-tepsi-seti/): 1.099 TL
 - [Kitsune Kurt Maske – Boyanabilir Beyaz](https://3d.bgstudio.com.tr/urunler/kitsune-kurt-maske-boyanabilir/): 2.499 TL
 <!-- urunler:end -->
+
+<!-- projeler:start -->
+## Yapılan işler
+
+- [Circolo Kuşadası](https://3d.bgstudio.com.tr/projeler/circolo-kusadasi/): Circolo Kuşadası için adisyon tutuculu 5 adet BG Studio NFC Premium Feedback Duo standı tasarlanıp işletmeye entegre edildi.
+- [İstavrit Restaurant](https://3d.bgstudio.com.tr/projeler/istavrit-restaurant/): İstavrit Restaurant için 10 masalık BG Studio NFC Başlangıç Paketi kuruldu.
+- [Kabalcı Hukuk Bürosu](https://3d.bgstudio.com.tr/projeler/kabalci-hukuk-burosu/): Kabalcı Hukuk Bürosu için kurumsal kimliğe uygun 30 adet logolu promosyon anahtarlık üretildi.
+- [Koala Petshop](https://3d.bgstudio.com.tr/projeler/koala-petshop/): Koala Petshop için BG Studio NFC ürün ailesine ait Hızlı Bağlantı Standı tasarlanıp üretildi.
+- [Kuşadası Asansör](https://3d.bgstudio.com.tr/projeler/kusadasi-asansor/): Kuşadası Asansör için marka logosu ve iletişim bilgilerine özel 100 adet kurumsal anahtarlık tasarlanıp 3D baskı ile üretildi.
+- [LuckyLand Kuşadası](https://3d.bgstudio.com.tr/projeler/luckyland-kusadasi/): LuckyLand Kuşadası için işletmenin logosu ve kurumsal renklerine özel 50 adet katlanabilir telefon tutucu anahtarlık üretildi.
+- [Naz Balık Restaurant](https://3d.bgstudio.com.tr/projeler/naz-balik-restaurant/): Naz Balık Restaurant’ın 15 masası için Google Reviews ve Tripadvisor yorum yönlendirmesine özel toplam 15 adet masaüstü QR yorum kartı tasarlanıp uygulandı.
+- [Planet Yucca](https://3d.bgstudio.com.tr/projeler/planet-yucca/): Planet Yucca için adisyon tutuculu 10 adet BG Studio NFC Premium Feedback Duo standı tasarlanıp işletmeye entegre edildi.
+- [Bot Şişirme Pompası Ara Parçası](https://3d.bgstudio.com.tr/projeler/prototip-bot-sisirme-pompasi-ara-parcasi/): Şişirme pompası ile bot arasında ihtiyaç duyulan ara parça ölçülendirilerek modellenip 3D baskı ile fonksiyonel prototip olarak üretildi.
+- [Burç Temalı Dekoratif Tablo Üretimi](https://3d.bgstudio.com.tr/projeler/prototip-burc-temali-dekoratif-tablo-uretimi/): Burç temalı dekoratif tablolar üreten müşterimiz için Koç, Yengeç, Akrep, Yay ve Terazi burçlarını temsil eden 6 adet detaylı 3D model ürettik.
+- [CFMOTO 450 SR Marş Butonu](https://3d.bgstudio.com.tr/projeler/prototip-cfmoto-450-sr-mars-butonu/): CFMOTO 450 SR motosiklet sahibi müşterimizin kaybolan marş butonunun yerine geçecek yeni bir parça üretildi.
+- [Çikolata Şelalesi Spiral Aksamı](https://3d.bgstudio.com.tr/projeler/prototip-cikolata-selalesi-spiral-aksami/): Otel kullanımındaki çikolata şelalesi makinesi için spiral aksam, mevcut ölçüler ve çalışma ihtiyacına göre yeniden üretilerek fonksiyonel yedek parça çözümü.
+- [El Testeresi Bıçak Kılavuz Parçası](https://3d.bgstudio.com.tr/projeler/prototip-el-testeresi-bicak-kilavuz-parcasi/): Elektrikli el testeresine ait, yedek parça temini zorlaşan dişli taşıyıcı parça mevcut numune üzerinden hassas biçimde ölçülerek yeniden modellendi.
+- [Finnsauna İzmir](https://3d.bgstudio.com.tr/projeler/prototip-finnsauna-izmir/): Finnsauna İzmir için kullanılan Finnmax ısı kontrol cihazına özel koruyucu kılıf tasarlandı ve üretildi.
+- [QNB Bank](https://3d.bgstudio.com.tr/projeler/qnb-bank/): QNB Bank için ATM formundaki maskot karakteri, banka logosu ve kurumsal mavi rengiyle 6 adet figür olarak 3D baskı ile üretildi.
+- [Yenipazar Pidecisi](https://3d.bgstudio.com.tr/projeler/yenipazar-pidecisi/): Yenipazar Pidecisi için BG Studio NFC Premium Feedback Trio sistemi, adisyon tutuculu masaüstü stand formunda tasarlanıp işletmeye teslim edildi.
+- [Yusuf Şef Restaurant](https://3d.bgstudio.com.tr/projeler/yusuf-sef/): Yusuf Şef için 15 masalık BG Studio NFC Profesyonel Paket kurulumu gerçekleştirildi.
+<!-- projeler:end -->
 
 ## Rehber
 
