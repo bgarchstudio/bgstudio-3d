@@ -67,6 +67,10 @@ def _giris(fiyat, tl, prefix):
         return (f'<button type="button" class="nx-nokta nx-nokta-{ad}" data-nx-sec="{ad}" aria-pressed="{"true" if secili else "false"}" aria-controls="nx-ekran">'
                 f'<span>{etiket}</span></button>')
 
+    def kod(ad, etiket):
+        return (f'<button type="button" class="nx-nokta nx-kod nx-kod-{ad}" data-nx-sec="{ad}" data-nx-qr aria-pressed="false" aria-controls="nx-ekran">'
+                f'<span>{etiket}</span></button>')
+
     def satir(ad, alt):
         return f'<li><b>{ad}</b><i>{alt}</i></li>'
 
@@ -75,13 +79,14 @@ def _giris(fiyat, tl, prefix):
 <div class="hero-actions"><a class="nx-btn nx-btn-acik" href="{prefix}teklif/?tur=nfc">Teklif alın</a><a class="nx-btn nx-btn-cizgi" href="#sistemler">Sistemleri görün</a></div>
 <p class="nx-giris-fiyat">Tek stand {tl(p['hizli_stand'].get('price'))}, 10 masalık restoran paketi {tl(p['baslangic'].get('price'))}.</p></div>
 <div class="nx-sahne"><img class="nx-sahne-foto" src="{prefix}{VITRIN}giris.webp" srcset="{prefix}{VITRIN}giris-960.webp 960w, {prefix}{VITRIN}giris.webp 1600w" sizes="(max-width:1100px) 155vw, 97vw" width="1600" height="900" alt="Restoran masasında Yusuf Şef için basılmış siyah NFC + QR stand; üzerinde Instagram, Google ve menü simgeleri" fetchpriority="high" decoding="async">
-<div role="group" aria-label="Standdaki simgeler">{nokta('instagram', 'Instagram’ı aç', False)}{nokta('google', 'Google yorumunu aç', False)}{nokta('menu', 'Menüyü aç', True)}</div>
+<div role="group" aria-label="Standdaki QR kodlar ve simgeler">{kod('instagram', 'Instagram QR kodunu okut')}{kod('google', 'Google yorum QR kodunu okut')}{kod('menu', 'Menü QR kodunu okut')}{nokta('instagram', 'Instagram’ı aç', False)}{nokta('google', 'Google yorumunu aç', False)}{nokta('menu', 'Menüyü aç', True)}</div>
 <div class="nx-telefon"><div class="nx-ekran" id="nx-ekran" aria-live="polite">
 <div class="nx-ek" data-nx-ek="menu"><p class="nx-ek-ust"><b>Menü</b><span>TR</span><span>EN</span></p><ul class="nx-ek-sekme"><li>Izgara</li><li>Salata</li><li>Tatlı</li></ul><ul class="nx-ek-liste">{satir('Levrek ızgara', 'Alerjen: balık')}{satir('Izgara köfte', 'Alerjen: gluten')}{satir('Çoban salata', 'Yaklaşık kalorisi yazar')}{satir('Fırın sütlaç', 'Alerjen: süt')}</ul></div>
 <div class="nx-ek" data-nx-ek="google" hidden><p class="nx-ek-logo">{RS._G}</p><p class="nx-ek-soru">Deneyiminiz nasıldı?</p><p class="nx-ek-yildiz">{_YILDIZ * 5}</p><p class="nx-ek-kutu">Birkaç cümle yazın</p><p class="nx-ek-dugme">Yorumu gönder</p></div>
 <div class="nx-ek" data-nx-ek="instagram" hidden><p class="nx-ek-logo">{RS._IG}</p><p class="nx-ek-soru">İşletmenizin sayfası</p><p class="nx-ek-dugme">Takip et</p><p class="nx-ek-izgara">{'<i></i>' * 9}</p></div>
+<div class="nx-kamera" data-nx-kamera hidden aria-hidden="true"><i></i><p>QR kod okutuluyor</p></div>
 </div></div></div>
-<div class="shell nx-ipucu"><span>Standdaki simgelere dokunun, telefonda ne açıldığını görün. Ekranlar örnektir.</span></div></section>'''
+<div class="shell nx-ipucu"><span>Standdaki simgelere ya da QR kodlara dokunun, telefonda ne açıldığını görün. Ekranlar örnektir.</span></div></section>'''
 
 
 def _isletme(item, b, prefix):
