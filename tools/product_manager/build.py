@@ -2454,15 +2454,20 @@ def render_site_header(prefix='', active_key=''):
         '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-production">Üretim</button>'
         '<div class="nav-submenu nav-submenu-rich" id="nav-production">'
         '<div class="nav-rich-head"><span>ÜRETİM</span><small>Fikirden çalışan fiziksel ürüne.</small></div>'
-        + rich_item(f'{prefix}ozel-uretim/','Özel Üretim','Fikir, görsel veya ölçüden kişiye özel ürün.',child_active('custom-production'))
+        # Üç sütun, sütun başına üç benzer iş: kişiye özel, üretim, yardımcı
+        '<div class="nav-kol"><p>Kişiye özel</p>'
         + rich_item(f'{prefix}litofan-lamba/','Fotoğraflı Litofan Lamba','Fotoğraflarını yükle, lambanı tasarla.',child_active('litofan'))
         + (rich_item(f'{prefix}isme-ozel-hediyeler/','İsme Özel Hediyeler','Kalemlik, organizer, takı standı, bebek harfi.',child_active('isimli')) if IS.YAYINDA else '')
         + rich_item(f'{prefix}hediye-bulucu/','Hediye Bulucu','Kime ve kaça alacağını seç, önerileri gör.',child_active('gift'))
+        + '</div><div class="nav-kol"><p>Projeye özel</p>'
+        + rich_item(f'{prefix}ozel-uretim/','Özel Üretim','Fikir, görsel veya ölçüden kişiye özel ürün.',child_active('custom-production'))
         + rich_item(f'{prefix}prototip-parca/','Prototip & Parça','Kırılan, kaybolan ya da bulunamayan parçayı üretiriz.',child_active('prototype'))
         + rich_item(f'{prefix}mimari-maket-3d-baski/','Mimari Maket','Kütle, cephe ve vaziyet maketleri.',child_active('maket'))
+        + '</div><div class="nav-kol"><p>Bilgi ve araçlar</p>'
+        + rich_item(f'{prefix}rehber/','3D Baskı Rehberi','Fiyat, malzeme, dosya ve Google yorum QR.',child_active('rehber'))
         + rich_item(f'{prefix}mimari-maket-3d-baski/olcek-hesaplayici/','Maket Ölçek Hesaplayıcı','Maketin kaç santim olacağını çizimle gör.',child_active('scale'))
         + rich_item(f'{prefix}kusadasi-3d-baski/','Kuşadası 3D Baskı','Kuşadası ve Aydın için yerel 3D baskı hizmeti.',child_active('local-production'))
-         + rich_item(f'{prefix}rehber/','3D Baskı Rehberi','Fiyat, malzeme, dosya ve Google yorum QR.',child_active('rehber'))
+        + '</div>'
         + '</div></div>'
         f'<div class="{group_class("corporate", "nfc")}">'
         '<button class="nav-group-toggle" type="button" aria-expanded="false" aria-controls="nav-business">İşletmeler</button>'
@@ -4282,7 +4287,7 @@ def render_global_footer(prefix='', kapanis=True):
   </section>
   <div class="footer-v3202-grid" aria-label="Alt site haritası">
     <nav aria-label="Ürünler"><strong>ÜRÜNLER</strong><a href="{prefix}urunler/">Tüm Ürünler</a><a href="{prefix}urunler/?sirala=newest">Yeni Ürünler</a><a href="{prefix}urunler/?one-cikan=1">Öne Çıkanlar</a><a href="{prefix}hediye-bulucu/">Hediye Bulucu</a></nav>
-    <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}litofan-lamba/">Fotoğraflı Litofan Lamba</a>{IS.alt_menu(prefix)}<a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a><a href="{prefix}mimari-maket-3d-baski/olcek-hesaplayici/">Maket Ölçek Hesaplayıcı</a></nav>
+    <nav aria-label="Üretim"><strong>ÜRETİM</strong><a href="{prefix}litofan-lamba/">Fotoğraflı Litofan Lamba</a>{IS.alt_menu(prefix)}<a href="{prefix}ozel-uretim/">Özel Üretim</a><a href="{prefix}prototip-parca/">Prototip &amp; Parça</a><a href="{prefix}kurumsal/">Kurumsal Üretim</a><a href="{prefix}mimari-maket-3d-baski/olcek-hesaplayici/">Maket Ölçek Hesaplayıcı</a><a href="{prefix}kusadasi-3d-baski/">Kuşadası 3D Baskı</a></nav>
     <nav aria-label="İşletmeler"><strong>İŞLETMELER</strong><a href="{prefix}nfc-qr/">NFC + QR Sistemleri</a><a href="{prefix}nfc-qr/restoran/">Restoran Sistemleri</a><a href="{prefix}nfc-qr/masa-erisim-karti/">Masa Erişim Kartı</a><a href="{prefix}nfc-qr/hizli-baglanti/">Hızlı Bağlantı</a><a href="{prefix}nfc-qr/feedback/">Değerlendirme Standları</a><a href="{prefix}nfc-qr/google-yorum-qr/">Ücretsiz Google Yorum QR</a></nav>
     <nav aria-label="BG Studio"><strong>BG STUDIO</strong><a href="{prefix}projeler/">Projeler</a><a href="{prefix}hakkimizda/">Hakkımızda</a><a href="https://bgstudio.com.tr" rel="noopener" target="_blank">Architecture ↗</a><a href="{prefix}iletisim/">İletişim</a></nav>
     <nav aria-label="Destek"><strong>DESTEK</strong><a href="{prefix}siparis-bilgilendirme/">Sipariş Bilgilendirme</a><a href="{prefix}teslimat-iade/">Teslimat / İade</a><a href="{prefix}kisiye-ozel-urun-kosullari/">Kişiye Özel Ürün Koşulları</a><a href="{prefix}gizlilik/">Gizlilik</a><a href="{prefix}kvkk/">KVKK</a></nav>

@@ -120,18 +120,18 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
 
     def uclu_kart(k, kimlik, ad, metin, dosya, alt, ters=''):          # k: PRICES anahtarı; iki 3'lü stand aynı düzeni kullanır
         return (f'<article class="ys-uc{ters}" id="{kimlik}"><div class="ys-uc-foto">'
-                + ''.join(f'<div data-uc="{i}">{image(f"assets/images/nfc/yorum/{dosya}-{x.lower()}.webp", alt.format(x), "(max-width:900px) 92vw, 50vw", False)}</div>' for i, x in enumerate(son))
+                + ''.join(f'<div data-uc="{i}">{image(f"assets/images/yenileme/{dosya}{"-iban" if i else ""}.webp", alt.format(x), "(max-width:900px) 92vw, 50vw", False)}</div>' for i, x in enumerate(son))
                 + f'</div><div class="ys-uc-yazi"><h3>{esc(ad)}</h3><p>{esc(metin)}</p><fieldset class="ys-uc-sec"><legend>Üçüncü bağlantı ne olsun?</legend>'
                 + ''.join(f'<label><input type="radio" name="ys-{k}" value="{i}"{" checked" if i == 0 else ""}><span>{esc(x)}</span></label>' for i, x in enumerate(son))
                 + f'</fieldset><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
                 + ''.join(f'<a class="primary-cta" data-uc="{i}" href="{esc(order_link(k, x))}" rel="noopener" target="_blank">{esc(ad)} iste</a>' for i, x in enumerate(son)) + '</div></article>')
     uclu = (uclu_kart('uc', 'uc-qr', '3 QR’lı stand', 'Sosyal medya hesabınız, Google yorum ekranınız ve WhatsApp ya da IBAN’ınız yan yana. Müşteri hangisini isterse onu okutur.',
-                      'uclu', 'Üstünde Instagram, Google ve {} için üç QR kod olan beyaz stand')
+                      'stand-uclu', 'Üstünde Instagram, Google ve {} için üç QR kod olan beyaz stand')
             + uclu_kart('ucn', 'uc-nfc', '3 QR + 3 NFC’li stand', 'Aynı üç bağlantı, dokundurarak da açılır. Müşteri telefonunu istediği simgeye yaklaştırır ya da üstündeki QR’ı okutur.',
-                        'uclu-nfc', 'Üstünde Instagram, Google ve {} için üç QR kod ve üç dokunma noktası olan beyaz stand; yanındaki telefonda yorum ekranı açık', ' is-ters is-nfc'))
+                        'stand-uclu-nfc', 'Üstünde Instagram, Google ve {} için üç QR kod ve üç dokunma işareti olan beyaz stand', ' is-ters is-nfc'))
     if wifi:                                                # v3.3.167: Kasa Wi-Fi standı; (tek başına, Masa Erişim Kartı ile) fiyatı panelin NFC listesinden gelir
         uclu += ('<article class="ys-uc is-wifi" id="wifi"><div class="ys-uc-foto"><div>'
-                 + image("assets/images/nfc/yorum/wifi-standi.webp", "Kafe masasında, üstünde QR kod ve Wi-Fi simgesi olan beyaz stand; yanındaki telefon Wi-Fi’ye bağlanmış", "(max-width:900px) 92vw, 50vw", False)
+                 + image("assets/images/yenileme/stand-wifi.webp", "Kafe tezgâhında, üstünde QR kod ve Wi-Fi simgesi olan beyaz stand", "(max-width:900px) 92vw, 50vw", False)
                  + '</div></div><div class="ys-uc-yazi"><h3>Kasa Wi-Fi standı</h3><p>Kasada durur. Misafir QR’ı okutur, telefonu Wi-Fi’nize bağlanır; şifre sormaz, siz de söylemezsiniz.</p>'
                  f'<p class="ys-price"><b>{_tl(wifi[0])}</b> <span>tek ödeme</span></p><p class="ys-uc-kart"><a href="../masa-erisim-karti/#kasa-wifi">Masa Erişim Kartı</a> ile birlikte alırsanız <b>{_tl(wifi[1])}</b></p>'
                  f'<a class="primary-cta" href="{esc(order_link("wifi"))}" rel="noopener" target="_blank">Wi-Fi standı iste</a></div></article>')
@@ -139,7 +139,7 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
 <section class="ys-hero shell"><div><nav class="nfc-breadcrumb" aria-label="Konum"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>
 <h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>
 <div class="hero-actions"><a class="primary-cta" href="#fiyat">Fiyatları gör</a><a class="secondary-cta" href="#karsilastir">Hangi stand size göre?</a></div></div>
-<figure>{image("assets/images/nfc/yorum/google-yorum-standi.webp", "Kafe masasında, üstünde QR kod ve Google G simgesi olan beyaz Google yorum standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
+<figure>{image("assets/images/yenileme/stand-google.webp", "Kafe tezgâhında, üstünde QR kod ve Google G simgesi olan beyaz Google yorum standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
 <section class="section-pad-sm shell ys-buy" id="fiyat"><div class="split-title"><div><h2>Tek ödeme, yıllık ücret yok.</h2></div><p>Yalnız Google yorumu için iki seçenek, üç bağlantı için 3’lü stand, misafir interneti için Wi-Fi standı. Üyelik ya da panel yok. Kargo ücreti alıcıya ait; Kuşadası’nda elden teslim alabilirsiniz.</p></div>
 <div class="ys-opts">{options}</div>{uclu}<p class="ys-fine">Görsellerdeki QR kodlar örnektir; sizin standınıza işletmenizin bağlantıları ve Wi-Fi bilgisi basılır.</p></section>
 <section class="section-pad-sm shell ys-why"><h2>Yorum yazacak müşteriyi yolda kaybetmeyin.</h2>

@@ -115,7 +115,7 @@ def prototip(t, m, vurgu):
     u, g, a = ana(t); p = '../'
     ld = ''.join(re.findall(r'<script.*?</script>', g[:g.index('<section')], re.S)); faq = re.search(r'<div class="faq">(.*?)</div></section>', g, re.S)[1]
     kart = lambda s, gorsel, b, m, c='': f'<a class="y-is {c}" href="../projeler/{s}/">{gorsel}<h3>{b}</h3><p>{m}</p></a>'
-    uclu = '<span class="y-uclu">' + foto(p, Y + 'mars-once.webp', 'Butonu eksik gidon kumandası', 'Buton kayıp', 930, 636) + foto(p, Y + 'mars-parca.webp', '3D baskıyla üretilen kırmızı marş butonu', 'Yeni parça') + foto(p, Y + 'mars-takili.webp', 'Yeni marş butonu yerine takılmış', 'Yerine takıldı', 1458, 914) + '</span>'
+    uclu = '<span class="y-uclu">' + foto(p, Y + 'mars-once.webp', 'Butonu eksik gidon kumandası', 'Buton kayıp', 1600, 1100) + foto(p, Y + 'mars-parca.webp', '3D baskıyla üretilen kırmızı marş butonu', 'Yeni parça') + foto(p, Y + 'mars-takili.webp', 'Yeni marş butonu yerine takılmış', 'Yerine takıldı', 1600, 1000) + '</span>'
     yeni = f'''{ld}<section class="y-giris"><div class="shell y-giris-ic"><div><h1>{vurgu(m['hero_title'])}</h1><p>{html.escape(m['hero_lead'])}</p><div class="y-dugler"><a class="y-dug" href="{html.escape(m['primary_url'])}">{html.escape(m['primary_label'])}</a><a class="y-dug2" href="{html.escape(m['secondary_url'])}">{html.escape(m['secondary_label'])}</a></div></div>
 <div class="y-cift"><figure>{foto(p, Y + 'testere-eski.webp', 'Yıpranmış orijinal el testeresi parçası', 'Eski parça', 1200, 1200, 'fetchpriority="high" decoding="async"')}</figure><figure>{foto(p, Y + 'testere-yeni.webp', '3D baskıyla yeniden üretilen el testeresi parçası', 'Bastığımız parça', 1200, 1200, 'decoding="async"')}</figure></div></div></section>
 <section class="y is-gri" aria-labelledby="y-adim-bas"><div class="shell"><div class="y-bas"><h2 id="y-adim-bas">Aynı parça, beş adım.</h2><p>Senin parçan da aynı yoldan geçer.</p></div>{adimlar(p)}</div></section>
@@ -135,7 +135,7 @@ def prototip(t, m, vurgu):
 OZELLIK = [('Misafirin masada gördüğü', ['10 dilde görselli Dijital Menü', 'İçindekiler, 14 alerjen ve yaklaşık kalori', 'Alerjen filtresi', '“Ne yesem?” asistanı, çocuk için öneri', 'Şefin önerisi ve birlikte iyi gidenler', 'Garson çağır, hesap iste', 'Favoriler ve “Garsona göster” listesi', 'WhatsApp’tan rezervasyon, yol tarifi', 'Misafir Wi-Fi bilgisi']),
            ('Sizin paneliniz', ['Ürün, fiyat ve sıra değiştirme, “Tükendi” işareti', 'Bütün menüye tek seferde fiyat güncelleme', 'Saatli indirim ve kampanya duyurusu', 'Önce taslak, sonra yayın; son 5 yayına dönüş', 'Eksik görsel, çeviri ve fiyat uyarısı', 'Masa, yoğun saat ve kaynak raporları', 'Haftalık rapor ve Öneri Merkezi', 'Google yorum takibi, düşük puan uyarısı', 'Telefona uygulama gibi kurulur, anlık bildirim gönderir']),
            ('Stand ve hizmet', ['Stand başına 3 NFC ve 3 QR', 'Pakete dahil web sitesi', 'İsteğe bağlı değerlendirme ekranı', 'Instagram, Google ve WhatsApp için kalıcı menü bağlantısı', 'Sınırsız ve ücretsiz bağlantı değişikliği', 'Yılda 2 menü düzenlemesi bizden', 'Yenileme sürdükçe uzaktan destek ve yeni özellikler'])]
-STAND = [('google-yorum-standi', 'stand-google', None), ('google-yorum-nfc', 'stand-google-nfc', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand; telefonunu yaklaştıran bir el'), ('wifi-standi', 'stand-wifi', None), ('uclu-whatsapp', 'stand-uclu', None), ('uclu-nfc-whatsapp', 'stand-uclu-nfc', 'Üç QR kodu ve üç dokunma noktası olan beyaz stand; telefonunu yaklaştıran bir el')]
+STAND = [('google-yorum-standi', 'stand-google', None), ('google-yorum-nfc', 'stand-google-nfc', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand; önünde telefonunu yaklaştıran bir el'), ('wifi-standi', 'stand-wifi', None), ('uclu-whatsapp', 'stand-uclu', None), ('uclu-nfc-whatsapp', 'stand-uclu-nfc', 'Resepsiyon tezgâhında, üç QR kodu ve üç dokunma işareti olan beyaz stand')]
 
 
 def nfc(t):
@@ -144,7 +144,7 @@ def nfc(t):
     g = temiz(g.replace('menünüzü açar.</h1>', 'menünüzü <em>açar.</em></h1>', 1))
     for eski, yeni, alt in STAND:
         m = re.search(r'<img\b[^>]*yorum/' + eski + r'-640\.webp[^>]*>', g); assert m, eski
-        et = alt or re.search(r'alt="([^"]*)"', m[0])[1]; h = 900 if 'uclu' in yeni else 1200
+        et = alt or re.search(r'alt="([^"]*)"', m[0])[1]; h = 1200
         g = g.replace(m[0], f'<img src="../{Y}{yeni}.webp" alt="{et}" width="1600" height="{h}" loading="lazy" decoding="async">', 1)
     tik = re.search(r'<ul class="nx-tikli"><li>(<svg.*?</svg>)', g, re.S)[1]
     i = g.index('<div><h3>Üç pakette de var</h3>'); j = g.index('</ul></div>', i) + 11
