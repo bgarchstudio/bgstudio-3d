@@ -62,7 +62,8 @@ def _kod_ciz(ad):
     return f'<svg data-kod="{ad}" viewBox="0 0 29 29" shape-rendering="crispEdges"><path fill="currentColor" d="{yol}"/></svg>'
 
 
-def _foto(kaynak, alt, prefix, sizes):
+def _foto(kaynak, alt, prefix, sizes, dik=''):
+    """dik: kareye yakın alanın ekran koşulu; o ekranda varsa ürünün kare çekimi gösterilir, geniş görsel kenarından kesilmez."""
     kaynak = str(kaynak or '').replace('\\', '/').lstrip('/')
     dosya = ROOT / kaynak
     if not kaynak or not dosya.is_file():
@@ -70,8 +71,10 @@ def _foto(kaynak, alt, prefix, sizes):
     ozet, kare, boy = KARE.get(kaynak, ('', '', None))
     if kare and hashlib.md5(dosya.read_bytes()).hexdigest().startswith(ozet):
         kucuk = f'{prefix}{VITRIN}{kare}-480.webp'
+        kaynakca = f'<source media="{dik}" srcset="{prefix}{VITRIN}{kare}-kare-{240 if "max" in dik else 1000}.webp">' if dik and (ROOT / f'{VITRIN}{kare}-kare-1000.webp').is_file() else ''
+        sar = lambda g: f'<picture>{kaynakca}{g}</picture>' if kaynakca else g
         if boy:
-            return (f'<img src="{prefix}{VITRIN}{kare}.webp" srcset="{kucuk} 480w, {prefix}{VITRIN}{kare}.webp {boy[0]}w" sizes="{sizes}" '
+            return sar(f'<img src="{prefix}{VITRIN}{kare}.webp" srcset="{kucuk} 480w, {prefix}{VITRIN}{kare}.webp {boy[0]}w" sizes="{sizes}" '
                     f'width="{boy[0]}" height="{boy[1]}" alt="{esc(alt)}" loading="lazy" decoding="async">')
         return f'<img src="{kucuk}" width="480" height="320" alt="{esc(alt)}" loading="lazy" decoding="async">'
     return f'<img src="{prefix}{esc(kaynak)}" width="1600" height="900" alt="{esc(alt)}" loading="lazy" decoding="async">'
@@ -127,7 +130,7 @@ def _isletme(item, b, prefix):
     profil = str(item.get('profile_image') or '').lstrip('/')
     logo = f'<img class="nx-is-logo" src="{prefix}{esc(profil)}" width="44" height="44" alt="" loading="lazy" decoding="async">' if profil and (ROOT / profil).is_file() else ''
     return (f'<article class="nx-is" id="referans-{kimlik}" data-reference-key="referans-{kimlik}" {b["oznitelik"](item)} data-card-theme="{ton}" data-ton="theme-{ton}">'
-            f'<div class="nx-is-foto">{_foto(item.get("image"), ad + " için hazırlanan " + sistem, prefix, "240px")}</div>'
+            f'<div class="nx-is-foto">{_foto(item.get("image"), ad + " için hazırlanan " + sistem, prefix, "240px", "(max-width:760px)")}</div>'
             f'<div class="nx-is-ad">{logo}<div><h3><a href="{bag}">{esc(ad)}</a></h3><p>{esc(sistem)}</p></div></div>'
             f'<p class="nx-is-etiket">{esc(", ".join(etiket))}</p>{sayi}<span class="nx-is-ok">{_OK}</span></article>')
 

@@ -16,7 +16,7 @@ _MENU = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2.5 2.5 0 0
 
 
 def _giris(ad, yol, h1, lead, dugme, fiyat, medya, anahtar, alt):
-    foto = NX._foto((medya.get(anahtar) or {}).get('image'), alt, P, '(max-width:900px) 100vw, 52vw').replace('loading="lazy"', 'fetchpriority="high"')
+    foto = NX._foto((medya.get(anahtar) or {}).get('image'), alt, P, '(max-width:900px) 100vw, 52vw', '(min-width:901px)').replace('loading="lazy"', 'fetchpriority="high"')
     return (f'<section class="nx-alt nx-alt-{ad}"><div class="nx-alt-yazi"><nav class="nx-yol" aria-label="Sayfa yolu"><a href="../">NFC + QR</a><span aria-hidden="true">/</span><b>{yol}</b></nav>'
             f'<h1>{h1}</h1><p class="nx-alt-lead">{lead}</p><div class="hero-actions">{dugme}</div><p class="nx-alt-fiyat">{fiyat}</p></div><div class="nx-alt-foto">{foto}</div></section>')
 

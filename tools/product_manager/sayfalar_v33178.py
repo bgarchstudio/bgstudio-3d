@@ -18,6 +18,9 @@ TEMIZ = {
     R + 'circolo-kusadasi.webp': ('3816fe1a984d', Y + 'circolo-kusadasi.webp'),
     R + 'planet-yucca.webp': ('c40d0e52a198', Y + 'planet-yucca.webp'),
     R + 'yenipazar-pidecisi.webp': ('955bacc53193', Y + 'yenipazar-pidecisi.webp'),
+    R + 'istavrit-restaurant.webp': ('e9b79f8c8dcd', Y + 'istavrit-restaurant.webp'),
+    R + 'yusuf-sef.webp': ('9a75965af3d2', Y + 'yusuf-sef.webp'),
+    R + 'koala-petshop.webp': ('1e94fd8b1ae9', Y + 'koala-stand.webp'),
     'assets/images/prototypes/bot-sisirme-pompasi-ara-parcasi.webp': ('f42aee1e5d93', Y + 'valf.webp'),
     'assets/images/prototypes/cfmoto-450-sr-mars-butonu.webp': ('44f35b155bbf', Y + 'mars-takili.webp'),
     'assets/images/prototypes/cikolata-selalesi-spiral-aksami.webp': ('be60e9bf79fc', Y + 'spiral.webp'),
@@ -211,9 +214,9 @@ def figur(ld, d, wa):
 
 def kusadasi(t):
     p = '../'; u, g, a = D.ana(t); k = lambda h, y, alt, et, b, m, w=1000, hh=760: is_kart(h, foto(p, y, alt, et, w, hh, olcu='(max-width:900px) 92vw, 30vw'), b, m)
-    f = lambda y, alt, et: foto(p, y, alt, et, 1600, 900, olcu='(max-width:900px) 92vw, 30vw')
+    f = lambda y, alt, et, w=1600, h=900: foto(p, y, alt, et, w, h, olcu='(max-width:900px) 92vw, 30vw')
     yeni = (giris('Kuşadası 3D baskı <em>stüdyosu.</em>', 'Hediyeden yedek parçaya, işletme standından toplu anahtarlığa kadar çizimi de baskıyı da Kuşadası’nda yapıyoruz. Elden teslim ediyor, Türkiye’nin her yerine gönderiyoruz.', [('3D baskı teklifi al', '../teklif/'), ('Ürünleri gör', '../urunler/')],
-                  cift(p, (Y + 'koala-stand.webp', 'Koala Petshop kasasındaki NFC ve QR standı', 'Koala Petshop', 1600, 1067), (R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu mavi beyaz anahtarlıklar', 'Kuşadası Asansör', 1600, 900)))
+                  cift(p, (Y + 'koala-stand-kare.webp', 'Koala Petshop için basılan NFC standı ve QR ayağı', 'Koala Petshop', 1600, 1600), (R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu mavi beyaz anahtarlıklar', 'Kuşadası Asansör', 1600, 900)))
             + bolum(bas('Kuşadası’nda neler basıyoruz?') + isler([
                 k('../urunler/', U + 'dekoratif-lale.webp', 'Pembe ve sarı dekoratif laleler', 'Dekoratif lale', 'Dekoratif ürün', 'Ev, masa ve raf için hazır tasarımlar.'),
                 k('../ozel-uretim/', I + 'organizer.webp', 'Selin yazılı pembe makyaj organizeri', 'İsimli organizer', 'Kişiye özel', 'İsim, renk ve ölçüye göre hazırlanan ürünler.', 1400, 1050),
@@ -225,7 +228,7 @@ def kusadasi(t):
             + '<!-- BGSTUDIO:LOCAL_PROOF_START -->' + bolum(bas('Kuşadası’nda teslim ettiklerimiz', sag='<a class="y-bag" href="../projeler/">Bütün projeler</a>') + isler([
                 is_kart('../projeler/kusadasi-asansor/', f(R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu anahtarlıklar', 'Kuşadası Asansör'), '100 adet logolu anahtarlık'),
                 is_kart('../projeler/luckyland-kusadasi/', f(R + 'luckyland-kusadasi.webp', 'LuckyLand logolu telefon tutucu anahtarlıklar', 'LuckyLand Kuşadası'), '50 adet telefon tutucu anahtarlık'),
-                is_kart('../projeler/yusuf-sef/', f(R + 'yusuf-sef.webp', 'Yusuf Şef Restaurant için siyah masa standı', 'Yusuf Şef Restaurant'), '15 masaya logolu NFC ve QR standı')])) + '<!-- BGSTUDIO:LOCAL_PROOF_END -->'
+                is_kart('../projeler/yusuf-sef/', f(Y + 'yusuf-sef.webp', 'Yusuf Şef Restaurant için siyah masa standı', 'Yusuf Şef Restaurant', 1600, 1067), '15 masaya logolu NFC ve QR standı')])) + '<!-- BGSTUDIO:LOCAL_PROOF_END -->'
             + bolum(sss('Kuşadası’nda 3D baskı hakkında sorulanlar', _faq_ld(t)) + yollar(p, 'kusadasi-3d-baski'), 'is-beyaz')
             + bolum(dosya('Ne lazım, yaz.', 'Kuşadası’ndan ya da başka bir şehirden, fark etmez.', [('WhatsApp’tan yaz', 'https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20Ku%C5%9Fadas%C4%B1%203D%20bask%C4%B1%20i%C3%A7in%20yaz%C4%B1yorum.', ' rel="noopener" target="_blank"'), ('Teklif formu', '../teklif/')])))
     return u + '\n' + yeni + '\n' + a
@@ -260,7 +263,7 @@ def hakkimizda(m, g):
                 k('../kurumsal/', R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu anahtarlıklar', 'Kurumsal üretim', 'Logolu anahtarlık ve telefon standı gibi ürünler. 30, 50 ve 100 adetlik işler projeler sayfasında.', 1600, 900),
                 k('../prototip-parca/', Y + 'spiral.webp', 'Siyah spiral makine aksamı', 'Prototip ve yedek parça', 'Bulunamayan ya da kırılan parçalar ölçüsüne göre çizilip basılır.'),
                 k('../mimari-maket-3d-baski/', Y + 'mimari-maket.webp', 'Beyaz konut maketi, temsili görsel', 'Mimari maket', 'STL, 3MF veya OBJ dosyasından kütle, cephe ve vaziyet maketleri.', 1600, 1280).replace('</span><h3>', '<span class="y-etiket">Temsili görsel</span></span><h3>', 1),
-                k('../nfc-qr/', Y + 'koala-stand.webp', 'Koala Petshop kasasındaki NFC ve QR standı', 'NFC ve QR sistemleri', 'Masa standı, hızlı bağlantı standı ve masa kartı. Bağlantı sonradan ücretsiz değişir.', 1600, 1067)]))
+                k('../nfc-qr/', Y + 'koala-stand.webp', 'Koala Petshop için basılan NFC standı ve QR ayağı', 'NFC ve QR sistemleri', 'Masa standı, hızlı bağlantı standı ve masa kartı. Bağlantı sonradan ücretsiz değişir.', 1600, 1067)]))
             + bolum(bas('Modelden teslimata.', 'Ürünün nasıl görüneceği kadar nerede ve kim tarafından kullanılacağı da tasarımın parçasıdır.') + D.adimlar(p), 'is-gri')
             + bolum(bas('İki malzeme, doğru yerde.', 'Yalnızca PLA ve PETG ile çalışıyoruz. Hangisinin uygun olduğunu ürünün kullanılacağı yere göre seçeriz.') + kol([('PLA', 'İç mekân dekoru, hediyelik ürünler, maket ve sunum parçaları için. Temiz yüzey ve keskin detay verir.'), ('PETG', 'Darbeye, neme ve sıcaklığa daha dayanıklıdır; iş gören parçalarda bunu kullanırız.'), ('Çok renkli baskı', 'Logo ve yazılar boya ya da etiket değildir; baskı sırasında farklı renkte filamentle ürünün kendisine işlenir.')], 3)
                     + '<div class="y-ara"></div>' + bas('Kuşadası’ndan Türkiye’ye.') + kol([('Kuşadası', 'Üretim burada. Uygun siparişler elden teslim edilir.'), ('Ege bölgesi', 'İzmir, Aydın, Söke, Selçuk, Didim ve Bodrum’daki işletmeler ve mimarlarla çalışıyoruz.'), ('Türkiye geneli', 'Gönderime uygun ürünler her yere kargoyla ulaşır; kargo genellikle 1 hafta içinde teslim edilir.')], 3))
