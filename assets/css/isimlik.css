@@ -1,6 +1,6 @@
 /* BG Studio 3D — isme özel ürünlerin tasarım alanı. Bütün kurallar .isk altındadır, siteye başka etkisi yoktur. */
 @font-face{font-family:"Anton Isimlik";src:url("../fonts/anton-isimlik.woff2") format("woff2");font-display:swap}
-.isk{--i-ink:var(--ink,#1b1714);--i-soft:#5f5348;--i-line:rgba(40,28,18,.14);--i-fill:#f3f0eb;--i-sahne:#e4dfd7;--i-ease:cubic-bezier(.23,1,.32,1);
+.isk{--i-ink:var(--ink,#1b1714);--i-soft:#5f5348;--i-line:rgba(40,28,18,.14);--i-fill:#f3f0eb;--i-sahne:#e7e7e5;--i-ease:cubic-bezier(.23,1,.32,1);
   color:var(--i-ink);-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .isk{padding-bottom:72px}
 .isk [hidden]{display:none!important}
@@ -12,7 +12,7 @@
 .isk-bas p{margin:0 0 6px;font-size:1.0625rem;line-height:1.6;color:var(--i-soft);max-width:52ch;text-wrap:pretty}
 
 .isk-arac{display:grid;grid-template-columns:392px minmax(0,1fr);height:clamp(620px,calc(100svh - 120px),760px);border-radius:28px;overflow:clip;background:#fff;box-shadow:0 0 0 1px var(--i-line);scroll-margin-top:100px}
-.isk-sahne{position:relative;grid-column:2;grid-row:1;min-width:0;overflow:hidden;background:radial-gradient(120% 90% at 42% 34%,#f1ede7 0%,var(--i-sahne) 58%,#d5cec4 100%)}
+.isk-sahne{position:relative;grid-column:2;grid-row:1;min-width:0;overflow:hidden;background:radial-gradient(120% 90% at 42% 34%,#f4f4f3 0%,var(--i-sahne) 58%,#dadad8 100%)}
 .isk-sahne canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;opacity:0;transition:opacity .4s var(--i-ease)}
 .isk-sahne canvas:active{cursor:grabbing}
 .isk.is-ready .isk-sahne canvas{opacity:1}
@@ -99,8 +99,8 @@ select.isk-kutu{padding-right:34px;text-overflow:ellipsis;cursor:pointer;backgro
   .isk-renkler label:hover span{transform:scale(1.08)}
 }
 /* masaüstünde form kendi boyunda uzar, 3B görünüm yanında sabit kalır; renkler ve sipariş alanı kaydırma kutusuna saklanmaz */
-@media(min-width:901px){.isk-arac{height:auto;background:linear-gradient(90deg,#fff 392px,#dcd6cc 392px)}.isk-sahne{position:sticky;top:92px;align-self:start;height:clamp(560px,calc(100svh - 120px),760px)}.isk-kaydir{overflow:visible}}
-@media(min-width:901px) and (max-width:1120px){.isk-arac{background:linear-gradient(90deg,#fff 348px,#dcd6cc 348px)}}
+@media(min-width:901px){.isk-arac{height:auto;background:linear-gradient(90deg,#fff 392px,#dfdfdd 392px)}.isk-sahne{position:sticky;top:92px;align-self:start;height:clamp(560px,calc(100svh - 120px),760px)}.isk-kaydir{overflow:visible}}
+@media(min-width:901px) and (max-width:1120px){.isk-arac{background:linear-gradient(90deg,#fff 348px,#dfdfdd 348px)}}
 @media(min-width:901px) and (max-width:1120px){.isk-arac{grid-template-columns:348px minmax(0,1fr)}.isk-kaydir{padding-inline:18px}.isk-son{padding-inline:18px}}
 
 @media(max-width:900px){

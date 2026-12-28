@@ -1229,6 +1229,9 @@ if (orderConfig) {
     if (send) send.href = href;
     if (mobileSend) mobileSend.href = href;
     syncTierUi();
+    // v3.3.178: düğmenin yanındaki fiyat seçilen adedin toplamıdır; birden çok adette eski fiyat ve indirim etiketi gizlenir.
+    if (totalValue) [priceDisplay, mobilePrice].forEach(el => { if (el) el.textContent = formatTL(totalValue); });
+    if (amount > 1) [...discountListPrices, ...discountBadges].forEach(el => { el.hidden = true; });
   };
   const trackProductOrder = () => {
     const amount = clampQty();

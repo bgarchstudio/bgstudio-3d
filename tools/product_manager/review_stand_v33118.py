@@ -110,7 +110,7 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
         for name, kind, scans, grow, img, url, key, _ in cases)
     compare = ''.join(
         f'<article><h3>{esc(n)}</h3><p>{esc(who)}</p><dl>' + ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows) + '</dl>'
-        + (f'<a class="text-cta" href="{href}">İncele ↗</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön ↑</a>') + '</article>'
+        + (f'<a class="text-cta" href="{href}">İncele</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön</a>') + '</article>'
         for n, who, href, rows in compare_rows(quick_price, quick_renewal))
     options = ''.join(
         f'<article class="ys-opt is-{k}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
@@ -138,7 +138,7 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
     return f'''<div class="ys">
 <section class="ys-hero shell"><div><nav class="nfc-breadcrumb" aria-label="Konum"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>
 <h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>
-<div class="hero-actions"><a class="primary-cta" href="#fiyat">Fiyatları gör ↓</a><a class="secondary-cta" href="#karsilastir">Hangi stand size göre? ↓</a></div></div>
+<div class="hero-actions"><a class="primary-cta" href="#fiyat">Fiyatları gör</a><a class="secondary-cta" href="#karsilastir">Hangi stand size göre?</a></div></div>
 <figure>{image("assets/images/nfc/yorum/google-yorum-standi.webp", "Kafe masasında, üstünde QR kod ve Google G simgesi olan beyaz Google yorum standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
 <section class="section-pad-sm shell ys-buy" id="fiyat"><div class="split-title"><div><h2>Tek ödeme, yıllık ücret yok.</h2></div><p>Yalnız Google yorumu için iki seçenek, üç bağlantı için 3’lü stand, misafir interneti için Wi-Fi standı. Üyelik ya da panel yok. Kargo ücreti alıcıya ait; Kuşadası’nda elden teslim alabilirsiniz.</p></div>
 <div class="ys-opts">{options}</div>{uclu}<p class="ys-fine">Görsellerdeki QR kodlar örnektir; sizin standınıza işletmenizin bağlantıları ve Wi-Fi bilgisi basılır.</p></section>

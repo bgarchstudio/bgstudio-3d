@@ -17,12 +17,12 @@ FIGURE = {
     'description': 'Fotoğraftan kişiye özel 3D figür ve biblo yaptırın: fotoğrafı gönderin, figürü modelleyip PLA ile basalım. Kuşadası\'nda elden teslim, Türkiye geneline kargo.',
     'eyebrow': 'KİŞİYE ÖZEL 3D FİGÜR',
     'h1': 'Fotoğraftan kişiye özel 3D figür.',
-    'lead': 'Evet, fotoğraftan kişiye özel figür ve biblo üretiyoruz. Fotoğrafı ve istediğiniz yaklaşık boyutu gönderin; figürü 3D olarak modelleyip yazıcıda basarız. Fiyat ve süre, figürün ayrıntısına ve boyutuna göre teklifte netleşir.',
+    'lead': 'Fotoğraftan kişiye özel figür ve biblo yapıyoruz. Fotoğrafı ve istediğin yaklaşık boyu gönder; figürü 3B modelleyip basarız. Fiyat ve süre, ayrıntısına ve boyuna göre teklifte netleşir.',
     'service_name': 'Fotoğraftan Kişiye Özel 3D Figür',
     'service_type': 'Kişiye özel 3D figür ve biblo üretimi',
     'service_desc': 'Gönderilen fotoğraftan kişiye özel figür ve biblonun 3D modellenmesi ve FDM 3D yazıcıda PLA ile üretimi.',
     'steps': [
-        ('Fotoğrafı gönderin', 'Figürü yapılacak kişinin, çiftin, evcil hayvanın ya da karakterin fotoğraflarını ve istediğiniz yaklaşık boyutu paylaşın.'),
+        ('Fotoğrafı gönder', 'Figürü yapılacak kişinin, çiftin, evcil hayvanın ya da karakterin fotoğraflarını ve istediğin yaklaşık boyu paylaş.'),
         ('Değerlendirelim', 'Fotoğrafların modellemeye yetip yetmediğine ve figürün baskıya uygunluğuna bakarız.'),
         ('Netleştirelim', 'Boyut, renk, duruş ve varsa isim ya da tarih gibi kişiselleştirme detayları belirlenir; fiyat ve süre bu aşamada netleşir.'),
         ('Üretelim', 'Onay sonrası figür basılır, kontrol edilir; Kuşadası\'nda elden teslim edilir ya da kargoyla gönderilir.'),
@@ -30,9 +30,9 @@ FIGURE = {
     'photo_tips': [
         'Yüzün net göründüğü, iyi ışıkta çekilmiş fotoğraflar',
         'Mümkünse önden ve yandan birer fotoğraf',
-        'Tüm vücut figürü istiyorsanız boydan çekilmiş bir fotoğraf',
-        'Kıyafet, saç ve aksesuar gibi korunmasını istediğiniz detayların açıkça göründüğü kareler',
-        'Çift veya grup figüründe kişilerin nasıl durmasını istediğinize dair kısa bir not',
+        'Tüm vücut figürü istiyorsan boydan çekilmiş bir fotoğraf',
+        'Kıyafet, saç ve aksesuar gibi korunmasını istediğin detayların açıkça göründüğü kareler',
+        'Çift veya grup figüründe kişilerin nasıl durmasını istediğine dair kısa bir not',
     ],
     'material': [
         ('PLA ile baskı', 'Figürlerde PLA kullanırız: keskin detay ve temiz, mat bir yüzey verir. Isıya ve güneşe uzun süre maruz kalacak yerler için uygun değildir.'),
@@ -40,10 +40,10 @@ FIGURE = {
         ('Katman dokusu', 'FDM baskıda figür katman katman oluşur; yakından bakıldığında ince katman çizgileri görülebilir. Bu, baskı yönteminin doğal bir sonucudur.'),
     ],
     'faq': [
-        ('Fotoğraftan figür fiyatı ne kadar?', 'Fiyat, figürün boyutuna, ayrıntısına ve modelleme ihtiyacına göre değişir. Fotoğrafı ve istediğiniz boyutu gönderdiğinizde size net fiyat veririz.'),
+        ('Fotoğraftan figür fiyatı ne kadar?', 'Fiyat, figürün boyutuna, ayrıntısına ve modelleme ihtiyacına göre değişir. Fotoğrafı ve istediğin boyu gönderdiğinde net fiyat veririz.'),
         ('Figür ne kadar sürede hazır olur?', 'Onaylanan siparişler genellikle 1–3 iş gününde üretilir. Fotoğraftan figürde önce modelleme yapıldığı için toplam süreyi teklif aşamasında birlikte netleştiririz.'),
-        ('Hangi fotoğrafı göndermeliyim?', 'Yüzün net göründüğü, iyi ışıkta çekilmiş, mümkünse önden ve yandan fotoğraflar en iyi sonucu verir. Tüm vücut figürü için boydan bir fotoğraf da ekleyin.'),
-        ('Kişiye özel figür iade edilebilir mi?', 'Kişiye özel üretilen ürünler size göre hazırlandığı için iade kapsamında değildir. Bu yüzden detayları baskıdan önce birlikte netleştiriyoruz.'),
+        ('Hangi fotoğrafı göndermeliyim?', 'Yüzün net göründüğü, iyi ışıkta çekilmiş, mümkünse önden ve yandan fotoğraflar en iyi sonucu verir. Tüm vücut figürü için boydan bir fotoğraf da ekle.'),
+        ('Kişiye özel figür iade edilebilir mi?', 'Kişiye özel üretilen ürünler sana göre hazırlandığı için iade kapsamında değildir. Bu yüzden detayları baskıdan önce birlikte netleştiriyoruz.'),
         ('Kargo ile gönderiyor musunuz?', 'Evet. Kuşadası\'nda elden teslim seçeneği var; Türkiye\'nin her yerine kargoyla gönderiyoruz.'),
     ],
 }

@@ -27,6 +27,8 @@ import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
 import litofan_v33116 as LT
 import isimli_v33143 as IS
+import dil_v33178 as D
+import sayfalar_v33178 as P33
 import giris_v33173 as GR
 import kolaj_v33176 as KJ
 import nfc_fiyat as NF
@@ -644,27 +646,27 @@ SITE_CONTENT_V3175_DEFAULTS = {
     },
     'corporate': {
         'hero_eyebrow': 'KURUMSAL ÜRETİM',
-        'hero_title': 'İşletmenin ihtiyacına göre tasarla, üret, teslim et.',
-        'hero_lead': 'Tek bir sektöre bağlı kalmadan; işletmeye özel fiziksel ürün, promosyon, masaüstü çözüm ve saha uygulamalarını tasarımdan üretime tek süreçte yürütüyoruz.',
-        'primary_label': 'Kurumsal teklif al ↗', 'primary_url': '../teklif/?tur=kurumsal',
-        'secondary_label': 'Projeleri incele ↗', 'secondary_url': '../projeler/',
+        'hero_title': 'İşletmenize özel *ürünler* basarız.',
+        'hero_lead': 'Logolu anahtarlık, masa standı, maskot figür ya da ihtiyacınıza göre bir parça. Logonuzu hazırlar, onayınızı alır, basıp teslim ederiz.',
+        'primary_label': 'Kurumsal teklif alın', 'primary_url': '../teklif/?tur=kurumsal',
+        'secondary_label': 'Yaptığımız işler', 'secondary_url': '../projeler/',
     },
     'prototype': {
         'hero_eyebrow': 'PROTOTİP + PARÇA ÜRETİM',
-        'hero_title': 'Sorundan çalışan parçaya.',
-        'hero_lead': 'Kırılan, bulunamayan veya geliştirilmesi gereken parçaları ölçü, model ve üretim gereksinimine göre ele alıyoruz. Dekoratif üründen farklı olarak burada odak; uyum, işlev ve tekrar üretilebilirlik.',
-        'primary_label': 'Parçan için teklif al ↗', 'primary_url': '../teklif/?tur=prototip',
-        'secondary_label': 'Teknik projeleri incele ↗', 'secondary_url': '../projeler/',
+        'hero_title': 'Kırılan parçanın *yenisini* basarız.',
+        'hero_lead': 'Satılmayan, bulunamayan ya da hiç yapılmamış bir parça mı lazım? Eskisini, fotoğrafını ya da ölçüsünü gönder; ölçer, çizer ve basarız.',
+        'primary_label': 'Parçan için teklif al', 'primary_url': '../teklif/?tur=prototip',
+        'secondary_label': 'Yaptığımız parçalar', 'secondary_url': '#isler',
     },
     'about': {
-        'hero_eyebrow': 'BG STUDIO 3D', 'hero_title': 'Fikirden fiziksel ürüne.',
-        'hero_lead': 'BG Studio 3D; ürün, özel üretim, prototip, kurumsal işler ve işletmelere yönelik NFC + QR sistemlerini aynı tasarım ve üretim yaklaşımında buluşturan Kuşadası merkezli bir stüdyodur.',
-        'primary_label': 'Ürünleri gör ↗', 'primary_url': '../urunler/',
-        'secondary_label': 'Birlikte üretelim ↗', 'secondary_url': '../teklif/',
+        'hero_eyebrow': 'BG STUDIO 3D', 'hero_title': 'Fikirden *fiziksel ürüne.*',
+        'hero_lead': 'BG Studio 3D, Kuşadası’nda bir tasarım ve 3D baskı stüdyosu. Hazır ürün, kişiye özel üretim, yedek parça, kurumsal işler ve işletmeler için NFC ile QR sistemleri aynı yerde çizilir ve basılır.',
+        'primary_label': 'Ürünleri gör', 'primary_url': '../urunler/',
+        'secondary_label': 'Teklif al', 'secondary_url': '../teklif/',
     },
     'contact': {
-        'hero_eyebrow': 'İLETİŞİM', 'hero_title': 'Ne üretmek istediğini anlat.',
-        'hero_lead': 'Ürün siparişi, özel üretim, kurumsal çalışma, prototip veya NFC + QR sistemi için en uygun kanaldan bize ulaş.',
+        'hero_eyebrow': 'İLETİŞİM', 'hero_title': 'Ne yaptırmak istediğini *anlat.*',
+        'hero_lead': 'Ürün siparişi, özel üretim, toplu iş, yedek parça ya da NFC standı: en hızlı cevabı WhatsApp’tan alırsın.',
     },
 }
 
@@ -679,6 +681,24 @@ def _site_content_safe_url(value, fallback=''):
     if re.match(r'^(?:https?://|/|\.\.?/|[a-z0-9][a-z0-9._~!$&\'()*+,;=:@%/-]*(?:\?[a-z0-9._~!$&\'()*+,;=:@%/?-]*)?(?:#[^\s]*)?)$', value, flags=re.I):
         return value
     return fallback
+
+
+# v3.3.178 — panelde kayıtlı metin eski varsayılanın aynısıysa yeni varsayılan kullanılır; kullanıcının yazdığı metne dokunulmaz.
+SITE_CONTENT_ESKI = {
+    ('corporate', 'hero_title'): 'İşletmenin ihtiyacına göre tasarla, üret, teslim et.',
+    ('corporate', 'hero_lead'): 'Tek bir sektöre bağlı kalmadan; işletmeye özel fiziksel ürün, promosyon, masaüstü çözüm ve saha uygulamalarını tasarımdan üretime tek süreçte yürütüyoruz.',
+    ('corporate', 'primary_label'): 'Kurumsal teklif al ↗', ('corporate', 'secondary_label'): 'Projeleri incele ↗',
+    ('prototype', 'hero_title'): 'Sorundan çalışan parçaya.',
+    ('prototype', 'hero_lead'): 'Kırılan, bulunamayan veya geliştirilmesi gereken parçaları ölçü, model ve üretim gereksinimine göre ele alıyoruz. Dekoratif üründen farklı olarak burada odak; uyum, işlev ve tekrar üretilebilirlik.',
+    ('prototype', 'primary_label'): 'Parçan için teklif al ↗',
+    ('prototype', 'secondary_label'): 'Teknik projeleri incele ↗',
+    ('prototype', 'secondary_url'): '../projeler/',
+    ('about', 'hero_title'): 'Fikirden fiziksel ürüne.',
+    ('about', 'hero_lead'): 'BG Studio 3D; ürün, özel üretim, prototip, kurumsal işler ve işletmelere yönelik NFC + QR sistemlerini aynı tasarım ve üretim yaklaşımında buluşturan Kuşadası merkezli bir stüdyodur.',
+    ('about', 'primary_label'): 'Ürünleri gör ↗', ('about', 'secondary_label'): 'Birlikte üretelim ↗',
+    ('contact', 'hero_title'): 'Ne üretmek istediğini anlat.',
+    ('contact', 'hero_lead'): 'Ürün siparişi, özel üretim, kurumsal çalışma, prototip veya NFC + QR sistemi için en uygun kanaldan bize ulaş.',
+}
 
 
 def clean_site_content_v3175(value):
@@ -708,7 +728,7 @@ def clean_site_content_v3175(value):
                 row[key] = re.sub(r'[^a-z0-9-]', '', token)[:100]
                 continue
             text = str(supplied.get(key, default) or '').strip()
-            if not text:
+            if not text or text == SITE_CONTENT_ESKI.get((section, key)):
                 text = str(default)
             if key in url_keys:
                 text = _site_content_safe_url(text, str(default))
@@ -1741,7 +1761,8 @@ def product_og_media(p):
 def _detail_lines(value):
     return [line.strip() for line in str(value or '').splitlines() if line.strip()]
 
-def render_product_technical(p):
+def product_technical_parts(p):
+    """(kısa satırlar, [(başlık, maddeler)]): ürün sayfasının altındaki bilgi alanı için."""
     rows = []
     materials = [label for _, label in catalog_materials(p)]
     if materials:
@@ -1757,15 +1778,7 @@ def render_product_technical(p):
     tech = _detail_lines(p.get('technical_info'))
     usage = _detail_lines(p.get('usage_info'))
     personalization = _detail_lines(p.get('personalization_info'))
-    if not rows and not box and not tech and not usage and not personalization:
-        return ''
-    facts = ''.join(f'<div><dt>{esc(label)}</dt><dd>{esc(value)}</dd></div>' for label, value in rows)
-    blocks = []
-    for title, values in (('Kutu içeriği', box), ('Teknik notlar', tech), ('Kullanım', usage), ('Kişiselleştirme', personalization)):
-        if values:
-            blocks.append(f'<div class="product-tech-list"><h2>{esc(title)}</h2><ul>' + ''.join(f'<li>{esc(v)}</li>' for v in values) + '</ul></div>')
-    return '<details class="product-tech-accordion"><summary><span>Teknik &amp; üretim bilgileri</span><small>Detayları göster</small></summary><div class="product-tech-body">' + (f'<dl class="product-tech-grid">{facts}</dl>' if facts else '') + ''.join(blocks) + '</div></details>'
-
+    return rows, [(b, m) for b, m in (('Kutu içeriği', box), ('Teknik notlar', tech), ('Kullanım', usage), ('Kişiselleştirme', personalization)) if m]
 
 def category_label(p):
     return CATEGORY_LABELS.get(p.get('category'), p.get('category', '').replace('-', ' ').title())
@@ -2262,10 +2275,8 @@ def render_product_page(p, related):
     )
     feats = ''.join(f'<li>{esc(x)}</li>' for x in (p.get('features') or ['3D baskı üretim', 'Sipariş öncesi detaylandırma']))
     related_html = ''.join(
-        f'<a class="related-card" href="../{esc(r["slug"])}/">'
-        f'<img alt="{esc(r["name"])}" decoding="async" height="{int(r.get("main_image_height") or 760)}" loading="lazy" '
-        f'src="../../{esc(r["main_image"])}" width="{int(r.get("main_image_width") or 1000)}"/>'
-        f'<div><h3>{esc(r["name"])}</h3><span class="related-price">{card_price_html(r)}</span></div></a>'
+        f'<a class="y-kart" href="../{esc(r["slug"])}/"><span class="y-foto"><img alt="{esc(r["name"])}" decoding="async" height="{int(r.get("main_image_height") or 760)}" loading="lazy" '
+        f'src="../../{esc(r["main_image"])}" width="{int(r.get("main_image_width") or 1000)}"/></span><strong>{esc(r["name"])}</strong><span class="y-fiyat">{card_price_html(r)}</span></a>'
         for r in related
     )
     breadcrumb = json.dumps({
@@ -2293,7 +2304,6 @@ def render_product_page(p, related):
     if status_key:
         status_label, status_class = PRODUCTION_STATUS[status_key]
         status_badge_html = f'<div class="production-status {status_class}"><span></span><strong>{esc(status_label)}</strong>{f"<small>{esc(p.get('estimated_production_time'))}</small>" if p.get('estimated_production_time') else ""}</div>'
-    technical_html = render_product_technical(p)
 
     return f'''<!DOCTYPE html>
 <html lang="tr"><head>
@@ -2311,18 +2321,14 @@ def render_product_page(p, related):
 </head><body><a class="skip-link" href="#main-content">İçeriğe geç</a>
 {render_site_header('../../', 'products')}
 {notice}
-<main id="main-content"><section class="product-detail shell"><div class="breadcrumb"><a href="../../">Ana Sayfa</a><span>/</span><a href="../">Ürünler</a><span>/</span><span>{name}</span></div><div class="product-detail-grid"><div class="product-gallery"><div aria-label="Seçili ürün görselini büyüt" class="gallery-stage zoomable-media" data-gallery-stage="" role="button" tabindex="0"><img alt="{name}" data-gallery-main="" decoding="async" fetchpriority="high" height="{h}" src="{esc(main_rel)}" width="{w}"/></div>{gallery_thumbs_html}<p class="gallery-hint">Görseli büyütmek için ana görsele tıkla.</p>{model3d_html}</div>
-<div class="product-info"><p class="eyebrow">{label.upper()}</p><h1>{name}</h1><p class="product-lead">{desc}</p>{status_badge_html}<div class="price-block{' has-discount' if sale_info else ''}"><small>Fiyat</small><div class="price-display-row">{price_list_html}<strong data-product-price-display="">{selected_display_price}</strong>{discount_badge_html}</div></div>{tier_cards_html}<div class="order-configurator" data-order-config="" data-product-name="{name}" data-product-price="{price}" data-product-base-price-value="{esc(active_base_value or '')}"><div class="order-config-head"><strong>Siparişini hazırla</strong><span>Seçimini yap, mesajı hazır gönder.</span></div>{option_chips_html}<div class="order-controls{' has-tier' if pricing_tiers else ''}{' color-mode' if color_public else ''}{' option-mode' if legacy_options else ''}">{option_field_html}{tier_field_html}<div class="order-field order-qty-field"><span>{'Set adedi' if pricing_tiers else 'Adet'}</span><div class="qty-stepper"><button aria-label="Adedi azalt" data-qty-minus="" type="button">−</button><input aria-label="Adet" data-order-qty="" max="12" min="1" type="number" value="1"/><button aria-label="Adedi artır" data-qty-plus="" type="button">+</button></div></div></div>{color_picker_html}{color_data_html}<label class="order-field order-note-field"><span>Not (isteğe bağlı)</span><input data-order-note="" maxlength="160" placeholder="{note_example}" type="text"/></label><div class="order-summary"><span>Seçim:</span><strong data-order-summary="">{esc(initial_summary)}</strong></div><a class="primary-cta wide-cta smart-order-whatsapp" data-order-whatsapp="" href="#" rel="noopener" target="_blank">Seçimi WhatsApp’tan gönder ↗</a><p class="order-local-note">Seçimin site üzerinde kaydedilmez; yalnızca WhatsApp mesajını hazırlamak için kullanılır.</p></div><div class="product-action-row share-only-row"><button class="secondary-cta share-product" data-share-title="{name}" type="button">Ürün linkini paylaş</button></div><div class="detail-note">📍 Kuşadası elden teslim   •   📦 Türkiye geneli kargo</div>{technical_html}<div class="detail-section"><h2>Öne çıkan özellikler</h2><ul>{feats}</ul></div>{detail_options_section}{product_service_links_v3320(p)}<div class="detail-section"><h2>Üretim notu</h2><p>{production}</p></div></div></div><div class="assurance-strip"><div><strong>Kuşadası</strong><span>Elden teslim</span></div><div><strong>Türkiye</strong><span>Kargo seçeneği</span></div><div><strong>Atölye</strong><span>3D baskı üretim</span></div><div><strong>Sipariş</strong><span>WhatsApp üzerinden</span></div></div></section>
-<section class="order-process shell"><div class="section-title"><div><p class="eyebrow">SİPARİŞ SÜRECİ</p><h2>Nasıl ilerliyoruz?</h2></div></div><div class="order-steps" data-order-steps><article class="order-step"><i class="order-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="4"/></svg></i><span>01</span><h3>Ürünü seç</h3><p>Renk, adet ve varsa kişiselleştirme isteğini bize ilet.</p></article><article class="order-step"><i class="order-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5l2.2 2.2 4.8-4.8"/></svg></i><span>02</span><h3>Detayları netleştir</h3><p>Üretim seçeneği ve teslim/kargo detaylarını sipariş öncesi netleştir.</p></article><article class="order-step"><i class="order-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M6 16h12M8 12h8M10 8h4"/><path d="M12 3v3"/></svg></i><span>03</span><h3>Üretim</h3><p>Ürün atölyede 3D baskı ile hazırlanır ve kontrol edilir.</p></article><article class="order-step"><i class="order-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8l9-4 9 4v9l-9 4-9-4z"/><path d="M3 8l9 4 9-4M12 12v9"/></svg></i><span>04</span><h3>Teslim</h3><p>Kuşadası elden teslim veya uygun kargo seçeneğiyle gönderim.</p></article></div></section>
-{R3397.render_section(R3397.published(get_collection('reviews', []), p.get('slug')))}<section class="product-faq shell"><div class="section-title"><div><p class="eyebrow">SİPARİŞ ÖNCESİ</p><h2>Bilmen gerekenler.</h2></div></div><div class="faq">{faq_html}</div></section>
-<section class="related-products shell"><div class="section-title"><div><p class="eyebrow">BUNLAR DA İLGİNİ ÇEKEBİLİR</p><h2>Atölyeden başka seçenekler.</h2></div></div><div class="related-grid">{related_html}</div></section><section class="detail-back shell"><a class="text-cta" href="../">← Tüm ürünlere dön</a></section></main>
+<main id="main-content">{D.urun(name=name, lead=desc, foto=f'<img alt="{name}" data-gallery-main="" decoding="async" fetchpriority="high" height="{h}" src="{esc(main_rel)}" width="{w}"/>', kucukler=gallery_thumbs_html, model=model3d_html, durum=status_badge_html, kademeler=tier_cards if pricing_tiers else [], kademe_alani=tier_field_html, secenek=option_field_html, secenek_dugme=option_buttons if legacy_options else '', renkler=color_data_html, fiyat=selected_display_price, eski=price_list_html, indirim=discount_badge_html, fiyat_yazi=price, taban=esc(active_base_value or ''), ozet=esc(initial_summary), not_ornek=note_example, ozellik=feats, teknik=product_technical_parts(p), uretim=production, kisisel=catalog_personalizable(p), sss=faq_html, benzer=related_html, benzer_sayi=len(related), yorumlar=R3397.render_section(R3397.published(get_collection('reviews', []), p.get('slug'))))}</main>
 <footer class="footer footer-dark"><div class="shell footer-inner"><div class="footer-topline"><a class="brand footer-brand" href="../../"><span class="brand-monogram">BG</span> <span class="brand-text"><strong>STUDIO</strong> <small>3D</small></span></a><p class="footer-tagline">Fikirden fiziksel ürüne. Kuşadası merkezli 3D baskı ve özel üretim.</p></div><div aria-label="BG Studio 3D sosyal ve marka bağlantıları" class="footer-socials"><a aria-label="BG Studio 3D Instagram" class="footer-social icon-instagram" href="https://instagram.com/bgstudio.3dtr" rel="me noopener" target="_blank"><span>bgstudio.3dtr</span></a><a aria-label="BG Studio 3D Facebook" class="footer-social icon-facebook" href="https://www.facebook.com/bgstudio.3dtr" rel="me noopener" target="_blank"><span>Facebook · BG Studio 3D</span></a><a class="footer-social icon-whatsapp" href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20web%20sitenizden%20yaz%C4%B1yorum." rel="noopener" target="_blank"><span>WhatsApp</span></a><a class="footer-social icon-architecture" href="https://bgstudio.com.tr" rel="noopener" target="_blank"><span>bgstudio.com.tr</span></a></div><nav aria-label="Alt menü" class="footer-links"><a href="../../urunler/">Ürünler</a><a href="../../ozel-uretim/">Özel Üretim</a><a href="../../kurumsal/">Kurumsal</a><a href="../../nfc-qr/">NFC &amp; QR</a><a href="../../prototip-parca/">Prototip &amp; Parça Üretim</a><a href="../../kusadasi-3d-baski/">Kuşadası 3D Baskı</a><a href="../../iletisim/">İletişim</a><a href="../../gizlilik/">Gizlilik</a><a href="../../siparis-bilgilendirme/">Sipariş Bilgilendirme</a></nav><div class="footer-legal"><p>BG STUDIO 3D © <span data-current-year="">2026</span>. Tüm hakları saklıdır. | 3D baskı, özel üretim ve kurumsal çözümler.</p><p class="footer-credit">BG Studio tarafından tasarlanmış ve geliştirilmiştir.</p></div></div></footer>
 <script defer="" src="../../assets/js/consent.js"></script><script defer="" src="../../assets/js/main.js?v=3.1.4"></script><div aria-label="Hızlı işlemler" class="floating-actions"><a aria-label="WhatsApp üzerinden iletişime geç" class="floating-whatsapp" href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20web%20sitenizden%20yaz%C4%B1yorum." rel="noopener" target="_blank">WhatsApp</a><button aria-label="Sayfanın başına dön" class="back-to-top" type="button">↑</button></div><div class="mobile-product-cta"><div><strong>{name}</strong><span class="mobile-price-wrap">{price_list_html}<b data-mobile-price="">{selected_display_price}</b></span></div><a data-mobile-order-whatsapp="" href="#" rel="noopener" target="_blank">Siparişi hazırla</a></div></body></html>'''
 
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION='3.3.177'
+SITE_ASSET_VERSION='3.3.178'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -3309,7 +3315,7 @@ def verify_v3164_public_shell(include_home=True, include_catalog=True):
             project_required = (f'assets/js/projects.js?v={SITE_ASSET_VERSION}', 'data-projects-v3168')
             missing.extend(token for token in project_required if token not in text)
         if rel == 'teklif/index.html':
-            quote_required = ('data-quote-form', f'assets/js/quote-center.js?v={SITE_ASSET_VERSION}', 'Ne için teklif istiyorsun?')
+            quote_required = ('data-quote-form', f'assets/js/quote-center.js?v={SITE_ASSET_VERSION}', 'Ne yaptırmak istiyorsun?')
             missing.extend(token for token in quote_required if token not in text)
         if missing:
             failures.append({'page': rel, 'missing': missing})
@@ -3642,7 +3648,6 @@ def render_project_detail(item, project_items):
     metrics_html=''
     if metrics:
         metrics_html='<section class="section-pad-sm shell"><div class="project-metrics"><div><p class="eyebrow">GERÇEK SİSTEM VERİSİ</p><h2>Kayıtlı proje metrikleri.</h2><p>Yalnızca veri kaydında bulunan değerler gösterilir.</p></div><div class="project-metric-grid">'+''.join(f'<article><strong>{esc(v)}</strong><span>{esc(k)}</span></article>' for k,v in metrics)+'</div></div></section>'
-    media=_project_media(item,'../../','project-detail-media',eager=True)
     kind=_project_kind(item)
     service={'nfc':'../../nfc-qr/','prototype':'../../prototip-parca/','corporate':'../../kurumsal/'}.get(kind,'../../kurumsal/')
     offer={'nfc':'../../teklif/?tur=nfc','prototype':'../../teklif/?tur=prototip','corporate':'../../teklif/?tur=kurumsal'}.get(kind,'../../teklif/')
@@ -3816,28 +3821,7 @@ def sync_custom_service_seo_v3319(products):
         flags=re.I | re.S,
     )
 
-    wrong = 'Ölçü değişikliği, isim, renk veya uygun tasarımlarda logo gibi kişiselleştirmeler üretim öncesinde birlikte netleştirilir.'
-    correct = 'Uygun parçalarda mevcut örnek, fotoğraf ve ölçüler üzerinden yeniden modelleme ve 3D baskı üretilebilirliği değerlendirilebilir. Uyum, yük, sıcaklık ve kullanım koşulları üretim kararını etkiler.'
-    text = text.replace(wrong, correct)
-
-    text = re.sub(
-        r'<!-- BGSTUDIO:SERVICE_SEO_V3319_START -->.*?<!-- BGSTUDIO:SERVICE_SEO_V3319_END -->',
-        '',
-        text,
-        flags=re.I | re.S,
-    )
-    insertion = (
-        '<!-- BGSTUDIO:SERVICE_SEO_V3319_START -->'
-        + _personalized_examples_v3319(products)
-        + _service_pathways_v3319('custom')
-        + '<!-- BGSTUDIO:SERVICE_SEO_V3319_END -->'
-    )
-    faq_marker = '<section class="section-pad-sm shell reveal"><div class="split-title"><h2>Sık sorulanlar.</h2>'
-    if faq_marker in text:
-        text = text.replace(faq_marker, insertion + faq_marker, 1)
-    else:
-        text = text.replace('</main>', insertion + '</main>', 1)
-
+    text = P33.ozel(text)
     path.write_text(text, encoding='utf-8')
     return {
         'updated': True,
@@ -3892,13 +3876,6 @@ def _telefon_tutucu_alani():
 
 def render_corporate_page_v3169(items):
     page_copy = read_site_content_v3175()['corporate']
-    sectors=[]
-    for item in items:
-        sector=_corporate_sector(item)
-        if sector not in sectors:
-            sectors.append(sector)
-    sector_html=''.join(f'<span>{esc(x)}</span>' for x in sectors[:8]) or '<span>Kurumsal üretim</span>'
-    cards=''.join(render_corporate_case(item, '../') for item in items)
     # V3.2.01-R1: the Corporate marquee mirrors the exact records already
     # visible in the Corporate case grid. Some NFC-backed field jobs are
     # intentionally published on /kurumsal/ as corporate work, so filtering
@@ -3912,13 +3889,12 @@ def render_corporate_page_v3169(items):
         prefix='../',
         context='corporate',
     )
-    body=f'''<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p><div class="hero-actions"><a class="primary-cta" href="{esc(page_copy["primary_url"])}">{esc(page_copy["primary_label"])}</a><a class="secondary-cta" href="{esc(page_copy["secondary_url"])}">{esc(page_copy["secondary_label"])}</a></div></div><div class="v3169-sector-cloud"><small>ÇALIŞTIĞIMIZ İHTİYAÇ TİPLERİ</small>{sector_html}</div></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">SÜREÇ</p><h2>İhtiyaçtan teslimata.</h2></div><p>Kurumsal işlerde ürün biçimi hazır kalıba göre değil, nasıl kullanılacağına göre netleşir.</p></div><div class="v3169-process"><article><span>01</span><h3>İhtiyaç</h3><p>Adet, kullanım noktası, ölçü ve marka gereksinimini netleştiririz.</p></article><article><span>02</span><h3>Tasarım</h3><p>Ürünü marka kimliği ve üretim koşullarına göre geliştiririz.</p></article><article><span>03</span><h3>Üretim</h3><p>Onaylanan modeli 3D baskı üretime alırız.</p></article><article><span>04</span><h3>Teslim</h3><p>Kontrol, paketleme ve teslim / kargo adımıyla işi tamamlarız.</p></article></div></section><section class="section-pad shell v3169-reference-section"><div class="split-title"><div><p class="eyebrow">SAHADAN KURUMSAL İŞLER</p><h2>Farklı sektörler. Tek üretim disiplini.</h2></div><p>Kurumsal üretim ve NFC kurulumlarından seçili işler. Ayrıntısı olan işlerin proje sayfasına geçebilirsiniz.</p></div><div class="case-grid">{cards}</div></section>{corporate_marquee}{_telefon_tutucu_alani()}<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">TOPLU ÜRETİM</p><h2>Adedi ve ihtiyacı gönder.</h2><p>Kurumsal anahtarlık, masaüstü ürün, stand veya işletmeye özel parça için kapsamı birlikte netleştirelim.</p></div><a class="primary-cta" href="../teklif/?tur=kurumsal">Toplu sipariş için teklif al ↗</a></div></section>'''
     corp_faq = [
         ('Kurumsal 3D baskıda kaç adet üretim yapılabilir?', 'Adet, ürün geometrisi ve üretim süresine göre değerlendirilir. Tek numuneden küçük ve daha yüksek adetli serilere kadar uygun üretim planı proje kapsamında netleştirilir.'),
         ('Logo veya marka bilgisi ürüne eklenebilir mi?', 'Uygun tasarımlarda logo, marka adı, renk ve benzeri kurumsal detaylar üretim öncesinde tasarıma dahil edilebilir.'),
         ('Toplu üretim öncesi numune yapılabilir mi?', 'Uygun projelerde seri üretim öncesinde tasarım ve kullanım kontrolü için numune veya prototip üretim değerlendirilebilir.'),
     ]
-    body = (
+    ld = (
         _service_schema_v3319(
             'Kurumsal 3D Baskı ve Toplu Üretim',
             'Kurumsal 3D baskı, markalı ürün ve toplu üretim',
@@ -3926,13 +3902,8 @@ def render_corporate_page_v3169(items):
             'İşletmelere özel markalı ürün, promosyon, masaüstü çözüm, küçük seri ve toplu 3D baskı üretimi.'
         )
         + _faq_schema_v3319(corp_faq)
-        + body
-        + '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">KURUMSAL 3D BASKI</p><h2>Numuneden adetli üretime.</h2></div><p>Kurumsal üretimde adet, marka uygulaması, kullanım noktası ve tekrar üretilebilirlik birlikte değerlendirilir. Kuşadası merkezli üretim altyapısıyla Aydın çevresi ve Türkiye geneli talepler ele alınır.</p></div></section>'
-        + '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">SIK SORULANLAR</p><h2>Kurumsal üretim hakkında.</h2></div></div><div class="faq">'
-        + ''.join(f'<details><summary>{esc(q)}</summary><p>{esc(a)}</p></details>' for q,a in corp_faq)
-        + '</div></section>'
-        + _service_pathways_v3319('corporate')
     )
+    body = P33.kurumsal(ld, page_copy, items, _project_slug, corporate_marquee, _telefon_tutucu_alani(), corp_faq)
     return _editorial_page_shell('Kurumsal 3D Üretim ve Promosyon Ürünleri | BG Studio 3D','İşletmelere özel kurumsal 3D baskı: logolu promosyon ürünleri, masaüstü ürünler ve saha üretimleri. Kuşadası BG Studio 3D, Türkiye geneli kargo.','/kurumsal/',body,'corporate')
 
 
@@ -3982,7 +3953,7 @@ def render_maket_page_v3373():
         'url': BASE_URL + '/mimari-maket-3d-baski/',
     }
     schema = '<script type="application/ld+json" data-schema="service">' + json.dumps(service, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
-    body = '<div class="maket-page">' + MAKET_BODY_V3373 + '</div>' + _faq_schema_v3319(MAKET_FAQ_V3373) + schema
+    body = P33.maket(MAKET_BODY_V3373, MAKET_FAQ_V3373) + _faq_schema_v3319(MAKET_FAQ_V3373) + schema
     return _editorial_page_shell('Mimari Maket 3D Baskı – Kuşadası, İzmir | BG Studio 3D',
         'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyanızdan kütle, cephe, vaziyet ve iç mekân maketleri. Mimar kurucu, Kuşadası merkezli, Ege geneline teslim.',
         '/mimari-maket-3d-baski/', body, 'maket')
@@ -4010,29 +3981,7 @@ def _faq_block_v33109(title, faq):
 def render_figure_page_v33109():
     d = H33109.FIGURE
     wa = 'https://wa.me/905302466903?text=' + __import__('urllib.parse').parse.quote('Merhaba BG Studio 3D, fotoğraftan kişiye özel figür yaptırmak istiyorum.')
-    tips = ''.join(f'<li>{esc(t)}</li>' for t in d['photo_tips'])
-    body = (
-        _service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc'])
-        + _faq_schema_v3319(d['faq'])
-        + f'<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(d["eyebrow"])}</p><h1>{esc(d["h1"])}</h1>'
-        f'<p class="lead">{esc(d["lead"])}</p><div class="hero-actions"><a class="primary-cta" href="../teklif/?tur=ozel">Fotoğrafı gönder, teklif al ↗</a>'
-        f'<a class="secondary-cta" href="{esc(wa)}" rel="noopener" target="_blank">WhatsApp’tan yaz</a></div></div>'
-        '<div class="v3169-tech-flow"><span>FOTOĞRAF</span><i>↓</i><span>3D MODEL</span><i>↓</i><span>BASKI</span><i>↓</i><span>FİGÜR</span></div></div></section>'
-        '<section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">SÜREÇ</p><h2>Fotoğraftan figüre dört adım.</h2></div>'
-        '<p>Doğrudan baskıya geçmeyiz; önce fotoğrafların yeterli olup olmadığına ve figürün baskıya uygunluğuna bakarız.</p></div>'
-        f'<div class="v3169-process">{_cards_v33109(d["steps"])}</div></section>'
-        '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">FOTOĞRAF</p><h2>Hangi fotoğraflar işe yarar?</h2></div>'
-        '<p>Figürün benzerliği büyük ölçüde fotoğrafa bağlıdır. İlk mesajda şunları göndermeniz işi hızlandırır:</p></div>'
-        f'<ul class="rehber-check">{tips}</ul></section>'
-        '<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">MALZEME VE GÖRÜNÜM</p><h2>Baskıdan önce bilmeniz gerekenler.</h2></div>'
-        '<p>Malzeme farkını <a href="../rehber/pla-mi-petg-mi/">PLA mı PETG mi?</a> rehberinde ayrıntılı anlattık.</p></div>'
-        f'<div class="v3169-process trio-v33109">{_cards_v33109(d["material"])}</div></section>'
-        + _faq_block_v33109('Kişiye özel figür hakkında.', d['faq'])
-        + '<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">BAŞLAMAK İÇİN</p><h2>Fotoğrafı ve boyutu gönderin.</h2>'
-        '<p>Figür için en az bir net fotoğraf ve istediğiniz yaklaşık yüksekliği yazın; fiyatı ve süreyi buna göre netleştirelim.</p></div>'
-        '<a class="primary-cta" href="../teklif/?tur=ozel">Teklif talebi gönder ↗</a></div></section>'
-        + _service_pathways_v3319('figure')
-    )
+    body = P33.figur(_service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc']) + _faq_schema_v3319(d['faq']), d, wa)
     return _editorial_page_shell(d['title'], d['description'], d['path'], body, 'custom-production')
 
 
@@ -4045,7 +3994,7 @@ def render_review_stand_page_v33109():
         s = KZ.sayilar(item.get('slug'))
         img = f"assets/images/references/{item.get('slug')}.webp"
         if s and s['fark'] > 0 and s['okutma'] >= KZ.EN_AZ_OKUTMA and (ROOT / img).exists():
-            cases.append((item.get('name'), item.get('category'), KZ.tr(s['okutma']), '+' + KZ.tr(s['fark']), img, project_public_url(item, '../../'), KZ.anahtar(item.get('slug')), s['fark']))
+            cases.append((item.get('name'), item.get('category'), KZ.tr(s['okutma']), '+' + KZ.tr(s['fark']), P33.gorsel(img), project_public_url(item, '../../'), KZ.anahtar(item.get('slug')), s['fark']))
     cases.sort(key=lambda c: -c[7])                       # v3.3.137 — en çok yorum kazanan iki işletme
 
     def image(raw, alt, sizes, eager):
@@ -4293,12 +4242,14 @@ def write_rehber_pages_v33104():
 def render_about_page_v3169():
     page_copy = read_site_content_v3175()['about']
     body=f'''<section class="v3169-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p><div class="hero-actions"><a class="primary-cta" href="{esc(page_copy["primary_url"])}">{esc(page_copy["primary_label"])}</a><a class="secondary-cta" href="{esc(page_copy["secondary_url"])}">{esc(page_copy["secondary_label"])}</a></div></div><div class="v3169-brand-panel"><span>TASARIM</span><span>3D ÜRETİM</span><span>PROTOTİP</span><span>İŞLETME SİSTEMLERİ</span></div></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">YAKLAŞIM</p><h2>Önce kullanım. Sonra biçim.</h2></div><p>Ürünün nasıl görüneceği kadar nerede, kim tarafından ve hangi üretim koşullarında kullanılacağı da tasarım kararının parçasıdır.</p></div><div class="v3169-about-grid"><article><span>01</span><h3>BG Studio nedir?</h3><p>Fiziksel ürün ve işletme çözümlerini tasarım, 3D üretim ve dijital sistemlerle bir araya getiren bağımsız üretim markası.</p></article><article><span>02</span><h3>Tasarım yaklaşımı</h3><p>Gereksiz form yerine işlev, temiz detay, üretilebilirlik ve marka bütünlüğüne odaklanırız.</p></article><article><span>03</span><h3>Üretim süreci</h3><p>Model, baskı hazırlığı, üretim, kontrol, paketleme ve teslim adımlarını tek akışta yürütürüz.</p></article><article><span>04</span><h3>Atölye mantığı</h3><p>Tek seferlik özel işten tekrar üretilecek kurumsal parçaya kadar ölçeklenebilen çalışma biçimi.</p></article></div></section><section class="section-pad shell"><div class="split-title"><div><p class="eyebrow">ÜRETİM HATTI</p><h2>Modelden teslimata.</h2></div></div><div class="v3169-process"><article><span>01</span><h3>Model</h3><p>Ürün veya parçanın dijital modeli hazırlanır ya da mevcut dosya kontrol edilir.</p></article><article><span>02</span><h3>Baskı hazırlığı</h3><p>Yön, destek, malzeme, renk ve üretim parametreleri belirlenir.</p></article><article><span>03</span><h3>Üretim</h3><p>3D yazıcıda üretim alınır ve parça kontrol edilir.</p></article><article><span>04</span><h3>Paketleme & teslim</h3><p>Kuşadası elden teslim veya Türkiye geneli kargoyla gönderilir.</p></article></div></section>{C3396.about_extra()}<section class="v3169-architecture arch-showcase-v3353" aria-labelledby="arch-showcase-title"><div class="shell arch-showcase-grid"><div class="arch-copy"><p class="eyebrow">DİĞER İŞ KOLU</p><h2 id="arch-showcase-title">BG Studio Architecture</h2><p>Mimarlık, 3D görselleştirme ve proje çalışmalarımız ayrı marka kolunda devam eder.</p><a class="arch-link" href="https://bgstudio.com.tr" rel="noopener" target="_blank"><span class="arch-link-domain">bgstudio.com.tr</span><span class="arch-link-arrow"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="sr-only"> Architecture sitesine geç</span></a></div><div class="arch-browser"><span class="arch-browser-bar" aria-hidden="true"><i></i><i></i><i></i><span>bgstudio.com.tr</span></span><span class="arch-browser-view"><iframe data-arch-frame src="https://bgstudio.com.tr" title="BG Studio Architecture giriş sayfası önizlemesi" loading="lazy" tabindex="-1" scrolling="no"></iframe></span><a class="arch-browser-hit" href="https://bgstudio.com.tr" rel="noopener" target="_blank" aria-label="BG Studio Architecture sitesini yeni sekmede aç"></a></div></div></section>'''
+    body = P33.hakkimizda(page_copy, body)
     return _editorial_page_shell('Hakkımızda – Kuşadası 3D Baskı Stüdyosu | BG Studio 3D','BG Studio 3D; Kuşadası merkezli 3D baskı, özel üretim, prototip, kurumsal ürün ve NFC + QR işletme sistemleri stüdyosu.','/hakkimizda/',body,'about')
 
 
 def render_contact_page_v3169():
     page_copy = read_site_content_v3175()['contact']
     body=f'''<section class="v3169-hero v3169-contact-hero"><div class="shell v3169-hero-grid"><div><p class="eyebrow">{esc(page_copy["hero_eyebrow"])}</p><h1>{esc(page_copy["hero_title"])}</h1><p class="lead">{esc(page_copy["hero_lead"])}</p></div>{C3396.CONTACT_CHANNELS}</div></section><section class="section-pad shell"><div class="v3169-contact-grid"><article><span>01</span><h2>Kuşadası’nda elden teslim</h2><p>Üretim Kuşadası’nda yapılır; uygun siparişler elden teslim edilir.</p></article><article><span>02</span><h2>Türkiye geneli kargo</h2><p>Gönderime uygun ürün ve üretimler Türkiye geneline kargolanır.</p></article><article><span>03</span><h2>Teklif</h2><p>Özel üretim ve işletme projelerinde kapsamı form üzerinden düzenli şekilde iletebilirsin.</p><a class="text-cta" href="../teklif/">Teklif formuna geç ↗</a></article></div></section>{C3396.contact_extra()}{_faq_schema_v3319(C3396.CONTACT_QA)}<section class="v3169-dark-cta"><div class="shell"><div><p class="eyebrow">İLK MESAJDA</p><h2>İşi hızlı netleştirelim.</h2><p>Ürün / parça türü, adet, yaklaşık ölçü, renk ve varsa görsel veya dosya bilgisini paylaşman teklif sürecini hızlandırır.</p></div><a class="primary-cta" href="../teklif/">Teklif talebi gönder ↗</a></div></section>'''
+    body = P33.iletisim(page_copy, body, C3396.CONTACT_QA)
     return _editorial_page_shell('İletişim – Kuşadası 3D Baskı ve Özel Üretim | BG Studio 3D','BG Studio 3D iletişim. Kuşadası elden teslim, Türkiye geneli kargo, WhatsApp ve Instagram üzerinden 3D baskı ve özel üretim talepleri.','/iletisim/',body,'contact')
 
 # ==============================================================
@@ -5525,28 +5476,9 @@ def _project_gallery(item):
 
 
 def render_project_index(project_items):
-    cards=[]
-    counts={'all':len(project_items),'nfc':0,'corporate':0,'prototype':0}
-    for idx,item in enumerate(project_items,1):
-        kind=_project_kind(item)
-        counts[kind]=counts.get(kind,0)+1
-        name=esc(item.get('project_client') or item.get('name') or 'BG Studio')
-        headline=esc(item.get('project_title') or item.get('headline') or item.get('name') or 'Proje')
-        desc=esc(item.get('project_summary') if 'project_summary' in item else (item.get('description') or ''))
-        sector=esc(_project_sector(item))
-        tags=''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade(_project_tags(item),name,headline,_project_kind_label(item))[:4])
-        media=_project_media(item,'../','project-index-media')
-        cards.append(f'''<article class="project-index-card" data-project-card data-project-kind="{kind}" data-project-motion><a class="project-index-media-link" href="{esc(_project_slug(item))}/" aria-label="{name} projesini incele">{media}</a><div class="project-index-body"><div class="project-index-meta"><span>{idx:02d}</span><small>{esc(_project_kind_label(item))}</small></div><h2>{headline}</h2><p>{desc}</p><div class="project-index-tags">{tags}</div><a class="project-index-link" href="{esc(_project_slug(item))}/">Projeyi incele ↗</a></div></article>''')
-    filters=[]
-    labels=[('all','Tümü'),('nfc','NFC + QR'),('corporate','Kurumsal'),('prototype','Prototip + Parça')]
-    for key,label in labels:
-        if key!='all' and not counts.get(key):
-            continue
-        active=' is-active' if key=='all' else ''
-        filters.append(f'<button class="project-filter{active}" type="button" data-project-filter="{key}" aria-pressed="{str(key=="all").lower()}">{label}<span>{counts.get(key,0)}</span></button>')
     collection_schema={'@context':'https://schema.org','@type':'CollectionPage','@id':BASE_URL+'/projeler/#collection','name':'BG Studio 3D Projeler','description':'BG Studio 3D sahadan işler, kurumsal üretim, NFC + QR ve prototip proje arşivi.','url':BASE_URL+'/projeler/','isPartOf':{'@id':BASE_URL+'/#website'},'publisher':{'@id':BASE_URL+'/#organization'},'mainEntity':{'@type':'ItemList','itemListElement':[{'@type':'ListItem','position':pos,'name':str(row.get('project_title') or row.get('headline') or row.get('project_client') or row.get('name') or 'BG Studio 3D Projesi'),'url':BASE_URL+'/projeler/'+_project_slug(row)+'/'} for pos,row in enumerate(project_items,1)]}}
     collection_json=json.dumps(collection_schema,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
-    body=f'''<script type="application/ld+json" data-schema="project-collection">{collection_json}</script><section class="project-index-hero"><div class="shell project-index-hero-grid"><div><p class="eyebrow">SAHADAN İŞLER</p><h1>Gerçek ihtiyaçlar.<br>Gerçek teslimler.</h1><p class="lead">Restoranlardan kurumsal üretime, NFC sistemlerinden teknik parçalara kadar tamamlanan BG Studio işlerini tek proje arşivinde incele.</p></div><div class="project-index-stat"><span>Tamamlanan proje</span><strong>{len(project_items)}</strong><small>Restoran, kurumsal ve prototip işlerinden oluşan arşiv.</small></div></div></section><section class="section-pad shell"><div class="project-filterbar" aria-label="Proje filtreleri">{''.join(filters)}<div class="project-result-count"><strong data-project-count>{len(project_items)}</strong> proje gösteriliyor</div></div><div class="project-index-grid" data-project-grid>{''.join(cards)}</div><div class="project-empty" data-project-empty hidden>Bu filtrede yayınlanmış proje bulunmuyor.</div></section><section class="project-index-cta"><div class="shell"><div><p class="eyebrow">SIRADAKİ PROJE</p><h2>Senin işletmen veya parçan olabilir.</h2><p>Kurumsal üretim, özel parça, prototip veya NFC + QR sistemi için kapsamı gönder.</p></div><a class="primary-cta" href="../teklif/" data-project-index-quote>Teklif Al ↗</a></div></section>'''
+    body=P33.projeler(project_items,_project_slug,_project_kind,f'<script type="application/ld+json" data-schema="project-collection">{collection_json}</script>')
     return _project_page_shell('Projeler – Kuşadası 3D Baskı ve NFC İşleri | BG Studio 3D','BG Studio 3D proje arşivi: Kuşadası ve çevresinde sahadan işler, kurumsal üretimler, NFC + QR kurulumları ve prototip parça çalışmaları.','/projeler/',body,'../')
 
 
@@ -5586,41 +5518,37 @@ def render_project_detail(item, project_items):
     if system: facts.append(('Sistem',system))
     if delivery: facts.append(('Teslim',delivery))
     if item.get('project_installation'): facts.append(('Kurulum',str(item.get('project_installation'))))
-    facts_html=''.join(f'<article><span>{esc(k)}</span><strong>{esc(v)}</strong></article>' for k,v in facts if v) if len(facts)>1 else ''
-    tags=''.join(f'<span>{esc(t)}</span>' for t in _etiket_sade(_project_tags(item),name,sector,kind_label,headline))
+    etiket=', '.join(_etiket_sade(_project_tags(item),name,sector,kind_label,headline))
     story=[]
     if _project_kind(item) == 'nfc':
         need = solution = ''  # v3.3.41 — İhtiyaç / çözüm anlatımı NFC + QR projelerinde gösterilmez.
-    if need: story.append(('01','İhtiyaç',need))
-    if solution: story.append((f'{len(story)+1:02d}','BG Studio çözümü',solution))
-    if result: story.append((f'{len(story)+1:02d}','Sonuç',result))
-    story_html=''.join(f'<article class="project-story-card"><span>{num}</span><h2>{esc(title)}</h2><p>{esc(value)}</p></article>' for num,title,value in story)
-    detay_html=('<div class="project-about"><h2>Proje detayı</h2>'+''.join(f'<p>{esc(x)}</p>' for x in detay)+'</div>') if detay else ''
+    if need: story.append(('İhtiyaç',need))
+    if solution: story.append(('Çözüm',solution))
+    if result: story.append(('Sonuç',result))
     metrics_html=KZ.proje(item.get('source_slug') or item.get('slug'))   # v3.3.137 — sayılar NFC sisteminden
     media=_project_media(item,'../../','project-detail-media',eager=True)
     gallery=_project_gallery(item)
     gallery_html=''
     if gallery:
         gallery_cards=''.join(f'<button class="project-gallery-item zoomable-media" type="button" aria-label="{esc(name)} proje görselini büyüt"><img src="../../{esc(src)}" alt="{esc(name)} proje görseli {idx}" loading="lazy" decoding="async"></button>' for idx,src in enumerate(gallery,1))
-        gallery_html=f'<section class="section-pad-sm shell project-gallery-section"><div class="split-title"><div><p class="eyebrow">PROJE GÖRSELLERİ</p><h2>Uygulamadan detaylar.</h2></div></div><div class="project-gallery-grid">{gallery_cards}</div></section>'
+        gallery_html=f'<section class="section-pad-sm shell project-gallery-section"><div class="split-title"><h2>Uygulamadan detaylar.</h2></div><div class="project-gallery-grid">{gallery_cards}</div></section>'
     kind=_project_kind(item)
     service={'nfc':'../../nfc-qr/','prototype':'../../prototip-parca/','corporate':'../../kurumsal/'}.get(kind,'../../kurumsal/')
     offer={'nfc':'../../teklif/?tur=nfc','prototype':'../../teklif/?tur=prototip','corporate':'../../teklif/?tur=kurumsal'}.get(kind,'../../teklif/')
     same_kind=[x for x in project_items if _project_slug(x)!=slug and _project_kind(x)==kind]
     other_kind=[x for x in project_items if _project_slug(x)!=slug and _project_kind(x)!=kind]
     related=(same_kind+other_kind)[:3]
-    related_html=''.join(f'<a class="project-related-card" data-project-related href="../{esc(_project_slug(x))}/">{_project_media(x,"../../","project-related-media")}<span>{esc(_project_kind_label(x))}</span><strong>{esc(x.get("project_client") or x.get("name") or x.get("project_title") or x.get("headline") or "Proje")}</strong></a>' for x in related)
     project_url=BASE_URL+'/projeler/'+slug+'/'
     service_url={'nfc':BASE_URL+'/nfc-qr/','prototype':BASE_URL+'/prototip-parca/','corporate':BASE_URL+'/kurumsal/'}.get(kind,BASE_URL+'/kurumsal/')
     schema={'@context':'https://schema.org','@type':'CreativeWork','@id':project_url+'#project','name':headline,'description':description,'creator':{'@id':BASE_URL+'/#organization'},'publisher':{'@id':BASE_URL+'/#organization'},'url':project_url,'mainEntityOfPage':{'@type':'WebPage','@id':project_url},'isPartOf':{'@id':BASE_URL+'/projeler/#collection'},'about':{'@type':'Service','name':kind_label,'url':service_url}}
     if sector: schema['keywords']=', '.join([sector]+[str(x) for x in _project_tags(item)[:6]])
     cover=str(item.get('project_cover_image') or item.get('image') or '').strip()
     if cover:
-        schema['image']=BASE_URL+'/'+cover.lstrip('/')
+        schema['image']=BASE_URL+'/'+P33.gorsel(cover)
     breadcrumb_schema={'@context':'https://schema.org','@type':'BreadcrumbList','itemListElement':[{'@type':'ListItem','position':1,'name':'Ana Sayfa','item':BASE_URL+'/'},{'@type':'ListItem','position':2,'name':'Projeler','item':BASE_URL+'/projeler/'},{'@type':'ListItem','position':3,'name':name,'item':project_url}]}
     schema_json=json.dumps(schema,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
     breadcrumb_json=json.dumps(breadcrumb_schema,ensure_ascii=False,separators=(',',':')).replace('</','<\\/')
-    body=f'''<script type="application/ld+json" data-schema="project">{schema_json}</script><script type="application/ld+json" data-schema="breadcrumb">{breadcrumb_json}</script><section class="project-detail-hero" data-project-detail data-project-slug="{esc(slug)}" data-project-kind="{esc(kind)}" data-project-name="{esc(name)}"><div class="shell project-detail-grid"><div class="project-detail-copy"><nav class="project-breadcrumb" aria-label="İçerik yolu"><a href="../../projeler/">Projeler</a><span>/</span><b>{esc(name)}</b></nav><p class="eyebrow">{esc(kind_label)}</p><h1>{esc(headline)}</h1><p class="lead">{esc(lead)}</p><div class="hero-actions"><a class="primary-cta" data-project-quote href="{offer}">Benzer proje için teklif al ↗</a><a class="secondary-cta" data-project-service href="{service}">İlgili hizmeti incele ↗</a></div></div>{media}</div></section>{f'<section class="project-facts-wrap"><div class="shell project-facts">{facts_html}</div></section>' if facts_html else ''}<section class="section-pad shell project-body">{f'<div class="project-story-grid">{story_html}</div>' if story_html else ''}{detay_html}{('<div class="project-scope"><p class="eyebrow">UYGULAMA KAPSAMI</p><div class="project-scope-tags">'+tags+'</div></div>') if tags else ''}</section>{C3396.project_extra(kind)}{gallery_html}{metrics_html}<section class="section-pad-sm shell"><div class="split-title"><div><p class="eyebrow">BENZER PROJELER</p><h2>Aynı üretim alanından başka işler.</h2></div><a class="ghost-cta" href="../../projeler/">Tüm projeler ↗</a></div><div class="project-related-grid">{related_html}</div></section><section class="project-detail-cta"><div class="shell"><div><p class="eyebrow">BENZER BİR İHTİYAÇ MI VAR?</p><h2>Kapsamı gönder, üretim yolunu netleştirelim.</h2></div><a class="primary-cta" data-project-quote href="{offer}">Teklif Al ↗</a></div></section>'''
+    body=P33.proje(item,f'<script type="application/ld+json" data-schema="project">{schema_json}</script><script type="application/ld+json" data-schema="breadcrumb">{breadcrumb_json}</script>',slug,kind,name,headline,lead,facts,story,detay,etiket,C3396.PROJECT_PROCESS.get(kind) or C3396.PROJECT_PROCESS['corporate'],gallery_html,metrics_html,related,_project_slug,service,offer)
     project_title_context={'nfc':'NFC + QR Projesi','prototype':'Prototip + Parça','corporate':'Kurumsal Üretim'}.get(kind,'Proje')
     seo_title=str(item.get('project_seo_title') or compact_serp_title(name, project_title_context)).strip()
     seo_description=clip_seo_text(item.get('project_seo_description') or description,160)
@@ -5677,44 +5605,8 @@ def sync_kusadasi_local_seo_v3317(project_items):
         return {'ok': False, 'changed': False, 'reason': 'page missing', 'projects': 0}
     text = path.read_text(encoding='utf-8')
     original = text
-    preferred = ['kusadasi-asansor', 'luckyland-kusadasi', 'kabalci-hukuk-burosu']
-    by_slug = {_project_slug(item): item for item in (project_items or [])}
-    selected = [by_slug[slug] for slug in preferred if slug in by_slug]
-
-    cards = []
-    for item in selected:
-        slug = _project_slug(item)
-        client = str(item.get('project_client') or item.get('name') or 'BG Studio 3D').strip()
-        headline = str(item.get('project_title') or item.get('headline') or client).strip()
-        sector = _project_sector(item) or '3D baskı üretimi'
-        media = _project_media(item, '../', 'project-related-media')
-        cards.append(
-            f'<a class="project-related-card" href="../projeler/{esc(slug)}/" aria-label="{esc(client)} projesini incele">'
-            f'{media}<span>{esc(sector)}</span><strong>{esc(headline)}</strong></a>'
-        )
-
-    proof = (
-        '<section class="section-pad shell reveal" aria-labelledby="kusadasi-real-work-title">'
-        '<div class="split-title"><div><p class="eyebrow">KUŞADASI’NDAN GERÇEK ÜRETİMLER</p>'
-        '<h2 id="kusadasi-real-work-title">Yerelde ürettiğimiz gerçek işler.</h2></div>'
-        '<p>Kuşadası merkezli üretim altyapısıyla Aydın çevresindeki özel ve kurumsal talepleri değerlendiriyor; '
-        'uygun ürünleri Türkiye geneline gönderiyoruz. Aşağıda Kuşadası ve çevresinde tamamladığımız işlerden örnekler var.</p></div>'
-        f'<div class="project-related-grid">{"".join(cards)}</div>'
-        '<div class="hero-actions local-seo-link">'
-        '<a class="text-cta" href="../kurumsal/">Kurumsal üretimi incele ↗</a>'
-        '<a class="text-cta" href="../prototip-parca/">Prototip &amp; parça üretimini incele ↗</a>'
-        '<a class="text-cta" href="../ozel-uretim/">Kişiye özel üretimi incele ↗</a>'
-        '</div></section>'
-    )
-    start='<!-- BGSTUDIO:LOCAL_PROOF_START -->'
-    end='<!-- BGSTUDIO:LOCAL_PROOF_END -->'
-    if start in text and end in text:
-        text = replace_between(text, start, end, proof)
-    else:
-        faq_marker='<section class="section-pad-sm shell reveal"><div class="split-title"><h2>Kuşadası 3D baskı hakkında sık sorulanlar.</h2>'
-        if faq_marker not in text:
-            return {'ok': False, 'changed': False, 'reason': 'FAQ insertion point missing', 'projects': len(selected)}
-        text = text.replace(faq_marker, start + '\n' + proof + '\n' + end + '\n' + faq_marker, 1)
+    selected = []
+    text = P33.kusadasi(text)
 
     text = re.sub(
         r'"provider":\{"@type":"LocalBusiness","name":"BG Studio 3D","url":"https://3d\.bgstudio\.com\.tr/","address":\{"@type":"PostalAddress","addressLocality":"Kuşadası","addressRegion":"Aydın","addressCountry":"TR"\}\}',
@@ -5826,7 +5718,23 @@ def sync_audit_fixes_v3326():
     return {'scanned': scanned, 'changed': changed}
 
 
+def ortak_dil_v33178():
+    """Bütün sayfaların son düzeni: katalog, etiketler, oklar. Birkaç kez çalışsa da sonuç aynıdır."""
+    n = 0
+    for f in ROOT.rglob('*.html'):
+        if {'tools', 'lamba', 'admin', 'litofan-admin', 'node_modules'} & set(f.relative_to(ROOT).parts):
+            continue
+        t = f.read_text(encoding='utf-8')
+        if '<main' not in t:
+            continue
+        y = P33.katalog(t) if f == ROOT / 'urunler/index.html' else D.genel(t)
+        if y != t:
+            f.write_text(y, encoding='utf-8'); n += 1
+    return n
+
+
 def build_site(nfc_family_theme_overrides=None):
+    D.KUCUK = _ensure_responsive_variant
     # V3.1.38: every reference page uses the same explicit card-tone source.
     ensure_explicit_reference_themes()
     # Kalıcı AppData kasasını her build öncesinde repo çıktısına yansıt.
@@ -5933,7 +5841,7 @@ def build_site(nfc_family_theme_overrides=None):
     nfc_html = sync_nfc_offer_schema(nfc_html, nfc_pricing)
     validate_nfc_reference_output(nfc_html, nfc_items)
     validate_reference_theme_output(nfc_html, nfc_items, 'NFC & QR')
-    nfc_path.write_text(nfc_html, encoding='utf-8')
+    nfc_path.write_text(D.nfc(nfc_html), encoding='utf-8')
     nfc_subpages = build_nfc_v3167_subpages(nfc_items)
     sync_nfc_subpage_service_schema_v3384(nfc_pricing)
 
@@ -5944,7 +5852,6 @@ def build_site(nfc_family_theme_overrides=None):
     corporate_items = [x for x in corporate_all_active if not (x.get('source_kind') == 'nfc' and not bool(x.get('show_in_corporate', True)))]
     corporate_path = ROOT / 'kurumsal/index.html'
     corporate_html = render_corporate_page_v3169(corporate_items)
-    validate_reference_theme_output(corporate_html, corporate_items, 'Kurumsal')
     corporate_path.write_text(corporate_html, encoding='utf-8')
 
     # V3.1.63: the homepage is now a focused editorial product experience.
@@ -5960,11 +5867,13 @@ def build_site(nfc_family_theme_overrides=None):
         home_html = replace_between(home_html, '<!-- CONTENT_MANAGER:HOME_FIELD_START -->', '<!-- CONTENT_MANAGER:HOME_FIELD_END -->', home_field_cards)
         home_path.write_text(home_html, encoding='utf-8')
 
+    home_path.write_text(D.ana_sayfa(home_path.read_text(encoding='utf-8')), encoding='utf-8')
+
     prototype_items = [x for x in load_managed_content(PROTOTYPE_DATA) if x.get('active', True)]
     prototype_path = ROOT / 'prototip-parca/index.html'
     prototype_html = render_prototype_page_v3169(prototype_items)
     validate_reference_theme_output(prototype_html, prototype_items, 'Prototip')
-    prototype_path.write_text(prototype_html, encoding='utf-8')
+    prototype_path.write_text(D.prototip(prototype_html, read_site_content_v3175()['prototype'], P33.vurgu), encoding='utf-8')
 
     maket_path = ROOT / 'mimari-maket-3d-baski/index.html'
     maket_path.parent.mkdir(parents=True, exist_ok=True)
@@ -5982,7 +5891,7 @@ def build_site(nfc_family_theme_overrides=None):
 
     quote_path = ROOT / 'teklif/index.html'
     quote_path.parent.mkdir(parents=True, exist_ok=True)
-    quote_path.write_text(render_quote_center_v3170(), encoding='utf-8')
+    quote_path.write_text(D.teklif(render_quote_center_v3170()), encoding='utf-8')
     legal_pages = build_legal_pages_v3171()
 
     project_items = collect_project_items(corporate_all_active, prototype_items)
@@ -6002,10 +5911,11 @@ def build_site(nfc_family_theme_overrides=None):
     nav_sync = sync_site_header_navigation()
     footer_sync = sync_global_footer()
     assistant_sync = sync_bg_assistant_widget()
+    audit_fixes = sync_audit_fixes_v3326()      # katalogdaki lamba şeridi ve başlık düzeyi ortak dilden önce yerleşir
+    dil_sync = ortak_dil_v33178()
     css_minify = write_minified_css_v3312()
     seo_a11y_sync = sync_seo_accessibility_performance_v3171()
     canonical_sync = sync_canonical_integrity_v3321()
-    audit_fixes = sync_audit_fixes_v3326()
     site_content_state = read_site_content_v3175()
     sitemap_sync = build_canonical_sitemap_v3321()
     product_feeds = build_product_feeds_v3399(products)

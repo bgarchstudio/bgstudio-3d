@@ -21,7 +21,7 @@
       node.textContent = 'Dosyalar teklifle birlikte bize güvenle iletilir.';
     });
     const note = form.querySelector('.quote-security-note');
-    if (note) note.textContent = '🔒 Dosyaların yalnızca BG Studio’ya özel bir klasöre kaydedilir; herkese açık paylaşılmaz. WhatsApp’a tekrar eklemene gerek yok.';
+    if (note) note.textContent = 'Dosyaların yalnızca BG Studio’ya özel bir klasöre kaydedilir; herkese açık paylaşılmaz. WhatsApp’a tekrar eklemene gerek yok.';
   }
 
   const nfcConfig = form.querySelector('[data-nfc-quote-config]');
@@ -658,3 +658,5 @@
     window.addEventListener('pageshow', () => { later(); document.fonts?.ready.then(later); }, { once: true });
   }
 })();
+/* AD_TASI: formda yazılan ad, dosya bırakılınca dosya adımındaki ad alanına da geçer (boşsa) */
+addEventListener('DOMContentLoaded',()=>{const s=document.querySelector('[data-stl-studio]'),a=document.querySelector('#quote-name');if(!s||!a)return;new MutationObserver(()=>{const b=s.querySelector('input[autocomplete=name],input[data-stl-name],input[placeholder^="Adınız"]');if(b&&s.classList.contains('has-model')&&a.value.trim()&&!b.value.trim()){b.value=a.value;b.dispatchEvent(new Event('input',{bubbles:true}))}}).observe(s,{attributes:true,attributeFilter:['class']})});
