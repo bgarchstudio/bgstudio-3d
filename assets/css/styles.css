@@ -7677,3 +7677,29 @@ html{background:#14110f}
 @media(max-width:900px){.nx-tekli-iz{grid-template-columns:repeat(2,minmax(0,1fr))}.nx-tekli-iz li,.nx-tekli-iz li:nth-child(n+4){grid-column:span 1}.nx-tekli-iz li:last-child{grid-column:1/-1}.nx-tekli-iz li:nth-child(n+4) figure{aspect-ratio:4/3}.nx-tekli-iz li:last-child figure{aspect-ratio:16/9}}
 @media(max-width:600px){.nx-tekli-iz{grid-template-columns:minmax(0,1fr)}.nx-tekli-iz li:nth-child(n) figure{aspect-ratio:3/2}.nx-tekli-iz li:last-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){.nx-tekli-iz img{transition:none}}
+
+/* v3.3.173 · BG Studio 3D yeni üst menü: yüzen beyaz kart. Sitenin var olan menü yapısının üstüne giydirilir, HTML değişmez */
+.site-header.site-header{--mur:#0c0f1f;--gri:#565b6b;--acik:#eef0f5;--mavi:#3a47ff;background:none!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;pointer-events:none;color:var(--mur);display:flow-root}
+.site-header.site-header::before,.site-header.site-header::after{display:none!important}
+.site-header.site-header>*{pointer-events:auto}
+.site-header.site-header .nav-shell{width:auto!important;max-width:none!important;height:62px!important;min-height:0!important;margin:8px 12px!important;padding:0 9px 0 20px!important;background:#fff!important;border:0!important;border-radius:20px!important;box-shadow:0 0 0 1px rgba(12,15,31,.07),0 10px 28px -14px rgba(12,15,31,.35)!important}
+.site-header.site-header .brand,.site-header.site-header .brand *{color:var(--mur)}
+.site-header.site-header .brand small{color:var(--gri)!important}
+.site-header.site-header *:is(.nav-link,.nav-group-toggle){color:var(--mur)!important;background:none!important;border-radius:12px!important;font-weight:600!important;transition:background-color .16s}
+.site-header.site-header .nav-group.is-open>.nav-group-toggle,.site-header.site-header .nav-group-toggle[aria-expanded=true],.site-header.site-header .nav-link[aria-current]{background:var(--acik)!important}
+.site-header.site-header .nav-whatsapp{background:var(--mur)!important;color:#fff!important;border:0!important;border-radius:12px!important;box-shadow:none!important}
+.site-header.site-header .menu-toggle{border:0!important;background:var(--acik)!important;border-radius:12px!important;color:var(--mur)!important}
+.site-header.site-header *:is(a,button):focus-visible{outline:3px solid var(--mavi)!important;outline-offset:2px!important}
+.site-header.site-header .nav-submenu{background:#fff!important;border:0!important;border-radius:20px!important;box-shadow:0 0 0 1px rgba(12,15,31,.07),0 24px 60px -20px rgba(12,15,31,.45)!important}
+.site-header.site-header .nav-rich-head{border-color:rgba(12,15,31,.08)!important}
+.site-header.site-header .nav-rich-head span,.site-header.site-header .nav-rich-arrow{display:none!important}
+.site-header.site-header *:is(.nav-rich-head,.nav-rich-copy) small{color:var(--gri)!important}
+.site-header.site-header .nav-rich-copy strong{color:var(--mur)!important}
+.site-header.site-header .nav-submenu a{background:none!important;border-color:transparent!important;border-radius:12px!important;box-shadow:none!important;transform:none!important}
+@media(hover:hover){.site-header.site-header *:is(.nav-link,.nav-group-toggle):hover,.site-header.site-header .nav-submenu a:hover{background:var(--acik)!important;color:var(--mur)!important}.site-header.site-header .nav-whatsapp:hover{background:#2b2f42!important}}
+@media(max-width:1040px){.site-header.site-header .nav-shell{height:58px!important;margin:6px 10px!important;padding:0 7px 0 14px!important;border-radius:18px!important}
+.site-header.site-header .main-nav{background:#fff!important;border:0!important}
+.site-header.site-header .nav-submenu{box-shadow:none!important;border-radius:14px!important}}
+
+@media(min-width:1041px){.site-header.site-header .nav-submenu-rich.nav-submenu-rich{max-height:calc(100dvh - 110px)}}
+.site-header.site-header .brand{min-height:44px}

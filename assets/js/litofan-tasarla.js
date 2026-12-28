@@ -315,3 +315,11 @@ $('form').addEventListener('submit', async e => {
   else say('Tasarım otomatik yüklenemedi. Cihazına indirdik; WhatsApp sohbetine ekle.', true);
 });
 render();
+/* v3.3.173: ana sayfadaki tasarım alanında seçilen yüz sayısı ve fotoğraflar; cihazdan okunur, alınınca silinir */
+if (/^#foto[45]$/.test(location.hash)) (async () => {
+  if (location.hash === '#foto4') document.querySelector('input[name="ltf-model"][value="4"]')?.click();
+  history.replaceState(null, '', location.pathname);
+  const c = await caches.open('bg-lamba-foto'), files = [];
+  for (const q of await c.keys()) files.push(new File([await (await c.match(q)).blob()], 'Fotoğraf ' + (files.length + 1)));
+  await caches.delete('bg-lamba-foto'); add(files);
+})().catch(() => {});

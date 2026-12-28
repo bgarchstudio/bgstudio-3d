@@ -27,6 +27,7 @@ import hizmet_v33109 as H33109
 import reviews_v3397 as R3397
 import litofan_v33116 as LT
 import isimli_v33143 as IS
+import giris_v33173 as GR
 import nfc_fiyat as NF
 import nfc_kart_v33160 as KT
 import nfc_v33152 as NX
@@ -1232,7 +1233,7 @@ def render_homepage_v3163(active, featured, field_items):
     if any(str(token or '').strip() for token in showcase_config):
         showcase_slots = _homepage_slot_products(active, featured, showcase_config, 6, allow_hide=True)
     else:
-        hero_slugs = {str(p.get('slug') or '') for p in hero_products if p}
+        hero_slugs = set()                                   # v3.3.173: üst girişte katalog ürünü yok, hepsi şeritte
         showcase_slots = [p for p in (featured or []) if str(p.get('slug') or '') not in hero_slugs]
         if len(showcase_slots) < 6:
             used = hero_slugs | {str(p.get('slug') or '') for p in showcase_slots}
@@ -1268,57 +1269,7 @@ def render_homepage_v3163(active, featured, field_items):
     ) if client_cards else ''
 
     return f'''<main class="home-v3163" id="main-content">
-<section class="home-hero-v3191" aria-labelledby="home-hero-title" data-spatial-hero data-spatial-variant="0">
-  <div class="shell home-hero-v3191-shell">
-    <div class="home-spatial-visual home-motion" data-home-motion data-spatial-stage aria-label="Öne çıkan BG Studio 3D ürünleri">
-      <div class="home-spatial-reactive-glow" aria-hidden="true"></div>
-      <div class="home-spatial-orbit home-spatial-orbit-one" aria-hidden="true"></div>
-      <div class="home-spatial-orbit home-spatial-orbit-two" aria-hidden="true"></div>
-      <div class="home-spatial-orbit home-spatial-orbit-three" aria-hidden="true"></div>
-      <div class="home-spatial-slides">
-        {render_home_spatial_product(hero_main, 0, eager=True)}
-        {render_home_spatial_product(hero_side_1, 1, eager=False)}
-        {render_home_spatial_product(hero_side_2, 2, eager=False)}
-      </div>
-      <div class="home-spatial-stage-controls" aria-label="Ürünler arasında geçiş">
-        <button type="button" data-spatial-prev aria-label="Önceki ürünü göster">←</button>
-        <button type="button" data-spatial-next aria-label="Sonraki ürünü göster">→</button>
-      </div>
-      <div class="home-spatial-visual-status"><span class="home-spatial-dot"></span><b data-spatial-status-label>SEÇİLİ ÜRÜN</b><strong data-spatial-status>01 / 03</strong></div>
-    </div>
-
-    <div class="home-spatial-info home-motion" data-home-motion data-spatial-info>
-      <div class="home-spatial-info-topline">
-        <p class="eyebrow">{esc(home_copy["hero_eyebrow"])}</p>
-        <span>Tasarım + Üretim</span>
-      </div>
-      <h1 id="home-hero-title">{esc(home_copy["hero_title"])}</h1>
-      <p class="home-hero-lead">{esc(home_copy["hero_lead"])}</p>
-
-      <div class="home-spatial-product-copy">
-        <div class="home-spatial-product-kicker"><span data-spatial-category>{esc(_home_spatial_product_copy(hero_main, 0)["category"])}</span><small data-spatial-counter>01 / 03</small></div>
-        <h2 data-spatial-name>{esc(_home_spatial_product_copy(hero_main, 0)["name"])}</h2>
-        <p data-spatial-description>{esc(_home_spatial_product_copy(hero_main, 0)["description"])}</p>
-        <div class="home-spatial-spec-card">
-          <div><span>Aktif fiyat</span><strong data-spatial-price>{esc(_home_spatial_product_copy(hero_main, 0)["price"])}</strong></div>
-          <div><span>Üretim</span><strong>Kuşadası</strong></div>
-        </div>
-      </div>
-
-      <div class="hero-actions home-hero-actions-v3191"><a class="primary-cta" href="{esc(home_copy["hero_primary_url"])}">{esc(home_copy["hero_primary_label"])}</a><a class="secondary-cta" href="{esc(home_copy["hero_secondary_url"])}">{esc(home_copy["hero_secondary_label"])}</a></div>
-    </div>
-
-    <div class="home-spatial-dock-wrap">
-      <div class="home-spatial-progress" aria-hidden="true"><span data-spatial-progress></span></div>
-      <div class="home-spatial-dock" role="group" aria-label="Öne çıkan ürün seçimi">
-        {render_home_spatial_control(hero_main, 0)}
-        {render_home_spatial_control(hero_side_1, 1)}
-        {render_home_spatial_control(hero_side_2, 2)}
-      </div>
-    </div>
-    <span class="sr-only" aria-live="polite" data-spatial-live>Seçili ürün: {esc(_home_spatial_product_copy(hero_main, 0)["name"])}</span>
-  </div>
-</section>
+{GR.bolum(ROOT)}
 
 <section class="home-products-v3163 bg-section" aria-labelledby="home-products-title">
   <div class="shell">
@@ -1534,20 +1485,7 @@ def rebuild_homepage_v3163(text, active, featured, field_items):
         raise RuntimeError('V3.1.63 ana sayfa <main> alanı bulunamadı.')
     updated = pattern.sub(lambda _m: main_html, text, count=1)
 
-    home_copy = read_site_content_v3175().get('home', {})
-    selected = _homepage_slot_products(active, featured, home_copy.get('hero_product_slugs'), 3)
-    hero_first = selected[0] if selected else None
-    if hero_first:
-        hero_src = str(hero_first.get('main_image') or '').strip()
-        if hero_src:
-            hero_srcset = _responsive_srcset_for_product(hero_first, '')
-            hero_sizes = '(max-width: 760px) 70vw, (max-width: 1100px) 72vw, 42vw'
-            srcset_bits = f' imagesrcset="{esc(hero_srcset)}" imagesizes="{esc(hero_sizes)}"' if hero_srcset else ''
-            preload = f'<!-- BGSTUDIO:HOME_HERO_PRELOAD --><link rel="preload" as="image" href="{esc(hero_src)}"{srcset_bits} fetchpriority="high"/>'
-            if '<!-- BGSTUDIO:HOME_HERO_PRELOAD -->' in updated:
-                updated = re.sub(r'<!-- BGSTUDIO:HOME_HERO_PRELOAD -->\s*<link\b[^>]*>', preload, updated, count=1, flags=re.I)
-            elif '</head>' in updated:
-                updated = updated.replace('</head>', preload + '</head>', 1)
+    updated = re.sub(r'<!-- BGSTUDIO:HOME_HERO_PRELOAD -->\s*<link\b[^>]*>', '', updated, flags=re.I)     # v3.3.173: eski giriş görseli
     return updated
 
 
@@ -2520,7 +2458,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.172'
+SITE_ASSET_VERSION = '3.3.173'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -3088,7 +3026,7 @@ def sync_bg_assistant_widget():
 
 
 
-CRITICAL_CSS_V3183 = ':root{--paper:#ffffff;--paper-2:#f4f3f1;--ink:#14110f;--ink-soft:#5f5750;--brown:#8a4e0e;--line:rgba(72,46,25,.15);--border:var(--line);--accent:var(--brown);--text-secondary:var(--ink-soft);--dark:#16120f}*{box-sizing:border-box}html{background:#fff;scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:"DM Sans",Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}a{color:inherit}img{display:block;width:100%;height:auto}.shell{width:min(1360px,calc(100% - 48px));margin-inline:auto}.site-header{position:sticky;top:-37px;z-index:50;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}.nav-shell{height:78px;display:flex;align-items:center;justify-content:space-between;gap:28px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:max-content}.brand-monogram{display:inline-block;width:38px;height:38px;flex:0 0 38px;font-size:0;background:url("/assets/brand/bgstudio3d-monogram.webp") center/contain no-repeat}.brand-text{display:grid;line-height:1}.brand-text strong{font-size:.95rem;letter-spacing:.24em;font-weight:600}.brand-text small{font-size:.75rem;letter-spacing:.35em;margin-top:5px;color:var(--ink-soft)}.main-nav{display:flex;align-items:center;gap:15px}.main-nav a,.nav-group-toggle{text-decoration:none;font-size:.82rem;font-weight:600;color:#514235}.nav-group{position:relative;display:flex;align-items:center}.nav-group-toggle{border:0;background:transparent;min-height:44px;padding:0 9px}.nav-submenu{display:grid;opacity:0;visibility:hidden;pointer-events:none}.nav-whatsapp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff!important;text-decoration:none}.menu-toggle{display:none;width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:50%;position:relative}.menu-toggle span{position:absolute;left:12px;right:12px;height:1px;background:var(--ink)}.menu-toggle span:first-child{top:16px}.menu-toggle span:last-child{top:25px}.primary-cta,.secondary-cta,.ghost-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;text-decoration:none;font-size:.82rem;font-weight:700}.primary-cta{background:var(--ink);color:#fff}.secondary-cta{border:1px solid var(--line);background:rgba(255,255,255,.36)}.home-v3163{overflow:clip}.home-v3163 .eyebrow{margin:0 0 14px;color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.home-v3163 h1,.home-v3163 h2,.home-v3163 h3{font-family:"Playfair Display",Georgia,serif;font-weight:500}.home-hero-v3163{position:relative;padding-top:clamp(54px,6vw,92px);padding-bottom:clamp(74px,8vw,128px)}.home-hero-grid-v3163{display:grid;grid-template-columns:minmax(0,.82fr) minmax(520px,1.18fr);gap:clamp(38px,6vw,92px);align-items:center}.home-hero-copy-v3163{position:relative;z-index:2;max-width:680px}.home-hero-copy-v3163 h1{font-size:clamp(4.6rem,8.2vw,9.1rem);line-height:.84;letter-spacing:-.06em;margin:0 0 28px;max-width:8.4ch}.home-hero-lead{margin:0;max-width:620px;color:var(--text-secondary);font-size:clamp(1.06rem,1.35vw,1.28rem);line-height:1.68}.home-hero-actions-v3163{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}.home-hero-proof{display:flex;gap:9px;flex-wrap:wrap;margin-top:30px}.home-hero-proof span{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.26);font-size:.75rem;font-weight:700}.home-hero-stage-v3163{position:relative;min-height:clamp(560px,62vw,780px);border-radius:clamp(26px,3vw,42px);overflow:hidden;background:linear-gradient(145deg,#15110e,#201711 62%,#2b1c11);border:1px solid rgba(255,255,255,.06)}.home-hero-visual{position:absolute;margin:0;overflow:hidden;background:#17120f}.home-hero-visual-main{left:7%;top:9%;width:64%;height:78%;border-radius:28px;z-index:2}.home-hero-visual-side-one{right:5%;top:8%;width:28%;height:33%;border-radius:22px;z-index:3}.home-hero-visual-side-two{right:5%;bottom:13%;width:31%;height:35%;border-radius:22px;z-index:3}.home-hero-picture,.home-hero-picture img{width:100%;height:100%;display:block}.home-hero-picture img{object-fit:cover}.home-hero-visual figcaption{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 16px;background:linear-gradient(transparent,rgba(17,13,10,.84));color:#fff;display:grid;gap:3px}.home-hero-stage-label{position:absolute;left:7%;bottom:4%;z-index:4;color:#fff}.page-hero{padding:clamp(64px,8vw,112px) 0}.page-hero h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(2.75rem,5.2vw,4.75rem);line-height:1.04;font-weight:500;letter-spacing:-.03em;margin:0}.announcement-marquee{display:block;max-height:37px;overflow:hidden}.announcement-marquee[data-ann-ssr]{display:block;height:37px;background:#14110f;border-bottom:1px solid rgba(255,255,255,.08)}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:999;background:#fff;padding:10px}@media(max-width:1040px){.nav-shell{height:72px}.menu-toggle{display:block}.main-nav{position:absolute;left:24px;right:24px;top:calc(100% + 8px);display:none;flex-direction:column;align-items:stretch;gap:5px;padding:12px;border-radius:22px;background:#fff;border:1px solid var(--border);max-height:calc(100dvh - 100px);overflow:auto}.main-nav.open{display:flex}.main-nav>a,.nav-link,.nav-group-toggle{width:100%;min-height:48px;justify-content:space-between;padding:0 14px}.nav-group{display:grid}.nav-group.is-open>.nav-submenu{display:grid}.nav-submenu{position:static;padding-left:10px}.nav-actions{display:grid}.nav-whatsapp{width:100%;min-height:50px}.home-hero-grid-v3163{grid-template-columns:1fr}.home-hero-stage-v3163{min-height:680px}}@media(max-width:760px){.shell{width:min(100% - 24px,1360px)}.nav-shell{height:68px}.brand-monogram{width:34px;height:34px;flex-basis:34px}.home-hero-v3163{padding-top:32px;padding-bottom:58px}.home-hero-grid-v3163{gap:24px}.home-hero-copy-v3163 h1{font-size:clamp(3.55rem,18vw,5.6rem);line-height:.88;margin-bottom:20px}.home-hero-lead{font-size:.96rem}.home-hero-proof{gap:6px;margin-top:20px}.home-hero-proof span{font-size:.75rem}.home-hero-stage-v3163{min-height:390px;border-radius:24px}.home-hero-visual-main{left:4%;top:5%;width:92%;height:88%;border-radius:20px}.home-hero-visual-desktop-extra{display:none!important}.home-hero-stage-label{left:6%;bottom:3%}.home-hero-actions-v3163{display:grid;grid-template-columns:1fr}.home-hero-actions-v3163 a{width:100%}}'
+CRITICAL_CSS_V3183 = ':root{--paper:#ffffff;--paper-2:#f4f3f1;--ink:#14110f;--ink-soft:#5f5750;--brown:#8a4e0e;--line:rgba(72,46,25,.15);--border:var(--line);--accent:var(--brown);--text-secondary:var(--ink-soft);--dark:#16120f}*{box-sizing:border-box}html{background:#fff;scroll-behavior:smooth}body{margin:0;background:#fff;color:var(--ink);font-family:"DM Sans",Arial,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased}a{color:inherit}img{display:block;width:100%;height:auto}.shell{width:min(1360px,calc(100% - 48px));margin-inline:auto}.site-header{position:sticky;top:-37px;z-index:50;background:rgba(255,255,255,.92);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}.nav-shell{height:78px;display:flex;align-items:center;justify-content:space-between;gap:28px}.brand{display:flex;align-items:center;gap:12px;text-decoration:none;min-width:max-content}.brand-monogram{display:inline-block;width:38px;height:38px;flex:0 0 38px;font-size:0;background:url("/assets/brand/bgstudio3d-monogram.webp") center/contain no-repeat}.brand-text{display:grid;line-height:1}.brand-text strong{font-size:.95rem;letter-spacing:.24em;font-weight:600}.brand-text small{font-size:.75rem;letter-spacing:.35em;margin-top:5px;color:var(--ink-soft)}.main-nav{display:flex;align-items:center;gap:15px}.main-nav a,.nav-group-toggle{text-decoration:none;font-size:.82rem;font-weight:600;color:#514235}.nav-group{position:relative;display:flex;align-items:center}.nav-group-toggle{border:0;background:transparent;min-height:44px;padding:0 9px}.nav-submenu{display:grid;opacity:0;visibility:hidden;pointer-events:none}.nav-whatsapp{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--ink);color:#fff!important;text-decoration:none}.menu-toggle{display:none;width:44px;height:44px;border:1px solid var(--line);background:transparent;border-radius:50%;position:relative}.menu-toggle span{position:absolute;left:12px;right:12px;height:1px;background:var(--ink)}.menu-toggle span:first-child{top:16px}.menu-toggle span:last-child{top:25px}.primary-cta,.secondary-cta,.ghost-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 18px;border-radius:999px;text-decoration:none;font-size:.82rem;font-weight:700}.primary-cta{background:var(--ink);color:#fff}.secondary-cta{border:1px solid var(--line);background:rgba(255,255,255,.36)}.home-v3163{overflow:clip}.home-v3163 .eyebrow{margin:0 0 14px;color:var(--accent);font-size:.75rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.home-v3163 h1,.home-v3163 h2,.home-v3163 h3{font-family:"Playfair Display",Georgia,serif;font-weight:500}.home-hero-v3163{position:relative;padding-top:clamp(54px,6vw,92px);padding-bottom:clamp(74px,8vw,128px)}.home-hero-grid-v3163{display:grid;grid-template-columns:minmax(0,.82fr) minmax(520px,1.18fr);gap:clamp(38px,6vw,92px);align-items:center}.home-hero-copy-v3163{position:relative;z-index:2;max-width:680px}.home-hero-copy-v3163 h1{font-size:clamp(4.6rem,8.2vw,9.1rem);line-height:.84;letter-spacing:-.06em;margin:0 0 28px;max-width:8.4ch}.home-hero-lead{margin:0;max-width:620px;color:var(--text-secondary);font-size:clamp(1.06rem,1.35vw,1.28rem);line-height:1.68}.home-hero-actions-v3163{display:flex;gap:10px;flex-wrap:wrap;margin-top:32px}.home-hero-proof{display:flex;gap:9px;flex-wrap:wrap;margin-top:30px}.home-hero-proof span{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid var(--border);border-radius:999px;background:rgba(255,255,255,.26);font-size:.75rem;font-weight:700}.home-hero-stage-v3163{position:relative;min-height:clamp(560px,62vw,780px);border-radius:clamp(26px,3vw,42px);overflow:hidden;background:linear-gradient(145deg,#15110e,#201711 62%,#2b1c11);border:1px solid rgba(255,255,255,.06)}.home-hero-visual{position:absolute;margin:0;overflow:hidden;background:#17120f}.home-hero-visual-main{left:7%;top:9%;width:64%;height:78%;border-radius:28px;z-index:2}.home-hero-visual-side-one{right:5%;top:8%;width:28%;height:33%;border-radius:22px;z-index:3}.home-hero-visual-side-two{right:5%;bottom:13%;width:31%;height:35%;border-radius:22px;z-index:3}.home-hero-picture,.home-hero-picture img{width:100%;height:100%;display:block}.home-hero-picture img{object-fit:cover}.home-hero-visual figcaption{position:absolute;left:0;right:0;bottom:0;padding:46px 18px 16px;background:linear-gradient(transparent,rgba(17,13,10,.84));color:#fff;display:grid;gap:3px}.home-hero-stage-label{position:absolute;left:7%;bottom:4%;z-index:4;color:#fff}.page-hero{padding:clamp(64px,8vw,112px) 0}.page-hero h1{font-family:"Playfair Display",Georgia,serif;font-size:clamp(2.75rem,5.2vw,4.75rem);line-height:1.04;font-weight:500;letter-spacing:-.03em;margin:0}.announcement-marquee{display:block;max-height:37px;overflow:hidden}.announcement-marquee[data-ann-ssr]{display:block;height:37px;background:#14110f;border-bottom:1px solid rgba(255,255,255,.08)}.skip-link{position:absolute;left:-9999px}.skip-link:focus{left:12px;top:12px;z-index:999;background:#fff;padding:10px}@media(max-width:1040px){.nav-shell{height:72px}.menu-toggle{display:block}.main-nav{position:absolute;left:24px;right:24px;top:calc(100% + 8px);display:none;flex-direction:column;align-items:stretch;gap:5px;padding:12px;border-radius:22px;background:#fff;border:1px solid var(--border);max-height:calc(100dvh - 100px);overflow:auto}.main-nav.open{display:flex}.main-nav>a,.nav-link,.nav-group-toggle{width:100%;min-height:48px;justify-content:space-between;padding:0 14px}.nav-group{display:grid}.nav-group.is-open>.nav-submenu{display:grid}.nav-submenu{position:static;padding-left:10px}.nav-actions{display:grid}.nav-whatsapp{width:100%;min-height:50px}.home-hero-grid-v3163{grid-template-columns:1fr}.home-hero-stage-v3163{min-height:680px}}@media(max-width:760px){.shell{width:min(100% - 24px,1360px)}.nav-shell{height:68px}.brand-monogram{width:34px;height:34px;flex-basis:34px}.home-hero-v3163{padding-top:32px;padding-bottom:58px}.home-hero-grid-v3163{gap:24px}.home-hero-copy-v3163 h1{font-size:clamp(3.55rem,18vw,5.6rem);line-height:.88;margin-bottom:20px}.home-hero-lead{font-size:.96rem}.home-hero-proof{gap:6px;margin-top:20px}.home-hero-proof span{font-size:.75rem}.home-hero-stage-v3163{min-height:390px;border-radius:24px}.home-hero-visual-main{left:4%;top:5%;width:92%;height:88%;border-radius:20px}.home-hero-visual-desktop-extra{display:none!important}.home-hero-stage-label{left:6%;bottom:3%}.home-hero-actions-v3163{display:grid;grid-template-columns:1fr}.home-hero-actions-v3163 a{width:100%}}.site-header.site-header{background:none;border:0;display:flow-root}.site-header.site-header .nav-shell{width:auto;max-width:none;height:62px;margin:8px 12px;padding:0 9px 0 20px;background:#fff;border-radius:20px;box-shadow:0 0 0 1px rgba(12,15,31,.07),0 10px 28px -14px rgba(12,15,31,.35)}.site-header.site-header .menu-toggle{border:0;background:#eef0f5;border-radius:12px}@media(max-width:1040px){.site-header.site-header .nav-shell{height:58px;margin:6px 10px;padding:0 7px 0 14px;border-radius:18px}}'
 
 def sync_site_asset_versions():
     """Bump shared assets and install the separate navigation module on every public page."""
@@ -3232,7 +3170,7 @@ def sync_site_asset_versions():
         # existing async/critical strategy.
         updated = re.sub(r'<style\s+data-critical-v3183[^>]*>.*?</style>', '', updated, flags=re.I | re.S)
         if html_path == ROOT / 'index.html':
-            updated = updated.replace('</head>', async_font + home_blocking_css + '</head>', 1)
+            updated = GR.baglantilar(updated.replace('</head>', async_font + home_blocking_css + '</head>', 1), SITE_ASSET_VERSION)
         else:
             # V3.3.124: the snapshot comes BEFORE the stylesheet. After it, its old values (Arial, brown ink,
             # Georgia headings) won over styles.css on every page except the home page.
@@ -3484,7 +3422,7 @@ def verify_v3164_public_shell(include_home=True, include_catalog=True):
         if include_home and html_path == ROOT / 'index.html':
             home_required = (
                 'class="home-v3163"',
-                'Fikirden fiziksel ürüne.',
+                'data-giris', 'id="tasarla"', 'assets/giris/giris.js?v=',
                 'id="sahadan-isler"',
                 f'assets/js/homepage.js?v={SITE_ASSET_VERSION}',
             )
