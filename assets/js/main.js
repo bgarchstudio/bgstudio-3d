@@ -555,7 +555,8 @@ const setMenuState = (open) => {
     document.body.style.left = '';
     document.body.style.right = '';
     document.body.style.width = '';
-    window.scrollTo({ top: mobileNavScrollY, left: 0, behavior: 'auto' });
+    // 'auto', sayfanın yumuşak kaydırma ayarına uyup sayfayı baştan akıtıyordu.
+    window.scrollTo({ top: mobileNavScrollY, left: 0, behavior: 'instant' });
   }
 };
 
@@ -2785,7 +2786,9 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
 })();
 /* v3.3.124 — Yüzen düğmeler okumayı ve tuşları kapatmaz.
    Aşağı okurken asistan ve yukarı düğmesi çekilir, WhatsApp kalır; altına bir tuş ya da yazı denk gelirse o da kenara kayar.
-   Yukarı kaydırmak düğmeleri çağırmaktır: hepsi döner, o zaman yalnızca bir tuşun üstüne gelen çekilir. */
+   Yukarı kaydırmak düğmeleri çağırmaktır: hepsi döner, o zaman yalnızca bir tuşun üstüne gelen çekilir.
+   v3.3.177 — Büyük kart bağlantıları tuş sayılmaz (kartın her yeri tıklanır); sayfa sonunda yukarı düğmesi görünür;
+   menü sayfayı kilitlerken oluşan sahte kaydırma sayılmaz. */
 (() => {
   // iOS Safari :active durumunu ancak sayfada bir dokunma dinleyicisi varsa uygular.
   document.addEventListener('touchstart', () => {}, { passive: true });
@@ -2793,8 +2796,11 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   if (!rail || typeof document.elementsFromPoint !== 'function') return;
   const CONTROL = 'a[href],button,summary,input,select,textarea,label,[role="button"],.fbrand-switch';
   const NOKTA = [.08, .5, .92];
+  const topBtn = rail.querySelector('.back-to-top');
   let reading = false, asked = false, lastY = window.scrollY, travel = 0, timer = 0;
   const busy = () => document.body.matches('.bg-assistant-open,.wa-quick-open,.nav-open');
+  const bigCard = el => el.matches('a[href],figure,[role="button"]:not(button)') && (el.offsetHeight >= 88 || (el.offsetHeight >= 56 && !!el.querySelector('img,picture')));
+  const atEnd = () => window.scrollY > 650 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 160;
   const covers = (fab, countText) => {
     // Yer, düğme kenara çekilmişken de aynı ölçülsün diye rayın konumundan hesaplanır.
     const r = rail.getBoundingClientRect();
@@ -2805,7 +2811,8 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
       const under = document.elementsFromPoint(L + W * nx, T + H * ny).find(el => !rail.contains(el));
       if (!under || seen.has(under)) continue;
       seen.add(under);
-      if (under.closest(CONTROL)) return true;
+      const control = under.closest(CONTROL);
+      if (control && !bigCard(control)) return true;
       if (!countText) continue;
       const range = document.createRange();
       for (const node of under.childNodes) {
@@ -2821,11 +2828,13 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     const open = busy();
     [...rail.children].forEach(fab => {
       const chat = fab.classList.contains('floating-whatsapp');
-      fab.classList.toggle('is-yielding', !open && ((reading && !chat) || covers(fab, !asked)));
+      const end = fab === topBtn && atEnd();
+      fab.classList.toggle('is-yielding', !open && ((reading && !chat && !end) || covers(fab, !asked && !end && !(chat && document.body.classList.contains('consent-bar-open')))));
     });
   };
   const later = wait => { clearTimeout(timer); timer = setTimeout(settle, wait); };
   window.addEventListener('scroll', () => {
+    if (document.body.style.position === 'fixed') return;
     const y = window.scrollY, dy = y - lastY;
     lastY = y;
     travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
@@ -2833,11 +2842,14 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     const next = y < 240 ? false : travel > 40 ? true : travel < -24 ? false : reading;
     if (next !== reading) {
       reading = next;
-      if (!busy()) [...rail.children].forEach(fab => { if (!fab.classList.contains('floating-whatsapp') || !reading) fab.classList.toggle('is-yielding', reading); });
+      if (!busy()) [...rail.children].forEach(fab => { if (reading && fab === topBtn && atEnd()) return; if (!fab.classList.contains('floating-whatsapp') || !reading) fab.classList.toggle('is-yielding', reading); });
     }
     later(130);
   }, { passive: true });
   window.addEventListener('resize', () => later(160), { passive: true });
+  window.addEventListener('bgstudio:consent-bar', () => later(340));
+  // Yavaş telefonda ray yerine oturmadan ölçülmesin: hareket bitince bir kez daha bakılır.
+  rail.addEventListener('transitionend', event => { if (event.target === rail) later(80); });
   document.addEventListener('click', () => later(360));
   window.addEventListener('load', () => later(300));
   later(600);

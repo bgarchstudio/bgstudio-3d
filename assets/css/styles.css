@@ -7704,3 +7704,6 @@ html{background:#14110f}
 @media(min-width:1041px){.site-header.site-header .nav-submenu-rich.nav-submenu-rich{max-height:calc(100dvh - 110px)}}
 .site-header.site-header .brand{min-height:44px}
 
+/* v3.3.177: telefonda izin şeridi açıkken yüzen düğmeler şeridin üstünde durur; görünmeyen yukarı düğmesi klavyeyle seçilmez */
+@media(max-width:760px){body.consent-bar-open.consent-bar-open:not(.bg-assistant-open) .floating-actions{bottom:calc(var(--consent-bar,0px) + 22px + env(safe-area-inset-bottom))!important;transition:none!important}}
+.floating-actions .back-to-top.back-to-top:not(.show){visibility:hidden}

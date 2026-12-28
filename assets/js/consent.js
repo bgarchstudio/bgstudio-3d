@@ -63,12 +63,21 @@
     if (hadAnalytics) window.location.reload();
   };
 
+  // V3.3.177: yüzen düğmeler telefonda şeridin üstünde dursun diye yüksekliği stile bildirilir.
+  const reportHeight = () => {
+    const height = banner && !banner.hidden ? banner.offsetHeight : 0;
+    document.body.classList.toggle('consent-bar-open', height > 0);
+    document.body.style.setProperty('--consent-bar', `${height}px`);
+    window.dispatchEvent(new CustomEvent('bgstudio:consent-bar'));
+  };
+
   const hideBanner = () => {
     if (!banner) return;
     banner.classList.remove('show', 'is-first');
     banner.setAttribute('aria-hidden', 'true');
     banner.inert = true;
     banner.hidden = true;
+    reportHeight();
   };
 
   const showBanner = (manageMode = false) => {
@@ -85,6 +94,7 @@
         ? `Mevcut tercih: ${saved.analytics ? 'Analitik açık' : 'Sadece gerekli'}`
         : 'İsteğe bağlı analitik, yalnızca izin verirseniz etkinleşir.';
     }
+    reportHeight();
   };
 
   const mount = () => {
@@ -108,6 +118,7 @@
         <button type="button" class="consent-primary" data-consent-accept>Kabul et</button>
       </div>`;
     document.body.appendChild(banner);
+    window.addEventListener('resize', () => { if (!banner.hidden) reportHeight(); }, { passive: true });
     banner.querySelector('[data-consent-accept]')?.addEventListener('click', () => setChoice(true));
     banner.querySelector('[data-consent-necessary]')?.addEventListener('click', () => setChoice(false));
 
