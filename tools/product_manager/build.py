@@ -2180,6 +2180,15 @@ def render_product_page(p, related):
                         '<span class="model3d-btn-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg></span>'
                         '<span><strong>3D’de döndür</strong><small>Gerçek baskı modelini incele</small></span></button>'
                         f'<script defer src="../../assets/js/product-3d.js?v={SITE_ASSET_VERSION}"></script>')
+    # v3.3.179: montajlı modelden çekilmiş kareler varsa aynı çerçevede 360° çevrilir; model dosyası siteye konmaz.
+    kare360 = sorted((ROOT / 'assets' / 'images' / '360' / str(p.get('slug'))).glob('[0-9][0-9].webp'))
+    if len(kare360) >= 24:
+        model3d_html = (f'<div class="cv" data-cevir="../../assets/images/360/{esc(p.get("slug"))}/" data-kare="{len(kare360)}" data-surum="{SITE_ASSET_VERSION}" hidden>'
+                        f'<canvas width="900" height="900" role="img" aria-label="{esc(p.get("name") or "")}, her yönden görünüm"></canvas>'
+                        f'<input type="range" min="0" max="{len(kare360) - 1}" value="0" step="1" aria-label="Ürünü çevir"></div>'
+                        '<div class="cv-sec" role="group" aria-label="Görünüm"><button type="button" data-cevir-sec="foto" aria-pressed="true">Fotoğraf</button>'
+                        '<button type="button" data-cevir-sec="360" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 17.700C4.900 17 2.500 15.200 2.500 13c0-2.900 4.250-5.200 9.500-5.200s9.500 2.300 9.500 5.200c0 2.500-3.200 4.600-7.500 5.100M16.500 15l-3 3.100 3.100 2.900"/></svg>360° çevir</button></div>'
+                        f'<script defer src="../../assets/js/cevir.js?v={SITE_ASSET_VERSION}"></script>')
     if len(slide_items) > 1:
         gallery_thumbs_html = '<div aria-label="Ürün görselleri" class="gallery-thumbs gallery-thumbs-slots">' + ''.join(
             f'<button aria-label="{i}. ürün görselini göster" aria-pressed="{"true" if i == 1 else "false"}" '
