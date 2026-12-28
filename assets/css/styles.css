@@ -7707,3 +7707,5 @@ html{background:#14110f}
 /* v3.3.177: telefonda izin şeridi açıkken yüzen düğmeler şeridin üstünde durur; görünmeyen yukarı düğmesi klavyeyle seçilmez */
 @media(max-width:760px){body.consent-bar-open.consent-bar-open:not(.bg-assistant-open) .floating-actions{bottom:calc(var(--consent-bar,0px) + 22px + env(safe-area-inset-bottom))!important;transition:none!important}}
 .floating-actions .back-to-top.back-to-top:not(.show){visibility:hidden}
+/* v3.3.177: 390 pikselden dar telefonlarda alt bilginin sağ sütunu ekrandan taşmaz */
+@media(max-width:389px){.footer-v3202 .footer-v3202-grid.footer-v3202-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;column-gap:14px!important}.footer-v3202 .footer-v3202-grid.footer-v3202-grid nav{min-width:0;grid-template-columns:minmax(0,1fr)!important}.footer-v3202 .footer-v3202-grid.footer-v3202-grid a{min-width:0;white-space:normal!important;line-height:1.25!important}}
