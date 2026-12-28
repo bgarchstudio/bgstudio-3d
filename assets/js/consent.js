@@ -107,7 +107,10 @@
         <button type="button" class="consent-secondary" data-consent-necessary>Reddet</button>
         <button type="button" class="consent-primary" data-consent-accept>Kabul et</button>
       </div>`;
-    document.body.appendChild(banner);
+    // v3.3.175: ana sayfa girişinde düğmeler altta; şerit üst menünün altına asılır, düğmeleri ve WhatsApp'ı kapatmaz.
+    const header = document.querySelector('.gr3') && document.querySelector('.site-header');
+    banner.classList.toggle('is-ust', !!header);
+    (header || document.body).appendChild(banner);
     banner.querySelector('[data-consent-accept]')?.addEventListener('click', () => setChoice(true));
     banner.querySelector('[data-consent-necessary]')?.addEventListener('click', () => setChoice(false));
 
