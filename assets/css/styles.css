@@ -239,8 +239,14 @@ button{font-family:inherit}
 }
 
 /* v2.3 — privacy-first analytics consent */
-.consent-banner{position:fixed;left:50%;bottom:22px;z-index:180;width:min(980px,calc(100% - 32px));transform:translate(-50%,24px);opacity:0;pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:28px;align-items:end;padding:22px 24px;border-radius:24px;background:#15110e;color:#f4f3f1;border:1px solid rgba(216,175,123,.24);box-shadow:0 26px 90px rgba(0,0,0,.34);transition:.28s ease}.consent-banner.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}.consent-copy{max-width:670px}.consent-kicker{display:block;color:#d6a05d;font-size:.8125rem;font-weight:800;letter-spacing:.16em;margin-bottom:7px}.consent-copy strong{display:block;font-family:"Playfair Display",Georgia,serif;font-size:1.45rem;font-weight:500;line-height:1.1}.consent-copy p{margin:8px 0 7px;color:#c2b5a8;font-size:.875rem;line-height:1.55}.consent-copy small{color:#8f8277;font-size:.8125rem}.consent-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}.consent-actions a,.consent-actions button{font:inherit;font-size:.8125rem;font-weight:700;border-radius:999px;min-height:42px;padding:0 15px;display:inline-flex;align-items:center;justify-content:center}.consent-actions a{color:#d8a45f;text-decoration:none}.consent-actions button{cursor:pointer}.consent-secondary{color:#f4f3f1;background:transparent;border:1px solid rgba(255,255,255,.18)}.consent-primary{color:#1a120d;background:#e2b477;border:1px solid #e2b477}.footer-consent-button{border:0;background:none;color:inherit;font:inherit;font-size:.8125rem;cursor:pointer;padding:0;opacity:.82}@media(hover:hover){.footer-consent-button:hover{opacity:1;color:#d8a45f}}.consent-banner *:focus-visible{outline:2px solid #e2b477;outline-offset:3px}
-@media(max-width:760px){.consent-banner{bottom:10px;grid-template-columns:1fr;gap:14px;padding:19px 18px;border-radius:20px}.consent-copy strong{font-size:1.28rem}.consent-actions{justify-content:stretch;display:grid;grid-template-columns:1fr 1fr}.consent-actions a{grid-column:1/-1;justify-content:flex-start;padding-left:0;min-height:28px}.consent-actions button{width:100%;padding:0 10px}.footer-consent-button{font-size:.8125rem}}
+.consent-banner{position:fixed;left:20px;bottom:20px;z-index:180;width:max-content;max-width:calc(100% - 120px);transform:translateY(16px);opacity:0;pointer-events:none;display:flex;align-items:center;gap:18px;padding:8px 8px 8px 20px;border-radius:18px;background:#15110e;color:#f4f3f1;border:1px solid rgba(255,255,255,.14);box-shadow:0 18px 44px -14px rgba(0,0,0,.5)}
+.consent-banner.show{transform:none;opacity:1;pointer-events:auto}
+.consent-copy p{margin:0;color:#f4f3f1;font-size:.875rem;line-height:1.4}.consent-copy a{color:inherit;font-weight:600;text-underline-offset:3px;white-space:nowrap}
+.consent-copy small{display:block;margin-top:2px;color:#cfc8c1;font-size:.8125rem}
+.consent-actions{display:flex;gap:6px;flex:none}.consent-actions button{min-height:44px;padding:0 18px;border-radius:12px;font:600 .875rem/1 "DM Sans",sans-serif;cursor:pointer}
+.consent-actions button:focus-visible,.consent-copy a:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.footer-consent-button{border:0;background:none;color:inherit;font:inherit;font-size:.8125rem;cursor:pointer;padding:0;opacity:.82}@media(hover:hover){.footer-consent-button:hover{opacity:1;color:#d8a45f}}
+@media(max-width:760px){.consent-banner{left:10px;right:10px;bottom:10px;width:auto;max-width:none;flex-wrap:wrap;gap:8px 12px;padding:12px 12px 12px 16px;border-radius:16px}.consent-copy{flex:1 1 100%}.consent-copy p{font-size:.8125rem}.consent-actions{width:100%}.consent-actions button{flex:1;padding:0 12px}}
 
 
 /* v2.4 — managed NFC/prototype content and stronger persistent WhatsApp */
@@ -2480,7 +2486,7 @@ body{min-height:100dvh;background:#fff}
 .site-header{padding-top:env(safe-area-inset-top);-webkit-backdrop-filter:blur(18px)}
 .floating-actions{right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom))}
 .mobile-product-cta{padding-bottom:max(10px,env(safe-area-inset-bottom))}
-.consent-banner{bottom:max(22px,env(safe-area-inset-bottom));-webkit-backdrop-filter:blur(18px)}
+.consent-banner{bottom:max(20px,env(safe-area-inset-bottom))}
 .wa-quick-panel{bottom:max(88px,calc(70px + env(safe-area-inset-bottom)));right:max(18px,env(safe-area-inset-right))}
 
 /* Below-the-fold sections can skip initial layout/paint work. */
@@ -2495,7 +2501,7 @@ body{min-height:100dvh;background:#fff}
   .home-hero-picture img{will-change:auto!important;transform:none!important}
   .home-hero-stage-label{left:6%;bottom:3%}
   .home-showcase-card,.home-project-card,.home-production-stage,.home-business-visual{box-shadow:none}
-  .consent-banner{bottom:max(10px,env(safe-area-inset-bottom));width:calc(100% - 20px);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);overflow:auto}
+  .consent-banner{bottom:max(10px,env(safe-area-inset-bottom));max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 20px);overflow:auto}
   .main-nav{padding-bottom:max(10px,env(safe-area-inset-bottom))}
 }
 
@@ -6037,11 +6043,10 @@ img,svg,video,canvas,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 /* V3.3.110: consent strip shown once on first visit. "Reddet" and "Kabul et" carry equal weight (KVKK cookie guide),
    it sits above the phone product CTA bar, and it animates only opacity and transform. */
 .consent-banner{z-index:1110;transition:opacity .28s ease,transform .32s cubic-bezier(.2,.8,.2,1)}
-.consent-actions .consent-secondary,.consent-actions .consent-primary{min-width:112px;color:#f4f3f1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.32);transition:background-color .18s ease,border-color .18s ease}
+.consent-actions .consent-secondary,.consent-actions .consent-primary{min-width:92px;color:#f4f3f1;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.32);transition:background-color .18s ease,border-color .18s ease}
 @media(hover:hover){.consent-actions .consent-secondary:hover,.consent-actions .consent-primary:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.55)}}
 .consent-banner.is-first [data-consent-status]{display:none}
-@media(max-width:760px){.consent-banner.is-first{gap:12px;padding:16px 16px 14px}.consent-banner.is-first .consent-kicker{display:none}.consent-banner.is-first .consent-copy strong{font-size:1.125rem}.consent-banner.is-first .consent-copy p{margin:6px 0 0;font-size:.8125rem;line-height:1.5}}
-@media(prefers-reduced-motion:reduce){.consent-banner{transition:opacity .2s ease}.consent-banner,.consent-banner.show{transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.consent-banner{transition:opacity .2s ease}.consent-banner,.consent-banner.show{transform:none}}
 
 /* v3.3.111 tasarım sistemi: tek kaynak renk ve yazı tokenları.
    Değerler sitenin bugünkü kimliğidir (espresso, kâğıt, bronz); yeni kural bunlardan seçer.

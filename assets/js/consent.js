@@ -100,13 +100,10 @@
     banner.inert = true;
     banner.innerHTML = `
       <div class="consent-copy">
-        <span class="consent-kicker">GİZLİLİK TERCİHİ</span>
-        <strong>Analitik kullanımına sen karar ver.</strong>
-        <p>Siteyi geliştirmek için Google Analytics ile ziyaret istatistiği tutmak istiyoruz. Reddedersen site aynı şekilde çalışır; reklam çerezi kullanmıyoruz.</p>
-        <small data-consent-status>İsteğe bağlı analitik, yalnızca izin verirseniz etkinleşir.</small>
+        <p>Ziyaretleri Google Analytics ile sayalım mı? Reklam çerezi yok. <a href="/gizlilik/">Detaylar</a></p>
+        <small data-consent-status></small>
       </div>
       <div class="consent-actions">
-        <a href="/gizlilik/">Detaylar</a>
         <button type="button" class="consent-secondary" data-consent-necessary>Reddet</button>
         <button type="button" class="consent-primary" data-consent-accept>Kabul et</button>
       </div>`;
