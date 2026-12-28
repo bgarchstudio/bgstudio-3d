@@ -8,7 +8,7 @@ import litofan_v33116 as LT
 
 URUN = [('kalemlik', 'Kalemlik'), ('organizer', 'Makyaj organizeri'), ('taki', 'Takı standı'), ('bebek', 'Bebek doğum harfi'), ('lamba', 'Fotoğraflı gece lambası')]
 
-GOVDE = """<section class="gr3" data-giris aria-labelledby="gr3-bas"><div class="gr3-sabit"><canvas class="gr3-tuval" role="img" aria-label="Katman katman basılmış mavi dağların arasındaki gölde, ön yüzü “Fikrini basalım” yazan dev bir kalemlik basılıyor; arkasında isimli ürünler ve ışığı yanan fotoğraflı lambalar var"></canvas>
+GOVDE = """<section class="gr3" data-giris aria-labelledby="gr3-bas"><div class="gr3-sabit">__ACILIS__<canvas class="gr3-tuval" aria-hidden="true"></canvas>
 <div class="gr3-yazi is-on" data-durak="0"><h1 class="sr-only" id="gr3-bas">Fikrini basalım: Kuşadası’ndan kişiye özel 3D baskı</h1><p>İsmini yaz, fotoğrafını yükle ya da çizimini gönder. Ürününü önce ekranda gör, sonra biz basalım.</p><div class="gr3-dug"><a class="ts3-dug" href="#tasarla">Kendin tasarla</a><a href="urunler/">Ürünleri incele</a></div></div>
 <div class="gr3-yazi" data-durak="1"><h2>İsmini yaz</h2><p>Kalemlik, makyaj organizeri, takı standı ve bebek doğum harfi. Rengini sen seç, adın ürünün üstünde basılsın.</p><div class="gr3-dug"><a class="ts3-dug" href="#tasarla" data-sec="kalemlik">İsimli ürün tasarla</a></div></div>
 <div class="gr3-yazi" data-durak="2"><h2>Fotoğrafını yükle</h2><p>Fotoğrafların gece lambasının yüzlerine işlenir, ışık yanınca ortaya çıkar.</p><div class="gr3-dug"><a class="ts3-dug" href="#tasarla" data-sec="lamba">Lambanı tasarla</a></div></div>
@@ -29,12 +29,25 @@ GOVDE = """<section class="gr3" data-giris aria-labelledby="gr3-bas"><div class=
 </section>"""
 
 
+ACILIS_YAZI = 'Katman katman basılmış mavi dağların arasındaki gölde, ön yüzü “Fikrini basalım” yazan dev bir kalemlik basılıyor; arkasında isimli ürünler ve ışığı yanan fotoğraflı lambalar var'
+ACILIS = (('kisa', '(orientation:landscape) and (max-height:500px)', 'max(100vw,257vh)'), ('genis', '(min-aspect-ratio:112/100)', 'max(100vw,240vh)'), ('dik', '(max-aspect-ratio:48/100)', '100vw'), ('orta', '', '110vh'))
+
+
+def acilis(root):
+    """Girişin bitmiş hâlinin net resmi: sayfayla birlikte görünür, canlı sahne aynı kareden başlar. Dosyaları giris-3b/arac/resimler.py üretir."""
+    k = json.loads((root / 'assets/giris/dosyalar.json').read_text(encoding='utf-8'))
+    dizi = lambda ad, tur: ', '.join(f'assets/giris/{f} {n}w' for n, f in sorted((int(f.rsplit('-', 1)[1].split('.')[0]), f) for f in k if f.startswith(f'acilis-{ad}-') and f.endswith(tur)))
+    kaynak = ''.join(f'<source{f' media="{m}"' if m else ''} type="image/{t}" sizes="{b}" srcset="{dizi(ad, t)}">' for ad, m, b in ACILIS for t in ('avif', 'webp') if m or t == 'avif')
+    son = dizi('orta', 'webp')
+    return f'<picture>{kaynak}<img class="gr3-resim" src="{son.split(" ")[0]}" srcset="{son}" sizes="110vh" width="1960" height="1782" alt="{ACILIS_YAZI}" fetchpriority="high" decoding="sync"></picture>'
+
+
 def bolum(root):
     veri = {'fiyat': {**IS.FIYAT, 'lamba': LT.PRICES}, 'renk': IS.renkler(root)}
     urun = ''.join(f'<label><input type="radio" name="ts3-urun" value="{k}"{" checked" if k == "kalemlik" else ""}><b>{ad}</b></label>' for k, ad in URUN)
     kare = ''.join(f'<label><input type="file" accept="image/*" multiple aria-label="{i}. fotoğrafı seç"></label>' for i in range(1, 6))
     f = GOVDE
-    for a, b in {'__VERI__': html.escape(json.dumps(veri, ensure_ascii=False, separators=(',', ':')), quote=True), '__URUN__': urun, '__KARE__': kare, '__FIYAT__': IS.tl(IS.FIYAT['kalemlik'][1][1])}.items():
+    for a, b in {'__ACILIS__': acilis(root), '__VERI__': html.escape(json.dumps(veri, ensure_ascii=False, separators=(',', ':')), quote=True), '__URUN__': urun, '__KARE__': kare, '__FIYAT__': IS.tl(IS.FIYAT['kalemlik'][1][1])}.items():
         f = f.replace(a, b)
     return f
 
