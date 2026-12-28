@@ -1119,7 +1119,7 @@ main>.nfc-platform-hero+.nfc-reference-first+.nfc-stand-schema{padding-top:0}
   .nav-group{display:grid;width:100%}
   .nav-group-toggle:after{margin-left:auto;margin-right:3px}
   .nav-submenu{position:static;min-width:0;width:100%;padding:0 0 0 10px;border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;display:grid;gap:3px;opacity:1;visibility:visible;pointer-events:auto;transform:none;max-height:0;overflow:hidden;transition:max-height var(--transition-normal),padding var(--transition-normal)}
-  .nav-group.is-open>.nav-submenu{max-height:260px;padding-top:4px;padding-bottom:4px;transform:none}
+  .nav-group.is-open>.nav-submenu{max-height:none;padding-top:4px;padding-bottom:4px;transform:none}
   .nav-submenu a{min-height:44px!important;padding:0 14px!important;background:rgba(255,255,255,.26)!important;border-radius:12px!important;font-size:.875rem!important}
   .nav-actions{margin:5px 0 0;display:grid;width:100%}
   .nav-whatsapp{min-height:50px;width:100%}
@@ -3681,6 +3681,7 @@ body{min-height:100dvh;background:#fff}
   .nav-submenu-rich .nav-rich-copy small{display:block;color:#8a7a6d;font-size:.8125rem;line-height:1.35;white-space:normal}
   .nav-submenu-rich .nav-rich-arrow{display:none}
   .nav-submenu-rich a{height:auto!important;min-height:58px!important;align-items:center!important}
+  .nav-submenu-rich.nav-submenu-rich a{padding:8px 14px!important}
 }
 
 /* Android / iOS: make selected NFC package text visible inside native select controls. */
@@ -7360,8 +7361,13 @@ main .custom-grid.custom-grid .custom-copy{max-width:62ch;margin:0;padding:0}
 /* v3.3.139 · Masaüstü menüsü kaydırmasız: Üretim iki sütun, zemin opak (alttaki yazı görünmez) */
 @media(min-width:1041px){
   .main-nav .nav-submenu-rich.nav-submenu-rich{max-height:calc(100dvh - 132px);background:#fff!important}
-  .main-nav #nav-production.nav-submenu-rich{width:744px;min-width:744px;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px!important}
+  /* v3.3.171: 9 bağlantı üç sütuna tam oturur, boş göz ve fazla boşluk kalmaz */
+  .main-nav #nav-production.nav-submenu-rich{width:min(900px,calc(100vw - 24px));min-width:0;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:4px!important}
   .main-nav #nav-production>.nav-rich-head{grid-column:1/-1}
+  .main-nav .nav-submenu-rich.nav-submenu-rich{gap:2px!important;padding:8px!important}
+  .main-nav .nav-submenu-rich .nav-rich-head{display:flex;align-items:baseline;gap:12px;padding:8px 12px 10px;margin-bottom:4px}
+  .main-nav .nav-submenu-rich.nav-submenu-rich>a{min-height:56px!important;padding:9px 12px!important;align-items:flex-start!important}
+  .main-nav .nav-submenu-rich .nav-rich-arrow{display:none}
 }
 
 /* v3.3.139 · Hizalama ve metin denetimi (tools/denetim/denetim.py bulguları) */
