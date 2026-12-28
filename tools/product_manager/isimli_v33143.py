@@ -129,14 +129,6 @@ def katalog():
              'tags': ['İsme özel', 'İsimli', 'Hediye'] + ETIKET[k], 'features': [], 'personalizable': True, 'sort_order': 2} for k, s in SAYFA.items()]
 
 
-def serit(prefix, version):
-    """Ana sayfadaki bölüm; yayına açılana kadar boş."""
-    if not YAYINDA:
-        return ''
-    return (f'<link rel="stylesheet" href="{prefix}assets/css/isimlik.css?v={version}"><section class="shell ozk ozk-ana" aria-labelledby="ozk-ana-b"><h2 id="ozk-ana-b">Adını yaz, senin için basalım.</h2>'
-            f'{kartlar(prefix)}</section>')
-
-
 def alt_menu(prefix):
     """Alt bilgideki bağlantı."""
     return f'<a href="{prefix}isme-ozel-hediyeler/">İsme Özel Hediyeler</a>' if YAYINDA else ''

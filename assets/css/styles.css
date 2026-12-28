@@ -7704,8 +7704,3 @@ html{background:#14110f}
 @media(min-width:1041px){.site-header.site-header .nav-submenu-rich.nav-submenu-rich{max-height:calc(100dvh - 110px)}}
 .site-header.site-header .brand{min-height:44px}
 
-/* v3.3.175: ana sayfada izin şeridi üst menünün altında, giriş düğmeleri açık kalır */
-.consent-banner.is-ust{z-index:-1;position:absolute;top:calc(100% + 8px);bottom:auto;left:clamp(12px,1.6vw,32px);transform:translateY(-10px)}
-.consent-banner.is-ust.show{transform:none}
-body.nav-open .consent-banner.is-ust{visibility:hidden}
-@media(max-width:760px){.consent-banner.is-ust{left:12px;right:12px;padding:8px 8px 8px 14px;gap:6px 10px}.consent-banner.is-ust .consent-actions button{min-height:44px}}

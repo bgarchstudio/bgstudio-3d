@@ -28,6 +28,7 @@ import reviews_v3397 as R3397
 import litofan_v33116 as LT
 import isimli_v33143 as IS
 import giris_v33173 as GR
+import kolaj_v33176 as KJ
 import nfc_fiyat as NF
 import nfc_kart_v33160 as KT
 import nfc_v33152 as NX
@@ -738,65 +739,6 @@ def _site_why_title_html(value):
     return ''.join(f'<span>{esc(part)}</span>' for part in parts)
 
 
-def _homepage_product_pool(active, featured):
-    """Deterministic fallback pool. Manual placements are handled separately."""
-    picked = []
-    seen = set()
-    for product in list(featured or []) + list(active or []):
-        slug = str(product.get('slug') or '').strip()
-        if not slug or slug in seen:
-            continue
-        seen.add(slug)
-        picked.append(product)
-    return picked
-
-
-def _homepage_slot_products(active, featured, configured, slot_count, allow_hide=False):
-    """Resolve exact panel slots while keeping an automatic fallback for empty slots."""
-    by_slug = {str(product.get('slug') or '').strip(): product for product in (active or [])}
-    pool = _homepage_product_pool(active, featured)
-    tokens = list(configured or [])[:slot_count]
-    tokens.extend([''] * max(0, slot_count - len(tokens)))
-    resolved = []
-    used = set()
-
-    def next_auto():
-        for product in pool:
-            slug = str(product.get('slug') or '').strip()
-            if slug and slug not in used:
-                used.add(slug)
-                return product
-        return None
-
-    for token in tokens[:slot_count]:
-        token = str(token or '').strip()
-        if allow_hide and token == '__hide__':
-            resolved.append(None)
-            continue
-        product = by_slug.get(token) if token else None
-        if product:
-            slug = str(product.get('slug') or '').strip()
-            if slug in used:
-                product = next_auto()
-            else:
-                used.add(slug)
-        else:
-            product = next_auto()
-        resolved.append(product)
-    return resolved
-
-
-def _homepage_single_product(active, featured, configured_slug='', fallback_index=0):
-    by_slug = {str(product.get('slug') or '').strip(): product for product in (active or [])}
-    configured_slug = str(configured_slug or '').strip()
-    if configured_slug in by_slug:
-        return by_slug[configured_slug]
-    pool = _homepage_product_pool(active, featured)
-    if not pool:
-        return None
-    return pool[min(max(int(fallback_index or 0), 0), len(pool)-1)]
-
-
 RESPONSIVE_IMAGE_WIDTHS_V3183 = (480, 800)
 
 
@@ -921,21 +863,6 @@ def render_home_product_picture(product, prefix='', eager=False, css_class='', s
     klass = f' class="{esc(css_class)}"' if css_class else ''
     srcset_attr = f' srcset="{esc(responsive)}" sizes="{esc(sizes)}"' if responsive else ''
     return f'<picture{klass}>{source_html}<img alt="{name}" decoding="async" height="{height}" loading="{loading}" src="{esc(fallback)}" width="{width}"{srcset_attr}{priority}/></picture>'
-
-
-def render_home_showcase_product(product, index=0):
-    name = esc(product.get('name') or '')
-    href = esc('urunler/' + str(product.get('slug') or '').strip('/') + '/')
-    label = esc(category_label(product))
-    price_html = card_price_html(product)
-    picture = render_home_product_picture(product, '', eager=False, css_class='home-showcase-picture', sizes='(max-width: 760px) calc(100vw - 24px), (max-width: 1100px) 50vw, 34vw')
-    return (
-        f'<article class="home-showcase-card home-motion" data-home-motion data-product-carousel-card>'
-        f'<a class="home-showcase-media" href="{href}">{picture}</a>'
-        f'<div class="home-showcase-body"><div class="home-showcase-top"><span>{label}</span>{price_html}</div>'
-        f'<h3><a href="{href}">{name}</a></h3>'
-        f'<a class="home-showcase-link" href="{href}" aria-label="{name} ürününü incele">Ürünü incele ↗</a></div></article>'
-    )
 
 
 def render_home_project_feature(item, index, prefix=''):
@@ -1097,19 +1024,6 @@ def render_home_testimonial_card(item, index, prefix=''):
     )
 
 
-def _home_visual_product(product, position='main', eager=False):
-    if not product:
-        return f'<div class="home-hero-visual-fallback home-hero-visual-{esc(position)}"><span>BG</span><small>STUDIO 3D</small></div>'
-    sizes = '(max-width: 760px) 70vw, (max-width: 1100px) 72vw, 42vw' if position == 'main' else '(max-width: 760px) 1px, (max-width: 1100px) 30vw, 18vw'
-    picture = render_home_product_picture(product, '', eager=eager, css_class='home-hero-picture', sizes=sizes)
-    name = esc(product.get('name') or 'BG Studio 3D')
-    price = esc(active_price_text(product))
-    return (
-        f'<figure class="home-hero-visual home-hero-visual-{esc(position)}{" home-hero-visual-desktop-extra" if position in ("side-one", "side-two") else ""}">{picture}'
-        f'<figcaption><span>{name}</span><small>{price}</small></figcaption></figure>'
-    )
-
-
 def _home_spatial_product_copy(product, index=0):
     if not product:
         return {
@@ -1220,35 +1134,18 @@ PRINT_STORY_SVG_V3363 = '''<div class="print-story-v3363" data-print-story data-
 </svg></div>'''
 
 
-def render_homepage_v3163(active, featured, field_items):
+def render_homepage_v3163(katalog, field_items):
     # V3.1.76: editorial copy and every homepage product placement can be managed without touching code.
     home_copy = read_site_content_v3175()['home']
-    hero_products = _homepage_slot_products(active, featured, home_copy.get('hero_product_slugs'), 3)
-    hero_main = hero_products[0] if hero_products else None
-    hero_side_1 = hero_products[1] if len(hero_products) > 1 else hero_main
-    hero_side_2 = hero_products[2] if len(hero_products) > 2 else hero_side_1
-    # v3.3.45 — vitrin şeridi üstteki 3 ürünü tekrar etmez ve (otomatik moddayken) tüm öne çıkan ürünleri gösterir;
-    # şerit kaydırmalı olduğu için 6 ile sınırlı değildir. Site İçerikleri'nden elle seçilen yuvalar aynen korunur.
-    showcase_config = list(home_copy.get('showcase_product_slugs') or [])[:6]
-    if any(str(token or '').strip() for token in showcase_config):
-        showcase_slots = _homepage_slot_products(active, featured, showcase_config, 6, allow_hide=True)
-    else:
-        hero_slugs = set()                                   # v3.3.173: üst girişte katalog ürünü yok, hepsi şeritte
-        showcase_slots = [p for p in (featured or []) if str(p.get('slug') or '') not in hero_slugs]
-        if len(showcase_slots) < 6:
-            used = hero_slugs | {str(p.get('slug') or '') for p in showcase_slots}
-            showcase_slots += [p for p in (active or []) if str(p.get('slug') or '') not in used][:6 - len(showcase_slots)]
-    product_cards = '\n'.join(render_home_showcase_product(product, i) for i, product in enumerate(showcase_slots) if product)
     project_cards = '\n'.join(render_home_project_feature(x, i + 1, '') for i, x in enumerate((field_items or [])[:4]))
-    production_product = _homepage_single_product(active, featured, home_copy.get('production_product_slug'), fallback_index=1)
-    production_visual = _home_visual_product(production_product, 'production', eager=False)
     # V3.1.98: homepage stats are derived only from currently published panel data.
     # No marketing number is hardcoded here.
-    home_active_product_count = len(active or []) + 1  # + fotoğraflı lamba (Ürünler sayfasındaki kart)
-    home_personalizable_count = sum(1 for product in (active or []) if catalog_personalizable(product)) + 1
+    # katalog: Ürünler sayfasındaki kartların tamamı (lamba ve isme özel ürünler dahil)
+    home_active_product_count = len(katalog)
+    home_personalizable_count = sum(1 for product in katalog if catalog_personalizable(product))
     home_field_items = [x for x in (field_items or []) if x.get('active', True)]
     home_field_count = len(home_field_items)
-    home_category_count = len({str(product.get('category') or '').strip() for product in (active or []) if str(product.get('category') or '').strip()})
+    home_category_count = len({str(product.get('category') or '').strip() for product in katalog if str(product.get('category') or '').strip()})
     # V3.1.99-R1: this rail shows real published client/reference names, not testimonials.
     # Deduplicate businesses because an NFC-backed reference can also appear in corporate data.
     client_items = []
@@ -1269,51 +1166,21 @@ def render_homepage_v3163(active, featured, field_items):
     ) if client_cards else ''
 
     return f'''<main class="home-v3163" id="main-content">
+{KJ.bolum(ROOT)}
 {GR.bolum(ROOT)}
 
-<section class="home-products-v3163 bg-section" aria-labelledby="home-products-title">
+<section class="hdene is-uc bg-section" aria-labelledby="hdene-title">
   <div class="shell">
-    <div class="home-product-carousel-head home-motion" data-home-motion>
-      <div class="home-product-carousel-heading"><p class="eyebrow">ÜRÜNLER</p><h2 id="home-products-title">Tasarlandı. Basıldı. Kullanıma hazır.</h2></div>
-      <div class="home-product-carousel-actions">
-        <a class="text-cta" href="urunler/">Tüm ürünler ↗</a>
-        <div class="home-product-carousel-nav" aria-label="Ürün vitrini kontrolleri">
-          <span data-product-carousel-status>01 / 01</span>
-          <button type="button" data-product-carousel-prev aria-label="Önceki ürün">←</button>
-          <button type="button" data-product-carousel-next aria-label="Sonraki ürün">→</button>
-        </div>
-      </div>
-    </div>
-    <div class="home-product-carousel-viewport" data-product-carousel-viewport>
-      <div class="home-showcase-grid home-product-carousel-track" data-product-carousel-track tabindex="0" aria-label="Öne çıkan ürünler">
-<!-- PRODUCT_MANAGER:FEATURED_START -->
-{product_cards}
-<!-- PRODUCT_MANAGER:FEATURED_END -->
-      </div>
-    </div>
-  </div>
-</section>
-
-{IS.serit('', SITE_ASSET_VERSION)}<section class="hdene bg-section" aria-labelledby="hdene-title">
-  <div class="shell">
-    <div class="hdene-head home-motion" data-home-motion><p class="eyebrow">KENDİN DENE</p><h2 id="hdene-title">Tasarla, anında gör.</h2></div>
+    <div class="hdene-head home-motion" data-home-motion><h2 id="hdene-title">Ücretsiz araçlar</h2></div>
     <div class="hdene-grid">
-      <article class="hdene-card is-lamp home-motion" data-home-motion>
-        <div class="hdene-lamp">
-          <input class="hdene-switch" type="checkbox" role="switch" checked aria-label="Lambanın ışığı">
-          <img src="assets/images/litofan/ev-kapali.webp" srcset="assets/images/litofan/ev-kapali-720.webp 720w, assets/images/litofan/ev-kapali.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="" loading="lazy" decoding="async">
-          <img src="assets/images/litofan/ev-acik.webp" srcset="assets/images/litofan/ev-acik-720.webp 720w, assets/images/litofan/ev-acik.webp 1200w" sizes="(max-width:900px) 92vw, 62vw" width="1200" height="800" alt="Yüzlerinde fotoğraf olan küp litofan lamba, ahşap masada" loading="lazy" decoding="async">
-        </div>
-        <div class="hdene-copy"><div><h3>Fotoğraflı gece lambası</h3><p>Fotoğraflarını yükle, litofan lambanı 3B çevir, ışığını yakıp söndür. {esc(LT.PRICE_LINE)}.</p></div><a class="hdene-btn" href="litofan-lamba/">Lambanı tasarla</a></div>
-      </article>
       <article class="hdene-card is-qr home-motion" data-home-motion>
         <div class="hdene-qr" aria-hidden="true"><div><b>İşletmenin adı</b><span>Deneyimini Google’da paylaşır mısın?</span><img src="assets/images/google-yorum-qr-ornek.svg" width="33" height="33" alt="" loading="lazy" decoding="async"></div></div>
         <div class="hdene-copy"><div><h3>Google yorum QR kodu</h3><p>Yorum bağlantını yapıştır, QR kodun ve masaya koyabileceğin kart hazır olsun. Ücretsiz, üyelik yok.</p></div><a class="hdene-btn" href="nfc-qr/google-yorum-qr/">QR kodunu oluştur</a></div>
       </article>
-    </div>
     <div class="hdene-more">
       <a href="hediye-bulucu/"><span class="hdene-pics" aria-hidden="true"><img src="assets/images/products/dekoratif-lale.webp" width="1000" height="760" alt="" loading="lazy" decoding="async"><img src="assets/images/products/kaktus-kulaklik-saat-standi.webp" width="1000" height="760" alt="" loading="lazy" decoding="async"></span><span><strong>Hediye bulucu</strong><small>Kime aldığını, neyi sevdiğini ve bütçeni seç; önerileri fiyatıyla gör.</small></span></a>
       <a href="mimari-maket-3d-baski/olcek-hesaplayici/"><span class="hdene-pics is-scale" aria-hidden="true"><svg viewBox="0 0 160 122"><path class="g" d="M8 82 80 41l72 41-72 41zM32 68l72 41M56 55l72 41M128 68l-72 41M104 55 32 96"/><path class="l" d="M42 76V44l36 20.500v32z"/><path class="r" d="M78 64.500 114 44v32L78 96.500z"/><path class="t" d="m42 44 36-20.500L114 44 78 64.500z"/><path class="d" d="M33 76V44"/></svg></span><span><strong>Maket ölçek hesaplayıcı</strong><small>Yapının ölçüsünü yaz, maketin masada kaç santim olacağını gör.</small></span></a>
+    </div>
     </div>
   </div>
 </section>
@@ -1471,15 +1338,12 @@ def render_homepage_v3163(active, featured, field_items):
   </div>
 </section>
 
-<section class="home-final-v3163 bg-section-compact" aria-labelledby="home-final-title">
-  <div class="shell home-final-shell home-motion" data-home-motion><div><p class="eyebrow">{esc(home_copy["final_eyebrow"])}</p><h2 id="home-final-title">{esc(home_copy["final_title"])}</h2><p>{esc(home_copy["final_lead"])}</p></div><div class="home-final-actions"><a class="primary-cta" href="{esc(home_copy["final_primary_url"])}">{esc(home_copy["final_primary_label"])}</a><a class="secondary-cta" href="https://wa.me/905302466903?text=Merhaba%20BG%20Studio%203D%2C%20web%20sitenizden%20yaz%C4%B1yorum." rel="noopener" target="_blank">WhatsApp'tan Yaz ↗</a></div></div>
-</section>
 </main>'''
 
 
-def rebuild_homepage_v3163(text, active, featured, field_items):
+def rebuild_homepage_v3163(text, katalog, field_items):
     # Replace only <main>; head, announcement, canonical header and footer stay intact.
-    main_html = render_homepage_v3163(active, featured, field_items)
+    main_html = render_homepage_v3163(katalog, field_items)
     pattern = re.compile(r'<main\b[^>]*>.*?</main>', flags=re.I | re.S)
     if not pattern.search(text):
         raise RuntimeError('V3.1.63 ana sayfa <main> alanı bulunamadı.')
@@ -2458,7 +2322,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION='3.3.175'
+SITE_ASSET_VERSION='3.3.176'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -3422,7 +3286,7 @@ def verify_v3164_public_shell(include_home=True, include_catalog=True):
         if include_home and html_path == ROOT / 'index.html':
             home_required = (
                 'class="home-v3163"',
-                'data-giris', 'id="tasarla"', 'assets/giris/giris.js?v=',
+                'data-kolaj', 'id="tasarla"', 'assets/giris/kolaj.js?v=', 'assets/giris/giris.js?v=',
                 'id="sahadan-isler"',
                 f'assets/js/homepage.js?v={SITE_ASSET_VERSION}',
             )
@@ -4442,8 +4306,8 @@ def render_contact_page_v3169():
 # Scenario quote center + SEO/performance/mobile/a11y/footer/legal pass.
 # ==============================================================
 
-def render_global_footer(prefix=''):
-    return f'''<footer class="footer footer-dark footer-v3202">
+def render_global_footer(prefix='', kapanis=True):
+    alt = f'''<footer class="footer footer-dark footer-v3202">
 <div class="shell footer-v3202-shell">
   <section class="footer-v3202-cta" aria-labelledby="footer-v3202-title">
     <div>
@@ -4480,6 +4344,16 @@ def render_global_footer(prefix=''):
   <div class="footer-v3202-bottom"><p>BG STUDIO 3D © <span data-current-year="">2026</span>. Tüm hakları saklıdır.</p><p>Türkiye geneli kargo · Kuşadası elden teslim</p><p>BG Studio tarafından tasarlanmış ve geliştirilmiştir.</p></div>
 </div>
 </footer>'''
+    return alt if kapanis else re.sub(r'  <section class="footer-v3202-cta".*?</section>\n  <div class="footer-v3202-divider"></div>\n', '', alt, count=1, flags=re.S)
+
+
+# Sayfanın kendi kapanış çağrısı. Bundan sonra başka başlık gelmiyorsa alt banttaki "Fikri konuşalım" aynı çağrıyı yinelemesin diye yazılmaz.
+KAPANIS_CAGRISI = re.compile(r'class="[^"]*\b(?:v3169-dark-cta|nx-son|project-detail-cta|project-index-cta|maket-final|rehber-cta|contact shell reveal)\b')
+
+
+def _kendi_kapanisi_var(govde):
+    son = list(KAPANIS_CAGRISI.finditer(govde))
+    return bool(son) and len(re.findall(r'<h[1-4]\b', govde[son[-1].end():])) <= 1
 
 
 def sync_global_footer():
@@ -4495,7 +4369,7 @@ def sync_global_footer():
         if not pattern.search(text):
             continue
         scanned += 1
-        updated = pattern.sub(render_global_footer(_relative_prefix_for_html(html_path)), text, count=1)
+        updated = pattern.sub(render_global_footer(_relative_prefix_for_html(html_path), not _kendi_kapanisi_var(text[:pattern.search(text).start()])), text, count=1)
         if updated != text:
             html_path.write_text(updated, encoding='utf-8')
             changed += 1
@@ -6049,19 +5923,6 @@ def build_site(nfc_family_theme_overrides=None):
     cat_path.write_text(cat, encoding='utf-8')
 
     home_path = ROOT / 'index.html'
-    home = home_path.read_text(encoding='utf-8')
-    featured = [p for p in active if p.get('featured')]
-    # v3.3.47 — öne çıkanların panelde sürükle-bırak ile verilen kendi sırası (featured_order); sırası olmayanlar
-    # katalog sırasına göre sona dizilir. Ana sayfanın üst bölümü ve vitrin şeridi bu sırayı izler.
-    def _featured_key(product):
-        try:
-            return (0, int(product.get('featured_order')), 0)
-        except (TypeError, ValueError):
-            return (1, 0, int(product.get('sort_order') or 9999))
-    featured.sort(key=_featured_key)
-    homecards = '\n'.join(render_card(p, '') for p in featured)
-    home = replace_between(home, '<!-- PRODUCT_MANAGER:FEATURED_START -->', '<!-- PRODUCT_MANAGER:FEATURED_END -->', homecards)
-    home_path.write_text(home, encoding='utf-8')
 
     nfc_items = resolve_nfc_items()
     nfc_path = ROOT / 'nfc-qr/index.html'
@@ -6088,7 +5949,7 @@ def build_site(nfc_family_theme_overrides=None):
 
     # V3.1.63: the homepage is now a focused editorial product experience.
     # Data-driven product/reference content remains sourced from Product Manager/AppData.
-    home_html = rebuild_homepage_v3163(home_path.read_text(encoding='utf-8'), active, featured, corporate_all_active)
+    home_html = rebuild_homepage_v3163(home_path.read_text(encoding='utf-8'), katalog, corporate_all_active)
     home_path.write_text(home_html, encoding='utf-8')
 
     # Homepage Sahadan İşler remains independent from the Corporate-page mirror
@@ -6158,7 +6019,7 @@ def build_site(nfc_family_theme_overrides=None):
     launch_audit = audit_v3312_launch_readiness()
     release_candidate = release_candidate_summary_v3314(launch_audit, shell_verify, seo_audit)
     release_gate = enforce_strict_release_v3314(release_candidate)
-    return {'error_page_sync': error_page_sync, 'navigation_sync': nav_sync, 'footer_sync': footer_sync, 'assistant_sync': assistant_sync, 'seo_a11y_sync': seo_a11y_sync, 'canonical_sync': canonical_sync, 'audit_fixes': audit_fixes, 'css_minify': css_minify, 'site_content': site_content_state, 'sitemap_sync': sitemap_sync, 'indexability_sync': indexability_sync, 'asset_sync': asset_sync, 'shell_verify': shell_verify, 'audit': seo_audit, 'launch_audit': launch_audit, 'release_candidate': release_candidate, 'release_gate': release_gate, 'legal_pages': legal_pages, 'products': len(products), 'active': len(active), 'featured': len(featured), 'nfc_references': len(nfc_items), 'nfc_subpages': nfc_subpages, 'projects': project_build, 'local_seo_sync': local_seo_sync, 'service_seo_sync': service_seo_sync, 'corporate_references': len(corporate_items), 'prototypes': len(prototype_items), 'sitemap_urls': sitemap_sync.get('urls', 0), 'product_feeds': product_feeds}
+    return {'error_page_sync': error_page_sync, 'navigation_sync': nav_sync, 'footer_sync': footer_sync, 'assistant_sync': assistant_sync, 'seo_a11y_sync': seo_a11y_sync, 'canonical_sync': canonical_sync, 'audit_fixes': audit_fixes, 'css_minify': css_minify, 'site_content': site_content_state, 'sitemap_sync': sitemap_sync, 'indexability_sync': indexability_sync, 'asset_sync': asset_sync, 'shell_verify': shell_verify, 'audit': seo_audit, 'launch_audit': launch_audit, 'release_candidate': release_candidate, 'release_gate': release_gate, 'legal_pages': legal_pages, 'products': len(products), 'active': len(active), 'featured': sum(1 for p in active if p.get('featured')), 'nfc_references': len(nfc_items), 'nfc_subpages': nfc_subpages, 'projects': project_build, 'local_seo_sync': local_seo_sync, 'service_seo_sync': service_seo_sync, 'corporate_references': len(corporate_items), 'prototypes': len(prototype_items), 'sitemap_urls': sitemap_sync.get('urls', 0), 'product_feeds': product_feeds}
 
 
 if __name__ == '__main__':
