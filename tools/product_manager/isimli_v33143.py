@@ -185,8 +185,11 @@ def body_html(esc, prefix, version, endpoint, k, root):
     ucret = esc(json.dumps(FIYAT[k] if dilimler(k) else [[99, FIYAT[k]]])) if FIYAT[k] else ''
     soz = KARGO + ' ' + ('Adın, numaran ve bebeğin yazdığın bilgileri' if k == 'bebek' else 'Tasarımın, adın ve numaran')
     veri = json.dumps(renkler(root), ensure_ascii=False).replace('</', '<\\/')
+    cdn = 'https://cdn.jsdelivr.net/npm/three@0.170.0/'      # sahne dosyaları art arda değil, birlikte iner
+    dosya = [cdn + 'build/three.module.js', cdn + 'examples/jsm/environments/RoomEnvironment.js', cdn + 'examples/jsm/utils/BufferGeometryUtils.js', f'{prefix}assets/js/isimlik-sahne.js', f'{prefix}assets/js/yuzey.js']
+    onyukle = ''.join(f'<link rel="modulepreload" href="{u}">' for u in dosya)
     return f'''<link rel="stylesheet" href="{prefix}assets/css/isimlik.css{v}">
-<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}}}</script>
+<script type="importmap">{{"imports":{{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}}}</script>{onyukle}
 <section class="isk isk-{k}" data-isimlik="{k}"{harfler} data-fiyat="{ucret}" data-upload-endpoint="{esc(endpoint)}" aria-labelledby="isk-baslik">
 <div class="shell">
 <nav class="isk-urunler" aria-label="Kendin tasarla">{menu}</nav>

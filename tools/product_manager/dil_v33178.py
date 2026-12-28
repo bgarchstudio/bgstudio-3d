@@ -28,7 +28,7 @@ KUCUK = None      # build.py verir: (yol, en) -> küçük kopyanın yolu ya da '
 
 
 def foto(p, src, alt='', etiket='', w=1600, h=1100, ek='loading="lazy" decoding="async"', olcu='(max-width:900px) 92vw, 46vw'):
-    e = f'<span class="y-etiket">{etiket}</span>' if etiket else ''
+    e = ''.join(f'<span class="y-etiket{" is-sag" if i else ""}">{x}</span>' for i, x in enumerate(etiket.split('|')) if x)      # "sol|sağ": aynı karede iki parça yan yanaysa her birinin adı kendi köşesinde
     s = [(KUCUK(src, x), x) for x in (640, 1200) if x < w] if KUCUK else []; s = ', '.join(f'{p}{y} {x}w' for y, x in s if y)
     s = f' srcset="{s}, {p}{src} {w}w" sizes="{olcu}"' if s else ''
     return f'<span class="y-foto"><img src="{p}{src}" alt="{alt}" width="{w}" height="{h}"{s} {ek}>{e}</span>'
@@ -68,7 +68,7 @@ def ana_sayfa(t):
 <section class="y" id="sahadan-isler" aria-labelledby="y-is-bas"><div class="shell"><div class="y-bas"><h2 id="y-is-bas">Teslim ettiğimiz işlerden.</h2><a class="y-bag" href="projeler/">Bütün projeler</a></div>
 <div class="y-isler is-ana">
 <a class="y-is" href="projeler/yusuf-sef/">{foto('', Y + 'yusuf-sef.webp', 'Yusuf Şef Restaurant için hazırlanan siyah masa standı', 'Yusuf Şef Restaurant', 1600, 1067)}<h3>15 masaya logolu NFC ve QR standı</h3></a>
-<a class="y-is" href="projeler/prototip-el-testeresi-bicak-kilavuz-parcasi/">{foto('', Y + 'testere-ikili.webp', 'Yıpranmış testere parçası ve 3D baskıyla üretilen yenisi', 'Eski parça, yeni parça')}<h3>Bulunamayan testere parçasının yenisi</h3></a>
+<a class="y-is" href="projeler/prototip-el-testeresi-bicak-kilavuz-parcasi/">{foto('', Y + 'testere-ikili.webp', 'Yıpranmış testere parçası ve 3D baskıyla üretilen yenisi', 'Eski parça|Bastığımız parça')}<h3>Bulunamayan testere parçasının yenisi</h3></a>
 <a class="y-is" href="projeler/kabalci-hukuk-burosu/">{foto('', 'assets/images/references/kabalci-hukuk-burosu.webp', 'Kabalcı Hukuk Bürosu logolu anahtarlıklar', 'Kabalcı Hukuk Bürosu', 1600, 900)}<h3>30 adet logolu anahtarlık</h3></a>
 </div></div></section>
 <section class="y is-gri" aria-labelledby="home-process-title"><div class="shell"><div class="y-bas"><h2 id="home-process-title">Kırık parçadan yenisine beş adım.</h2><a class="y-dug" href="teklif/?tur=prototip">Parçan için teklif al</a></div>{adimlar('')}</div></section>
@@ -122,9 +122,9 @@ def prototip(t, m, vurgu):
 <section class="y" id="isler" aria-labelledby="y-isler-bas"><div class="shell"><div class="y-bas"><h2 id="y-isler-bas">Yerine takılan parçalar.</h2></div><div class="y-isler">
 {kart('prototip-cfmoto-450-sr-mars-butonu', uclu, 'Motosikletin kaybolan marş butonu', 'CFMOTO 450 SR’ın kaybolan butonu, orijinalinin biçimi ve bağlantı ayakları örnek alınarak çizildi ve basıldı.', 'is-genis')}
 {kart('prototip-bot-sisirme-pompasi-ara-parcasi', foto(p, Y + 'valf.webp', 'İki eski bağlantı parçası ve yerine basılan tek parça', 'İki parça yerine tek parça'), 'Pompa ile şişme bot arasındaki adaptör', 'Arada eksik olan bağlantı parçası ölçüye göre çizilip çalışır hâlde basıldı.')}
-{kart('prototip-cikolata-selalesi-spiral-aksami', foto(p, Y + 'spiral.webp', 'Siyah spiral makine aksamı, iki adet', 'Otel ekipmanı'), 'Çikolata şelalesinin spirali', 'Otelde kullanılan makinenin zor bulunan aksamı mevcut ölçülerine göre yeniden üretildi.')}
+{kart('prototip-cikolata-selalesi-spiral-aksami', foto(p, Y + 'spiral.webp', 'Çizilmiş eski spiral aksam ve 3D baskıyla üretilen yenisi', 'Eski parça|Bastığımız parça'), 'Çikolata şelalesinin spirali', 'Otelde kullanılan makinenin zor bulunan aksamı mevcut ölçülerine göre yeniden üretildi.')}
 {kart('prototip-finnsauna-izmir', foto(p, Y + 'finnsauna.webp', 'Isı kontrol cihazı ve ona özel beyaz kılıf', '20 adet üretildi'), 'Isı kontrol cihazına özel kılıf', 'Finnsauna İzmir için cihazın ekranına ve düğmesine göre tasarlandı, PETG malzemeden basıldı.')}
-{kart('prototip-burc-temali-dekoratif-tablo-uretimi', foto(p, 'assets/images/prototypes/burc-temali-dekoratif-tablo-uretimi.webp', 'Koç, yengeç, akrep, yay ve terazi figürleri', 'Döküm için ana model', 1600, 900), 'Burç figürlerinin kalıp modelleri', 'Silikon kalıp alınacak 6 figür, ince kabartmaları korunarak basıldı.')}
+{kart('prototip-burc-temali-dekoratif-tablo-uretimi', foto(p, Y + 'burc.webp', 'Koç, yengeç, akrep, yay ve terazi figürleri', 'Döküm için ana model'), 'Burç figürlerinin kalıp modelleri', 'Silikon kalıp alınacak 6 figür, ince kabartmaları korunarak basıldı.')}
 </div></div></section>
 <section class="y is-bitisik"><div class="shell"><div class="y-dosya"><div><h2>Dosyan hazırsa baskısını şimdi gör.</h2><p>STL, 3MF ya da OBJ dosyanı bırak; ölçüsünü, kaç gram malzeme gideceğini ve baskı süresini hesaplayalım. STEP ve PDF dosyalarını da teklif formuna ekleyebilirsin.</p></div><div class="y-dugler"><a class="y-dug" href="../teklif/?tur=prototip#stl-studyo">Dosyanı yükle</a></div></div></div></section>
 <section class="y is-bitisik"><div class="shell"><div class="y-sss"><h2>Parça üretimi hakkında sorulanlar</h2><div>{faq}</div></div>

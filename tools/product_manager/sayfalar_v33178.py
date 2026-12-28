@@ -22,6 +22,7 @@ TEMIZ = {
     R + 'yusuf-sef.webp': ('9a75965af3d2', Y + 'yusuf-sef.webp'),
     R + 'koala-petshop.webp': ('1e94fd8b1ae9', Y + 'koala-stand.webp'),
     'assets/images/prototypes/bot-sisirme-pompasi-ara-parcasi.webp': ('f42aee1e5d93', Y + 'valf.webp'),
+    'assets/images/prototypes/burc-temali-dekoratif-tablo-uretimi.webp': ('2d5a7a205698', Y + 'burc.webp'),
     'assets/images/prototypes/cfmoto-450-sr-mars-butonu.webp': ('44f35b155bbf', Y + 'mars-takili.webp'),
     'assets/images/prototypes/cikolata-selalesi-spiral-aksami.webp': ('be60e9bf79fc', Y + 'spiral.webp'),
     'assets/images/prototypes/el-testeresi-bicak-kilavuz-parcasi.webp': ('04b67d148009', Y + 'testere-ikili.webp'),
@@ -30,6 +31,8 @@ TEMIZ = {
 # Proje sayfasında ana görselin altında duran öteki kareler
 EK = {'cfmoto-450-sr-mars-butonu': [('mars-once', 'Butonu eksik gidon kumandası', 'Buton kayıp'), ('mars-parca', '3D baskıyla üretilen kırmızı marş butonu', 'Yeni parça')],
       'el-testeresi-bicak-kilavuz-parcasi': [('testere-eski', 'Yıpranmış orijinal el testeresi parçası', 'Eski parça'), ('testere-yeni', '3D baskıyla yeniden üretilen parça', 'Bastığımız parça')]}
+# Eskisi solda, yenisi sağda duran kareler
+IKI = {'cikolata-selalesi-spiral-aksami': 'Eski parça|Bastığımız parça', 'el-testeresi-bicak-kilavuz-parcasi': 'Eski parça|Bastığımız parça'}
 _md5 = {}
 
 
@@ -129,7 +132,7 @@ def katalog(t):
 
 # ---------------------------------------------------------------- Projeler
 def proje_foto(item, p, etiket='', ek='loading="lazy" decoding="async"', olcu='(max-width:900px) 92vw, 30vw'):
-    y = gorsel(item.get('project_cover_image') or item.get('image')); ad = esc(item.get('project_client') or item.get('name') or 'BG Studio projesi')
+    etiket = IKI.get(str(item.get('slug')), etiket); y = gorsel(item.get('project_cover_image') or item.get('image')); ad = esc(item.get('project_client') or item.get('name') or 'BG Studio projesi')
     if not y:
         return f'<span class="y-foto is-bos"><b>{ad}</b></span>'
     from PIL import Image
@@ -204,7 +207,7 @@ def ozel(t):
 def figur(ld, d, wa):
     p = '../'
     return (ld + giris('Fotoğrafından kişiye özel <em>3D figür.</em>', esc(d['lead']), [('Fotoğrafı gönder, teklif al', '../teklif/?tur=ozel'), ('WhatsApp’tan yaz', wa)],
-                       cift(p, ('assets/images/prototypes/burc-temali-dekoratif-tablo-uretimi.webp', 'Koç, yengeç, akrep, yay ve terazi figürleri', 'Burç figürleri', 1600, 900, '17% 50%'), (R + 'qnb-bank.webp', 'QNB Bank için ATM biçiminde maskot figürler', 'Maskot figür', 1600, 900)))
+                       cift(p, (Y + 'burc.webp', 'Koç, yengeç, akrep, yay ve terazi figürleri', 'Burç figürleri', 1600, 1100, '6% 50%'), (R + 'qnb-bank.webp', 'QNB Bank için ATM biçiminde maskot figürler', 'Maskot figür', 1600, 900)))
             + bolum(bas('Fotoğraftan figüre dört adım.', 'Hemen baskıya geçmeyiz; önce fotoğrafların yetip yetmediğine bakarız.') + kol(d['steps'], 4, True), 'is-gri')
             + bolum(f'<div class="y-sss"><div><h2>Hangi fotoğraflar işe yarar?</h2><p class="y-yan">Benzerlik büyük ölçüde fotoğrafa bağlı. İlk mesajda şunları gönderirsen iş hızlanır.</p></div><ul class="y-liste">{"".join(f"<li>{esc(x)}</li>" for x in d["photo_tips"])}</ul></div>')
             + bolum(bas('Baskıdan önce bil.', 'Malzeme farkını <a class="y-bag" href="../rehber/pla-mi-petg-mi/">PLA mı PETG mi?</a> rehberinde anlattık.') + kol(d['material'], 3), 'is-bitisik')
@@ -261,7 +264,7 @@ def hakkimizda(m, g):
                 k('../urunler/', U + 'spiral-masa-lambasi.webp', 'Beyaz spiral masa lambası', 'Hazır ürünler', 'Katalogdaki dekor, aksesuar ve kullanım ürünleri. Stokta beklemez, sipariş gelince basılır.', 1000, 760),
                 k('../ozel-uretim/', I + 'taki.webp', 'Melis yazılı yeşil takı standı', 'Kişiye özel ürünler', 'İsim, logo, ölçü veya renk seçimiyle hazırlanır, üretimden önce onaylanır.', 1400, 1050),
                 k('../kurumsal/', R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu anahtarlıklar', 'Kurumsal üretim', 'Logolu anahtarlık ve telefon standı gibi ürünler. 30, 50 ve 100 adetlik işler projeler sayfasında.', 1600, 900),
-                k('../prototip-parca/', Y + 'spiral.webp', 'Siyah spiral makine aksamı', 'Prototip ve yedek parça', 'Bulunamayan ya da kırılan parçalar ölçüsüne göre çizilip basılır.'),
+                k('../prototip-parca/', Y + 'spiral.webp', 'Çizilmiş eski spiral aksam ve 3D baskıyla üretilen yenisi', 'Prototip ve yedek parça', 'Bulunamayan ya da kırılan parçalar ölçüsüne göre çizilip basılır.'),
                 k('../mimari-maket-3d-baski/', Y + 'mimari-maket.webp', 'Beyaz konut maketi, temsili görsel', 'Mimari maket', 'STL, 3MF veya OBJ dosyasından kütle, cephe ve vaziyet maketleri.', 1600, 1280).replace('</span><h3>', '<span class="y-etiket">Temsili görsel</span></span><h3>', 1),
                 k('../nfc-qr/', Y + 'koala-stand.webp', 'Koala Petshop için basılan NFC standı ve QR ayağı', 'NFC ve QR sistemleri', 'Masa standı, hızlı bağlantı standı ve masa kartı. Bağlantı sonradan ücretsiz değişir.', 1600, 1067)]))
             + bolum(bas('Modelden teslimata.', 'Ürünün nasıl görüneceği kadar nerede ve kim tarafından kullanılacağı da tasarımın parçasıdır.') + D.adimlar(p), 'is-gri')

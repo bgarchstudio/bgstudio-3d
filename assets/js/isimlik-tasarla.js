@@ -240,10 +240,11 @@ async function ac() {
     burcBul = h?.burcBul; const g = renkBul(d.govde);
     const kur = () => m.sahneKur($('tuval'), f, { sakin, aci: U.aci, pay: { kalemlik: [0, 64], organizer: [0, 64], taki: [30, 64], bebek: [44, 4] }[URUN],      // üstteki etiketler ve alttaki düğmeler için boş yer
        yapi: h ? { [URUN]: h[URUN] } : {}, ilk: { model: d.model, ad: veri(), govde: g, harf: d.harf === AYNI ? g : renkBul(d.harf) } });
-    try { sahne = kur(); } catch (e) { if (!/WebGL/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1200)); sahne = kur(); }        // ekran kartı bir anlığına meşgulse bir kez daha dener
+    let s; try { s = kur(); } catch (e) { if (!/WebGL/i.test(e.message)) throw e; await new Promise(r => setTimeout(r, 1200)); s = kur(); }        // ekran kartı bir anlığına meşgulse bir kez daha dener
+    await s.hazir; sahne = s;
     sahne.olay.cevrildi = () => $('ipucu').classList.add('is-done');
     yenile(true); clearTimeout(bekle); $('yukleniyor').hidden = true; kok.classList.add('is-ready');
-    setTimeout(() => sahne.tanit(), 2600);
+    setTimeout(() => sahne.tanit(), 3100);
   } catch (err) {
     console.warn('[Tasarla]', err); clearTimeout(bekle); kok.classList.add('is-duz');
     const y = $('yukleniyor'); y.hidden = false; y.textContent = 'Bu cihazda 3B önizleme açılamadı. Bilgilerini ve rengini seçip yine de gönderebilirsin.';
