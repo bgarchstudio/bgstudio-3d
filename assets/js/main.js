@@ -990,7 +990,6 @@ if (backToTop) {
   const capacityButtons = [...document.querySelectorAll('[data-special-capacity]')];
   if (special && capacityButtons.length) {
     const el = name => special.querySelector(`[data-special-${name}]`);
-    const offerBase = special.dataset.offerBase || '../teklif/';
     const show = button => {
       const { specialCapacity: tables, specialNfc: nfc, specialPrice, specialRenewal } = button.dataset;
       const price = numberOrNull(specialPrice), renewal = numberOrNull(specialRenewal);
@@ -998,8 +997,7 @@ if (backToTop) {
       el('base-price').textContent = price == null ? 'Özel teklif' : money(price);
       el('renewal').textContent = `Yıllık yenileme: ${renewal == null ? 'Özel teklif' : money(renewal)}`;
       el('qr').textContent = nfc;
-      el('offer').href = `${offerBase}?tur=nfc&paket=ozel-kapasite&masa=${tables}`;
-      el('offer').textContent = `${tables} masa için teklif al`;
+      el('offer').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${tables} masalık restoran paketi (${el('base-price').textContent}) istiyorum.\nİşletmemin adı: `)}`;
     };
     capacityButtons.forEach(button => button.addEventListener('click', () => show(button)));
   }

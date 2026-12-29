@@ -31,6 +31,48 @@
     selectIndex(selected >= 0 ? selected : 0);
   });
 
+  // Seçimi bağlantıyla hazır açar: restoran/#masa-25, feedback/#trio-30-menu, masa-erisim-karti/#hybrid-duo-20. Asistan ve NFC ana sayfası kullanır.
+  const arrive = (root, pattern, choose) => {
+    const go = () => {
+      const match = pattern.exec(location.hash);
+      if (!match) return;
+      choose(match);
+      location.replace(`#${root.closest('section[id]').id}`); // seçim yapıldı, sayfayı kendi alanına tarayıcı indirir
+    };
+    if (document.readyState === 'complete') go(); else addEventListener('load', () => setTimeout(go));
+    addEventListener('hashchange', go);
+  };
+  const sizeFor = (list, wanted) => { const at = list.findIndex(n => n >= Number(wanted || 0)); return at < 0 ? list.length - 1 : at; };
+
+  // Restoran paketleri (nfc_alt_v33153.py _rest_hesap): 10-120 masa, üç paket kısa yol.
+  document.querySelectorAll('[data-rest-hesap]').forEach(root => {
+    const get = name => root.querySelector(`[data-rest-${name}]`), sizes = JSON.parse(root.dataset.adet), range = get('kaydir');
+    const packs = [...root.querySelectorAll('[data-rest-paket]')];
+    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`;
+    let index = 0;
+    const go = value => {
+      index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0));
+      const [tables, price, renewal, name] = sizes[index];
+      range.value = String(index);
+      range.setAttribute('aria-valuetext', `${tables} masa`);
+      packs.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.restPaket) === index)));
+      get('sayi').textContent = tables;
+      get('nokta').textContent = `${tables * 3} NFC ve ${tables * 3} QR`;
+      get('stand').textContent = `${tables} özel stand, masa başına 3 NFC ve 3 QR`;
+      get('tutar').textContent = money(price);
+      get('yenileme').textContent = `Yıllık yenileme: ${money(renewal)}`;
+      get('az').toggleAttribute('disabled', index <= 0);
+      get('cok').toggleAttribute('disabled', index >= sizes.length - 1);
+      get('git').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${name ? `${name} restoran paketi, ${tables} masa` : `${tables} masalık restoran paketi`} (${money(price)}) istiyorum.\nİşletmemin adı: `)}`;
+    };
+    range.addEventListener('input', () => go(range.value));
+    get('az').addEventListener('click', () => go(index - 1));
+    get('cok').addEventListener('click', () => go(index + 1));
+    packs.forEach(b => b.addEventListener('click', () => go(b.dataset.restPaket)));
+    go(0);
+    arrive(root, /^#masa-(\d+)$/, ([, n]) => go(sizeFor(sizes.map(row => row[0]), n)));
+  });
+
   // Premium Feedback (kur_v33194.py feedback): Duo ya da Trio, bağlantılar, stand sayısı, isteğe bağlı dijital menü ve toplam aynı yerde. Sipariş WhatsApp mesajına yazılır.
   document.querySelectorAll('[data-kur-fb]').forEach(root => {
     const get = name => root.querySelector(`[data-fb-${name}]`), all = name => [...root.querySelectorAll(`[data-${name}]`)];
@@ -85,25 +127,31 @@
     range.addEventListener('input', () => go(range.value));
     get('az').addEventListener('click', () => go(index - 1));
     get('cok').addEventListener('click', () => go(index + 1));
-    models.forEach(b => b.addEventListener('click', () => {
-      const n = Number(b.dataset.fbModel);
+    const setModel = n => {
       if (n === picks.length) return;
       if (n === 2) picks = picks.filter(k => k !== null).slice(0, 2);
       while (picks.length < n) picks.push(n === 3 && picks.length === 2 ? [MENU, 0, 1, 2].find(k => !picks.includes(k)) : null);
       render();
-    }));
-    get('menu').addEventListener('click', () => {
+    };
+    models.forEach(b => b.addEventListener('click', () => setModel(Number(b.dataset.fbModel))));
+    const toggleMenu = () => {
       menu = !menu;
       if (!menu || picks.includes(MENU)) return render('');
       const at = picks.includes(null) ? picks.indexOf(null) : 2, old = picks[at];
       picks[at] = MENU;
       render(`Dijital menü ${at + 1}. sıraya geldi${old === null ? '' : `, ${name(old)} çıktı`}.`);
-    });
+    };
+    get('menu').addEventListener('click', toggleMenu);
     root.addEventListener('click', e => {
       const card = e.target.closest('[data-kur-k]'), slot = e.target.closest('[data-kur-yuva]');
       if (card) pick(Number(card.dataset.kurK)); else if (slot) pick(picks[Number(slot.dataset.kurYuva)]);
     });
     render('');
+    arrive(root, /^#(duo|trio)(?:-(\d+))?(-menu)?$/, ([, kind, n, add]) => {
+      setModel(kind === 'trio' ? 3 : 2);
+      if (n) go(sizeFor(sizes.map(row => row[0]), n));
+      if (add && !menu && picks.length === 3) toggleMenu();
+    });
   });
 
   // Masa Erişim Kartı: dört model, kart sayısı, isteğe bağlı dijital menü ve Kasa Wi-Fi standı.
@@ -131,8 +179,7 @@
       get('yenileme').textContent = `Yıllık yenileme: ${money(renewal)}`;
       get('az').toggleAttribute('disabled', index <= 0);
       get('cok').toggleAttribute('disabled', index >= sizes.length - 1);
-      get('teklif').href = `${root.dataset.offerBase}?tur=nfc&paket=kart-${model.dataset.kartModel}&masa=${cards}${added.map(item => `&${item.name}=1`).join('')}`;
-      get('teklif').textContent = `${cards} kart için teklif al`;
+      get('git').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${cards} adet ${model.textContent} Masa Erişim Kartı (${money(price)}) istiyorum.\n${added.length ? `Yanında: ${added.map(item => ({ menu: 'dijital menü', wifi: 'Kasa Wi-Fi standı' })[item.name]).join(' ve ')}\n` : ''}İşletmemin adı: `)}`;
     };
     const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(); };
     range.addEventListener('input', () => go(range.value));
@@ -141,6 +188,13 @@
     models.forEach(button => button.addEventListener('click', () => { model = button; render(); }));
     extras.forEach(item => item.button.addEventListener('click', () => { item.on = !item.on; render(); }));
     render();
+    arrive(root, /^#(qr|hybrid)-(duo|trio)(?:-(\d+))?(-menu)?(-wifi)?$/, ([, kind, size, n, menu, wifi]) => {
+      model = models.find(button => button.dataset.kartModel === `${kind}-${size}`) || model;
+      if (n) index = sizeFor(sizes.map(button => Number(button.dataset.kartAdet)), n);
+      if (menu) extras[0].on = true;
+      if (wifi) extras[1].on = true;
+      render();
+    });
   });
 
   // Sticky section navigation on detail pages, without interfering with the global header.
@@ -363,7 +417,7 @@
     e.stopImmediatePropagation(); // ziyaret sayacı asıl açılışta bir kez saysın
     if (!box) build();
     link = a;
-    const message = text(a), order = message.split('Soldan sağa sıra:\n')[1]?.replace(tail(message), '').trim().split('\n').map(s => s.replaceAll(' ', '\u00a0')).join(', ');
+    const message = text(a), order = message.replace(tail(message), '').replace('Soldan sağa sıra:\n', '').trim().split('\n').slice(1).map(s => s.replaceAll(' ', '\u00a0')).join(', ');
     box.querySelector('h2').textContent = message.match(/BG Studio 3D, (.+?) istiyorum/)?.[1] || 'Siparişiniz';
     box.querySelector('.sor-sira').textContent = order || '';
     box.querySelector('.sor-kac').hidden = tail(message) !== blank;

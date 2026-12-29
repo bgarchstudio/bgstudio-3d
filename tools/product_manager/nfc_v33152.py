@@ -101,7 +101,7 @@ def _giris(fiyat, tl, prefix):
 
     return f'''<section class="nx-giris" data-nfc-hub-v3167="main" data-nx-giris><div class="shell nx-giris-yazi"><h1>NFC standa yaklaşan telefon menünüzü açar.</h1>
 <p class="nx-giris-lead">İşletmenize özel tasarlayıp 3D bastığımız stand masada durur. Misafir telefonunu yaklaştırır ya da QR kodu okutur; menünüz, Google yorumunuz veya Instagram sayfanız açılır.</p>
-<div class="hero-actions"><a class="nx-btn nx-btn-acik" href="{prefix}teklif/?tur=nfc">Teklif alın</a><a class="nx-btn nx-btn-cizgi" href="#sistemler">Sistemleri görün</a></div>
+<div class="hero-actions"><a class="nx-btn nx-btn-acik" href="#sistemler">Sisteminizi seçin</a><a class="nx-btn nx-btn-cizgi" href="#paket-karsilastirma">Restoran paketleri</a></div>
 <p class="nx-giris-fiyat">3 bağlantılı stand {tl(p['hizli_stand'].get('price'))}, 10 masalık restoran paketi {tl(p['baslangic'].get('price'))}. QR kodlar ve logo çizimi fiyatın içinde.</p></div>
 <div class="nx-sahne"><img class="nx-sahne-foto" src="{prefix}{VITRIN}giris.webp" srcset="{prefix}{VITRIN}giris-960.webp 960w, {prefix}{VITRIN}giris.webp 1600w" sizes="(max-width:1100px) 155vw, 97vw" width="1600" height="900" alt="Restoran masasında Yusuf Şef için basılmış siyah NFC + QR stand; üzerinde Instagram, Google ve menü simgeleri" fetchpriority="high" decoding="async">
 <div role="group" aria-label="Standdaki QR kodlar ve simgeler">{kod('instagram', 'Instagram QR kodunu okut')}{kod('google', 'Google yorum QR kodunu okut')}{kod('menu', 'Menü QR kodunu okut')}{nokta('instagram', 'Instagram’ı aç', False)}{nokta('google', 'Google yorumunu aç', False)}{nokta('menu', 'Menüyü aç', True)}</div>
@@ -205,7 +205,8 @@ def _panel():
 <dl>{''.join(f'<div><dt>{a}</dt><dd>{t}</dd></div>' for a, t in m)}</dl></div></section>'''
 
 
-def _paketler(fiyat, tl, prefix):
+def _paketler(fiyat, tl, prefix, secim=''):
+    """secim: restoran sayfasında kartların yerine gelen, siparişin de verildiği seçim alanı (nfc_alt_v33153._rest_hesap)."""
     yil, ek, kart = fiyat['yil'], fiyat['ek']['restaurant_stand'], ''
     for kod, ad, masa, nfc in PAKET:
         r, one = fiyat['packages'].get(kod) or {}, kod == 'profesyonel'
@@ -213,13 +214,18 @@ def _paketler(fiyat, tl, prefix):
                  f'<p class="nx-pk-fiyat">{tl(r.get("price"))}</p><p class="nx-pk-not">{yil} fiyatı, her şey dahil</p>'
                  f'<dl><div><dt>Yıllık yenileme <small>İlk 12 ay fiyatın içinde</small></dt><dd>{tl(r.get("renewal"))}</dd></div>'
                  f'<div><dt>QR kod <small>Masa başına 3</small></dt><dd>{nfc} adet dahil</dd></div></dl>'
-                 f'<a class="nx-btn {"nx-btn-acik" if one else "nx-btn-cizgi"}" href="{prefix}teklif/?tur=nfc&amp;paket={kod}">{ad} için teklif alın</a></article>')
+                 f'<a class="nx-btn {"nx-btn-acik" if one else "nx-btn-cizgi"}" href="restoran/#masa-{masa}">{ad} paketini seçin</a></article>')
     ortak = ['Stand başına 3 NFC', '10 dilde Dijital Menü', 'Pakete dahil web sitesi', 'Misafir Wi-Fi ekranı', 'İşletme müşteri paneli', 'Masa bazlı raporlar', 'İsteğe bağlı değerlendirme ekranı', 'Garson çağır ve hesap iste', 'Anlık bildirimler', 'Ücretsiz bağlantı değişikliği']
-    return f'''<section class="nx-fiyat" id="paket-karsilastirma"><div class="shell"><div class="nx-bas"><h2>Üç pakette özellikler aynı, masa sayısı farklı.</h2><p>Başlangıç, Profesyonel ve Premium arasındaki fark masa, stand ve NFC kapasitesidir. Ayrıca QR, menü ya da logo ücreti çıkmaz.</p></div>
-<div class="nx-pk-izgara">{kart}</div>
-<div class="nx-pk-alt"><div><h3>Üç pakette de var</h3><ul class="nx-tikli">{''.join(f'<li>{_TIK}{t}</li>' for t in ortak)}</ul></div>
+    return f'''<section class="nx-fiyat" id="paket-karsilastirma"><div class="shell">{secim or f'''<div class="nx-bas"><h2>Üç pakette özellikler aynı, masa sayısı farklı.</h2><p>Başlangıç, Profesyonel ve Premium arasındaki fark masa, stand ve NFC kapasitesidir. Ayrıca QR, menü ya da logo ücreti çıkmaz.</p></div>
+<div class="nx-pk-izgara">{kart}</div>'''}
+<div class="nx-pk-alt"><div><h3>{'Her pakette var' if secim else 'Üç pakette de var'}</h3><ul class="nx-tikli">{''.join(f'<li>{_TIK}{t}</li>' for t in ortak)}</ul></div>
 <div><h3>Fiyatın içinde</h3><dl class="nx-ekler"><div><dt>Dijital menü<small>{MENU_KAPSAM}</small></dt><dd>Dahil</dd></div><div><dt>Logo çizimi<small>{LOGO_KAPSAM}</small></dt><dd>Dahil</dd></div><div><dt>Kurulum ve ilk 12 ay</dt><dd>Dahil</dd></div><div><dt>Sonradan tekli stand<small>En çok 4 adet, her biri yıllık yenilemeye {tl(ek['renewal'])} ekler. Daha fazlasında iki paketin farkı ödenir, üst pakete geçilir.</small></dt><dd>{tl(ek['price'])}</dd></div></dl></div></div>
-{_hesap(fiyat, tl, prefix)}</div></section>'''
+{'' if secim else _hesap(fiyat, tl, prefix)}</div></section>'''
+
+
+def rest_ileti(masa, fiyat, ad=''):
+    """Restoran paketinin WhatsApp mesajı; main.js ve nfc-hub.js aynı cümleyi kurar. Son satırı sipariş penceresi doldurur."""
+    return WA + quote(f'Merhaba BG Studio 3D, {ad + " restoran paketi, " + str(masa) + " masa" if ad else str(masa) + " masalık restoran paketi"} ({fiyat}) istiyorum.\nİşletmemin adı: ')
 
 
 def _hesap(fiyat, tl, prefix):
@@ -239,8 +245,8 @@ def _hesap(fiyat, tl, prefix):
 <div class="nx-adim"><button type="button" data-capacity-prev aria-label="Masa sayısını azalt">−</button><p><strong data-capacity-display>{ilk}</strong> masa<span data-capacity-nfc-display>{n} NFC</span></p><button type="button" data-capacity-next aria-label="Masa sayısını artır">+</button></div>
 <input class="nx-kaydir" data-capacity-range type="range" min="0" max="{len(KAPASITE) - 1}" step="1" value="0" aria-label="Masa kapasitesi"><p class="nx-olcek"><span>{KAPASITE[0]}</span><span>{KAPASITE[-1]} masa</span></p><div hidden>{dugme}</div>
 <details class="nx-hepsi"><summary>{len(KAPASITE)} hazır kapasitenin tüm fiyatları</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Kapasite</th><th scope="col">NFC</th><th scope="col">{yil} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
-<div class="nx-hesap-sag" data-special-package-calculator data-offer-base="{prefix}teklif/">{tutar(yil, tl(al(ilk, 'price')), tl(al(ilk, 'renewal')), 'data-special-base-price', 'data-special-renewal')}
-{dahil(f'<span data-special-qr>{n}</span> QR kod', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-special-offer href="{prefix}teklif/?tur=nfc&amp;paket=ozel-kapasite&amp;masa={ilk}">{ilk} masa için teklif al</a></div></div>'''
+<div class="nx-hesap-sag" data-special-package-calculator>{tutar(yil, tl(al(ilk, 'price')), tl(al(ilk, 'renewal')), 'data-special-base-price', 'data-special-renewal')}
+{dahil(f'<span data-special-qr>{n}</span> QR kod', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-special-offer href="{rest_ileti(ilk, tl(al(ilk, 'price')))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div>'''
 
 
 def tutar(yil, fiyat, yenileme, kanca='', kanca2=''):
@@ -274,7 +280,7 @@ SSS = [
 
 def _kapanis(prefix):
     return f'''<section class="nx-sss nfc-faq"><div class="shell nx-sss-ic"><h2>Sık sorulanlar</h2><div>{''.join(f'<details><summary>{q}</summary><p>{a}</p></details>' for q, a in SSS)}</div></div></section>
-<section class="nx-son"><div class="shell"><h2>Masa sayınızı ve hedefinizi yazın, sistemi birlikte kuralım.</h2><p>Restoran, kafe, petshop, kuaför, otel ya da farklı bir işletme.</p><div class="hero-actions"><a class="nx-btn nx-btn-koyu" href="{prefix}teklif/?tur=nfc">NFC + QR teklif formu</a><a class="nx-btn nx-btn-cizgi" href="{WA}{quote('Merhaba BG Studio 3D, işletmem için NFC + QR stand hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp’tan yazın</a></div></div></section>'''
+<section class="nx-son"><div class="shell"><h2>Sisteminizi seçin, siparişini aynı sayfada verin.</h2><p>Restoran, kafe, petshop, kuaför, otel ya da farklı bir işletme.</p><div class="hero-actions"><a class="nx-btn nx-btn-koyu" href="#sistemler">Sisteminizi seçin</a><a class="nx-btn nx-btn-cizgi" href="{WA}{quote('Merhaba BG Studio 3D, işletmem için NFC + QR stand hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp’tan yazın</a></div></div></section>'''
 
 
 def ozet(pricing):

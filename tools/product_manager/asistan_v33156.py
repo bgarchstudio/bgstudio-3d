@@ -37,7 +37,7 @@ NFC_REHBER = {
     'logo': 'Logo çizimi fiyatın içindedir; standda, dijital menüde ve web sitesinde kullanılır; SVG’ye çevrilir, 3D baskı için ayarlanır.',
     'design': 'Stand işletmeye özel tasarlanıp 3D basılır; logo, renk ve masa numarası işletmeye göre hazırlanır.',
     'web': 'Zaten web sitesi olan işletmede bağlantı kendi sitesine yönlendirilir. Yoksa pakete dahil sayfa kullanılır, alan adı almak gerekmez.',
-    'quote_form': 'NFC + QR teklif formunda sistem ve masa ya da stand sayısı seçilir, toplam hemen görünür, talep WhatsApp’tan bize ulaşır.',
+    'quote_form': 'Sipariş ürünün kendi sayfasında verilir: masa, kart ya da stand sayısı seçilir, fiyat hemen görünür, işletme adı yazılır, talep WhatsApp’tan bize ulaşır.',
 }
 
 # 27.12.2026'da dijital menüye gelen üç özellik; sayfadaki anlatım nfc_menu_v33154.py içinde, sorular nfc_alt_v33153.py içinde.
@@ -51,10 +51,10 @@ MENU_YENI = {
 DANISMAN = [
     'Müşteri işletmesinden söz ederse danışman gibi davran: önce TEK sistem öner, neden uyduğunu müşterinin kendi işinden bir örnekle söyle, sonra fiyatı yaz.',
     'nfc.this_question varsa öneri, kapasite ve fiyat oradadır; aynen kullan, başka paket hesaplama.',
-    'Masa ya da stand sayısı bilinmiyorsa en sonda yalnız onu sor. Biliniyorsa soru sorma, teklif formunun altta hazır olduğunu söyle.',
+    'Masa ya da stand sayısı bilinmiyorsa en sonda yalnız onu sor. Biliniyorsa soru sorma, alttaki düğmenin paketi seçili açtığını söyle.',
     'QR, dijital menü, logo çizimi ve kurulum için ayrı ücret söyleme, toplama ekleme; hepsi fiyatın içindedir. DERIVED_NFC_FACTS içinde qr_cost 0 ya da qr_unit boş ise anlamı budur.',
     'Yıllık yenileme paketin o yılki listesindeki tutardır; her yıl aynı kalacağını söyleme.',
-    'Site adresi yazma; ilgili sayfanın ve teklif formunun düğmesi yanıtının altında kendiliğinden çıkar.',
+    'Site adresi yazma; ilgili sayfanın ve seçim alanının düğmesi yanıtının altında kendiliğinden çıkar.',
     'Yorum sayısı, satış artışı ya da kurulum süresi sözü verme. Google yorumu karşılığı hediye ya da indirim önerme.',
     'Garson çağırma ve hesap isteme bugün VAR; sorulursa yanıta "Evet" diye başla, isteğe bağlı açıldığını ve ek ücreti olmadığını söyle. Premium Plus’ı beklemez.',
     'Masadan sipariş gönderme, online ödeme, kasa programı bağlantısı ve paket sipariş bugün YOK; sorulursa yanıta "Hayır" diye başla. Menüdeki liste siparişi göndermez: misafir ekranını garsona gösterir.',
@@ -70,11 +70,11 @@ TELEFON_TUTUCU = ('Logolu telefon tutucu anahtarlık: cepte anahtarlık, masada 
                   'Kafe ve restoranda müşteri yemek yerken ya da kahve içerken telefonunu yaslayıp video izler. Oyun alanlı, çocuklu kafelere özellikle uyar: çocuk içeceğini içerken izler, çocuk oyundayken ebeveyn izler. '
                   'Evde ve işte de kullanılır. İşletme müşterisine hediye edebilir ya da adetle satıp kazanç sağlayabilir, satış fiyatını kendisi belirler. Tek adet fiyatı products listesindedir. '
                   'Toplu siparişte birim fiyat adede göre belirlenir: tutar ya da indirim oranı uydurma, adedi sor ve kurumsal teklif formuna yönlendir. Ürüne “telefon tutucu anahtarlık” de. Tek adet isimlisi de var: anneye çocuklarının adıyla, babaya kendi adıyla; en çok 3 satır yazı.')
-TEKLIF_FORMLARI = ('İki ayrı teklif formu var. NFC + QR formu: restoran sistemi, Masa Erişim Kartı, Duo, Trio ve Hızlı Bağlantı Standı. '
-                   'Genel formda işe göre başlık seçilir: bina, kütle, cephe ve vaziyet maketi (fotoğraftan da olsa) Mimari Maket; figür, hediye ve kişiye özel tasarım Özel Üretim; '
+TEKLIF_FORMLARI = ('NFC + QR sistemleri için form doldurulmaz: müşteri ürünün sayfasında modeli ve adedi seçer, WhatsApp’tan ister. Öteki işler için teklif formu var. '
+                   'Formda işe göre başlık seçilir: bina, kütle, cephe ve vaziyet maketi (fotoğraftan da olsa) Mimari Maket; figür, hediye ve kişiye özel tasarım Özel Üretim; '
                    'logolu ve adetli iş Kurumsal; kırılan, yedek ya da teknik parça Prototip / Parça; kalanı Diğer. '
-                   'Genel formda STL, 3MF, OBJ, STEP, PDF ya da görsel eklenir. '
-                   'İkisinde de talep WhatsApp’tan bize ulaşır. Teklif isteyen kişiye ilgili formu öner; services.quote_button varsa düğmenin açtığı başlık odur, başka başlık adı söyleme. Formun adresini yazma, düğmesi yanıtın altında çıkar.')
+                   'Formda STL, 3MF, OBJ, STEP, PDF ya da görsel eklenir. '
+                   'Talep WhatsApp’tan bize ulaşır. Teklif isteyen kişiye ilgili formu öner; services.quote_button varsa düğmenin açtığı başlık odur, başka başlık adı söyleme. Formun adresini yazma, düğmesi yanıtın altında çıkar.')
 
 # words: Türkçe harfleri sadeleştirilmiş kelime başı. plan: önerilen sistem. links: standa konacak bağlantılar.
 ISLETMELER = [

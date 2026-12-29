@@ -62,9 +62,9 @@
     const normalized = fold(query);
     return words.some(word => normalized.includes(fold(word)));
   };
-  // NFC sayfalarında (alt menüdeki düğmesi NFC formuna giden sayfalar) genel "Teklif" bağlantısı da NFC teklif formunu açar.
-  const onNfcPage = !!document.querySelector('.footer-v3202-primary[href*="tur=nfc"]');
-  const makeAction = (label, href, extra = {}) => ({ label, href: onNfcPage && /^Teklif/.test(label) && /teklif\/$/.test(href || '') ? `${href}?tur=nfc` : href, ...extra });
+  // NFC sayfalarında, NFC projelerinde ve yorum rehberlerinde genel "Teklif" bağlantısı form yerine sistem seçimini açar.
+  const nfcPick = document.querySelector('.footer-v3202-primary[data-nfc-secim]'), onNfcPage = !!nfcPick || /\/nfc-qr\//.test(location.pathname);
+  const makeAction = (label, href, extra = {}) => (onNfcPage && /^Teklif/.test(label) && /teklif\/$/.test(href || '') ? { label: 'Sistemini seç', href: nfcPick?.href || '/nfc-qr/#sistemler', ...extra } : { label, href, ...extra });
 
   const icon = path => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
   const CHEVRON = icon('M9.5 6l6 6-6 6'), OUTSIDE = icon('M8 16L16.5 7.5M9.5 7H17v7.5');
@@ -427,15 +427,14 @@
       if (row) plan.size = { name: row.name ? `${row.name} paketi` : `${row.tables} masalık paket`, cap: row.tables, nfc: row.total_nfc || row.nfc, price: row.price, renewal: row.renewal, included: `${row.tables * 3} QR, dijital menü, web sitesi, logo çizimi ve kurulum` };
       plan.over = Boolean(count && !row);
       plan.from = rows[0]; plan.unit = 'masa'; plan.page = makeAction('Restoran sistemi', links.restaurant);
-      plan.quote = makeAction(row || plan.over ? `${row ? row.tables : count} masa için teklif al` : 'Restoran için teklif al',
-        row || plan.over ? `${form}&paket=${row?.key || 'ozel-kapasite'}&masa=${row ? row.tables : count}` : form);
+      plan.quote = plan.over ? makeAction(`${count} masa için teklif al`, `${form}&paket=ozel-kapasite&masa=${count}`) : makeAction(row ? `${row.tables} masalık paketi seç` : 'Paketini seç', `${links.restaurant}#${row ? `masa-${row.tables}` : 'paketler'}`);
     } else if (plan.kind === 'duo' || plan.kind === 'trio') {
       const title = plan.kind === 'duo' ? 'Duo' : 'Trio', rows = fits(nfc[`feedback_${plan.kind}_packages`], 'stands'), row = count ? rows.find(item => item.stands >= count) : null;
       if (row) plan.size = { name: `Premium Feedback ${title}`, cap: row.stands, nfc: row.nfc, price: row.price, renewal: row.renewal, included: `${row.nfc} QR ve logo çizimi` };
       plan.addon = plan.menu && plan.kind === 'trio' ? nfc.extras?.[row?.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
       plan.over = Boolean(count && !row);
       plan.from = rows[0]; plan.unit = 'stand'; plan.page = makeAction('Premium Feedback Duo ve Trio', links.feedback);
-      plan.quote = makeAction(row ? `${row.stands} stand ${title} için teklif al` : `${title} için teklif al`, `${form}&paket=feedback-${plan.kind}${row ? `&masa=${row.stands}` : ''}${plan.addon ? '&menu=1' : ''}`);
+      plan.quote = plan.over ? makeAction(`${title} için teklif al`, `${form}&paket=feedback-${plan.kind}`) : makeAction(row ? `${row.stands} stand ${title} seç` : `${title} standını kur`, `${links.feedback}#${plan.kind}${row ? `-${row.stands}` : ''}${plan.addon ? '-menu' : ''}`);
     } else if (plan.kind === 'kart') {
       const talk = fold(turns.join(' ')), key = `${/hybrid|hibrit|dokun|nfc/.test(talk) ? 'hybrid' : 'qr'}-${/\btrio\b|\b(3|uc) (qr|hedef|baglanti)/.test(talk) ? 'trio' : 'duo'}`;
       const model = (nfc.card_packages || []).find(item => item.key === key) || { rows: [] };
@@ -443,14 +442,14 @@
       if (row) plan.size = { name: `${row[0]} ${model.name} kart`, cap: row[0], code: `${row[0] * model.qr} QR${model.nfc ? ` ve ${row[0] * model.nfc} NFC` : ''}`, price: row[1], renewal: row[2], included: 'QR ve logo çizimi' };
       plan.addon = plan.menu ? nfc.extras?.card_menu : null;
       plan.over = Boolean(count && !row); plan.unit = 'kart'; plan.page = makeAction('Masa Erişim Kartı', links.card);
-      plan.quote = makeAction(row ? `${row[0]} kart için teklif al` : 'Kart için teklif al', `${form}&paket=kart-${key}${row ? `&masa=${row[0]}` : ''}${plan.addon ? '&menu=1' : ''}`);
+      plan.quote = plan.over ? makeAction('Kart için teklif al', `${form}&paket=kart-${key}`) : makeAction(row ? `${row[0]} kartı seç` : 'Kartını seç', `${links.card}#${key}${row ? `-${row[0]}` : ''}${plan.addon ? '-menu' : ''}`);
     } else if (plan.kind === 'wifi') {
       plan.page = makeAction('Kasa Wi-Fi standı', `${links.review_stand}#wifi`);
-      plan.quote = makeAction('Kartla birlikte teklif al', `${form}&paket=kart-qr-duo&wifi=1`);
+      plan.quote = makeAction('Kartla birlikte seç', `${links.card}#qr-duo-wifi`);
     } else if (plan.kind === 'hizli') {
       plan.four = fourLinks(fold(turns.join(' ')));
       plan.page = makeAction('Hızlı Bağlantı Standı', links.quick_stand);
-      plan.quote = makeAction('Hızlı stand için teklif al', `${form}&paket=hizli-stand${plan.four ? '-4' : ''}`);
+      plan.quote = makeAction('Bağlantılarını seç', `${links.quick_stand}#baglantilar`);
     } else if (plan.kind === 'ucqr') {
       plan.page = makeAction('3’lü standı gör', `${links.review_stand}#uc-qr`);
       plan.quote = makeAction('Panelli Hızlı Bağlantı Standı', links.quick_stand);
@@ -463,7 +462,7 @@
     }
     return plan;
   };
-  const planActions = (plan, quoteFirst = true) => quoteFirst && /\/teklif\//.test(plan.quote.href) ? [plan.quote, plan.page] : [plan.page, plan.quote];
+  const planActions = (plan, quoteFirst = true) => quoteFirst && /\/teklif\/|#/.test(plan.quote.href) ? [plan.quote, plan.page] : [plan.page, plan.quote];
   const planText = plan => {
     const { kind, business, size, count, from } = plan;
     const price = () => {
@@ -614,10 +613,10 @@
       ];
     }
 
-    if (isQuoteOnly(query)) return onNfcPage ? [makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)] : [makeAction('Özel üretim, kurumsal, parça, maket', links.quote), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
+    if (isQuoteOnly(query)) return onNfcPage ? [makeAction('Sistemini seç', `${links.nfc}#sistemler`)] : [makeAction('Özel üretim, kurumsal, parça, maket', links.quote), makeAction('Sistemini seç', `${links.nfc}#sistemler`)];
 
     if (phoneHolder(fold(query))) return holderActions();
-    if (menuNew(fold(query))) return [makeAction('Menünün özelliklerini gör', `${links.restaurant}#${menuNew(fold(query)) === 'sorular' ? 'yazilim' : 'dijital-menu'}`), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
+    if (menuNew(fold(query))) return [makeAction('Menünün özelliklerini gör', `${links.restaurant}#${menuNew(fold(query)) === 'sorular' ? 'yazilim' : 'dijital-menu'}`), makeAction('Sistemini seç', `${links.nfc}#sistemler`)];
 
     const named = namedOf(query);
     if (named && !named.all) return namedActions(named);
@@ -634,7 +633,7 @@
     if (topic === 'bulk') return [makeAction('Kurumsal üretim', links.corporate), makeAction('Teklif oluştur', `${links.quote}?tur=kurumsal`)];
     if (topic === 'reviewLink') return [makeAction('Yorum bağlantısı nasıl alınır?', links.guide_review_link), makeAction('Ücretsiz yorum QR’ı oluştur', links.review_qr)];
     if (topic === 'reviewTool') return [makeAction('Ücretsiz yorum QR’ı oluştur', links.review_qr), makeAction('Yorum QR kodu nasıl yapılır?', links.guide_review_qr)];
-    if (topic === 'quickStand') return [makeAction('Hızlı Bağlantı Standı', links.quick_stand), makeAction('Hızlı stand için teklif al', `${links.quote}?tur=nfc&paket=hizli-stand`)];
+    if (topic === 'quickStand') return [makeAction('Hızlı Bağlantı Standı', links.quick_stand), makeAction('Bağlantılarını seç', `${links.quick_stand}#baglantilar`)];
     if (topic === 'projects') return [makeAction('Projeler', links.projects), makeAction('Kurumsal üretim', links.corporate)];
     if (topic === 'contact') return [makeAction('İletişim', links.contact), makeAction('WhatsApp', links.whatsapp)];
     if (topic === 'local') return [makeAction('Kuşadası 3D baskı', links.kusadasi), makeAction('Teklif oluştur', links.quote)];
@@ -653,7 +652,7 @@
       const plan = nfcPlan(query, history), project = projectPage(query);
       if (project) return [project, makeAction('NFC + QR sistemleri', links.nfc)];
       if (plan) return planActions(plan, Boolean(plan.business || plan.size || asksTransaction));
-      return [makeAction('NFC + QR sistemleri', links.nfc), makeAction('NFC + QR teklif formu', `${links.quote}?tur=nfc`)];
+      return [makeAction('NFC + QR sistemleri', links.nfc), makeAction('Sistemini seç', `${links.nfc}#sistemler`)];
     }
 
     // Soruda ürünün tam adı geçiyorsa, sohbetin öncesi ne olursa olsun o ürünün kartı gösterilir.
@@ -1117,7 +1116,7 @@
     ['Logolu ürün', () => guide.bulk(), 'İşletmem için logolu ürün istiyorum']
   ]);
   guide.tables = () => answer('Kaç masan var?', [], [['10’a kadar', 10], ['11–15', 15], ['16–20', 20], ['21–30', 30], ['31–50', 50], ['Daha fazla', 0]].map(([label, count]) =>
-    [label, () => count ? advise(`${count} masa restoran`) : answer('120 masaya kadar hazır fiyat var. Masa sayını yaz, paketini söyleyeyim; istersen formda kendin de seçebilirsin.', [makeAction('NFC + QR teklif formu', `${data.links?.quote}?tur=nfc`), makeAction('Restoran sistemi', data.links?.restaurant)]), count ? `${count} masa var` : '50’den fazla masa var']));
+    [label, () => count ? advise(`${count} masa restoran`) : answer('120 masaya kadar hazır fiyat var. Masa sayını yaz, paketini söyleyeyim; istersen sayfada kendin de seçebilirsin.', [makeAction('Paketini seç', `${data.links?.restaurant}#paketler`)]), count ? `${count} masa var` : '50’den fazla masa var']));
   guide.reviews = () => answer('Müşterin hesabı nerede ödüyor?', [], [
     ['Hesap masaya gidiyor', () => advise('adisyon duo'), 'Hesap masaya gidiyor, adisyonla yorum toplamak istiyorum'],
     ['Kasada, bankoda', () => advise('google yorum standı'), 'Müşteri kasada ödüyor, Google yorum istiyorum'],
