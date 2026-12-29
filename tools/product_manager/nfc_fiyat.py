@@ -12,7 +12,7 @@ KARTLAR = (*range(10, 61, 5), *range(70, 121, 10))
 # Masa Erişim Kartı: anahtar -> (ad, karttaki QR, karttaki NFC, 10 kart, 60'a kadar her 5 kart, sonra her 10 kart, 10 kartın yenilemesi)
 KART_MODEL = {'qr-duo': ('QR Duo', 2, 0, 11900, 4000, 6000, 2900), 'qr-trio': ('QR Trio', 3, 0, 12900, 5000, 8000, 3400),
               'hybrid-duo': ('Hybrid Duo', 2, 2, 16900, 6000, 10000, 3900), 'hybrid-trio': ('Hybrid Trio', 3, 3, 18900, 7000, 12000, 4400)}
-PAKETLER = ('baslangic', 'profesyonel', 'premium', 'hizli_stand')
+PAKETLER = ('baslangic', 'profesyonel', 'premium', 'hizli_stand', 'hizli_stand_4')
 
 
 def _satis(n, ilk, adim):
@@ -39,7 +39,7 @@ def _kart(qr, nfc, ilk, adim, adim10, yenileme):
 def varsayilan():
     masa = {n: {'price': _satis(n, 28900, 8000), 'renewal': _yenileme(n, 6900, 12900)} for n in MASALAR}
     return {'active_year': YIL, 'years': {YIL: {
-        'packages': {'baslangic': masa[10], 'profesyonel': masa[15], 'premium': masa[20], 'hizli_stand': {'price': 3900, 'renewal': 1290}},
+        'packages': {'baslangic': masa[10], 'profesyonel': masa[15], 'premium': masa[20], 'hizli_stand': {'price': 3900, 'renewal': 1290}, 'hizli_stand_4': {'price': 4900, 'renewal': 1590}},
         'special_restaurant_packages': {str(n): {'tables': n, 'nfc': n * 3, **masa[n]} for n in RESTORAN_OZEL},
         'feedback_duo_packages': _feedback(20900, 7000, 13900, 2),
         'feedback_trio_packages': _feedback(22900, 8000, 14900, 3),

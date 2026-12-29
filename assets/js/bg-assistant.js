@@ -218,7 +218,7 @@
     bulk: ['toplu','toptan','promosyon','hediyelik','logolu'],
     reviewLink: ['yorum bağlantı','yorum link','yorum adres'],
     reviewTool: ['yorum qr','yorum karekod','yorum için qr','qr oluştur','qr kodu oluştur','ücretsiz qr'],
-    quickStand: ['hızlı bağlantı','tek stand','wifi','wi-fi','birden fazla bağlantı','instagram'],
+    quickStand: ['hızlı bağlantı','hızlı stand','tek stand','wifi','wi-fi','birden fazla bağlantı','instagram'],
     projects: ['yaptığınız iş','önceki iş','referans','projeleriniz','neler yaptınız','yaptıklarınız'],
     contact: ['adresiniz','neredesiniz','yeriniz nerede','atölyeniz','telefon numara','iletişim','konumunuz'],
     local: ['kuşadası'],
@@ -248,7 +248,7 @@
     bulk: query => !hasAny(query, ['futbol','takım','galatasaray','fenerbahçe','beşiktaş','trabzon']) || hasAny(query, ['toplu','toptan','promosyon']),
     reviewLink: query => !hasAny(query, ['stand']),
     reviewTool: query => !hasAny(query, ['stand','menü']),
-    quickStand: query => hasAny(query, ['stand','nfc','qr','hızlı bağlantı']) && !['wifi', 'ucqr'].includes(nfcKind(query)),
+    quickStand: query => hasAny(query, ['stand','nfc','qr','hızlı bağlantı','hızlı stand']) && !['wifi', 'ucqr'].includes(nfcKind(query)),
     contact: query => !hasAny(query, ['nfc','qr','stand']),
     local: query => hasAny(query, ['3d','baskı','yazıcı']) && !hasAny(query, ['kargo','teslim','elden']),
     scale: query => hasAny(query, ['maket','ölçek','1/']),
@@ -389,6 +389,13 @@
     if (/menu|restoran|alerjen|garson|\d ?masa|\bmasa(lar|ya|da|mda|miz)|(baslangic|profesyonel|premium) paket/.test(folded)) return 'restoran';
     return '';
   };
+  // Hızlı Bağlantı Standı'nın iki fiyatı var; kaç bağlantı istendiği söylenmediyse ikisi de yazılır.
+  const fourLinks = folded => { const son = [...folded.matchAll(/\b(?:(?:3|4|uc|dort)\b[ '’]*(?:adet |tane |farkli |ayri )?(?:baglanti|link|nokta|nfc|qr|lu\b|li\b)|dortlu|uclu)/g)].pop(); return son ? /^(4|dort)/.test(son[0]) : null; };
+  const quickPrice = (four = null) => {
+    const row = key => (data.nfc?.packages || []).find(item => item.key === key), uc = row('hizli_stand'), dort = row('hizli_stand_4');
+    const yaz = (item, sayi) => item ? `${sayi} bağlantılı stand ${formatTl(item.price)}, yıllık yenilemesi ${formatTl(item.renewal)}.` : '';
+    return `${four === true ? yaz(dort, 4) : four === false ? yaz(uc, 3) : `${yaz(uc, 3)} ${yaz(dort, 4)}`} QR, logo çizimi ve ilk 12 ay fiyatın içinde.`.trim();
+  };
   // Konuşmadan ihtiyaç okunur, en son söylenen geçerlidir. Kapasite ve fiyat hep fiyat tablosundan gelir.
   const nfcPlan = (query, history = []) => {
     const plan = { kind: '', business: null, count: 0, named: null };
@@ -441,10 +448,9 @@
       plan.page = makeAction('Kasa Wi-Fi standı', `${links.review_stand}#wifi`);
       plan.quote = makeAction('Kartla birlikte teklif al', `${form}&paket=kart-qr-duo&wifi=1`);
     } else if (plan.kind === 'hizli') {
-      const row = (nfc.packages || []).find(item => item.key === 'hizli_stand');
-      if (row) plan.size = { name: 'Hızlı Bağlantı Standı', cap: 0, nfc: row.total_nfc, price: row.price, renewal: row.renewal, included: 'QR ve logo çizimi' };
+      plan.four = fourLinks(fold(turns.join(' ')));
       plan.page = makeAction('Hızlı Bağlantı Standı', links.quick_stand);
-      plan.quote = makeAction('Hızlı stand için teklif al', `${form}&paket=hizli-stand`);
+      plan.quote = makeAction('Hızlı stand için teklif al', `${form}&paket=hizli-stand${plan.four ? '-4' : ''}`);
     } else if (plan.kind === 'ucqr') {
       plan.page = makeAction('3’lü standı gör', `${links.review_stand}#uc-qr`);
       plan.quote = makeAction('Panelli Hızlı Bağlantı Standı', links.quick_stand);
@@ -472,7 +478,7 @@
     if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üçüncü nokta seçtiğin bağlantıya gider.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
     if (kind === 'duo') return `Google yorumu için Premium Feedback Duo’yu öneririm: çalışanın hesabı standla masaya getirir, müşteri hesaba bakarken telefonunu yaklaştırır, Google yorumun ya da Instagram’ın açılır. Ayrıca rica etmesi gerekmez.\n\n${price()}`;
     if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç nokta taşır: Google yorumu, sosyal ya da iletişim hesabın, menün ya da başka bir bağlantı.\n\n${price()}`;
-    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. 3 ya da 4 bağlantılı yapılır, standart 3’tür.'}\n\n${price()} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
+    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. 3 ya da 4 bağlantılı yapılır, standart 3’tür.'}\n\n${quickPrice(plan.four)} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
     if (kind === 'kart') return `Masa Erişim Kartı çift taraflı bant ya da yapıştırıcıyla masaya sabitlenir; stand gibi yer kaplamaz, çocuklar alıp oynayamaz. Renkleri ve çizimi logona göre tasarlanır. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de eklenir.'}`;
     if (kind === 'wifi') return `Evet, Kasa Wi-Fi standı var. Kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Masa Erişim Kartı ile birlikte ${formatTl(data.nfc?.extras?.wifi_stand_card?.price)}, tek başına ${formatTl(data.nfc?.extras?.wifi_stand?.price)}; tek ödeme, yıllık ücreti yok. Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
     if (kind === 'ucqr') return `Evet, 3 QR’lı stand var: sosyal medya hesabın, Google yorum ekranın ve WhatsApp ya da IBAN’ın yan yana durur.${(price => price ? ` Fiyatı ${price}, tek ödeme; yıllık ücret yok.` : ' Tek ödeme, yıllık ücret yok.')(data.services?.google_review_stand?.match(/3 QR’lı stand[^.]*?([\d.]+ TL)/)?.[1])}${(price => price ? ` Dokundurarak da açılan 3 QR + 3 NFC’lisi ${price}.` : '')(data.services?.google_review_stand?.match(/3 QR \+ 3 NFC’li stand[^.]*?([\d.]+ TL)/)?.[1])} Panel yoktur, bağlantı uzaktan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek istersen Hızlı Bağlantı Standı uygun.`;
@@ -731,11 +737,7 @@
     .replace(/\n{3,}/g, '\n\n')
     .trim();
 
-  const quickStandText = () => {
-    const stand = (data.nfc?.packages || []).find(item => fold(item.name).includes('hizli baglanti'));
-    const price = stand ? ` Fiyatı ${formatTl(stand.price)}${stand.renewal ? `, yıllık yenilemesi ${formatTl(stand.renewal)}` : ''}.` : '';
-    return `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi). İstersen 4 bağlantılı da yapılır; en fazla 4 olur.${price}`;
-  };
+  const quickStandText = (query = '') => `Hızlı Bağlantı Standı standart olarak 3 bağlantı açar (Instagram, Google, WhatsApp gibi). İstersen 4 bağlantılı da yapılır; en fazla 4 olur. ${quickPrice(fourLinks(fold(query)))}`;
 
   // Deterministic site links remain available even when OpenAI is unavailable.
   const localResolve = (query, history = []) => {
@@ -815,7 +817,7 @@
     if (topic === 'bulk') return { text: 'Logolu, markalı ya da adetli üretim yapıyoruz; iş yeri, düğün ve etkinlik için de olur. Teklif için ürünü, adedi ve varsa logonu yazman yeterli.', actions: contextualActions(query, '', history) };
     if (topic === 'reviewLink') return { text: 'Google yorum bağlantını İşletme Profili’ndeki “Daha fazla yorum alın” düğmesinden kopyalarsın; adımları rehberde anlattık. Bağlantıyı ücretsiz aracımıza yapıştırınca QR koda da dönüşür.', actions: contextualActions(query, '', history) };
     if (topic === 'reviewTool') return { text: 'Ücretsiz aracımıza Google yorum bağlantını yapıştırıyorsun, QR kodun ve yazdırılabilir masa kartın hemen hazır oluyor. Üyelik yok.', actions: contextualActions(query, '', history) };
-    if (topic === 'quickStand') return { text: quickStandText(), actions: contextualActions(query, '', history) };
+    if (topic === 'quickStand') return { text: quickStandText(query), actions: contextualActions(query, '', history) };
     if (topic === 'projects') return { text: 'İşletmeler ve kişiler için yaptığımız işler Projeler sayfasında.', actions: contextualActions(query, '', history) };
     if (topic === 'contact') return { text: 'Kuşadası’ndayız. WhatsApp’tan yazabilir ya da iletişim sayfasına bakabilirsin.', actions: contextualActions(query, '', history) };
     if (topic === 'local') return { text: 'Kuşadası’nda 3D baskı yapıyoruz; şehir içinde elden teslim, diğer yerlere kargo var. Dosyan, fotoğrafın ya da ölçün yeterli.', actions: contextualActions(query, '', history) };

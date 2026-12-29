@@ -1559,7 +1559,7 @@ def write_llms_sections_v33169():
         satir('Restoran QR menü ve NFC menü sistemi', 'nfc-qr/restoran', 'Masa standı, 10 dilde dijital menü, değerlendirme ve işletme paneli', [('Standart Restoran · Başlangıç', '10 masa'), ('Standart Restoran · Profesyonel', '15 masa'), ('Standart Restoran · Premium', '20 masa')]),
         satir('Premium Feedback Duo ve Trio', 'nfc-qr/feedback', 'Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, Trio’da menü bağlantısı', [('Premium Feedback Duo · 5 Stand / 10 NFC', '5 standlık Duo'), ('Premium Feedback Trio · 5 Stand / 15 NFC', '5 standlık Trio')]),
         satir('Masa Erişim Kartı', 'nfc-qr/masa-erisim-karti', 'Masaya sabitlenen, işletmeye özel QR ya da QR + NFC kartı, 10 kartlık paketler', [('QR Duo · 10 Kart', 'QR Duo'), ('QR Trio · 10 Kart', 'QR Trio'), ('Hybrid Duo · 10 Kart', 'Hybrid Duo'), ('Hybrid Trio · 10 Kart', 'Hybrid Trio')]),
-        satir('Hızlı Bağlantı Standı', 'nfc-qr/hizli-baglanti', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarından 3 ya da 4 tanesi tek standda', [('Hızlı Bağlantı Standı', '')]),
+        satir('Hızlı Bağlantı Standı', 'nfc-qr/hizli-baglanti', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarından 3 ya da 4 tanesi tek standda', [('Hızlı Bağlantı Standı, 3 bağlantı', '3 bağlantı'), ('Hızlı Bağlantı Standı, 4 bağlantı', '4 bağlantı')]),
         satir('Premium Plus', 'nfc-qr/premium-plus', 'Yakında; henüz satışta değil'),
     ]
     projeler = []
@@ -2364,7 +2364,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION='3.3.188'
+SITE_ASSET_VERSION='3.3.189'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2636,7 +2636,8 @@ def _bg_assistant_payload(prefix=''):
         'baslangic': ('Başlangıç', 10),
         'profesyonel': ('Profesyonel', 15),
         'premium': ('Premium', 20),
-        'hizli_stand': ('Hızlı Bağlantı Standı', 1),
+        'hizli_stand': ('Hızlı Bağlantı Standı, 3 bağlantı', 1),
+        'hizli_stand_4': ('Hızlı Bağlantı Standı, 4 bağlantı', 1),
     }
     package_rows = []
     for key, row in (pricing.get('packages') or {}).items():
@@ -2654,8 +2655,8 @@ def _bg_assistant_payload(prefix=''):
                 'total_nfc': int(capacity or 0) * 3,
                 'qr_included': int(capacity or 0) * 3,
             })
-        elif key == 'hizli_stand':
-            item.update({'stands': 1, 'total_nfc': 3, 'qr_included': 3})
+        elif key in ('hizli_stand', 'hizli_stand_4'):
+            item.update({'stands': 1, 'total_nfc': 4 if key.endswith('_4') else 3, 'qr_included': 4 if key.endswith('_4') else 3})
         package_rows.append(item)
 
     duo_rows = list(pricing['feedback_duo_packages'].values())
@@ -2749,7 +2750,7 @@ def _bg_assistant_payload(prefix=''):
                 'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir. İşletmenin kendisinin değiştirdiği iki şey dijital menüsü ve IBAN hesaplarıdır.',
                 'cards': 'Masa Erişim Kartı fiyatları card_packages tablosundadır (rows: kart sayısı, fiyat, yıllık yenileme). Karta dijital menü extras.card_menu, kart sayısından bağımsızdır. Kasa Wi-Fi standı kartla extras.wifi_stand_card, tek başına extras.wifi_stand; tek ödeme. Tekli kart sonradan en çok 4 tane: extras.card_qr_duo, card_qr_trio, card_hybrid_duo, card_hybrid_trio.',
                 'trio_menu': 'Trio’ya dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25.',
-                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; isteyene 4 bağlantı kurulur, fiyat değişmez. En fazla 4 bağlantı olur; 5 ya da 6 bağlantılı stand yapılmaz, özel üretim olarak da önerilmez. Her bağlantının QR kodu dahildir.',
+                'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; isteyene 4 bağlantı kurulur. Fiyatları ayrıdır: 3 bağlantı packages.hizli_stand, 4 bağlantı packages.hizli_stand_4; bağlantı sayısı söylenmediyse iki fiyatı da yaz. İkisinde de QR, logo çizimi ve ilk 12 ay dahildir. En fazla 4 bağlantı olur; 5 ya da 6 bağlantılı stand yapılmaz, özel üretim olarak da önerilmez. Her bağlantının QR kodu dahildir.',
                 'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her standda 2 NFC ve 2 QR vardır, QR dahildir.',
                 'special_restaurant': '25-120 masa özel restoran hazır paketleri special_restaurant_packages tablosundan seçilir; her masa için 3 NFC hesabı kullanılır.',
             },
@@ -3209,8 +3210,8 @@ def validate_reference_theme_output(html_text, items, label):
 NFC_SUBPAGE_SERVICES_V3384 = {
     'restoran': ('Restoran NFC + QR Sistemi', 'Restoranlar için NFC + QR Dijital Menü, feedback, analitik ve işletme paneli; 10–120 masa ölçeklenebilir.',
                  [('baslangic', 'Standart Restoran · Başlangıç'), ('profesyonel', 'Standart Restoran · Profesyonel'), ('premium', 'Standart Restoran · Premium')]),
-    'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 NFC bağlantılı, QR’lı, bağlantıları ücretsiz güncellenen stand.',
-                       [('hizli_stand', 'Hızlı Bağlantı Standı')]),
+    'hizli-baglanti': ('NFC Hızlı Bağlantı Standı', 'Instagram, Google, WhatsApp ve web için 3 ya da 4 NFC bağlantılı, QR’lı, bağlantıları ücretsiz güncellenen stand.',
+                       [('hizli_stand', 'Hızlı Bağlantı Standı, 3 bağlantı'), ('hizli_stand_4', 'Hızlı Bağlantı Standı, 4 bağlantı')]),
     'feedback': ('NFC Değerlendirme Standları (Feedback Duo / Trio)', 'İşletme içi müşteri geri bildirimi, Google değerlendirme akışı, seçilebilir dijital hedefler ve analitik.', []),
     'masa-erisim-karti': ('Masa Erişim Kartı', 'Masaya sabitlenen, işletmeye özel QR ve NFC kartı: Google yorumu, Instagram, WhatsApp, menü ya da seçilen bağlantı.', []),
     'premium-plus': ('Premium Plus Restoran Katmanı', 'Doğrudan masa siparişi, Misafir CRM, sadakat ve VIP tanıma için NFC üst katmanı.', []),
@@ -3271,7 +3272,8 @@ def sync_nfc_offer_schema(html_text, pricing):
         ('baslangic', 'Standart Restoran · Başlangıç'),
         ('profesyonel', 'Standart Restoran · Profesyonel'),
         ('premium', 'Standart Restoran · Premium'),
-        ('hizli_stand', 'Hızlı Bağlantı Standı'),
+        ('hizli_stand', 'Hızlı Bağlantı Standı, 3 bağlantı'),
+        ('hizli_stand_4', 'Hızlı Bağlantı Standı, 4 bağlantı'),
     ]
     for key, name in core:
         row = packages.get(key) if isinstance(packages.get(key), dict) else {}
@@ -3428,7 +3430,7 @@ def _nfc_v3167_restaurant_page(nfc_items):
 
 def _nfc_v3167_quick_page(nfc_items):
     # v3.3.153: gövde nfc_alt_v33153 modülünde; fiyat, görsel ve kayıtlar yine panelden.
-    content = NA.hizli(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar(), _faq_schema_v3319(C3396.QUICK_QA))
+    content = NA.hizli(active_nfc_pricing(), nfc_items, nfc_media_settings(), _nx_araclar(), _faq_schema_v3319(NA.hizli_soru(active_nfc_pricing(), _nx_araclar()['tl'])))
     return _nfc_v3167_page('Instagram, Google ve IBAN için NFC Standı | BG Studio 3D', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarını tek NFC standında toplayan Hızlı Bağlantı Standı. 3 ya da 4 bağlantı, QR ve logo çizimi dahil, uzaktan güncelleme.', 'hizli-baglanti', content)
 
 
@@ -4043,19 +4045,19 @@ def render_review_stand_page_v33109():
         return (f'<img src="../../{raw}" srcset="{esc(_responsive_srcset_for_asset_v3324(raw, "../../"))}" sizes="{sizes}" width="{w}" height="{h}" alt="{esc(alt)}" '
                 + ('fetchpriority="high"' if eager else 'loading="lazy" decoding="async"') + '>')
     nfc = active_nfc_pricing()
-    quick = (nfc.get('packages') or {}).get('hizli_stand') or {}
+    quick, quick4 = ((nfc.get('packages') or {}).get(k) or {} for k in ('hizli_stand', 'hizli_stand_4'))
     wifi = [((nfc.get('extras') or {}).get(k) or {}).get('price') for k in ('wifi_stand', 'wifi_stand_card')]
     wifi = wifi if all(wifi) else None
     offers = {'offers': [{'@type': 'Offer', 'name': n + ' Google yorum standı', 'priceCurrency': 'TRY', 'price': str(RS.PRICES[k]), 'availability': 'https://schema.org/InStock', 'url': BASE_URL + d['path'] + '#fiyat'} for k, n in [(o[0], o[1]) for o in RS.OPTIONS] + [('uc', '3 QR’lı'), ('ucn', '3 QR + 3 NFC’li')]]}
     body = (_service_schema_v3319(d['service_name'], d['service_type'], d['path'], d['service_desc'], offers) + _faq_schema_v3319(faq)
-            + RS.body_html(esc, d, cases[:2], _faq_block_v33109('Google yorum standı hakkında.', faq), image, quick.get('price'), quick.get('renewal'), wifi))
+            + RS.body_html(esc, d, cases[:2], _faq_block_v33109('Google yorum standı hakkında.', faq), image, quick, quick4, wifi))
     return _nfc_v3167_page(d['title'], d['description'], 'google-yorum-standi', body)
 
 
 def _quick_facts_v33127():
     pricing = active_nfc_pricing()
-    row = (pricing.get('packages') or {}).get('hizli_stand') or {}
-    return {'price': format_try(row.get('price')), 'renewal': format_try(row.get('renewal'))}
+    row, row4 = ((pricing.get('packages') or {}).get(k) or {} for k in ('hizli_stand', 'hizli_stand_4'))
+    return {'price': format_try(row.get('price')), 'renewal': format_try(row.get('renewal')), 'price4': format_try(row4.get('price')), 'renewal4': format_try(row4.get('renewal'))}
 
 
 def render_review_qr_page_v33115():
@@ -4381,7 +4383,8 @@ def _quote_package_options(pricing):
         if str(qty) in rows:
             opts.append(f'<option value="ozel-kapasite-{qty}">Özel Restoran · {qty} masa</option>')
     opts += [
-        '<option value="hizli-stand">Hızlı Bağlantı Standı</option>',
+        '<option value="hizli-stand">Hızlı Bağlantı Standı · 3 bağlantı</option>',
+        '<option value="hizli-stand-4">Hızlı Bağlantı Standı · 4 bağlantı</option>',
         *(f'<option value="kart-{k}">Masa Erişim Kartı · {v[0]}</option>' for k, v in NF.KART_MODEL.items()),
         '<option value="feedback-duo">Premium Feedback Duo</option>',
         '<option value="feedback-trio">Premium Feedback Trio</option>',

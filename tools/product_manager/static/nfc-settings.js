@@ -5,7 +5,7 @@ const YIL='2027';
 const sayili=(birim,nfc)=>rows=>Object.keys(rows).map(Number).sort((a,b)=>a-b).map(n=>[String(n),`${n} ${birim}`,`${n*nfc} NFC, ${n*nfc} QR`]);
 const sabit=defs=>()=>defs;
 const GRUPLAR=[
-  ['packages','Restoran ve Hızlı Stand','QR, dijital menü, web sitesi, logo çizimi ve kurulum dahil',sabit([['baslangic','Başlangıç','10 masa, 30 NFC, 30 QR'],['profesyonel','Profesyonel','15 masa, 45 NFC, 45 QR'],['premium','Premium','20 masa, 60 NFC, 60 QR'],['hizli_stand','Hızlı Bağlantı Standı','QR ve logo çizimi dahil']]),true],
+  ['packages','Restoran ve Hızlı Stand','QR, dijital menü, web sitesi, logo çizimi ve kurulum dahil',sabit([['baslangic','Başlangıç','10 masa, 30 NFC, 30 QR'],['profesyonel','Profesyonel','15 masa, 45 NFC, 45 QR'],['premium','Premium','20 masa, 60 NFC, 60 QR'],['hizli_stand','Hızlı Bağlantı Standı, 3 bağlantı','QR ve logo çizimi dahil'],['hizli_stand_4','Hızlı Bağlantı Standı, 4 bağlantı','QR ve logo çizimi dahil']]),true],
   ['special_restaurant_packages','Restoran, 25 masa ve üzeri','Her şey dahil',sayili('masa',3)],
   ['feedback_duo_packages','Premium Feedback Duo','QR ve logo çizimi dahil',sayili('stand',2)],
   ['feedback_trio_packages','Premium Feedback Trio','QR ve logo çizimi dahil',sayili('stand',3)],

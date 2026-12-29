@@ -58,14 +58,14 @@ LEARN = [
     ('Haftalık rapor', 'Haftanın özeti panelde hazır olur.'),
 ]
 
-def compare_rows(quick_price, quick_renewal):
+def compare_rows(quick, quick4):
     """Hızlı Bağlantı fiyatı panel ayarından gelir; burada elle yazılmaz."""
-    quick = (_tl(quick_price) if quick_price else 'Sayfasında') + (f', yıllık yenileme {_tl(quick_renewal)}' if quick_renewal else '')
+    fiyat = '; '.join(f"{n} bağlantı {_tl(r['price'])}, yıllık yenileme {_tl(r['renewal'])}" for n, r in ((3, quick or {}), (4, quick4 or {})) if r.get('price') and r.get('renewal')) or 'Sayfasında'
     return [
         ('Google yorum standı', 'Yalnızca Google yorumu toplamak isteyenler', None,
          [('Fiyat', f"{_tl(PRICES['qr'])} ya da {_tl(PRICES['nfc'])}, 3’lü {_tl(PRICES['uc'])} ya da {_tl(PRICES['ucn'])}, tek ödeme"), ('Bağlantı', '1, doğrudan Google yorum; 3’lü standda 3'), ('Panel ve açılış takibi', 'Yok'), ('Memnuniyet soruları', 'Yok')]),
         ('Hızlı Bağlantı Standı', 'Yorumun yanında Instagram, WhatsApp, IBAN isteyenler', '../hizli-baglanti/',
-         [('Fiyat', quick), ('Bağlantı', '3 ya da 4, standart 3'), ('Panel ve açılış takibi', 'Var, her bağlantı ayrı'), ('Memnuniyet soruları', 'Yok')]),
+         [('Fiyat', fiyat), ('Bağlantı', '3 ya da 4, standart 3'), ('Panel ve açılış takibi', 'Var, her bağlantı ayrı'), ('Memnuniyet soruları', 'Yok')]),
         ('Premium Feedback', 'Önce memnuniyeti ölçmek isteyen restoran ve kafeler', '../feedback/',
          [('Fiyat', 'Masa sayısına göre, sayfasında'), ('Bağlantı', 'Duo 2, Trio 3'), ('Panel ve açılış takibi', 'Var, her stand ayrı'), ('Memnuniyet soruları', 'Var, ardından Google')]),
     ]
@@ -99,7 +99,7 @@ def _panel(esc):
             f'<fieldset class="ys-tabs"><legend>Dönem</legend>{radios}</fieldset>{panes}</div>')
 
 
-def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=None, wifi=None):
+def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=None):
     """cases: [(ad, tür, okutma, yorum artışı, görsel, proje adresi, NFC kısa adı, artış)]; image(raw, alt, sizes, eager) -> <img>"""
     links = ''.join(f'<li><i>{ic}</i><h3>{esc(n)}</h3><p>{esc(a)}</p><p><b>Panelde</b> {esc(b)}</p></li>' for ic, n, a, b in LINKS)
     learn = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in LEARN)
@@ -111,7 +111,7 @@ def body_html(esc, d, cases, faq_block, image, quick_price=None, quick_renewal=N
     compare = ''.join(
         f'<article><h3>{esc(n)}</h3><p>{esc(who)}</p><dl>' + ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows) + '</dl>'
         + (f'<a class="text-cta" href="{href}">İncele</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön</a>') + '</article>'
-        for n, who, href, rows in compare_rows(quick_price, quick_renewal))
+        for n, who, href, rows in compare_rows(quick, quick4))
     options = ''.join(
         f'<article class="ys-opt is-{k}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
         f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'

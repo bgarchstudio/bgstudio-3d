@@ -43,6 +43,7 @@
   const countInput = form.querySelector('#tk-adet');
   const cardWraps = [...form.querySelectorAll('[data-nfc-kart-alan]')];
   const cardModel = form.querySelector('[data-nfc-kart-model]');
+  const quickSelect = form.querySelector('[data-nfc-hizli]');
   const cardCount = form.querySelector('[data-nfc-kart]');
   const extras = form.querySelector('[data-nfc-ekler]');
   const menuText = form.querySelector('[data-nfc-menu-metin]');
@@ -150,10 +151,12 @@
     baslangic: { title: 'Başlangıç', tables: 10, nfc: 30 },
     profesyonel: { title: 'Profesyonel', tables: 15, nfc: 45 },
     premium: { title: 'Premium', tables: 20, nfc: 60 },
-    'hizli-stand': { title: 'Hızlı Bağlantı Standı', stands: 1, nfc: 3 }
+    'hizli-stand': { title: 'Hızlı Bağlantı Standı, 3 bağlantı', stands: 1, nfc: 3 },
+    'hizli-stand-4': { title: 'Hızlı Bağlantı Standı, 4 bağlantı', stands: 1, nfc: 4 }
   };
 
   const isCard = key => key.startsWith('kart-');
+  const isQuick = key => key.startsWith('hizli-stand');
   const isFeedback = key => key === 'feedback-duo' || key === 'feedback-trio';
 
   const selectedPackageFacts = () => {
@@ -219,7 +222,7 @@
     }
 
     const meta = standardMeta[key];
-    const packageKey = key === 'hizli-stand' ? 'hizli_stand' : key;
+    const packageKey = isQuick(key) ? key.replaceAll('-', '_') : key;
     const row = packages[packageKey] || {};
     if (!meta) return null;
 
@@ -231,7 +234,7 @@
       tables: meta.tables || null,
       stands: meta.stands || null,
       nfc: meta.nfc,
-      qrCount: key === 'hizli-stand' ? 3 : (meta.tables || 0) * 3,
+      qrCount: isQuick(key) ? meta.nfc : (meta.tables || 0) * 3,
       capacityText: meta.tables
         ? `${meta.tables} masa, ${meta.nfc} NFC`
         : `${meta.stands} stand, ${meta.nfc} NFC`
@@ -263,13 +266,14 @@
     const key = packageSelect?.value || '';
     const table = isTable(key);
     const counted = key === 'ozel-kapasite-custom';
-    systemButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.nfcSistem === (table ? 'restoran' : isCard(key) ? 'kart' : key))));
+    systemButtons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.nfcSistem === (table ? 'restoran' : isCard(key) ? 'kart' : isQuick(key) ? 'hizli-stand' : key))));
     if (tableWrap) tableWrap.hidden = !table;
     if (tableSelect && table) tableSelect.value = key;
     if (feedbackWrap) feedbackWrap.hidden = !isFeedback(key);
     if (feedbackSelect) feedbackSelect.disabled = !isFeedback(key);
     cardWraps.forEach(wrap => { wrap.hidden = !isCard(key); wrap.querySelector('select').disabled = !isCard(key); });
     if (cardModel && isCard(key)) cardModel.value = key;
+    if (quickSelect) { quickSelect.closest('[data-nfc-hizli-alan]').hidden = quickSelect.disabled = !isQuick(key); if (isQuick(key)) quickSelect.value = key; }
     if (countWrap) {
       countWrap.hidden = !counted;
       countInput.disabled = !counted;
@@ -324,6 +328,7 @@
     if (tableSelect.value === 'ozel-kapasite-custom') countInput?.focus();
   });
   cardModel?.addEventListener('change', () => pickPackage(cardModel.value));
+  quickSelect?.addEventListener('change', () => pickPackage(quickSelect.value));
   cardCount?.addEventListener('change', updateNfc);
   countInput?.addEventListener('input', updateNfc);
   packageSelect?.addEventListener('change', updateNfc);

@@ -111,7 +111,7 @@ const userConversationText = (history, message) => [
 
 const classifyIntent = (text, context) => {
   if (includesAny(text, ['berkant gökbel','berkant gokbel','bg studio sahibi','bg studio kurucusu','kurucu kim','sahibi kim'])) return 'founder';
-  if (includesAny(text, ['nfc','qr','restoran','masa','feedback','duo','trio','erişim kart','erisim kart','google yorum','dijital menü','dijital menu','başlangıç paket','baslangic paket','profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti'])) return 'nfc';
+  if (includesAny(text, ['nfc','qr','restoran','masa','feedback','duo','trio','erişim kart','erisim kart','google yorum','dijital menü','dijital menu','başlangıç paket','baslangic paket','profesyonel paket','premium paket','hızlı bağlantı','hizli baglanti','hızlı stand','hizli stand'])) return 'nfc';
   if (includesAny(text, ['özel üretim','ozel uretim','kişiye özel','kisiye ozel','model yaptır','tasarım yaptır'])) return 'custom';
   if (includesAny(text, ['prototip','teknik parça','yedek parça','ölçülü parça','olculu parca'])) return 'prototype';
   if (includesAny(text, ['kurumsal','toptan','logolu','adetli üretim','adetli uretim'])) return 'corporate';
@@ -139,6 +139,11 @@ const formatTl = value => {
   return `${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 }).format(n)} TL`;
 };
 
+// Hızlı Bağlantı Standı: 3 ve 4 bağlantının fiyatı ayrıdır.
+const FOUR_LINKS = /(^|\s)((4|dört|dort)[\s'’]*(adet |tane |ayrı |farklı )?(bağlant|baglant|link|nokta|nfc|qr|lü|lu))/i;
+const THREE_LINKS = /(^|\s)((3|üç|uc)[\s'’]*(adet |tane |ayrı |farklı )?(bağlant|baglant|link|nokta|nfc|qr|lü|lu))/i;
+const isQuickStand = topic => String(topic || '').startsWith('hizli_stand');
+
 const resolveNfcTopic = text => {
   const normalized = fold(text);
   if (/(^|\s)kart(a|ı|i|lar|ları|lari|la|lı|li|ta)?(\s|$|[?.,!])/i.test(normalized) || includesAny(normalized, ['hybrid','hibrit'])) return 'masa_karti';
@@ -147,7 +152,7 @@ const resolveNfcTopic = text => {
   if (includesAny(normalized, ['başlangıç paket','baslangic paket','başlangıç','baslangic'])) return 'baslangic';
   if (includesAny(normalized, ['profesyonel paket','profesyonel'])) return 'profesyonel';
   if (includesAny(normalized, ['premium paket']) && !includesAny(normalized, ['feedback','duo','trio'])) return 'premium';
-  if (includesAny(normalized, ['hızlı bağlantı','hizli baglanti','hızlı stand','hizli stand'])) return 'hizli_stand';
+  if (includesAny(normalized, ['hızlı bağlantı','hizli baglanti','hızlı stand','hizli stand'])) return FOUR_LINKS.test(normalized) ? 'hizli_stand_4' : 'hizli_stand';
   return '';
 };
 
@@ -201,6 +206,10 @@ const resolveNfcConversationState = (message, history) => {
         state.menu_addon = false;
       }
       state.topic = explicitTopic;
+      state.links_known = isQuickStand(explicitTopic) && (FOUR_LINKS.test(normalized) || THREE_LINKS.test(normalized));
+    } else if (isQuickStand(state.topic) && (FOUR_LINKS.test(normalized) || THREE_LINKS.test(normalized))) {
+      state.topic = FOUR_LINKS.test(normalized) ? 'hizli_stand_4' : 'hizli_stand';
+      state.links_known = true;
     }
 
     const tables = extractCount(text, 'masa|masalik|masalık');
@@ -213,7 +222,7 @@ const resolveNfcConversationState = (message, history) => {
 
     const implicitCount = numberOnly !== null ? numberOnly : bundled;
     if (implicitCount !== null && tables === null && stands === null) {
-      if (state.topic === 'feedback_duo' || state.topic === 'feedback_trio' || state.topic === 'hizli_stand') {
+      if (state.topic === 'feedback_duo' || state.topic === 'feedback_trio' || isQuickStand(state.topic)) {
         state.stands = implicitCount;
       } else if (state.topic) {
         state.tables = implicitCount;
@@ -324,7 +333,9 @@ const deriveNfcFacts = (message, history, context) => {
     renewal: numeric(selected.renewal),
     calculated_scope_total: basePrice,
     calculated_scope_total_text: basePrice === null ? '' : formatTl(basePrice),
-    included: state.topic === 'hizli_stand' ? 'QR ve logo çizimi fiyatın içindedir.' : 'QR, dijital menü, web sitesi, logo çizimi ve kurulum fiyatın içindedir.',
+    links_known: isQuickStand(state.topic) ? Boolean(state.links_known) : undefined,
+    other_option: isQuickStand(state.topic) ? standardByKey(state.topic === 'hizli_stand' ? 'hizli_stand_4' : 'hizli_stand') : undefined,
+    included: isQuickStand(state.topic) ? 'QR ve logo çizimi fiyatın içindedir.' : 'QR, dijital menü, web sitesi, logo çizimi ve kurulum fiyatın içindedir.',
     note: 'Durum kronolojik kullanıcı mesajlarından çıkarılır. En son sayı ve en son paket seçimi önceki değerlerin üzerine yazar.'
   };
 };
@@ -347,6 +358,10 @@ const deterministicNfcPriceReply = (currentMessage, history, facts) => {
     if (facts.menu_addon_price) lines.push(`Dijital menü: ${formatTl(facts.menu_addon_price)}. Toplam: ${formatTl(facts.calculated_scope_total)}.`);
   } else {
     lines.push(`${facts.package_tables ? `${facts.package_tables} masalık ` : ''}${facts.selected_package}: ${formatTl(facts.base_price)}.`);
+  }
+  if (facts.other_option && !facts.links_known) {
+    const yaz = (ad, fiyat, yenileme) => `${ad}: ${formatTl(fiyat)}, yıllık yenilemesi ${formatTl(yenileme)}.`;
+    return [yaz(facts.selected_package, facts.base_price, facts.renewal), yaz(facts.other_option.name, facts.other_option.price, facts.other_option.renewal), 'İkisinde de QR, logo çizimi ve ilk 12 ay fiyatın içindedir.'].join(' ');
   }
   if (facts.included) lines.push(facts.included);
   if (facts.renewal) lines.push(`İlk 12 aydan sonra yıllık yenileme: ${formatTl(facts.renewal)}.`);

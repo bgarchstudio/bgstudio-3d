@@ -24,7 +24,7 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
         ('kart', 'Masa Erişim Kartı', 'Masaya sabitlenen kart. 2 ya da 3 QR, isterseniz NFC’li.', f'{kr["cards"]} kart {tl(kr["price"])}'),
         ('feedback-duo', 'Premium Feedback Duo', 'Hesapla masaya gelir. Stand başına 2 NFC ve 2 QR.', f'{duo["stands"]} stand {tl(duo["price"])}'),
         ('feedback-trio', 'Premium Feedback Trio', 'Hesapla masaya gelir. Stand başına 3 NFC ve 3 QR.', f'{trio["stands"]} stand {tl(trio["price"])}'),
-        ('hizli-stand', 'Hızlı Bağlantı Standı', 'Tek stand, üç ayrı bağlantı.', tl(p['hizli_stand']['price']))))
+        ('hizli-stand', 'Hızlı Bağlantı Standı', 'Tek stand, 3 ya da 4 ayrı bağlantı.', f'3 bağlantı {tl(p["hizli_stand"]["price"])}')))
     masa = ''.join(f'<option value="{v}">{m} masa</option>' for v, m in [('baslangic', 10), ('profesyonel', 15), ('premium', 20)] + [(f'ozel-kapasite-{m}', m) for m in kapasiteler])
     menu = (f'<label data-nfc-ek="nfc_menu"><input type="checkbox" id="nfc_menu" name="nfc_menu" data-nfc-option><span><strong>Dijital menü</strong>'
             f'<small data-nfc-menu-metin>+{tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. Üçüncü nokta 10 dilde menünüzü ve web sitenizi açar.</small></span></label>'
@@ -38,6 +38,7 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
             f'<div class="field" data-feedback-capacity-wrap hidden><label for="quote-feedback-capacity">Kaç stand?</label><select id="quote-feedback-capacity" name="feedback_duo_capacity">{duo_options}</select></div>'
             f'<div class="field" data-nfc-kart-alan hidden><label for="tk-kart-model">Hangi model?</label><select id="tk-kart-model" data-nfc-kart-model>{model}</select></div>'
             f'<div class="field" data-nfc-kart-alan hidden><label for="tk-kart">Kaç kart?</label><select id="tk-kart" data-nfc-kart>{adet}</select></div>'
+            f'<div class="field" data-nfc-hizli-alan hidden><label for="tk-hizli">Kaç bağlantı?</label><select id="tk-hizli" data-nfc-hizli><option value="hizli-stand">3 bağlantı, {tl(p["hizli_stand"]["price"])}</option><option value="hizli-stand-4">4 bağlantı, {tl(p["hizli_stand_4"]["price"])}</option></select></div>'
             f'<div class="field" data-nfc-adet-alan hidden><label for="tk-adet">Kaç stand?</label><input id="tk-adet" name="nfc_adet" type="number" inputmode="numeric" min="1" max="9999" placeholder="Örn. 130"></div></div>'
             f'<fieldset class="tk-ek" data-nfc-ekler hidden><legend>Eklemek ister misiniz?</legend>{menu}</fieldset></section>'
             '<aside class="tk-ozet" data-quote-scope="nfc" hidden aria-label="Teklif özetiniz" aria-live="polite"><p class="tk-bos" data-nfc-bos>Sistemi seçin, fiyat burada görünür.</p>'

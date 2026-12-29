@@ -8097,3 +8097,6 @@ main .nx-alt h1{font-size:clamp(2.7rem,12cqi,6rem)!important}
 main .ys-uc-foto{align-self:stretch;min-height:0;aspect-ratio:4/3}
 }
 @media(min-width:1800px){.nx-alt,.nx-alt-feedback{--nx-kenar:max(80px,calc((100% - 1760px)/2))}}
+/* v3.3.189 · Hızlı Bağlantı Standı: 3 ve 4 bağlantının fiyatı ayrı */
+.nx-secenek .nx-secenek-fiyat{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:14px;color:var(--ink-soft);font-size:var(--y7);font-variant-numeric:tabular-nums}.nx-secenek-fiyat strong{color:var(--ink);font-size:var(--y3);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.nx-hesap-iki .nx-toplam+.nx-toplam{padding-top:22px;border-top:1px solid rgba(255,255,255,.16)}
