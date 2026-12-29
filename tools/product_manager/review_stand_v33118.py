@@ -33,12 +33,19 @@ OPTIONS = [
     ('nfc', 'QR + NFC', 'Müşteri telefonunu dokundurur ya da QR’ı okutur. NFC’si olmayan telefon da açar.', [_QR_ART, _NFC_ART]),
 ]
 
+_PIN = _CIZ % '<path d="M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12z"/><path d="m12 6 .95 1.900 2.100.300-1.525 1.475.375 2.075L12 10.750l-1.900 1 .375-2.075L8.950 8.200l2.100-.300z"/>'
+_AG = _CIZ % '<circle cx="6" cy="12" r="2.500"/><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="m8.200 10.800 7.100-4.100M8.200 13.200l7.100 4.100"/>'
+_ZIN = _CIZ % '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>'
+
 LINKS = [
     (_G, 'Google yorum', 'Yorum yazma ekranı doğrudan açılır.', 'Ekranın kaç kez açıldığı. Profiliniz bağlandığında puanınız, yorum sayınız ve en yeni yorumlarınız da tek ekranda.'),
     (_IG, 'Instagram', 'Hesabınız açılır, takip etmek tek dokunuş kalır.', 'Hesabınızın standdan kaç kez açıldığı.'),
     (_WA, 'WhatsApp ve duyuru kanalı', 'Size yazar ya da kampanya kanalınıza katılır.', 'Sohbetin ya da kanalın kaç kez açıldığı.'),
     (_BANK, 'IBAN ve ödeme bilgileri', 'Hesaplarınızı görür, IBAN’ı tek dokunuşla kopyalar.', 'Ödeme sayfasının kaç kez açıldığı.'),
-    (_WEB, 'Web sitesi, menü, TikTok', 'Seçtiğiniz herhangi bir sayfa açılır.', 'Her bağlantının kendi açılış sayısı.'),
+    (_WEB, 'Dijital menü ve web sitesi', 'Var olan menünüz ya da web siteniz açılır.', 'Menünün ve sitenin ayrı açılış sayısı.'),
+    (_PIN, 'Tripadvisor', 'İşletme sayfanız açılır.', 'Sayfanın kaç kez açıldığı.'),
+    (_AG, 'Diğer sosyal hesaplar', 'Facebook, TikTok, X, YouTube, LinkedIn, Pinterest, Threads, Telegram ya da Snapchat.', 'Her hesabın kendi açılış sayısı.'),
+    (_ZIN, 'Başka bir bağlantı', 'Randevu, kampanya ya da istediğiniz başka bir sayfa.', 'Bağlantının kaç kez açıldığı.'),
 ]
 
 # Örnek panel: (etiket, tekil, [(simge, ad, açılış)], NFC, QR, saatler 10–23, iPhone %)
@@ -113,7 +120,7 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
         + (f'<a class="text-cta" href="{href}">İncele</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön</a>') + '</article>'
         for n, who, href, rows in compare_rows(quick, quick4))
     options = ''.join(
-        f'<article class="ys-opt is-{k}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
+        f'<article class="ys-opt is-{k}" id="{"yalniz-qr" if k == "qr" else "qr-nfc"}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
         f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'
         for k, n, t, art in OPTIONS)
     son = ('WhatsApp', 'IBAN')

@@ -177,8 +177,8 @@ def _sistemler(fiyat, medya, ton, tl, prefix):
 def _tekli(fiyat, tl, prefix):
     """Paket olmayan, tek ödemeli standlar; sayfası google-yorum-standi/, fiyatı RS.PRICES ve Wi-Fi için nfc_fiyat.py."""
     wifi = fiyat['ek']['wifi_stand'].get('price')
-    kart = [('google-yorum-standi', 'Google yorum standı', 'QR’ı okutan müşteri doğrudan Google yorum ekranınıza gelir.', RS.PRICES['qr'], '#fiyat', 'Üstünde QR kod ve Google simgesi olan beyaz stand'),
-            ('google-yorum-nfc', 'QR + NFC’li Google yorum standı', 'QR’ın yanında NFC de var; telefonunu yaklaştıran da yorum ekranını açar.', RS.PRICES['nfc'], '#fiyat', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand; yanındaki telefonda yorum ekranı açık'),
+    kart = [('google-yorum-standi', 'Google yorum standı', 'QR’ı okutan müşteri doğrudan Google yorum ekranınıza gelir.', RS.PRICES['qr'], '#yalniz-qr', 'Üstünde QR kod ve Google simgesi olan beyaz stand'),
+            ('google-yorum-nfc', 'QR + NFC’li Google yorum standı', 'QR’ın yanında NFC de var; telefonunu yaklaştıran da yorum ekranını açar.', RS.PRICES['nfc'], '#qr-nfc', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand; yanındaki telefonda yorum ekranı açık'),
             ('wifi-standi', 'Wi-Fi QR standı', 'QR’ı okutan misafir şifre yazmadan Wi-Fi’nize bağlanır.', wifi, '#wifi', 'Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand'),
             ('uclu-whatsapp', '3 QR’lı stand', 'Sosyal medya hesabınız, Google yorumunuz ve WhatsApp ya da IBAN’ınız yan yana.', RS.PRICES['uc'], '#uc-qr', 'Üstünde Instagram, Google ve WhatsApp için üç QR kod olan beyaz stand'),
             ('uclu-nfc-whatsapp', '3 QR + 3 NFC’li stand', 'Aynı üç bağlantı, telefon yaklaştırılarak da açılır.', RS.PRICES['ucn'], '#uc-nfc', 'Üç QR kodu ve üç dokunma noktası olan beyaz stand; yanındaki telefonda yorum ekranı açık')]

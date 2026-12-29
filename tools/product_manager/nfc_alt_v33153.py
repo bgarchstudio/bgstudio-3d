@@ -70,12 +70,41 @@ def _rest_sss(f, tl):
     ]
 
 
+# v3.3.191 Örnek web sitesi: dizüstü ve telefon ekranı. Defne uydurma örnek işletmedir; yorum, puan ve fiyat yazılmaz.
+W = '../../assets/images/nfc/web/'
+_ik = lambda d: f'<svg viewBox="0 0 24 24"><path d="{d}"/></svg>'
+_DEFNE = '<svg class="ws-dal" viewBox="0 0 24 24"><path d="M12 21V8M12 13c-4 0-6-2-6.500-5.500C9 7.500 12 9.500 12 13zM12 10c4 0 6-2 6.500-5.500C15 4.500 12 6.500 12 10zM12 18c4 0 6-2 6.500-5.500C15 12.500 12 14.500 12 18z"/></svg>'
+_HARITA = '<svg class="ws-harita" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><path fill="#e8ebe6" d="M0 0h320v180H0z"/><path fill="#c9dbe4" d="M0 128c70-22 120 8 190-6s90-24 130-14v72H0z"/><path fill="#d3dfcd" d="M0 0h84v52H0zM236 18h84v48h-84z"/><path d="M-5 84 130 72l200 18M108-5l22 130M222-5l-16 128" fill="none" stroke="#fff" stroke-width="9"/><path d="M165 100c-15-17-22-27-22-37a22 22 0 0 1 44 0c0 10-7 20-22 37z" fill="#2c5443"/><circle cx="165" cy="63" r="8" fill="#fff"/></svg>'
+_SAAT = '<p><i>Pazartesi–Perşembe</i><b>09.00–23.00</b></p><p><i>Cuma–Pazar</i><b>09.00–00.00</b></p>'
+
+
+def _web_ekran():
+    y = lambda ad, m: f'<li><img src="{NM.G}{ad}-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><b>{m}</b></li>'
+    kapak = lambda boy, w, h: f'<img src="{W}kapak{boy}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">'
+    galeri = ''.join(f'<img src="{W}{ad}.webp" width="640" height="480" alt="" loading="lazy" decoding="async">' for ad in ('kahvalti', 'masa'))
+    genis = (f'<div class="ws-ust"><b>{_DEFNE}Defne</b><span>Menü</span><span>Galeri</span><span>Konum</span><em>Rezervasyon</em></div>'
+             f'<div class="ws-kapak">{kapak("", 1344, 768)}<div><b>Defne Kahve &amp; Mutfak</b><p><u></u>Şu an açık, kapanış 23.00</p><p class="ws-dugme"><em>Menüyü gör</em><em class="is-acik">Yol tarifi</em></p></div></div>'
+             f'<div class="ws-bolum"><b>Menüden</b><ul>{y("levrek", "Levrek ızgara")}{y("kofte", "Izgara köfte")}{y("salata", "Çoban salata")}{y("sutlac", "Fırın sütlaç")}</ul></div>'
+             f'<div class="ws-bolum ws-galeri"><b>Galeri</b><div>{galeri}</div></div>'
+             f'<div class="ws-bolum ws-son"><div>{_HARITA}</div><div class="ws-saat"><b>Çalışma saatleri</b>{_SAAT}<p class="ws-dugme"><em>Google yorumları</em></p></div></div>')
+    ikon = [('Ara', 'M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z'),
+            ('WhatsApp', 'M4 20l1.200-4A8 8 0 1 1 8 18.800zM9 9c0 3.500 2.500 6 6 6'),
+            ('Konum', 'M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'),
+            ('Menü', 'M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 21v-7h-2.500V7c0-2.500 1.200-4 2.500-4z')]
+    dar = (f'<div class="ws-kapak">{kapak("-dar", 640, 720)}<div>{_DEFNE}<b>Defne Kahve &amp; Mutfak</b><p><u></u>Şu an açık, kapanış 23.00</p></div></div>'
+           f'<ul class="ws-ikon">{"".join(f"<li>{_ik(p)}<span>{a}</span></li>" for a, p in ikon)}</ul>'
+           '<div class="ws-bolum ws-form"><b>Masa ayırtın</b><p><i>Tarih</i><b>Cuma</b></p><p><i>Saat</i><b>20.00</b></p><p><i>Kişi</i><b>4</b></p><p class="ws-dugme"><em>WhatsApp’tan gönder</em></p></div>'
+           f'<div class="ws-bolum ws-saat"><b>Çalışma saatleri</b>{_SAAT}</div><div class="ws-bolum">{_HARITA}</div>')
+    return (f'<div class="ws-sahne" aria-hidden="true"><div class="ws-cihazlar"><div class="ws-pc"><div class="ws-ekran"><div class="ws-sayfa">{genis}</div></div></div>'
+            f'<div class="ws-tel"><div class="ws-ekran"><div class="ws-sayfa">{dar}</div></div></div></div></div>')
+
+
 def _web_sitesi():
     madde = [('Google işletme sayfanıza eklersiniz', 'Sizi haritada bulan kişi web sitesi düğmesine basınca sayfanız açılır.'),
              ('Instagram biyografinize koyarsınız', 'Aynı bağlantı WhatsApp, Facebook ve TikTok’ta da kullanılır. Adresi hiç değişmez.'),
              ('Nereden geldiklerini görürsünüz', 'Panel; web sitesi ve menü açılışlarını Instagram, Google, WhatsApp, Facebook ve doğrudan bağlantı diye ayırır. Masadaki NFC ve QR okutmaları ayrı sayılır.')]
-    return (f'<section class="nx-ne" id="web-sitesi"><div class="shell nx-ne-ic"><div><h2>Pakete web siteniz de dahil.</h2><p>Telefon, WhatsApp, rezervasyon, konum, galeri, Google yorumları ve çalışma saatleri tek sayfada durur. Sayfa Google aramalarına açıktır.</p>'
-            f'<p>İsterseniz web sitesinde menüyü ya da fiyatları gizlersiniz; masadan açılan menü değişmez.</p></div><ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in madde)}</ul></div></section>')
+    return (f'<section class="nx-ne nx-ws" id="web-sitesi"><div class="shell nx-ne-ic"><div><h2>Pakete web siteniz de dahil.</h2><p>Telefon, WhatsApp, rezervasyon, konum, galeri, Google yorumları ve çalışma saatleri tek sayfada durur. Sayfa Google aramalarına açıktır.</p>'
+            f'<p>İsterseniz web sitesinde menüyü ya da fiyatları gizlersiniz; masadan açılan menü değişmez.</p><p class="ws-not">Ekranlar temsilidir; Defne örnek bir işletmedir.</p></div>{_web_ekran()}<ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in madde)}</ul></div></section>')
 
 
 def rest_sorular(pricing, tl):
@@ -160,7 +189,8 @@ def feedback(pricing, items, medya, b):
 
 
 # ---------------------------------------------------------------- Hızlı Bağlantı
-HEDEFLER = ['Instagram', 'Google', 'WhatsApp', 'Web sitesi', 'Facebook', 'TikTok', 'Menü ya da özel URL', 'IBAN ve ödeme bilgileri', 'diğer bağlantılar']
+# Paneldeki platform listesiyle aynı tutulur (kullanıcı, 29.12.2026)
+HEDEFLER = ['Google yorum', 'Instagram', 'WhatsApp', 'IBAN ve ödeme bilgileri', 'Dijital menü', 'Web sitesi', 'Tripadvisor', 'Facebook', 'TikTok', 'X', 'YouTube', 'LinkedIn', 'Pinterest', 'Threads', 'Telegram', 'Snapchat', 'Başka bir bağlantı']
 
 
 def _hizli_fiyat(pricing, tl):
