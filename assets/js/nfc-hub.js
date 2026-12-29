@@ -364,7 +364,7 @@
   addEventListener('hashchange', arrive);
 })();
 
-/* v3.3.195 Sipariş mesajında boş kalan "İşletmemin adı" ve "Stand adedi" satırlarını WhatsApp açılmadan önce sorar; adet zaten seçildiyse (Premium Feedback) yalnız işletme adını sorar. JS kapalıysa bağlantı eskisi gibi açılır. */
+/* v3.3.195 Sipariş mesajında boş kalan "İşletmemin adı" ve "Stand adedi" satırlarını WhatsApp açılmadan önce sorar; v3.3.199: her siparişte ad soyad da sorulur, mesajda işletmenin altına yazılır. Adet zaten seçildiyse (Premium Feedback) sorulmaz. JS kapalıysa bağlantı eskisi gibi açılır. */
 (() => {
   const nameOnly = 'İşletmemin adı: ', blank = `${nameOnly}\nStand adedi: `;
   const tail = message => [blank, nameOnly].find(end => message.endsWith(end));
@@ -377,31 +377,30 @@
     box.setAttribute('aria-labelledby', 'sor-ad');
     box.innerHTML = `<form method="dialog" novalidate><button type="button" class="sor-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <h2 id="sor-ad"></h2><p class="sor-sira"></p>
-<label for="sor-isletme">İşletmenizin adı</label><input id="sor-isletme" name="isletme" type="text" maxlength="80" autocomplete="organization" enterkeyhint="done" aria-describedby="sor-hata"><p class="sor-hata" id="sor-hata" role="alert"></p>
+<label for="sor-isletme">İşletmenizin adı</label><input id="sor-isletme" name="isletme" type="text" maxlength="80" autocomplete="organization" enterkeyhint="next" aria-describedby="sor-hata"><p class="sor-hata" id="sor-hata" role="alert"></p>
+<label for="sor-kisi">Adınız soyadınız</label><input id="sor-kisi" name="kisi" type="text" maxlength="80" autocomplete="name" autocapitalize="words" enterkeyhint="done" aria-describedby="sor-hata-kisi"><p class="sor-hata" id="sor-hata-kisi" role="alert"></p>
 <div class="sor-kac"><label for="sor-adet">Kaç stand istiyorsunuz?</label><div class="sor-adet"><button type="button" data-adim="-1" aria-label="Bir azalt">−</button><input id="sor-adet" name="adet" type="text" inputmode="numeric" maxlength="3" value="1"><button type="button" data-adim="1" aria-label="Bir artır">+</button></div></div>
 <button type="submit" class="sor-git">WhatsApp’ı açın</button><p class="sor-not">Mesajınız hazır gelir, göndermeden önce görürsünüz.</p></form>`;
     document.body.append(box);
-    const form = box.querySelector('form'), name = form.elements.isletme, count = form.elements.adet, error = box.querySelector('.sor-hata');
+    const form = box.querySelector('form'), count = form.elements.adet, asked = [[form.elements.isletme, 'İşletmenizin adını yazın.'], [form.elements.kisi, 'Adınızı ve soyadınızı yazın.']];
     const number = () => Math.min(999, Math.max(1, parseInt(count.value, 10) || 1));
-    const clear = () => { error.textContent = ''; name.removeAttribute('aria-invalid'); };
-    name.addEventListener('input', clear);
+    const mark = (field, problem) => { field.nextElementSibling.textContent = problem; field.toggleAttribute('aria-invalid', !!problem); if (problem) field.setAttribute('aria-invalid', 'true'); };
+    const tidy = field => field.value.replace(/\s+/g, ' ').trim();
+    asked.forEach(([field]) => field.addEventListener('input', () => mark(field, '')));
     count.addEventListener('input', () => { count.value = count.value.replace(/\D/g, ''); });
     count.addEventListener('blur', () => { count.value = number(); });
     box.querySelectorAll('[data-adim]').forEach(b => b.addEventListener('click', () => { count.value = Math.min(999, Math.max(1, number() + Number(b.dataset.adim))); }));
     box.querySelector('.sor-kapat').addEventListener('click', () => box.close());
     box.addEventListener('mousedown', e => { if (e.target === box) box.close(); });
-    box.addEventListener('close', clear);
+    box.addEventListener('close', () => asked.forEach(([field]) => mark(field, '')));
     form.addEventListener('submit', e => {
       e.preventDefault();
-      const who = name.value.replace(/\s+/g, ' ').trim();
-      if (!who) {
-        error.textContent = 'İşletmenizin adını yazın.';
-        name.setAttribute('aria-invalid', 'true');
-        name.focus();
-        return;
-      }
+      asked.forEach(([field, problem]) => mark(field, tidy(field) ? '' : problem));
+      const missing = asked.find(([field]) => !tidy(field));
+      if (missing) { missing[0].focus(); return; }
+      const [business, person] = asked.map(([field]) => tidy(field));
       const empty = link.href;
-      link.href = `https://wa.me/905302466903?text=${encodeURIComponent(text(link).replace(new RegExp(`${tail(text(link))}$`), () => `İşletmemin adı: ${who}${tail(text(link)) === blank ? `\nStand adedi: ${number()}` : ''}`))}`;
+      link.href = `https://wa.me/905302466903?text=${encodeURIComponent(text(link).replace(new RegExp(`${tail(text(link))}$`), () => `İşletmemin adı: ${business}\nAdım soyadım: ${person}${tail(text(link)) === blank ? `\nStand adedi: ${number()}` : ''}`))}`;
       passing = true;
       link.click();
       passing = false;
