@@ -18,9 +18,9 @@ KAYNAK = {'google': 'Google', 'instagram': 'Instagram', 'yapay-zeka': 'Yapay zek
 
 SAYFA = {'/litofan-lamba/': 'Fotoğraflı Litofan Lamba', '/bebek-dogum-harfi/': 'Bebek Doğum Harfi', '/isimli-kalemlik/': 'İsimli Kalemlik', '/isimli-makyaj-organizeri/': 'İsimli Makyaj Organizeri',
          '/isimli-taki-standi/': 'İsimli Takı Standı', '/kisiye-ozel-3d-figur/': 'Kişiye Özel 3D Figür', '/nfc-qr/hizli-baglanti/': 'Hızlı Bağlantı Standı', '/nfc-qr/masa-erisim-karti/': 'Masa Erişim Kartı',
-         '/nfc-qr/restoran/': 'Restoran Sistemleri', '/nfc-qr/feedback/': 'Değerlendirme Standları'}
+         '/nfc-qr/restoran/': 'Restoran Sistemleri', '/nfc-qr/feedback/': 'Değerlendirme Standları', '/nfc-qr/google-yorum-standi/': 'Google Yorum Standı', '/nfc-qr/premium-plus/': 'Premium Plus'}
 # Satış listesi: katalog ürünleri panelden kendiliğinden gelir; bunlar ürün kaydı olmayan stand ve kartlar.
-STAND = ('Hızlı Bağlantı Standı', 'Google Yorum Standı', 'Premium Feedback Duo', 'Premium Feedback Trio', 'Masa Erişim Kartı', 'Restoran Paketi', 'Wi-Fi Standı', 'Yıllık yenileme')
+STAND = ('Hızlı Bağlantı Standı', 'Google Yorum Standı', '3’lü Bağlantı Standı', 'Premium Feedback Duo', 'Premium Feedback Trio', 'Masa Erişim Kartı', 'Restoran Paketi', 'Wi-Fi Standı', 'Yıllık yenileme')
 
 
 class SayacHatasi(Exception):

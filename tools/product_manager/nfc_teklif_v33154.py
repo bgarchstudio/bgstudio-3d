@@ -5,6 +5,7 @@ sayfa <html class="teklif-nfc"> ile açılır (GIRIS_JS boyamadan önce koyar), 
 Fiyatlar her şey dahildir; ek kalemler Premium Feedback'e ve karta eklenen dijital menü ile kartla alınan Kasa Wi-Fi standıdır.
 Sistem düğmeleri ve masa listesi yalnızca #quote-nfc-package seçimini değiştirir; fiyatı assets/js/quote-center.js yazar.
 """
+import kur_v33194 as KUR
 import nfc_fiyat as NF
 
 GIRIS_JS = "if(/[?&](tur=nfc|paket=)/i.test(location.search))document.documentElement.classList.add('teklif-nfc')"
@@ -20,15 +21,17 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
     kr = NF.ilk(pricing, NF.kart_grubu('qr-duo'))
     p, duo, trio, ek = pricing['packages'], NF.ilk(pricing, 'feedback_duo_packages'), NF.ilk(pricing, 'feedback_trio_packages'), pricing['extras']['trio_menu']
     kart = ''.join(f'<button type="button" data-nfc-sistem="{k}" aria-pressed="false"><strong>{a}</strong><span>{t}</span><b>{f}</b></button>' for k, a, t, f in (
-        ('restoran', 'Restoran ve kafe', 'Masalarda dijital menü, Google yorumu ve seçtiğiniz bağlantı.', f'10 masa {tl(p["baslangic"]["price"])}'),
+        ('restoran', 'Restoran ve kafe', 'Masa başına seçtiğiniz 3 bağlantı. Dijital menü ve web sitesi dahil.', f'10 masa {tl(p["baslangic"]["price"])}'),
         ('kart', 'Masa Erişim Kartı', 'Masaya sabitlenen kart. 2 ya da 3 QR, isterseniz NFC’li.', f'{kr["cards"]} kart {tl(kr["price"])}'),
         ('feedback-duo', 'Premium Feedback Duo', 'Hesapla masaya gelir. Stand başına 2 NFC ve 2 QR.', f'{duo["stands"]} stand {tl(duo["price"])}'),
         ('feedback-trio', 'Premium Feedback Trio', 'Hesapla masaya gelir. Stand başına 3 NFC ve 3 QR.', f'{trio["stands"]} stand {tl(trio["price"])}'),
-        ('hizli-stand', 'Hızlı Bağlantı Standı', 'Tek stand, 3 ya da 4 ayrı bağlantı.', f'3 bağlantı {tl(p["hizli_stand"]["price"])}')))
+        ('hizli-stand', 'Hızlı Bağlantı Standı', 'Kasada ya da bankoda durur. Seçtiğiniz 3 ya da 4 bağlantı.', f'3 bağlantı {tl(p["hizli_stand"]["price"])}')))
     masa = ''.join(f'<option value="{v}">{m} masa</option>' for v, m in [('baslangic', 10), ('profesyonel', 15), ('premium', 20)] + [(f'ozel-kapasite-{m}', m) for m in kapasiteler])
     menu = (f'<label data-nfc-ek="nfc_menu"><input type="checkbox" id="nfc_menu" name="nfc_menu" data-nfc-option><span><strong>Dijital menü</strong>'
             f'<small data-nfc-menu-metin>+{tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. Standdaki bağlantılardan biri 10 dilde menünüzü ve web sitenizi açar.</small></span></label>'
-            f'<label data-nfc-ek="nfc_wifi"><input type="checkbox" id="nfc_wifi" name="nfc_wifi" data-nfc-option><span><strong>Kasa Wi-Fi standı</strong><small>+{tl(pricing["extras"]["wifi_stand_card"]["price"])}, tek ödeme. Kasada durur, okutan misafir şifre sormadan bağlanır.</small></span></label>')
+            f'<label data-nfc-ek="nfc_wifi"><input type="checkbox" id="nfc_wifi" name="nfc_wifi" data-nfc-option><span><strong>Kasa Wi-Fi standı</strong><small>+{tl(pricing["extras"]["wifi_stand_card"]["price"])}, tek ödeme. Kasada durur, okutan misafir şifre sormadan bağlanır. {KUR.WIFI_NOT}</small></span></label>')
+    bag = ''.join(f'<option value="{i}">{KUR.ADLAR[i][0]}</option>' for i in KUR.SIRA)
+    bag = ''.join(f'<div class="field" hidden><label for="tk-bag-{i}">{i + 1}. bağlantı</label><select id="tk-bag-{i}" data-nfc-bag disabled><option value="">Henüz seçmedim</option>{bag}</select></div>' for i in range(4))
     model = ''.join(f'<option value="kart-{k}">{v[0]}, {v[1]} QR{f" ve {v[2]} NFC" if v[2] else ""}</option>' for k, v in NF.KART_MODEL.items())
     adet = ''.join(f'<option value="{n}">{n} kart</option>' for n in NF.KARTLAR)
     return (f'<section class="tk-sistem" data-nfc-quote-config hidden data-quote-scope="nfc" aria-labelledby="tk-baslik"><h2 id="tk-baslik">Hangi sistemi kuralım?</h2>'
@@ -40,6 +43,7 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
             f'<div class="field" data-nfc-kart-alan hidden><label for="tk-kart">Kaç kart?</label><select id="tk-kart" data-nfc-kart>{adet}</select></div>'
             f'<div class="field" data-nfc-hizli-alan hidden><label for="tk-hizli">Kaç bağlantı?</label><select id="tk-hizli" data-nfc-hizli><option value="hizli-stand">3 bağlantı, {tl(p["hizli_stand"]["price"])}</option><option value="hizli-stand-4">4 bağlantı, {tl(p["hizli_stand_4"]["price"])}</option></select></div>'
             f'<div class="field" data-nfc-adet-alan hidden><label for="tk-adet">Kaç stand?</label><input id="tk-adet" name="nfc_adet" type="number" inputmode="numeric" min="1" max="9999" placeholder="Örn. 130"></div></div>'
+            f'<fieldset class="tk-bag" data-nfc-baglar hidden><legend>Hangi bağlantılar olsun?</legend><p data-nfc-bag-not></p><div class="quote-form-grid">{bag}</div></fieldset>'
             f'<fieldset class="tk-ek" data-nfc-ekler hidden><legend>Eklemek ister misiniz?</legend>{menu}</fieldset></section>'
             '<aside class="tk-ozet" data-quote-scope="nfc" hidden aria-label="Teklif özetiniz" aria-live="polite"><p class="tk-bos" data-nfc-bos>Sistemi seçin, fiyat burada görünür.</p>'
             '<div data-nfc-package-summary hidden><strong class="tk-ad" data-nfc-package-title></strong><p data-nfc-package-capacity></p><dl data-nfc-kalem></dl>'

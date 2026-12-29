@@ -13,24 +13,24 @@ from pathlib import Path
 NFC_REHBER = {
     'systems': [
         {'name': 'Restoran sistemi (Başlangıç, Profesyonel, Premium ve 25–120 masa)', 'for': 'Masası olan restoran ve kafe.',
-         'what': 'Masadaki stand menüyü açar, Google yorumu toplar, üçüncü nokta Instagram, WhatsApp ya da seçilen bağlantıya gider. Stand başına 3 NFC. Paketlerin özellikleri aynıdır, fark masa sayısıdır.',
+         'what': 'Masadaki standda üç bağlantı vardır, üçünü de işletme seçer. Menü, Google yorumu ve Instagram hazır gelen öneridir, zorunlu değildir; örneğin Tripadvisor, menü ve IBAN da olur. Stand başına 3 NFC. Paketlerin özellikleri aynıdır, fark masa sayısıdır.',
          'included': 'Masa başına 3 QR, 10 dilde Dijital Menü, web sitesi, logo çizimi, kurulum ve ilk 12 ay fiyatın içindedir. Ayrıca: misafir Wi-Fi ekranı, işletme paneli, masa bazlı raporlar, isteğe bağlı değerlendirme ekranı, isteğe bağlı garson çağır ve hesap iste, “Ne yesem?” asistanı, anlık bildirimler, ücretsiz bağlantı değişikliği.'},
         {'name': 'Premium Feedback Duo ve Trio', 'for': 'Asıl isteği Google yorumu ve takip olan, hesabı masaya getiren işletme.',
-         'what': 'Adisyon tutucu ile değerlendirme standı bir aradadır. Çalışan hesabı standa takıp masaya getirir; müşteri hesaba bakarken Google ve Instagram simgelerini görür, telefonunu yaklaştırır. Çalışanın ayrıca yorum rica etmesi gerekmez. Duo 2 hedef (Google + sosyal ya da iletişim), Trio 3 hedef (artı menü ya da bağlantı). İkisinde de QR ve logo çizimi fiyatın içindedir. İstenirse ikisine de BG Studio’nun dijital menüsü ücretli eklenir; menü bağlantılardan birinin yerini alır.'},
+         'what': 'Adisyon tutucu ile değerlendirme standı bir aradadır. Çalışan hesabı standa takıp masaya getirir; müşteri hesaba bakarken Google ve Instagram simgelerini görür, telefonunu yaklaştırır. Çalışanın ayrıca yorum rica etmesi gerekmez. Duo 2, Trio 3 bağlantı taşır; hepsini işletme seçer. İkisinde de QR ve logo çizimi fiyatın içindedir. İkisine de BG Studio’nun dijital menüsü ücretli eklenir (kurallar.menu_duo); menü bağlantılardan birinin yerini alır. İşletmenin kendi menü adresi ücretsiz bağlanır.'},
         {'name': 'Hızlı Bağlantı Standı', 'for': 'Tek kasası, bankosu ya da resepsiyonu olan işletme: kuaför, petshop, mağaza, ofis, kafe kasası.',
-         'what': 'Koyulabilen bağlantılar: Google yorum, Instagram, WhatsApp, IBAN ve ödeme bilgileri, dijital menü ya da web sitesi bağlantısı, Tripadvisor, Facebook, TikTok, X, YouTube, LinkedIn, Pinterest, Threads, Telegram, Snapchat ya da başka bir adres. 3 ya da 4 bağlantılı yapılır, standart 3; ikisinin fiyatı ve yıllık yenilemesi ayrıdır, QR, logo çizimi ve ilk 12 ay ikisinde de dahildir. Bağlantı değişikliği panelden istenir, ücretsiz yapılır; açılışlar panelde görünür. IBAN hesaplarını işletme kendisi yönetir.'},
+         'what': 'Koyulabilen bağlantılar: Instagram, Google yorumu, WhatsApp, IBAN ve ödeme bilgileri, web sitesi, Tripadvisor, Facebook, TikTok, X, YouTube, LinkedIn, Pinterest, Threads, Telegram, Snapchat ya da başka bir adres. 3 ya da 4 bağlantılı yapılır, standart 3; ikisinin fiyatı ve yıllık yenilemesi ayrıdır, QR, logo çizimi ve ilk 12 ay ikisinde de dahildir. Dijital menü bu standa eklenmez. Bağlantı değişikliği panelden istenir, sınırsız ve ücretsiz yapılır; açılışlar panelde görünür. IBAN hesaplarını işletme kendisi yönetir.'},
         {'name': 'Masa Erişim Kartı', 'for': 'Masada stand istemeyen, yer kaplamayan çözüm arayan ya da çocukların standı alıp götürebileceği (oyun alanlı kafe gibi) işletme; dijital menü isteyip stand istemeyen restoran.',
-         'what': 'Çift taraflı bant ya da yapıştırıcıyla masaya sabitlenen kart; renk ve çizimleri işletmenin logosuna göre tasarlanır. Çocuklar masadan alıp götüremesin diye tasarlandı. Dört model: QR Duo 2 QR, QR Trio 3 QR, Hybrid Duo 2 QR + 2 NFC, Hybrid Trio 3 QR + 3 NFC. Hedefler Instagram, Google yorumu, WhatsApp, menü ya da başka bağlantı. QR, logo çizimi, işletme paneli, kart bazlı raporlar ve ilk 12 ay dahil. İstenirse dijital menü ücretli eklenir; web sitesi ve asistan da birlikte gelir. Kart ölçüsü ve malzemesi sorulursa WhatsApp’tan yazılacağını söyle.'},
+         'what': 'Çift taraflı bant ya da yapıştırıcıyla masaya sabitlenen kart; renk ve çizimleri işletmenin logosuna göre tasarlanır. Çocuklar masadan alıp götüremesin diye tasarlandı. Dört model: QR Duo 2 QR, QR Trio 3 QR, Hybrid Duo 2 QR + 2 NFC, Hybrid Trio 3 QR + 3 NFC. Bağlantıları işletme seçer: Instagram, Google yorumu, menü, IBAN, WhatsApp ya da başka bir sayfa. QR, logo çizimi, işletme paneli, kart bazlı raporlar ve ilk 12 ay dahil. İstenirse dijital menü ücretli eklenir (kurallar.menu_kart); web sitesi ve asistan da birlikte gelir. Kart ölçüsü ve malzemesi sorulursa WhatsApp’tan yazılacağını söyle.'},
         {'name': 'Kasa Wi-Fi standı', 'for': 'Kasada misafire Wi-Fi vermek isteyen, restoran paketi olmayan işletme.',
-         'what': 'QR’ı okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Tek ödeme, yıllık ücreti yok; kartla birlikte daha uygun. NFC’si yoktur, iPhone NFC ile Wi-Fi’ye bağlanmaz. Google yorum standı sayfasında görülür. Restoran paketi alana önerme, Wi-Fi bilgisi menünün içindedir.'},
+         'what': 'QR’ı okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Tek ödeme, yıllık ücreti yok; kartla birlikte daha uygun. NFC’si yoktur, iPhone NFC ile Wi-Fi’ye bağlanmaz. Ağ adı ve şifre QR’ın içindedir, değişirse stand yeniden basılır. Google yorum standı sayfasında görülür. Restoran paketi alana önerme, Wi-Fi bilgisi menünün içindedir.'},
         {'name': 'Google yorum standı', 'for': 'Yalnız Google yorumu isteyen, panel ve yıllık ücret istemeyen işletme.',
-         'what': 'Tek hedefi Google yorum ekranıdır. Tek ödeme, panel yok, bağlantı uzaktan değişmez.'},
+         'what': 'Yalnız Google yorum ekranını açar, bağlantı seçimi yoktur. Tek ödeme, panel yok. Adres değişirse stand yeniden basılır.'},
         {'name': '3 QR’lı ve 3 QR + 3 NFC’li stand', 'for': 'Panel ve yıllık ücret istemeden seçtiği üç bağlantıyı tek standda isteyen işletme.',
-         'what': 'Üç bağlantıyı ve soldan sağa sırasını müşteri seçer: Google yorum, Instagram, WhatsApp, IBAN, dijital menü, web sitesi ve başka sayfalar. Yalnızca QR’lısı 1.990 TL, dokundurarak da açılan 3 QR + 3 NFC’lisi 2.990 TL, tek ödeme; panel yok, bağlantı uzaktan değişmez. Google yorum standı sayfasında satılır.'},
+         'what': 'Üç bağlantıyı ve soldan sağa sırasını işletme seçer (cevapta “sen seçersin” de): Instagram, Google yorumu, WhatsApp, IBAN, kendi menü adresi, web sitesi ve başka sayfalar; Google yorumu ve IBAN en fazla birer kez. Yalnızca QR’lısı 1.990 TL, dokundurarak da açılan 3 QR + 3 NFC’lisi 2.990 TL, tek ödeme; panel yok, IBAN bilgilerini BG Studio girer. WhatsApp ve IBAN sonradan değişebilir (kurallar.uclu_degisim), ötekiler QR’ın içindedir. Google yorum standı sayfasında satılır.'},
     ],
     'panel': 'Panelde hangi standın ya da masanın kaç kez okutulduğu, neyin açıldığı, en yoğun saat, yeni yorum bildirimi ve web sitesi ziyaretlerinin nereden geldiği görülür. Haftalık rapor, düşük puan uyarısı ve sayılara bakıp öneri yapan Öneri Merkezi vardır; panel telefona uygulama gibi eklenir. Menüyü işletme kendisi yönetir: ürün, fiyat, sıra, “Tükendi”, toplu yüzde zam, önce taslak sonra yayın, son 5 yayına geri dönüş, eksik görsel, çeviri, alerjen ve fiyat uyarısı, kampanya alanı.',
     'link_change': 'Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir, stand ya da kart yeniden basılmaz.',
-    'waiter': 'Garson çağırma ve hesap isteme VAR: misafir dijital menüde “Garson çağır” ya da “Hesap iste”ye basar, talep masa adıyla panele ve telefona bildirim olarak düşer. İsteyen işletmede açılır, ek ücreti yoktur. Dijital menü olan her üründe çalışır.',
+    'waiter': 'Garson çağırma ve hesap isteme VAR: misafir dijital menüde “Garson çağır” ya da “Hesap iste”ye basar, talep masa adıyla panele ve telefona bildirim olarak düşer. Dijital menüsü olan işletmede istenirse açılır, bunun için ayrıca ücret alınmaz.',
     'guarantee': 'Baskıdan önce 2 ücretsiz tasarım düzeltmesi. Üretim hatası olan ya da okumayan stand 12 ay ücretsiz değişir, kırılma ve kaybolma girmez. Yıllık yenileme sürdükçe uzaktan destek ve yeni özellikler ücretsiz. Dijital menü olan paketlerde ürünleri, içerikleri, çevirileri ve görselleri BG Studio girer, işletme onaylar.',
     'phones': 'NFC özelliği olan Android telefonlar ile iPhone XS ve sonraki modeller dokunarak açar. NFC’si olmayan ya da kapalı telefon aynı standdaki QR kodu okutur. Uygulama indirmek gerekmez.',
     'qr': 'QR paket fiyatının içindedir, ayrıca ücreti yoktur: her hedefe bir QR. 10 masa × 3 hedef = 30 QR. Yalnız Google yorum standında QR + NFC ayrı bir seçenektir.',
@@ -45,14 +45,18 @@ MENU_YENI = {
     'saatli_indirim': 'Belirli saatlerde indirim VAR. İşletme gününü, saatini, bölümünü ve oranını seçer; o saat gelince menüde eski fiyatın yanında indirimli fiyat görünür, süre bitince kendiliğinden eski hâline döner. Alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz.',
     'cocuk_onerisi': 'Çocuklu aileye öneri VAR. Misafir “Ne yesem?” asistanına “2 yetişkin 1 çocuk geldik” yazar; asistan menüden çocuk için sade ve tanıdık bir tabak, büyükler için ayrı yemekler seçer. Çocuk için acılı, çiğ ve kafeinli ürünleri önermez. 10 dilde çalışır. Porsiyon, acı ve kılçık için misafiri garsona yönlendirir. Bebek için öneri verilmez.',
     'misafirler_ne_soruyor': 'İşletme, misafirlerin asistana en çok ne sorduğunu panelinin Menü sekmesinde, son 7 ya da 30 gün için görür: bir konu kaç kez soruldu, menüde kaç uygun yemek var, hangi istek karşılıksız kaldı. En çok sorulanlar haftalık rapora da gelir. Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.',
-    'fiyat': 'Üçü de dijital menüye dahildir, ek ücreti yoktur. Dijital menü restoran paketinin içindedir; Trio’ya ve Masa Erişim Kartına eklenebilir.',
+    'fiyat': 'Bu üç özellik dijital menünün içindedir, menüsü olandan ayrıca ücret alınmaz. Dijital menünün kendisi restoran paketinin fiyatındadır; Duo’ya, Trio’ya ve Masa Erişim Kartına ücretli eklenir (kurallar.menu_duo).',
 }
 
 DANISMAN = [
     'Müşteri işletmesinden söz ederse danışman gibi davran: önce TEK sistem öner, neden uyduğunu müşterinin kendi işinden bir örnekle söyle, sonra fiyatı yaz.',
     'nfc.this_question varsa öneri, kapasite ve fiyat oradadır; aynen kullan, başka paket hesaplama.',
     'Masa ya da stand sayısı bilinmiyorsa en sonda yalnız onu sor. Biliniyorsa soru sorma, alttaki düğmenin paketi seçili açtığını söyle.',
-    'QR, dijital menü, logo çizimi ve kurulum için ayrı ücret söyleme, toplama ekleme; hepsi fiyatın içindedir. DERIVED_NFC_FACTS içinde qr_cost 0 ya da qr_unit boş ise anlamı budur.',
+    'nfc.kurallar kesin cevaplardır: menü eki, bağlantı seçimi, bağlantı değişikliği, IBAN, bozulma ve ödenmeyen yenileme sorularında oradaki bilgiyi ve tutarı aynen kullan.',
+    'Kısa yaz: en çok 3 cümle. Fiyat sorusunda ilk cümle fiyattır, ürünü yeniden tanıtma. Müşteri sormadıysa cevaba Evet ya da Hayır diye başlama.',
+    'Müşteriye sen diye hitap et: bağlantıyı “müşteri seçer” değil “sen seçersin” de.',
+    'Yeni soruda başka ürün ya da masa sayısı geçiyorsa yalnız onu cevapla, önceki ürünü ve adedi kullanma.',
+    'QR ve logo çizimi her üründe, dijital menü ve kurulum yalnız restoran paketinde fiyatın içindedir; bunlar için ayrı ücret söyleme. Duo, Trio ve karta dijital menü ücretli eklenir. DERIVED_NFC_FACTS içinde qr_cost 0 ya da qr_unit boş ise anlamı budur.',
     'Yıllık yenileme paketin o yılki listesindeki tutardır; her yıl aynı kalacağını söyleme.',
     'Site adresi yazma; ilgili sayfanın ve seçim alanının düğmesi yanıtının altında kendiliğinden çıkar.',
     'Yorum sayısı, satış artışı ya da kurulum süresi sözü verme. Google yorumu karşılığı hediye ya da indirim önerme.',
@@ -76,10 +80,40 @@ TEKLIF_FORMLARI = ('NFC + QR sistemleri için form doldurulmaz: müşteri ürün
                    'Formda STL, 3MF, OBJ, STEP, PDF ya da görsel eklenir. '
                    'Talep WhatsApp’tan bize ulaşır. Teklif isteyen kişiye ilgili formu öner; services.quote_button varsa düğmenin açtığı başlık odur, başka başlık adı söyleme. Formun adresini yazma, düğmesi yanıtın altında çıkar.')
 
+
+def kurallar(ek, tl, tek):
+    """Asistanın kesin cevapları: tarayıcı (bg-assistant.js kural) aynen yazar, yapay zekâ da bunlara uyar. Tutarlar fiyat dosyasından gelir. ek: extras, tek: tek ödemeli standların fiyatları."""
+    d = lambda ad, birim, yer: (f'{yer} dijital menü {tl(ek[ad]["price"])}. Yıllık yenilemeye 20 {birim}a kadar {tl(ek[ad]["renewal"])}, 25 {birim} ve üzerinde {tl(ek[ad + "_25"]["renewal"])} ekler. Kendi hazır menü adresin varsa onu ücretsiz bağlarız.')
+    return {
+        'menu_duo': d('trio_menu', 'stand', 'Duo’ya ve Trio’ya'), 'menu_kart': d('card_menu', 'kart', 'Masa Erişim Kartı’na'),
+        'menu_restoran': 'Dijital menü restoran paketinin fiyatındadır, ayrıca ödemezsin.',
+        'menu_hizli': 'Hızlı Bağlantı Standı’na dijital menü eklenmez; kasada, bankoda ya da resepsiyonda durur. Menü istersen restoran sistemi, Feedback Duo, Trio ya da Masa Erişim Kartı uygun.',
+        'menu_uclu': 'Dijital menümüz tek ödemeli standlara eklenmez. 3’lü standda kendi hazır menü adresini ücretsiz bağlarız.',
+        'menu_degisim': f'Menünü panelden istediğin kadar değiştirirsin: ürün, fiyat, sıra. Bize yaptırmak istersen her yıl 2 düzenleme dahil, sonraki düzenleme {tl(ek["menu_edit"]["price"])}.',
+        'secim': 'Bağlantıları sen seçersin; menü, Google yorumu ve Instagram yalnız öneridir. Seçim fiyatı değiştirmez.',
+        'secilebilir': 'Instagram, Google yorumu, Dijital Menü, IBAN / Ödeme, WhatsApp, Facebook, TikTok, YouTube, X, Threads, Telegram, LinkedIn, Pinterest, Snapchat, Tripadvisor, web sitesi, başka bir bağlantı. Hızlı Bağlantı Standı’nda dijital menü yoktur.',
+        'secim_yok': 'Google yorum standı yalnız Google yorumunu, Kasa Wi-Fi standı yalnız Wi-Fi’yi açar. Birkaç bağlantı istersen 3’lü stand ya da Hızlı Bağlantı Standı uygun.',
+        'iban': 'Google yorum standı ve Kasa Wi-Fi standı dışında hepsine: restoran standı, Feedback Duo ve Trio, Masa Erişim Kartı, Hızlı Bağlantı Standı ve 3’lü stand. Hesaplarını işletme panelinden yönetirsin; 3’lü standda panel yoktur, bilgileri biz gireriz.',
+        'google_ucret': 'Google yorum bağlantısı için ücret almıyoruz. İstersen bağlantını yapıştır, QR kodunu ve masa kartını da ücretsiz hazırla.',
+        'degisim': 'Bağlantı değişikliği sınırsız ve ücretsiz. Panelden istersin, biz yaparız; stand ya da kart yeniden basılmaz.',
+        'uclu_degisim': f'WhatsApp ya da IBAN değişirse stand yeniden basılmaz. İlk 12 ayda 1 değişiklik ücretsiz; sonrakiler ve 12 aydan sonrakiler {tl(ek["link_edit"]["price"])}. İkisini aynı anda istersen tek değişiklik sayılır.',
+        'uclu_diger': 'Stand yeniden basılır, çünkü bu bağlantı QR’ın içindedir. 3’lü standda yalnız WhatsApp ve IBAN sonradan değişebilir. Her bağlantısı değişebilsin istersen Hızlı Bağlantı Standı uygun.',
+        'yorum_degisim': 'Google yorum standında adres QR’ın içindedir, değişirse stand yeniden basılır. Sonradan değişebilsin istersen Hızlı Bağlantı Standı uygun.',
+        'wifi_sifre': 'Kasa Wi-Fi standı yeniden basılır. Ağ adı ve şifre QR’ın içindedir, telefon bu sayede şifre yazmadan bağlanır. Misafirler için ayrı bir ağ kullanmanı öneririz.',
+        'bozulma': 'Üretim hatası olan ya da okumayan stand ve kart 12 ay ücretsiz değişir. Kırılma ve kaybolma buna girmez.',
+        'yenilenmezse': 'Kısa bir ek süreden sonra stand ya da karttaki bağlantılar ve panel durur. Ödeyince veriler kaybolmadan yeniden açılır. Tek ödemeli standlarda yıllık ücret yoktur.',
+        'duzeltme': 'Baskıdan önce 2 düzeltme ücretsizdir. Tek ödemeli standlarda panel ve yıllık ücret yoktur, okutma sayılmaz.',
+        'ucretsiz_qr': 'Yorum bağlantını yapıştır, QR kodun ve masa kartın ücretsiz hazırlansın. Üyelik gerekmez.',
+        'yorum_fiyat': f'Google yorum standı yalnız QR’lı {tl(tek["qr"])}, QR + NFC’li {tl(tek["nfc"])}. Tek ödeme, yıllık ücret yok.',
+        'uclu_fiyat': f'3 QR’lı stand {tl(tek["uc"])}, 3 QR + 3 NFC’li stand {tl(tek["ucn"])}. Tek ödeme, yıllık ücret yok. Üç bağlantıyı ve sırasını sen seçersin.',
+        'wifi_fiyat': f'Kasa Wi-Fi standı {tl(ek["wifi_stand"]["price"])}, Masa Erişim Kartı ile birlikte {tl(ek["wifi_stand_card"]["price"])}. Tek ödeme, yıllık ücret yok.',
+    }
+
+
 # words: Türkçe harfleri sadeleştirilmiş kelime başı. plan: önerilen sistem. links: standa konacak bağlantılar.
 ISLETMELER = [
     {'key': 'restoran', 'label': 'Restoran', 'words': 'restoran|restaurant|restorant|lokanta|balikci|balik ev|kebap|ocakbasi|meyhane|pideci|pide salon|pizzaci|burgerci|hamburgerci|donerci|kofteci|corbaci|bistro|steakhouse|kahvalti salon|mantici|tatlici',
-     'plan': 'restoran', 'why': 'Misafir menüyü masadan açar; Google yorumu ve seçtiğin bağlantı aynı standda durur.', 'also': 'Hesabı masaya standla getirip yorum da toplamak istersen adisyon tutuculu Feedback Duo var.'},
+     'plan': 'restoran', 'why': 'Misafir menüyü masadan açar; üç bağlantıyı da sen seçersin, örneğin menü, Google yorumu ve Instagram.', 'also': 'Hesabı masaya standla getirip yorum da toplamak istersen adisyon tutuculu Feedback Duo var.'},
     {'key': 'kafe', 'label': 'Kafe', 'words': 'kafe|cafe|kahveci|kahve dukkan|kahve zincir|coffee|pastane|firinim|firinci|dondurmaci|cay bahce|cay ocag|nargile|bar|barim|barimiz|pub|beach|plaj|bufe|food truck',
      'plan': 'restoran', 'why': 'Misafir menüyü masadan açar; Google yorumu ve Instagram aynı standda durur.', 'also': 'Masan yoksa, yalnız kasada duracaksa Hızlı Bağlantı Standı yeter.'},
     {'key': 'otel', 'label': 'Otel ve pansiyon', 'words': 'otel|hotel|pansiyon|apart|hostel|tatil koy|villa kirala|bungalov',

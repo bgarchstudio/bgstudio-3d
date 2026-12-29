@@ -266,7 +266,7 @@ def maket(g, faq):
 
 # ---------------------------------------------------------------- Hakkımızda ve iletişim
 def hakkimizda(m, g):
-    p = '../'; mim = g[slice(*D.bol(g, '<section class="v3169-architecture', '</section>'))] + '</section>'
+    p = '../'; mim = f'<section class="y y-mimar"><div class="shell">{D.mimarlik(p)}</div></section>'
     ku = re.search(r'<h2>Bir mimarın kurduğu.*?</h2>(.*?)</div></div></section>', g, re.S)[1]; k = lambda h, y, alt, b, t, w=1600, hh=1100: is_kart(h, foto(p, y, alt, '', w, hh, olcu='(max-width:900px) 92vw, 30vw'), b, t)
     return (giris(vurgu(m['hero_title']), esc(m['hero_lead']), [(m['primary_label'], m['primary_url']), (m['secondary_label'], m['secondary_url'])],
                   cift(p, (U + 'dekoratif-lale.webp', 'Pembe ve sarı dekoratif laleler', 'Dekoratif lale', 1000, 760), (Y + 'testere-yeni.webp', '3D baskıyla yeniden üretilen el testeresi parçası', 'Testere parçası', 1200, 1200)))

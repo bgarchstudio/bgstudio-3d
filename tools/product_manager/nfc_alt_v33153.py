@@ -57,6 +57,7 @@ def _rest_sss(f, tl):
     ek, duzen = f['ek']['restaurant_stand'], f['ek']['menu_edit']
     return [
         ('Google yorumundan önce kendi sorularımı sorabilir miyim?', 'Evet, bu bir seçenektir. İsterseniz Google yorumunun önüne değerlendirme ekranı eklenir; istediğiniz soruları sorar, yanıtları anlık alırsınız. İstemezseniz misafir doğrudan Google yorum sayfasına gider.'),
+        ('Menü ya da Google yorumu yerine başka bir bağlantı koyabilir miyim?', 'Evet, üç bağlantıyı da siz seçersiniz. Menü, Google yorumu ve Instagram hazır gelen öneridir, hiçbiri zorunlu değildir. Örneğin Tripadvisor, menü ve IBAN yan yana durabilir. Seçim fiyatı değiştirmez.'),
         ('Zaten web sitem varsa ne olur?', 'Bağlantıyı kendi web sitenize yönlendirebiliriz. Web siteniz yoksa pakete dahil olan sayfa kullanılır, ayrıca alan adı almanız gerekmez.'),
         ('QR, menü ya da logo için ayrıca ödeme var mı?', 'Hayır. Masa başına 3 QR, 10 dilde dijital menü, web sitesi, logo çizimi ve kurulum paket fiyatının içindedir.'),
         ('Yıllık yenileme ne zaman başlar?', 'İlk 12 ay fiyatın içindedir. Sonraki her yıl, paketinizin o yılki listede yazan yenileme tutarı ödenir.'),
@@ -124,17 +125,18 @@ def _rest_hesap(f, tl):
 <div class="nx-adet nx-model nx-model-paket" role="group" aria-label="Paket"><div>{kisa}</div></div>
 <div class="nx-adim"><button type="button" data-rest-az aria-label="Masa sayısını azalt">−</button><p><strong data-rest-sayi>{m}</strong> masa<span data-rest-nokta>{m * 3} NFC ve {m * 3} QR</span></p><button type="button" data-rest-cok aria-label="Masa sayısını artır">+</button></div>
 <input class="nx-kaydir" data-rest-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" autocomplete="off" aria-label="Masa sayısı"><p class="nx-olcek"><span>{m}</span><span>{say[-1][0]} masa</span></p>
+<div class="nx-bag"><h3>Standda hangi üç bağlantı olsun?</h3><p>Üçü de değişir, fiyat değişmez.</p>{KUR._bagla(KUR.ILK_MASA)}</div>
 <details class="nx-hepsi"><summary>Bütün masa sayılarının fiyatı</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Masa</th><th scope="col">Dokunma noktası</th><th scope="col">{f['yil']} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
 <div class="nx-hesap-sag">{NX.tutar(f['yil'], tl(fiyat), tl(yenileme), 'data-rest-tutar', 'data-rest-yenileme')}
-{NX.dahil(f'<span data-rest-stand>{m} özel stand, masa başına 3 NFC ve 3 QR</span>', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İşletme paneli ve raporlar', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-rest-git href="{NX.rest_ileti(m, tl(fiyat), ad)}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div>'''
+{NX.dahil(f'<span data-rest-stand>{m} özel stand, masa başına 3 NFC ve 3 QR</span>', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İşletme paneli ve raporlar', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-rest-git href="{NX.rest_ileti(m, tl(fiyat), ad, KUR.sirali(KUR.ILK_MASA))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div>'''
 
 
 def restoran(pricing, items, medya, b):
     f, tl = NX.ozet(pricing), b['tl']
     is_ = [('Menünüzü açar', 'Dijital Menü telefonda web sitesi gibi açılır. Uygulama indirmek gerekmez.'),
            ('Google yorumu toplar', 'Google yorum sayfanızı açar. İsterseniz öncesine bir değerlendirme ekranı ekleriz: soruları siz seçersiniz, yanıtları anlık görürsünüz.'),
-           ('Seçtiğiniz sayfaya götürür', 'Üçüncü nokta Instagram, WhatsApp, web siteniz ya da başka bir bağlantı olabilir. Hedef sonradan ücretsiz değişir, stand yeniden basılmaz.')]
-    ne = f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masadaki stand üç iş görür.</h2><p id="stand">Stand işletmenize özel tasarlanıp 3D basılır; logonuz, renginiz ve masa numaranız ona göre hazırlanır.</p><p>Her NFC noktasının yanında QR kodu da vardır; NFC’si olmayan telefon aynı yere kamerayla ulaşır.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in is_)}</ul></div></section>'''
+           ('Başka bir bağlantı da olur', 'Menü ve Google yorumu zorunlu değildir. Örneğin Tripadvisor, menü ve IBAN seçebilirsiniz. Bağlantı sonradan ücretsiz değişir, stand yeniden basılmaz.')]
+    ne = f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masadaki standda üç bağlantı, üçünü de siz seçersiniz.</h2><p id="stand">Stand işletmenize özel tasarlanıp 3D basılır; logonuz, renginiz ve masa numaranız ona göre hazırlanır.</p><p>Her NFC noktasının yanında QR kodu da vardır; NFC’si olmayan telefon aynı yere kamerayla ulaşır.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in is_)}</ul></div></section>'''
     paket = NX._paketler(f, tl, P, _rest_hesap(f, tl)).replace('id="paket-karsilastirma"', 'id="paketler"')
     return '\n'.join([
         _giris('restoran', 'Restoran Sistemleri', 'Restoranınız için NFC ve QR menü tek standda.', 'Misafir telefonunu masadaki standa yaklaştırır, menünüz açılır. Değerlendirme, raporlar ve bağlantılar aynı sistemde toplanır.',
@@ -198,7 +200,7 @@ def _hizli_fiyat(pricing, tl):
 # v3.3.192: 3 ve 4 bağlantılı hâl, Koala Petshop'un standıyla (kullanıcı isteği). 4 bağlantılısı örnek görünümdür, QR'lar da örnektir; ikisi de sayfada yazar.
 SECENEK = (
     ('uc', '3 bağlantı', 'Standart stand. Taban genişliği yaklaşık 16&nbsp;cm.', 'Koala Petshop logolu beyaz Hızlı Bağlantı Standı: altında 3 QR kod, önünde pembe Instagram, Google ve WhatsApp dokunma noktaları'),
-    ('dort', '4 bağlantı', 'IBAN, menü ya da web siteniz için bir yer daha. Taban genişliği yaklaşık 21&nbsp;cm.', 'Aynı tasarımın 4 bağlantılı hâli: altında 4 QR kod, önünde Instagram, Google, WhatsApp ve IBAN dokunma noktaları'),
+    ('dort', '4 bağlantı', 'IBAN ya da web siteniz için bir yer daha. Taban genişliği yaklaşık 21&nbsp;cm.', 'Aynı tasarımın 4 bağlantılı hâli: altında 4 QR kod, önünde Instagram, Google, WhatsApp ve IBAN dokunma noktaları'),
 )
 
 

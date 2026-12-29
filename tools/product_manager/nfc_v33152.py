@@ -167,7 +167,7 @@ def _sistemler(fiyat, medya, ton, tl, prefix):
     return f'''<section class="nx-sistem" id="sistemler"><div class="shell"><div class="nx-bas"><h2>Hangi sistem işletmenize uyuyor?</h2><p>Masalarınız varsa restoran sistemi, masada stand istemiyorsanız kart, tek kasa ya da tezgâh varsa hızlı bağlantı, asıl hedef yorum toplamaksa Duo ve Trio.</p></div>
 <div class="nx-sis-izgara">
 <article class="nx-sis nx-sis-genis{koyu('restaurant_packages')}" id="restoran-sistemleri" {aile('restaurant_packages')}>{foto('restaurant_packages', 'Restoran için basılmış masa numaralı NFC + QR standlar', '(max-width:1000px) 94vw, 58vw')}<div class="nx-sis-govde"><h3>Restoran sistemi</h3><p class="nx-sis-fiyat">{tl(p['baslangic'].get('price'))}’den <small>başlayan fiyatlarla, {yil}</small></p><p>10 dilde Dijital Menü, pakete dahil web sitesi, 14 alerjen, yaklaşık kalori, Google yorumu, isteğe bağlı değerlendirme ekranı ve raporlar.</p>{liste('Stand başına 3 NFC ve 3 QR', 'Menü, logo çizimi ve kurulum dahil', '10 masadan 120 masaya kadar')}<a class="nx-btn nx-btn-koyu" href="{HEDEF['restaurant_packages']}">Restoran sistemini inceleyin</a></div></article>
-<article class="nx-sis{koyu('quick_stand')}" {aile('quick_stand')}>{foto('quick_stand', 'Koala Petshop’un Hızlı Bağlantı Standı, güncel tasarım: üç NFC noktası ve üç QR kod aynı gövdede', '(max-width:1000px) 94vw, 44vw')}<div class="nx-sis-govde"><h3>Hızlı Bağlantı Standı</h3><p class="nx-sis-fiyat">{tl(p['hizli_stand'].get('price'))}’den <small>başlayan fiyatlarla</small></p><p>Instagram, Google, WhatsApp, web ya da seçtiğiniz başka hedefler tek standda birleşir.</p>{liste(f"3 bağlantı {tl(p['hizli_stand'].get('price'))}, 4 bağlantı {tl(p['hizli_stand_4'].get('price'))}", 'QR, logo çizimi ve ilk 12 ay dahil', 'Bağlantı değişikliği ücretsiz')}<a class="nx-btn nx-btn-cizgi" href="{HEDEF['quick_stand']}">Hızlı standı inceleyin</a></div></article>
+<article class="nx-sis{koyu('quick_stand')}" {aile('quick_stand')}>{foto('quick_stand', 'Koala Petshop’un Hızlı Bağlantı Standı, güncel tasarım: üç NFC noktası ve üç QR kod aynı gövdede', '(max-width:1000px) 94vw, 44vw')}<div class="nx-sis-govde"><h3>Hızlı Bağlantı Standı</h3><p class="nx-sis-fiyat">{tl(p['hizli_stand'].get('price'))}’den <small>başlayan fiyatlarla</small></p><p>Instagram, Google, WhatsApp, web ya da seçtiğiniz başka hedefler tek standda birleşir.</p>{liste(f"3 bağlantı {tl(p['hizli_stand'].get('price'))}, 4 bağlantı {tl(p['hizli_stand_4'].get('price'))}", 'QR, logo çizimi ve ilk 12 ay dahil', 'Bağlantı değişikliği ücretsiz')}<a class="nx-btn nx-btn-cizgi" href="{HEDEF['quick_stand']}">Hızlı Bağlantı Standı’nı inceleyin</a></div></article>
 <article class="nx-sis{koyu('feedback_duo')}" {aile('feedback_duo')}>{foto('feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı', '(max-width:1000px) 94vw, 44vw')}<div class="nx-sis-govde"><h3>Premium Feedback Duo ve Trio</h3><p class="nx-sis-fiyat">{tl(fiyat['duo'].get('price'))}’den <small>başlayan fiyatlarla</small></p><p>Adisyon tutucu ile değerlendirme standı bir arada: Google yorumu, isteğe bağlı değerlendirme ekranı, sosyal ve iletişim hedefleri, raporlama.</p>{liste('Duo: stand başına 2 NFC ve 2 QR', 'Trio: stand başına 3 NFC ve 3 QR', 'Logo çizimi dahil')}<a class="nx-btn nx-btn-cizgi" href="{HEDEF['feedback_duo']}">Duo ve Trio’yu inceleyin</a></div></article>
 {_kart_karti(fiyat, tl)}
 </div><ul class="nx-ek-urun"><li><a href="google-yorum-qr/"><strong>Ücretsiz Google yorum QR kodu</strong><span>Yorum bağlantınızı yapıştırın, QR kodunuzu ve masa kartınızı indirin.</span>{_OK}</a></li><li {aile('premium_plus')}><a href="premium-plus/"><strong>Premium Plus</strong><span>Restoranlar için üst katman. Geliştiriliyor, henüz satışta değil.</span>{_OK}</a></li></ul></div></section>
@@ -180,7 +180,7 @@ def _tekli(fiyat, tl, prefix):
     kart = [('google-yorum-standi', 'Google yorum standı', 'QR’ı okutan müşteri doğrudan Google yorum ekranınıza gelir.', RS.PRICES['qr'], '#yalniz-qr', 'Üstünde QR kod ve Google simgesi olan beyaz stand'),
             ('google-yorum-nfc', 'QR + NFC’li Google yorum standı', 'QR’ın yanında NFC de var; telefonunu yaklaştıran da yorum ekranını açar.', RS.PRICES['nfc'], '#qr-nfc', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand'),
             ('wifi-standi', 'Wi-Fi QR standı', 'QR’ı okutan misafir şifre yazmadan Wi-Fi’nize bağlanır.', wifi, '#wifi', 'Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand'),
-            ('uclu-whatsapp', '3 QR’lı stand', 'Üç bağlantıyı siz seçersiniz: Google yorum, Instagram, IBAN ya da başka bir sayfanız.', RS.PRICES['uc'], '#uc-qr', 'Üstünde Instagram, Google ve WhatsApp için üç QR kod olan beyaz stand'),
+            ('uclu-whatsapp', '3 QR’lı stand', 'Üç bağlantıyı siz seçersiniz: Instagram, Google yorumu, IBAN ya da başka bir sayfanız.', RS.PRICES['uc'], '#uc-qr', 'Üstünde Instagram, Google ve WhatsApp için üç QR kod olan beyaz stand'),
             ('uclu-nfc-whatsapp', '3 QR + 3 NFC’li stand', 'Aynı üç bağlantı, telefon yaklaştırılarak da açılır.', RS.PRICES['ucn'], '#uc-nfc', 'Üç QR kodu ve üç dokunma noktası olan beyaz stand')]
     d = f'{prefix}assets/images/nfc/yorum/'
     li = ''.join(f'<li><figure><img src="{d}{g}-640.webp" srcset="{d}{g}-640.webp 640w, {d}{g}-1200.webp 1200w" sizes="(max-width:600px) 94vw, (max-width:900px) 46vw, {"46vw" if i > 2 else "30vw"}" width="640" height="488" alt="{alt}" loading="lazy" decoding="async"></figure>'
@@ -223,9 +223,9 @@ def _paketler(fiyat, tl, prefix, secim=''):
 {'' if secim else _hesap(fiyat, tl, prefix)}</div></section>'''
 
 
-def rest_ileti(masa, fiyat, ad=''):
+def rest_ileti(masa, fiyat, ad='', sira=''):
     """Restoran paketinin WhatsApp mesajı; main.js ve nfc-hub.js aynı cümleyi kurar. Son satırı sipariş penceresi doldurur."""
-    return WA + quote(f'Merhaba BG Studio 3D, {ad + " restoran paketi, " + str(masa) + " masa" if ad else str(masa) + " masalık restoran paketi"} ({fiyat}) istiyorum.\nİşletmemin adı: ')
+    return WA + quote(f'Merhaba BG Studio 3D, {ad + " restoran paketi, " + str(masa) + " masa" if ad else str(masa) + " masalık restoran paketi"} ({fiyat}) istiyorum.{chr(10) + 'Soldan sağa sıra:' + chr(10) + sira if sira else ''}\nİşletmemin adı: ')
 
 
 def _hesap(fiyat, tl, prefix):
@@ -274,7 +274,7 @@ SSS = [
     ('NFC her telefonda çalışır mı?', 'NFC’si olan Android telefonlar ile iPhone XS ve sonrası dokunarak açar. Diğerleri aynı yerdeki QR kodu okutur, uygulama gerekmez.'),
     ('QR kodlar sonradan değişir mi?', 'Basılı QR kod değişmez, açtığı adres değişir. Değişiklik sınırsız ve ücretsizdir.'),
     ('Her masa için ayrı QR olabilir mi?', 'Evet. Masa bazlı menü veya takip senaryolarında her masa için ayrı QR akışı kurgulanabilir.'),
-    ('Sadece menü için mi kullanılır?', 'Hayır. Google yorum, Instagram, WhatsApp ve işletmenin ihtiyaç duyduğu farklı dijital hedefler için de kullanılabilir.'),
+    ('Sadece menü için mi kullanılır?', 'Hayır. Menü, Google yorumu ve Instagram hazır gelen öneridir, zorunlu değildir. Her bağlantıyı siz seçersiniz; IBAN, WhatsApp, Tripadvisor ya da web siteniz de olur.'),
 ]
 
 

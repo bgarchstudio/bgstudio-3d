@@ -46,13 +46,22 @@ def adimlar(p):
     return '<ol class="y-adim">' + ''.join(f'<li>{foto(p, f"{Y}adim-{i}.webp", a, w=1000, h=1000, olcu='(max-width:1100px) 66vw, 20vw')}<h3>{b}</h3><p>{m}</p></li>' for i, (b, m, a) in enumerate(ADIM, 1)) + '</ol>'
 
 
+def mimarlik(p):
+    """Ana sayfa ve Hakkımızda: BG Studio'nun mimarlık kolu. Görseller o sitenin kendi projelerinden (mimarlık sitesi buraya çerçeveyle yüklenmez: 13 MB ve kendi çerez uyarısı geliyordu)."""
+    ok = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    return f'''<div class="y-mim"><div class="y-mim-yazi"><h2>BG Studio <em>Architecture</em></h2><p>BG Studio’nun mimarlık kolu. Kuşadası’nda konut, villa, iç mekân ve ticari projelerde tasarımdan 3D görselleştirmeye.</p>
+<ul aria-label="Mimarlık hizmetleri"><li>Mimari tasarım</li><li>Uygulama projesi</li><li>İç mekân</li><li>3D görselleştirme</li></ul>
+<a class="y-mim-dug" href="https://bgstudio.com.tr" rel="noopener" target="_blank">bgstudio.com.tr{ok}<span class="sr-only"> (yeni sekmede açılır)</span></a></div>
+<div class="y-mim-foto"><img src="{p}{Y}mimarlik-villa.webp" alt="Deniz manzaralı, havuzlu villa: mimari görselleştirme" width="900" height="1125" loading="lazy" decoding="async"><img src="{p}{Y}mimarlik-ic-mekan.webp" alt="Marina manzaralı salon ve mutfak: iç mekân görselleştirmesi" width="900" height="1125" loading="lazy" decoding="async"></div></div>'''
+
+
 def ana_sayfa(t):
     u, g, a = ana(t)
     i, j = bol(g, '<section class="hdene', '<section class="pline'); bas, arac = g[:i], g[i:j]
     i, j = bol(g, '<div class="home-client-marquee-v3199r1"', '<section class="home-reviews'); serit = g[i:g.rindex('</section>', i, j)]
     i, j = bol(g, '<ul class="home-clients-facts-v33111"', '</ul>'); sayi = re.findall(r'<li><strong>(\d+)</strong> ([^<]+)</li>', g[i:j])
     i, j = bol(g, '<section class="home-reviews', '<section class="home-why'); yer = temiz(g[i:j])
-    k = g.rindex('<div', 0, g.index('arch-feature-v3389') + 1); mimar = g[k:g.rindex('</section>')]; mimar = mimar[:mimar.rindex('</div>')]
+    mimar = mimarlik('')
     m = re.search(r'<a href="hediye-bulucu/"><span[^>]*>.*?</span>', arac, re.S); assert m
     arac = arac.replace(m[0], f'<a href="hediye-bulucu/"><span aria-hidden="true" class="hdene-pics is-tek"><img src="{Y}hediye-kutusu.webp" alt="" width="1600" height="1366" loading="lazy" decoding="async"></span>', 1)
     m = re.search(r'<span[^>]*class="hdene-pics is-scale"[^>]*>.*?</span>', arac, re.S); assert m

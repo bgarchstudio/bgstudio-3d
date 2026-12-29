@@ -166,11 +166,14 @@
       .filter(item => item.score >= .3).sort((a, b) => b.score - a.score)
       .filter(item => (perPage[item.row.path] = (perPage[item.row.path] || 0) + 1) <= 4 && (perHead[item.row.head] = (perHead[item.row.head] || 0) + 1) <= 2).slice(0, count);
   };
+  // "Evet" ya da "Hayır" ile başlayan cevap yalnız o türden bir soru sorulduysa gösterilir.
+  const asksYesNo = query => /\b(mi|mu)(yim|yiz|sin|siniz|dir|dur|ydi)?\b/.test(fold(query).replace(/[^a-z0-9\s]/g, ' '));
+  const fitsQuestion = (row, query) => !/^(evet|hayır)(?![a-zçğıöşü])/i.test(row.text) || asksYesNo(query);
   // Soru sitedeki bir sık sorulan soruyla aynıysa yanıtı da oradan verilir (yapay zekâ kapalıyken).
   const faqFor = query => {
     const asked = pageKeys(query), weigh = list => list.reduce((sum, key) => sum + (pageRows.weight?.(key) || 0), 0);
     if (asked.length < 2) return null;
-    const found = pageRows.filter(row => row.head.endsWith('?')).map(row => {
+    const found = pageRows.filter(row => row.head.endsWith('?') && fitsQuestion(row, query)).map(row => {
       const head = pageKeys(row.head), shared = weigh(head.filter(key => asked.includes(key)));
       return { row, score: Math.min(shared / (weigh(asked) || 1), shared / (weigh(head) || 1)) };
     }).filter(item => item.score >= .7).sort((a, b) => b.score - a.score);
@@ -356,7 +359,7 @@
   const threeNfc = folded => /\bnfc/.test(folded) && /\bstand/.test(folded) && !/hizli|menu|restoran|feedback|adisyon|\bduo\b|\btrio\b|wi.?fi|telefon|kart|\b4\b|\bdort|panelli/.test(folded)
     && (/\b(3|uc) qr\b.{0,12}\b(3|uc) nfc/.test(folded) || (/\b(3|uc|uclu)\b/.test(folded) && /google|yorum|panelsiz|tek odeme|yillik (ucret\w* )?(yok|olmasin|istemi)/.test(folded)));
   const threeQr = folded => threeNfc(folded) || /\bstand/.test(folded) && !/\bnfc|hizli|menu|restoran|feedback|adisyon|\bduo\b|\btrio\b|wi.?fi|telefon|kart|\b4\b|\bdort|panelli|dis firca/.test(folded)
-    && (/\b(3|uc)(lu| lu)? (adet |tane )?(qr|karekod)|\buclu qr/.test(folded) || (/\biban\b/.test(folded) && /\bqr|karekod/.test(folded))
+    && (/\b(3|uc)(lu| lu)? (adet |tane )?(qr|karekod)|\buclu qr|\b(3|uc) ?['’]? ?lu stand|\buclu stand/.test(folded) || (/\biban\b/.test(folded) && /\bqr|karekod/.test(folded))
       || (/panelsiz|tek odeme|(yillik|panel|aylik)\w*( ucret\w*)? (olmasin|istemi|olmadan|yok)/.test(folded) && /\b(3|uc|uclu)\b|instagram|whatsapp|iban|baglanti/.test(folded)));
   /* Çocuklu masa: "oyun alanlı kafemiz var", "çocuklar standı alıp götürüyor". Çocuk için ürün sorusu (telefon standı, lamba, oyuncak) buraya girmez. */
   const kidsTable = folded => /cocuk|oyun alan/.test(folded) && /oyun alan|\bqr\b|\bnfc|stand\w* (al|kaldir|at|gotur|oyna|dusur)|(kafe|cafe|restoran|isletme)\w*/.test(folded) && !/telefon|tablet|lamba|kalemlik|hediye|dogum gun/.test(folded);
@@ -406,7 +409,7 @@
       plan.reviews = kind === 'yorum' && plan.kind === 'restoran';      // menü konuşulurken "yorum da" denirse aynı stand yeter
       if (plan.reviews) kind = '';
       if (plan.kind === 'kart' && ['duo', 'trio', 'restoran', 'yorum'].includes(kind) && !/feedback|adisyon|\bstand|restoran paket/.test(folded)) kind = '';      // kart konuşulurken "trio olsun" ya da "menü de olsun" kart modelidir
-      if (/dijital menu|menu\w* (de |da )?(ekle|olsun|iste|dahil|koy|ac)|menulu/.test(folded)) plan.menu = !/menu\w* (istemi|olmasin)/.test(folded);
+      if (/dijital menu|menu\w* (de |da )?(ekle|olsun|iste|dahil|koy|ac)|menulu|menu(su)?yle|(\+|\bve|\bile|\bart[ie]) ?menu/.test(folded)) plan.menu = !/menu\w* (istemi|olmasin)/.test(folded);
       if (kind && kind !== plan.kind) { if (plan.kind) plan.count = 0; plan.kind = kind; plan.named = null; }
       if (business && business !== plan.business) { if (plan.business && !kind) { plan.kind = ''; plan.count = 0; } plan.business = business; }
       const count = folded.match(/(\d{1,3}) ?(?:adet |tane )?(?:masa|stand|adisyon|kart|(?:qr|hybrid|hibrit) (?:duo|trio))/)?.[1] || (/^\D{0,12}\d{1,3}\D{0,14}$/.test(folded.trim()) && !/tl|lira|cm|yas/.test(folded) ? folded.match(/\d{1,3}/)[0] : contextualCount(text));
@@ -436,11 +439,13 @@
       plan.from = rows[0]; plan.unit = 'stand'; plan.page = makeAction('Premium Feedback Duo ve Trio', links.feedback);
       plan.quote = plan.over ? makeAction(`${title} için teklif al`, `${form}&paket=feedback-${plan.kind}`) : makeAction(row ? `${row.stands} stand ${title} seç` : `${title} standını kur`, `${links.feedback}#${plan.kind}${row ? `-${row.stands}` : ''}${plan.addon ? '-menu' : ''}`);
     } else if (plan.kind === 'kart') {
-      const talk = fold(turns.join(' ')), key = `${/hybrid|hibrit|dokun|nfc/.test(talk) ? 'hybrid' : 'qr'}-${/\btrio\b|\b(3|uc) (qr|hedef|baglanti)/.test(talk) ? 'trio' : 'duo'}`;
+      // Model en son söylenendir: "trio" dendikten sonra "duo olsun" denirse duo.
+      const last = (one, two) => turns.map(fold).reduce((pick, text) => one.test(text) ? 1 : two.test(text) ? 0 : pick, 0);
+      const key = `${last(/hybrid|hibrit|dokun|nfc/, /yalniz qr|sadece qr|\bqr (duo|trio)/) ? 'hybrid' : 'qr'}-${last(/\btrio\b|\b(3|uc) (qr|hedef|baglanti)/, /\bduo\b|\b(2|iki) (qr|hedef|baglanti)/) ? 'trio' : 'duo'}`;
       const model = (nfc.card_packages || []).find(item => item.key === key) || { rows: [] };
       const row = model.rows.find(item => item[0] >= count) || null;      // sayı söylenmediyse en küçük paket
       if (row) plan.size = { name: `${row[0]} ${model.name} kart`, cap: row[0], code: `${row[0] * model.qr} QR${model.nfc ? ` ve ${row[0] * model.nfc} NFC` : ''}`, price: row[1], renewal: row[2], included: 'QR ve logo çizimi' };
-      plan.addon = plan.menu ? nfc.extras?.card_menu : null;
+      plan.addon = plan.menu ? nfc.extras?.[row?.[0] >= 25 ? 'card_menu_25' : 'card_menu'] : null;
       plan.over = Boolean(count && !row); plan.unit = 'kart'; plan.page = makeAction('Masa Erişim Kartı', links.card);
       plan.quote = plan.over ? makeAction('Kart için teklif al', `${form}&paket=kart-${key}`) : makeAction(row ? `${row[0]} kartı seç` : 'Kartını seç', `${links.card}#${key}${row ? `-${row[0]}` : ''}${plan.addon ? '-menu' : ''}`);
     } else if (plan.kind === 'wifi') {
@@ -462,26 +467,103 @@
     }
     return plan;
   };
+  // Kesin kurallar (tools/product_manager/asistan_v33156.py kurallar): menü eki, bağlantı seçimi ve değişikliği, IBAN, bozulma, yenileme ve net fiyat.
+  // Bu sorularda yapay zekâ beklenmez, tutar her zaman fiyat dosyasındakidir.
+  const rules = () => data.nfc?.kurallar || {};
+  const asksPriceOf = folded => /fiyat|kac (tl|para|lira)|ne kadar|kaca\b|ucret(i|leri)? (ne|kac)/.test(folded) && !/ne kadar (sure|zaman|surede)|kac gun|teslim/.test(folded);
+  // Soruda adı açıkça geçen NFC ürünü. Yalnız "menü" ya da "bağlantı" demek ürün seçmek değildir.
+  const namedKind = folded => {
+    if (/hizli (baglanti|stand)/.test(folded)) return 'hizli';
+    if (/\b(3|uc)\b ?['’]? ?(lu|baglantili) stand|\buclu\b|\b(3|uc) (qr|nfc|karekod)/.test(folded) && !/feedback|kart/.test(folded)) return 'ucqr';
+    if (wifiStand(folded)) return 'wifi';
+    if (/yorum stand/.test(folded)) return 'yorum';
+    if (nfcKind(folded) === 'kart' || (/\bkart(ta|taki|a|in|im|lar|larda)?\b/.test(folded) && /baglanti|link/.test(folded))) return 'kart';
+    if (/\btrio\b/.test(folded)) return 'trio';
+    if (/\bduo\b|adisyon|feedback/.test(folded)) return 'duo';
+    if (/restoran|lokanta|\d ?masal/.test(folded)) return 'restoran';
+    return '';
+  };
+  const soldKind = history => (history || []).filter(item => item?.role === 'user').reduce((kind, item) => { const now = namedKind(fold(item.content)); return now && !(kind === 'kart' && /duo|trio/.test(now) && !/feedback|adisyon|\bstand/.test(fold(item.content))) ? now : kind; }, '');
+  // Yeni soruda başka bir ürün geçiyorsa eski konuşma taşınmaz ("20 masalık restoran ne kadar?" kart konuşulurken sorulsa da restorandır).
+  const freshHistory = (query, history = []) => {
+    const folded = fold(query), now = namedKind(folded), before = soldKind(history);
+    if (!now) return topicOf(query) === 'photoLamp' || (data.products || []).some(item => folded.includes(fold(item.name))) ? [] : history;
+    if (asksPriceOf(folded) && /\d ?(adet|tane|kart|stand|masa)/.test(folded)) return [];      // adedi ve ürünü yazılmış fiyat sorusu kendi başına tamdır
+    if (now === before || (before === 'kart' && /duo|trio/.test(now) && !/feedback|adisyon|\bstand/.test(folded))) return history;
+    return [];
+  };
+  const LINK_NAMES = [['instagram', 'Instagram'], ['tripadvisor', 'Tripadvisor'], ['iban', 'IBAN'], ['whatsapp', 'WhatsApp'], ['facebook', 'Facebook'], ['tiktok', 'TikTok'], ['youtube', 'YouTube'], ['telegram', 'Telegram'], ['linkedin', 'LinkedIn'], ['pinterest', 'Pinterest'], ['snapchat', 'Snapchat'], ['threads', 'Threads'], ['web site', 'Web sitesi'], ['google', 'Google yorumu'], ['menu', 'Dijital menü']];
+  const kindPage = kind => { const links = data.links || {}; return {
+    restoran: ['Restoran sistemi', `${links.restaurant}#paketler`], duo: ['Feedback Duo ve Trio', `${links.feedback}#fiyat`], trio: ['Feedback Duo ve Trio', `${links.feedback}#fiyat`], kart: ['Masa Erişim Kartı', `${links.card}#fiyat`],
+    hizli: ['Hızlı Bağlantı Standı', `${links.quick_stand}#baglantilar`], ucqr: ['3’lü stand', `${links.review_stand}#uc-qr`], yorum: ['Google yorum standı', links.review_stand], wifi: ['Kasa Wi-Fi standı', `${links.review_stand}#wifi`]
+  }[kind] || ['NFC + QR sistemleri', `${links.nfc}#sistemler`]; };
+  const ruleFor = (query, history = []) => {
+    const rule = rules(), q = fold(query).replace(/[’']/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!rule.iban || q.length > 160 || (q.match(/\?/g) || []).length > 1 || phoneHolder(q) || menuNew(q) || namesProduct(query)) return null;
+    const named = namedKind(q), context = soldKind(history), kind = named && !(context === 'kart' && /duo|trio/.test(named) && !/feedback|adisyon|\bstand/.test(q)) ? named : context, yesNo = asksYesNo(query);
+    const say = (text, start = '', ...pages) => ({ text: `${start}${text}`, actions: (pages.length ? pages : [kind]).map(item => makeAction(...kindPage(item))) });
+    const yearly = ['restoran', 'duo', 'trio', 'kart', 'hizli'].includes(kind), found = LINK_NAMES.filter(([word]) => q.includes(word));
+
+    if (/(yenileme|yillik|aidat)/.test(q) && /(odem|yap|yenile|al)(ez|az|mez|maz|ezs|azs|esem|asam|emezs)/.test(q) || /yenilemez(se|sem)|yenilemesem/.test(q)) return say(rule.yenilenmezse);
+    if (/bozul|okumaz|calismaz|arizalan|kirilir|garanti/.test(q) && /\bstand|\bkart|nfc|\bqr/.test(q)) return say(rule.bozulma, '', ...(kind ? [kind] : ['']));
+    if (/google/.test(q) && /yorum/.test(q) && /baglanti|link|adres|\bqr/.test(q) && !/stand/.test(q) && /ucret|para(li|si)?\b|bedava/.test(q)) return { text: `${yesNo ? 'Hayır, ücretsiz. ' : ''}${rule.google_ucret}`, actions: [makeAction('Ücretsiz yorum QR’ı oluştur', data.links?.review_qr)] };
+
+    const change = /degis|guncelle/.test(q) && !/fiyat|renk|tasarim|logo/.test(q);
+    if (change && /sifre|wi ?-?fi|ag ad/.test(q) && !/restoran|menu/.test(q)) return say(rule.wifi_sifre, '', 'wifi');
+    if (change && kind === 'wifi') return say(rule.wifi_sifre);
+    if (change && kind === 'yorum') return say(rule.yorum_degisim);
+    if (change && kind === 'ucqr') {
+      const phone = /iban|whatsapp|numara|telefon/.test(q), other = found.some(([word]) => !['iban', 'whatsapp'].includes(word));
+      return phone && !other ? say(rule.uclu_degisim) : other && !phone ? say(rule.uclu_diger) : say(`${rule.uclu_degisim} Öteki bağlantılar QR’ın içindedir, değişirse stand yeniden basılır.`);
+    }
+    if (change && /\bmenu/.test(q) && !/yerine|baglanti|link|adres/.test(q) && yesNo) return say(rule.menu_degisim, 'Evet. ', kind === 'kart' || kind === 'duo' || kind === 'trio' ? kind : 'restoran');
+    if (change && yearly && (found.some(([word]) => word !== 'menu') || /baglanti|link|adres|degisiklik/.test(q)) && !/yerine/.test(q)) return say(rule.degisim, !yesNo || /kendi(m|si)\b/.test(q) ? '' : /ucret|para/.test(q) ? 'Hayır. ' : 'Evet. ');
+
+    if (/\biban/.test(q) && /hangi|nere|hangisi/.test(q)) return say(rule.iban, '', '');
+    const fits = /olur mu|olabilir mi|koyabil|konur|konul|ekle(n|ye|ne|r)|secebil|secilir|baglanir|yapilir|yapabil|yerine/.test(q);
+    const wanted = LINK_NAMES.filter(([word]) => (q.includes('yerine') ? q.split('yerine').pop() : q).includes(word)).map(([, label]) => label);
+    if (kind && fits && (yesNo || /yerine/.test(q)) && wanted.length && !asksPriceOf(q)) {
+      const menu = wanted.includes('Dijital menü'), menuKind = named || kind;      // "Duo'ya menü" sorusu kart konuşulmuş olsa da standı anlatır
+      if (kind === 'hizli' && menu) return say(rule.menu_hizli, 'Hayır. ', 'hizli', 'restoran');
+      if (kind === 'wifi' || (kind === 'yorum' && !wanted.every(label => label === 'Google yorumu'))) return say(menu ? rule.menu_uclu : rule.secim_yok, 'Hayır. ', kind, 'ucqr');
+      if (menu && !/yerine/.test(q)) return kind === 'restoran' ? say(rule.menu_restoran, /ucretli/.test(q) ? 'Hayır. ' : 'Evet. ') : kind === 'ucqr' ? say(rule.menu_uclu) : say(menuKind === 'kart' ? rule.menu_kart : rule.menu_duo, /ucretsiz|bedava/.test(q) ? 'Hayır, ücretli. ' : 'Evet. ', menuKind);
+      if (kind !== 'yorum') return say(`${wanted.join(' ve ')} olur. ${rule.secim}`, 'Evet, ');
+    }
+    if (kind && /menu/.test(q) && yesNo && /var mi|dahil mi|gelir mi|ucretli mi|ucretsiz mi/.test(q) && named) return { hizli: say(rule.menu_hizli, 'Hayır. ', 'hizli', 'restoran'), restoran: say(rule.menu_restoran, /ucretli mi/.test(q) ? 'Hayır. ' : 'Evet. '), ucqr: say(rule.menu_uclu), yorum: say(rule.menu_uclu, 'Hayır. '), wifi: say(rule.menu_uclu, 'Hayır. '), kart: say(rule.menu_kart), duo: say(rule.menu_duo), trio: say(rule.menu_duo) }[kind];
+
+    // Net fiyat: ürün ve gerekiyorsa adedi belli.
+    if (asksPriceOf(q) && ['wifi', 'ucqr', 'yorum'].includes(named)) return say({ wifi: rule.wifi_fiyat, ucqr: rule.uclu_fiyat, yorum: rule.yorum_fiyat }[named]);
+    if (asksPriceOf(q) && isNfcIntent(effectiveQuery(query, history))) {
+      const plan = nfcPlan(query, history);
+      if (plan && !plan.over && (plan.size || (named === 'hizli' && plan.kind === 'hizli'))) return { text: planText({ ...plan, priceOnly: true }), actions: planActions(plan) };
+    }
+    return null;
+  };
   const planActions = (plan, quoteFirst = true) => quoteFirst && /\/teklif\/|#/.test(plan.quote.href) ? [plan.quote, plan.page] : [plan.page, plan.quote];
   const planText = plan => {
     const { kind, business, size, count, from } = plan;
     const price = () => {
       if (plan.over) return `120 ${{ masa: 'masanın', kart: 'kartın' }[plan.unit] || 'standın'} üstünde fiyatı kapsama göre teklifte netleştiriyoruz.`;
       if (!size) return from ? `${from.tables || from.stands} ${plan.unit === 'masa' ? 'masalık' : 'standlık'} paket ${formatTl(from.price)}. Kaç ${plan.unit === 'masa' ? 'masan var' : 'stand istersin'}?` : '';
-      if (plan.addon) return `${size.name}${kind === 'kart' ? '' : ` ${size.cap} ${plan.unit}`} ${formatTl(size.price)}, dijital menü ${formatTl(plan.addon.price)}: toplam ${formatTl(size.price + plan.addon.price)}. İlk 12 aydan sonra yıllık yenileme ${formatTl(size.renewal + plan.addon.renewal)}. QR ve logo çizimi fiyatın içinde, menüyle birlikte web siten de gelir.`;
+      if (plan.addon) return `Toplam ${formatTl(size.price + plan.addon.price)}: ${size.name}${kind === 'kart' ? '' : ` ${size.cap} ${plan.unit}`} ${formatTl(size.price)}, dijital menü ${formatTl(plan.addon.price)}. İlk 12 aydan sonra yıllık yenileme ${formatTl(size.renewal + plan.addon.renewal)}. QR ve logo çizimi fiyatın içinde, menüyle birlikte web siten de gelir.`;
       const head = kind === 'kart' ? `${count && count !== size.cap ? `${count} kart için ` : ''}${size.name}, ${size.code}: ${formatTl(size.price)}` : size.cap ? `${count && count !== size.cap ? `${count} ${plan.unit} için ` : ''}${size.name}${size.name.startsWith(String(size.cap)) ? '' : ` ${size.cap} ${plan.unit}`}, ${size.nfc} NFC: ${formatTl(size.price)}` : `Fiyatı ${formatTl(size.price)}`;
       return `${head}. ${size.included[0].toLocaleUpperCase('tr-TR')}${size.included.slice(1)} fiyatın içinde.${size.renewal ? ` İlk 12 aydan sonra yıllık yenileme ${formatTl(size.renewal)}.` : ''}`;
     };
+    // Fiyat sorusunda yalnız fiyat yazılır, ürün yeniden tanıtılmaz.
+    if (plan.priceOnly) {
+      const text = { hizli: () => quickPrice(plan.four), wifi: () => rules().wifi_fiyat, ucqr: () => rules().uclu_fiyat, yorum: () => rules().yorum_fiyat, plus: () => '' }[kind]?.() ?? price();
+      if (text) return text;
+    }
     const also = business?.also && business.plan === kind ? ` ${business.also}` : '';
-    if (kind === 'restoran' && plan.reviews) return `Google yorumu aynı standda zaten var: menünün yanındaki ikinci nokta Google yorum sayfanı açar. Yorumu hesapla birlikte istemek istersen adisyon tutuculu Premium Feedback Duo ayrıca eklenebilir.\n\n${price()}`;
-    if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üçüncü nokta seçtiğin bağlantıya gider.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
+    if (kind === 'restoran' && plan.reviews) return `Google yorumu aynı standda durur: üç bağlantıdan biri Google yorum sayfanı açar. Yorumu hesapla birlikte istemek istersen adisyon tutuculu Premium Feedback Duo ayrıca eklenebilir.\n\n${price()}`;
+    if (kind === 'restoran') return `${business?.plan === 'restoran' ? `${business.label} için masadaki NFC standını öneririm. ${business.why}` : 'Masadaki stand menünü açar, Google yorumu toplar; üç bağlantıyı da sen seçersin.'} Menü 10 dilde açılır, web sitesi pakete dahildir.\n\n${price()}${also}`;
     if (kind === 'duo') return `Google yorumu için Premium Feedback Duo’yu öneririm: çalışanın hesabı standla masaya getirir, müşteri hesaba bakarken telefonunu yaklaştırır, Google yorumun ya da Instagram’ın açılır. Ayrıca rica etmesi gerekmez.\n\n${price()}`;
-    if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç nokta taşır: Google yorumu, sosyal ya da iletişim hesabın, menün ya da başka bir bağlantı.\n\n${price()}`;
-    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google, WhatsApp, web sitesi ya da IBAN tek standda açılır. 3 ya da 4 bağlantılı yapılır, standart 3’tür.'}\n\n${quickPrice(plan.four)} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
-    if (kind === 'kart') return `Masa Erişim Kartı çift taraflı bant ya da yapıştırıcıyla masaya sabitlenir; stand gibi yer kaplamaz, çocuklar alıp oynayamaz. Renkleri ve çizimi logona göre tasarlanır. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de eklenir.'}`;
-    if (kind === 'wifi') return `Evet, Kasa Wi-Fi standı var. Kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. Masa Erişim Kartı ile birlikte ${formatTl(data.nfc?.extras?.wifi_stand_card?.price)}, tek başına ${formatTl(data.nfc?.extras?.wifi_stand?.price)}; tek ödeme, yıllık ücreti yok. Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
-    if (kind === 'ucqr') return `Evet, 3 QR’lı stand var: üç bağlantıyı ve soldan sağa sırasını sen seçersin; Google yorum, Instagram, WhatsApp, IBAN, menü ya da web siten olabilir.${(price => price ? ` Fiyatı ${price}, tek ödeme; yıllık ücret yok.` : ' Tek ödeme, yıllık ücret yok.')(data.services?.google_review_stand?.match(/3 QR’lı stand[^.]*?([\d.]+ TL)/)?.[1])}${(price => price ? ` Dokundurarak da açılan 3 QR + 3 NFC’lisi ${price}.` : '')(data.services?.google_review_stand?.match(/3 QR \+ 3 NFC’li stand[^.]*?([\d.]+ TL)/)?.[1])} Panel yoktur, bağlantı uzaktan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek istersen Hızlı Bağlantı Standı uygun.`;
-    if (kind === 'yorum') return `Yalnız Google yorumu istiyorsan Google yorum standı yeter: ${priceLine(data.services?.google_review_stand, /yalnızca QR.*?yıllık ücret yok/)}. Kaç kişinin açtığını görmek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
+    if (kind === 'trio') return `Premium Feedback Trio adisyon tutuculu standda üç bağlantı taşır; üçünü de sen seçersin.\n\n${price()}`;
+    if (kind === 'hizli') return `${business?.plan === 'hizli' ? `${business.label} için Hızlı Bağlantı Standı öneririm: ${business.links} tek standda. ${business.why}` : 'Hızlı Bağlantı Standı kasada ya da bankoda durur; Instagram, Google yorumu, WhatsApp, web sitesi ya da IBAN tek standda açılır. 3 ya da 4 bağlantılı yapılır, standart 3’tür.'}\n\n${quickPrice(plan.four)} Bağlantı değişikliğini panelden istersin, ücretsiz yapılır.${also}`;
+    if (kind === 'kart') return `Masa Erişim Kartı çift taraflı bant ya da yapıştırıcıyla masaya sabitlenir; stand gibi yer kaplamaz, çocuklar alıp oynayamaz. Renkleri ve çizimi logona göre tasarlanır. Dört modeli var: QR Duo 2 QR, QR Trio 3 QR; Hybrid Duo ve Hybrid Trio’da aynı hedefler NFC ile dokunarak da açılır.\n\n${price()}${plan.addon ? '' : ' İstersen karta dijital menü de ücretli eklenir.'}`;
+    if (kind === 'wifi') return `Kasa Wi-Fi standı kasada durur, QR kodu okutan misafir şifre sormadan Wi-Fi’ye bağlanır. ${rules().wifi_fiyat} Restoran paketi alırsan gerekmez, Wi-Fi bilgisi menünün içinde.`;
+    if (kind === 'ucqr') return `${rules().uclu_fiyat} Panel yoktur; WhatsApp ve IBAN sonradan değişebilir, öteki bağlantılar QR’ın içindedir. Açılışları görmek ya da her bağlantıyı değiştirebilmek istersen Hızlı Bağlantı Standı uygun.`;
+    if (kind === 'yorum') return `${rules().yorum_fiyat} Müşterin doğrudan Google yorum ekranına gelir. Yanına başka bağlantı istersen 3’lü stand, açılışları da görmek istersen Hızlı Bağlantı Standı uygun.${business ? '' : ' Hesabı masaya getiren bir yerin varsa adisyon tutuculu Feedback Duo da var.'}`;
     return 'Premium Plus geliştiriliyor, henüz satışta değil. Masadan sipariş, misafir profili ve ziyaret ödülleri gelecek; tarihi ve fiyatı netleşince duyuracağız. Dijital menü, web sitesi ve panel bugünkü restoran paketlerinde zaten var.';
   };
 
@@ -747,6 +829,8 @@
     const asksPrice = hasAny(effective, ['fiyat','fiyatı','fiyati','kaç tl','kac tl','kaç para','kac para','ücret','ucret','ne kadar','kaça','kaca']);
     const refersCurrent = hasAny(effective, ['bu ürün','bu urun','bunun','şu ürün','su urun']);
 
+    const rule = ruleFor(query, history);
+    if (rule) return rule;
     // Selam yalnızca tam kelimeyse ve yanında bir soru yoksa selamlanır ("masa", "sayfa" içindeki "sa" selam değildir).
     const greeting = /(^|\s)(merhaba|selam|selamlar|hey|sa|gunaydin|iyi aksamlar|naber)(\s|$)/.test(fold(query).replace(/[^a-z0-9\s]/g, ' '));
     if (greeting && !hasAny(query, [...domainWords, 'teklif', 'sipariş']) && !topicOf(query) && !giftOf(query, history)) {
@@ -825,7 +909,7 @@
       return { text: 'Fotoğraftan kişiye özel 3D figür yapıyoruz: fotoğrafı gönderiyorsun, figürü modelleyip PLA ile basıyoruz. Fiyat, renk ve süre figürün boyutuna ve ayrıntısına göre teklifte netleşir. En iyi sonuç için yüzün net göründüğü, önden ve yandan çekilmiş fotoğraflar gönder.', actions: contextualActions(query, '', history) };
     }
     if (topic === 'reviewStand') {
-      return { text: svc.google_review_stand?.replace(/ \(\/[^)]*\)/, '') || 'Google yorum standı: yalnızca QR’lı 990 TL, QR + NFC’li 1.490 TL, 3 QR’lı 1.990 TL, 3 QR + 3 NFC’li 2.990 TL. Tek ödeme, yıllık ücret yok.', actions: contextualActions(query, '', history) };
+      return { text: planText({ kind: 'yorum', business: null }), actions: contextualActions(query, '', history) };
     }
     if (topic === 'model') {
       return { text: 'STL, 3MF veya OBJ dosyandan kütle, cephe, vaziyet ve iç mekân maketi basıyoruz. Süre ve fiyat maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra netleşir; jüri veya sunum tarihin varsa ona göre planlarız.', actions: contextualActions(query, '', history) };
@@ -855,7 +939,7 @@
       if (/garson|hesap iste/.test(asked) && !/fiyat|kac (tl|para|lira)|ne kadar/.test(asked)) return { text: 'Evet. Dijital menüsü olan işletmede misafir masadan garson çağırabilir ya da hesap isteyebilir; masanın adı panele ve telefonunuza bildirim olarak düşer. İsteğe bağlıdır, ek ücreti yoktur.', actions: contextualActions(query, 'nfc', history) };
       if (plan) return { text: planText(plan), actions: contextualActions(query, 'nfc', history) };
       const near = pagesFor(query, 1)[0];
-      if (near?.score >= .55) return { text: clip(near.row.text.replaceAll(' | ', ' '), 420), actions: contextualActions(query, 'nfc', history) };
+      if (near?.score >= .55 && fitsQuestion(near.row, query)) return { text: clip(near.row.text.replaceAll(' | ', ' '), 420), actions: contextualActions(query, 'nfc', history) };
       return {
         text: data.nfc?.system_summary || 'BG Studio NFC + QR sistemi menü, feedback, sosyal yönlendirmeler ve işletme analitiğini tek yapıda toplar.',
         actions: contextualActions(query, 'nfc', history)
@@ -891,7 +975,7 @@
     }
     if (matches.length) return { text: 'Katalogda soruna yakın ürünler buldum.', actions: productActions(matches) };
     const page = pagesFor(query, 1)[0];
-    if (page?.score >= .6) return { text: clip(page.row.text.replaceAll(' | ', ' '), 420), actions: [makeAction(page.row.title, page.row.path)] };
+    if (page?.score >= .6 && fitsQuestion(page.row, query)) return { text: clip(page.row.text.replaceAll(' | ', ' '), 420), actions: [makeAction(page.row.title, page.row.path)] };
     return { text: 'Sorunu biraz daha detaylandırırsan yardımcı olayım. BG Studio ürünleri ve hizmetlerinin yanında NFC, QR ve temel 3D baskı konularını da açıklayabilirim.', actions: [makeAction('Ürünler', links.products), makeAction('NFC + QR', links.nfc), makeAction('Teklif', links.quote)] };
   };
 
@@ -1120,7 +1204,7 @@
   guide.reviews = () => answer('Müşterin hesabı nerede ödüyor?', [], [
     ['Hesap masaya gidiyor', () => advise('adisyon duo'), 'Hesap masaya gidiyor, adisyonla yorum toplamak istiyorum'],
     ['Kasada, bankoda', () => advise('google yorum standı'), 'Müşteri kasada ödüyor, Google yorum istiyorum'],
-    ['Önce ücretsiz deneyeyim', () => answerFrom('ücretsiz google yorum qr'), 'Ücretsiz yorum QR kodu istiyorum']
+    ['Önce ücretsiz deneyeyim', () => answer(rules().ucretsiz_qr, [makeAction('Ücretsiz yorum QR’ı oluştur', data.links?.review_qr)]), 'Ücretsiz yorum QR kodu istiyorum']
   ]);
   guide.trade = () => answer('Ne işi yapıyorsun?', [], [...(data.businesses || []).filter(item => item.plan === 'hizli').map(item =>
     [item.label, () => advise(item.words.split('|')[0]), `${item.label} işletiyorum, kasaya stand istiyorum`]), ['Başka bir iş', () => advise('hızlı bağlantı standı'), 'Kasada duracak Hızlı Bağlantı Standı istiyorum']]);
@@ -1161,7 +1245,13 @@
     showGuide();
     state.started = true;
   };
-  panel.querySelector('[data-bg-assistant-restart]')?.addEventListener('click', () => { if (!state.busy) showGuide(); });
+  // Baştan seç: konuşma da silinir, yeni soru eskisine karışmaz.
+  panel.querySelector('[data-bg-assistant-restart]')?.addEventListener('click', () => {
+    if (state.busy) return;
+    Object.assign(state, { history: [], lastUser: '', lastAssistant: '' });
+    messages.replaceChildren();
+    showGuide();
+  });
 
   // Pencere: telefonda alttan gelen sayfa, geniş ekranda düğmeden büyüyen pencere. Açılırken de kapanırken de yarıda kesilebilir.
   const scrim = document.querySelector('[data-bg-assistant-scrim]');
@@ -1257,7 +1347,6 @@
     settleChoices();
     panel.classList.remove('is-opening');
 
-    const priorHistory = state.history.slice(-12);
     state.lastUser = clean;
     addMessage('user', clean);
     state.history.push({ role: 'user', content: clean });
@@ -1266,8 +1355,17 @@
     const pending = addMessage('assistant', 'Yanıt hazırlanıyor', [], 'is-pending');
     await loadData();
     await Promise.race([loadPages(), wait(3000)]);
-    const fallback = localResolve(clean, priorHistory);
+    const priorHistory = freshHistory(clean, state.history.slice(-13, -1));
+    const fallback = localResolve(clean, priorHistory), rule = ruleFor(clean, priorHistory);
     try {
+      if (rule) {
+        await wait(260);      // cevap hazır; yazıyor işareti göz kırpmasın
+        pending.remove();
+        addMessage('assistant', rule.text, rule.actions);
+        state.lastAssistant = rule.text;
+        state.history.push({ role: 'assistant', content: rule.text });
+        return;
+      }
       const result = await askOpenAI(clean, priorHistory);
       const aiText = cleanAssistantText(result.text);
       const actions = contextualActions(clean, result.intent, priorHistory, aiText);

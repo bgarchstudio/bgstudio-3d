@@ -36,7 +36,7 @@ LINKS = [
     (_IG, 'Instagram', 'Hesabınız açılır, takip etmek tek dokunuş kalır.', 'Hesabınızın standdan kaç kez açıldığı.'),
     (_WA, 'WhatsApp ve duyuru kanalı', 'Size yazar ya da kampanya kanalınıza katılır.', 'Sohbetin ya da kanalın kaç kez açıldığı.'),
     (_BANK, 'IBAN ve ödeme bilgileri', 'Hesaplarınızı görür, IBAN’ı tek dokunuşla kopyalar.', 'Ödeme sayfasının kaç kez açıldığı.'),
-    (_WEB, 'Dijital menü ve web sitesi', 'Var olan menünüz ya da web siteniz açılır.', 'Menünün ve sitenin ayrı açılış sayısı.'),
+    (_WEB, 'Web sitesi', 'Web siteniz açılır.', 'Sitenin kaç kez açıldığı.'),
     (_PIN, 'Tripadvisor', 'İşletme sayfanız açılır.', 'Sayfanın kaç kez açıldığı.'),
     (_AG, 'Diğer sosyal hesaplar', 'Facebook, TikTok, X, YouTube, LinkedIn, Pinterest, Threads, Telegram ya da Snapchat.', 'Her hesabın kendi açılış sayısı.'),
     (_ZIN, 'Başka bir bağlantı', 'Randevu, kampanya ya da istediğiniz başka bir sayfa.', 'Bağlantının kaç kez açıldığı.'),
@@ -74,7 +74,9 @@ def compare_rows(quick, quick4):
 
 EXTRA_FAQ = [
     ('Kaç kişinin açtığını görebilir miyim?', 'Bu standda panel yoktur; stand müşteriyi doğrudan Google yorum ekranınıza götürür. Açılışları, saatleri ve bağlantıları görmek isterseniz panelli BG Studio NFC sistemlerinden Hızlı Bağlantı Standı ya da Premium Feedback uygundur.'),
-    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', f'Evet. 3’lü standda üç bağlantıyı ve soldan sağa sırasını siz seçersiniz: Google yorum, Instagram, WhatsApp, IBAN, dijital menü, web sitesi ve başka sayfalar. Yalnızca QR’lısı {_tl(PRICES["uc"])}, QR + NFC’lisi {_tl(PRICES["ucn"])}, tek ödeme. Bu standlarda panel yoktur, bağlantı uzaktan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek isterseniz Hızlı Bağlantı Standı uygundur.'),
+    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', f'Evet. 3’lü standda üç bağlantıyı ve soldan sağa sırasını siz seçersiniz: Instagram, Google yorumu, WhatsApp, IBAN, dijital menü, web sitesi ve başka sayfalar. Kendi menü adresinizi ücretsiz bağlarız. Yalnızca QR’lısı {_tl(PRICES["uc"])}, QR + NFC’lisi {_tl(PRICES["ucn"])}, tek ödeme. Bu standlarda panel yoktur; IBAN bilgilerinizi biz gireriz.'),
+    ('Bağlantım sonradan değişirse ne olur?', 'WhatsApp numaranız ya da IBAN’ınız değişirse bize yazın, stand yeniden basılmadan güncelleriz. İlk 12 ayda 1 değişiklik ücretsiz, sonrakiler @DEGISIKLIK@. Öteki bağlantılar QR’ın içindedir, değişirse stand yeniden basılır. Her bağlantısı değişebilsin isterseniz Hızlı Bağlantı Standı uygundur.'),
+    ('Wi-Fi şifrem değişirse ne olur?', 'Ağ adı ve şifre QR’ın içindedir, telefon bu sayede şifre yazmadan bağlanır. Değişirse stand yeniden basılır. Misafirler için ayrı bir ağ kullanmanızı öneririz.'),
     ('Wi-Fi standında neden NFC yok?', 'iPhone, NFC etiketinden Wi-Fi ağına bağlanmaz; bunu yalnız Android telefonlar yapar. QR kod ikisinde de çalışır: kamerayla okutulur, telefon ağa katılmayı sorar, onaylayınca bağlanır. Şifre yazılmaz.'),
 ]
 
@@ -100,7 +102,7 @@ def _panel(esc):
             f'<fieldset class="ys-tabs"><legend>Dönem</legend>{radios}</fieldset>{panes}</div>')
 
 
-def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=None):
+def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=None, degisiklik=0):
     """cases: [(ad, tür, okutma, yorum artışı, görsel, proje adresi, NFC kısa adı, artış)]; image(raw, alt, sizes, eager) -> <img>"""
     links = ''.join(f'<li><i>{ic}</i><h3>{esc(n)}</h3><p>{esc(a)}</p><p><b>Panelde</b> {esc(b)}</p></li>' for ic, n, a, b in LINKS)
     learn = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in LEARN)
@@ -114,7 +116,7 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
         + (f'<a class="text-cta" href="{href}">İncele</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön</a>') + '</article>'
         for n, who, href, rows in compare_rows(quick, quick4))
     # müşteri standı, bağlantıları ve sırasını tek ekranda seçer; bölüm ve mesaj kur_v33194.py'dedir
-    kur = KUR.yorum(PRICES, _tl, wifi, lambda k: esc(order_link(k)))
+    kur = KUR.yorum(PRICES, _tl, wifi, lambda k: esc(order_link(k)), degisiklik)
     return f'''<div class="ys">
 <section class="ys-hero shell"><div><nav class="nfc-breadcrumb" aria-label="Konum"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>
 <h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>

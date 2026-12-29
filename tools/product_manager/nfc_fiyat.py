@@ -44,11 +44,11 @@ def varsayilan():
         'feedback_duo_packages': _feedback(20900, 7000, 13900, 2),
         'feedback_trio_packages': _feedback(22900, 8000, 14900, 3),
         **{kart_grubu(k): _kart(*v[1:]) for k, v in KART_MODEL.items()},
-        # Sonradan alınan tekli stand ve kart (en çok 4), Duo'ya, Trio'ya (trio_menu) ve karta eklenen dijital menü, yılda 2 haktan sonraki menü düzenlemesi, Kasa Wi-Fi standı. renewal yıllık yenilemeye eklenir.
+        # Sonradan alınan tekli stand ve kart (en çok 4), Duo'ya, Trio'ya (trio_menu) ve karta (card_menu) eklenen dijital menü; _25: 25 adet ve üzeri. Yılda 2 haktan sonraki menü düzenlemesi, Kasa Wi-Fi standı, 3'lü standda ücretsiz haktan sonraki WhatsApp ya da IBAN değişikliği (link_edit). renewal yıllık yenilemeye eklenir.
         'extras': {'restaurant_stand': {'price': 1990, 'renewal': 400}, 'duo_stand': {'price': 1690, 'renewal': 400}, 'trio_stand': {'price': 1990, 'renewal': 400},
                    'trio_menu': {'price': 8000, 'renewal': 2000}, 'trio_menu_25': {'price': 8000, 'renewal': 3000}, 'menu_edit': {'price': 1000, 'renewal': None},
                    **{f"card_{k.replace('-', '_')}": {'price': p, 'renewal': 100} for k, p in (('qr-duo', 990), ('qr-trio', 1190), ('hybrid-duo', 1490), ('hybrid-trio', 1690))},
-                   'card_menu': {'price': 8000, 'renewal': 2000}, 'wifi_stand': {'price': 1290, 'renewal': None}, 'wifi_stand_card': {'price': 990, 'renewal': None}},
+                   'card_menu': {'price': 8000, 'renewal': 2000}, 'card_menu_25': {'price': 8000, 'renewal': 3000}, 'link_edit': {'price': 490, 'renewal': None}, 'wifi_stand': {'price': 1290, 'renewal': None}, 'wifi_stand_card': {'price': 990, 'renewal': None}},
     }}}
 
 

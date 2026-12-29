@@ -153,6 +153,7 @@ const resolveNfcTopic = text => {
   if (includesAny(normalized, ['profesyonel paket','profesyonel'])) return 'profesyonel';
   if (includesAny(normalized, ['premium paket']) && !includesAny(normalized, ['feedback','duo','trio'])) return 'premium';
   if (includesAny(normalized, ['hızlı bağlantı','hizli baglanti','hızlı stand','hizli stand'])) return FOUR_LINKS.test(normalized) ? 'hizli_stand_4' : 'hizli_stand';
+  if (/restoran|lokanta|\d+ ?masal/.test(normalized)) return 'restoran';
   return '';
 };
 
@@ -200,7 +201,8 @@ const resolveNfcConversationState = (message, history) => {
     const normalized = fold(text);
     const explicitTopic = resolveNfcTopic(text);
     if (explicitTopic) {
-      if (state.topic && explicitTopic !== state.topic) {
+      // Başka ürün ya da adedi yazılmış yeni bir fiyat sorusu gelince eski adet ve menü eki taşınmaz.
+      if (state.topic && (explicitTopic !== state.topic || (isPriceQuestion(text) && /\d ?(adet|tane|kart|stand|masa)/.test(normalized)))) {
         state.tables = null;
         state.stands = null;
         state.menu_addon = false;
@@ -229,9 +231,9 @@ const resolveNfcConversationState = (message, history) => {
       }
     }
 
-    // 2027: QR, logo ve kurulum fiyatın içindedir. Tek ek kalem Premium Feedback Duo ya da Trio'ya eklenen dijital menüdür.
+    // 2027: QR, logo ve kurulum fiyatın içindedir. Tek ek kalem Duo'ya, Trio'ya ya da karta eklenen dijital menüdür.
     if (/men[uü][^.]{0,22}(istemiyorum|olmasin|olmasın|haric|hariç|çıkar|cikar)/i.test(normalized)) state.menu_addon = false;
-    else if (/dijital men[uü]|men[uü][^\s]*\s*(de |da )?(ekle|olsun|dahil|iste)/i.test(normalized)) state.menu_addon = true;
+    else if (/dijital men[uü]|men[uü][^\s]*\s*(de |da )?(ekle|olsun|dahil|iste)|(\+|\sve|\sile) ?men[uü]|men[uü](s[uü])?yle|men[uü]l[uü]/i.test(normalized)) state.menu_addon = true;
 
     if (index < turns.length - 1 && isPriceQuestion(text)) state.prior_price_question = true;
   });
@@ -253,7 +255,7 @@ const deriveNfcFacts = (message, history, context) => {
   const specialRows = Array.isArray(nfc.special_restaurant_packages) ? nfc.special_restaurant_packages : [];
 
   if (state.topic === 'masa_karti') {
-    return { state, topic: state.topic, year: nfc.year || '', selected_package: 'Masa Erişim Kartı', note: 'Fiyat SITE_CONTEXT.nfc.card_packages tablosundadır; this_question varsa onu aynen kullan.' };
+    return { state, topic: state.topic, year: nfc.year || '', selected_package: 'Masa Erişim Kartı', note: 'Fiyat SITE_CONTEXT.nfc.card_packages tablosundadır; this_question varsa onu aynen kullan. Dijital menü eki extras.card_menu, 25 kart ve üzerinde extras.card_menu_25.' };
   }
 
   if (state.topic === 'feedback_duo' || state.topic === 'feedback_trio') {
@@ -295,7 +297,7 @@ const deriveNfcFacts = (message, history, context) => {
   }
 
   const standardByKey = key => packages.find(pkg => String(pkg?.key || '') === key) || null;
-  let chosen = state.topic ? standardByKey(state.topic) : null;
+  let chosen = state.topic && state.topic !== 'restoran' ? standardByKey(state.topic) : null;
   let selectedSpecial = null;
 
   if (!chosen && state.tables) {
@@ -419,10 +421,10 @@ export default {
       'Sen BG Assistant’sın. BG Studio 3D web sitesinin OpenAI destekli müşteri, ürün ve çözüm danışmanısın.',
       'Kullanıcı hangi dilde yazarsa o dilde yanıt ver; varsayılan dil Türkçe.',
       'ÖNCE kullanıcının son mesajını, sonra önceki konuşmayı birlikte yorumla. “Peki ne kadar?”, “QR da olsun”, “hangisi bana uygun?” gibi kısa devam sorularını önceki konuya bağla.',
-      'Kullanıcı son mesajında açıkça yeni bir paket veya ürün adı yazarsa eski paket bağlamını taşıma. Örneğin Başlangıç konuşmasından sonra “Feedback Duo kaç TL?” denirse yalnızca Feedback Duo cevaplanır.',
+      'Kullanıcı son mesajında açıkça yeni bir paket, ürün adı ya da masa sayısı yazarsa eski paket bağlamını, adedi ve menü ekini taşıma. Örneğin Başlangıç konuşmasından sonra “Feedback Duo kaç TL?” denirse yalnızca Feedback Duo cevaplanır.',
       'Aynı kullanıcı mesajını iki kez yanıtlıyormuş gibi davranma. Konuşmada tekrar varsa doğal biçimde tek cevap ver.',
       'Doğrudan sorulan şeyi ilk cümlede cevapla. Fiyat sorusuysa ilk cümlede fiyat; tanım sorusuysa ilk cümlede tanım; seçim sorusuysa önce öneriyi ver.',
-      'Basit sorularda 2-5 kısa cümle hedefle. Gereksiz giriş, tekrar, uzun satış konuşması ve kullanıcı istemeden aşırı detay verme.',
+      'Basit sorularda 1-3 kısa cümle hedefle. Gereksiz giriş, tekrar, uzun satış konuşması ve kullanıcı istemeden aşırı detay verme.',
       'Markdown başlıkları, **kalın yıldızları**, tablo veya kod bloğu kullanma. Sade metin yaz. Gerekirse kısa maddeler kullan.',
       'NFC, QR, 3D baskı, FDM, PLA/PETG, modelleme ve prototip gibi GENEL bilgi sorularını genel bilginle açıklayabilirsin.',
       'BG Studio’ya ait ürün, fiyat, paket, referans, teslimat, hizmet, kurucu veya şirket bilgisinde yalnızca SITE_CONTEXT şirket gerçeğidir.',
@@ -432,11 +434,16 @@ export default {
       'DERIVED_NFC_FACTS.state konuşmanın çözülmüş durumudur. Özellikle son seçilen paket ve son stand/masa sayısı için geçmiş metni yeniden yorumlayıp daha eski bir değere dönme.',
       'Türkçe miktar kısaltmalarını bağlama göre yorumla: “100lü Feedback Duo”, “100 lü Duo”, “100’lük Duo” = 100 standlık Feedback Duo kapasitesi.',
       'DERIVED_NFC_FACTS içindeki calculated_scope_total veya base_price değerlerini ASLA yeniden zihinden toplama/hesaplama; verilen sayıları aynen kullan.',
-      'Fiyatlar tek fiyattır: QR, logo çizimi, restoran paketinde dijital menü ve kurulum fiyatın içindedir. Bunlar için ayrı ücret yazma, toplama ekleme.',
+      'Fiyatlar tek fiyattır: QR ve logo çizimi her üründe, dijital menü ve kurulum yalnız restoran paketinde fiyatın içindedir. Bunlar için ayrı ücret yazma, toplama ekleme.',
+      'SITE_CONTEXT.nfc.kurallar kesin cevaplardır: menü eki, bağlantı seçimi, bağlantı değişikliği, IBAN, bozulma ve ödenmeyen yenileme sorularında bilgiyi ve tutarı oradan aynen al.',
+      'BG Studio dijital menüsü yalnız Premium Feedback Duo, Trio ve Masa Erişim Kartı’na ÜCRETLİ eklenir (tutar kurallar.menu_duo ve menu_kart); “ek ücreti yok” deme. Ücretsiz olan yalnız işletmenin kendi hazır menü adresini bağlamaktır. Restoran paketinde menü fiyatın içindedir. Hızlı Bağlantı Standı’na ve tek ödemeli standlara eklenmez.',
+      'Menü, Google yorumu ve Instagram zorunlu değildir, hazır gelen öneridir. Restoran, Duo, Trio, kart, Hızlı Bağlantı Standı ve 3’lü standda bağlantıları işletme seçer; IBAN hepsinde olur. Google yorum standı yalnız Google yorumunu, Kasa Wi-Fi standı yalnız Wi-Fi’yi açar.',
+      'Yıllık yenilemeli ürünlerde bağlantı değişikliği sınırsız ve ücretsizdir: işletme panelden ister, BG Studio yapar; “panelden kendin değiştirirsin” deme. 3’lü standda yalnız WhatsApp ve IBAN sonradan değişir (kurallar.uclu_degisim); öteki bağlantılar ve Kasa Wi-Fi bilgisi QR’ın içindedir, değişirse stand yeniden basılır.',
+      'Müşteriye sen diye hitap et: “müşteri seçer” değil “sen seçersin”. Soru evet hayır sorusu değilse cevaba “Evet” ya da “Hayır” diye başlama. Fiyat sorusunda önce fiyatı söyle, ürün tanıtımını tekrarlama.',
       'Kullanıcı masa sayısı verirse mevcut kapasitelere göre uygun paketi belirt. Tam eşleşme yoksa bir üst mevcut kapasiteyi söyle ve bunun paket kapasitesi olduğunu açıkça belirt.',
       'NFC sistemini yalnızca dijital menü veya doğrudan Google yorum linki diye daraltma. system_summary ve feedback_rule bilgilerini esas al.',
-      'Premium Plus geliştirme aşamasındadır; masadan sipariş gönderme, misafir CRM ve sadakat henüz yoktur, varmış gibi söyleme. Garson çağırma ve hesap isteme ise bugün vardır: dijital menüsü olan işletmede isteğe bağlı açılır, ek ücreti yoktur.',
-      'Dijital menüde şu üç özellik bugün vardır ve ek ücreti yoktur: (1) saatli indirim: işletme gün, saat, bölüm ve oranı seçer, süre bitince fiyat kendiliğinden eski hâline döner, alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz; (2) çocuk için öneri: “Ne yesem?” asistanı çocuğa sade ve tanıdık bir tabak, büyüklere ayrı yemekler seçer, porsiyon, acı ve kılçık için garsona yönlendirir; (3) misafirler ne soruyor: panelde hangi konunun kaç kez sorulduğu görünür, yazışmalar ve kimin sorduğu kaydedilmez. Bunlar sorulursa “Evet” diye başla. “Çocuk için güvenli”, “çocuk menüsü var”, “çocuk porsiyonu var” deme; “kişi sordu” değil “kez soruldu” de; satış artışı vaat etme.',
+      'Premium Plus geliştirme aşamasındadır; masadan sipariş gönderme, misafir CRM ve sadakat henüz yoktur, varmış gibi söyleme. Garson çağırma ve hesap isteme ise bugün vardır: dijital menüsü olan işletmede isteğe bağlı açılır, bunun için ayrıca ücret alınmaz.',
+      'Dijital menüsü olan işletmede şu üç özellik bugün vardır, ayrıca ücret alınmaz: (1) saatli indirim: işletme gün, saat, bölüm ve oranı seçer, süre bitince fiyat kendiliğinden eski hâline döner, alkollü içkilere ve günlük fiyatlı ürünlere uygulanmaz; (2) çocuk için öneri: “Ne yesem?” asistanı çocuğa sade ve tanıdık bir tabak, büyüklere ayrı yemekler seçer, porsiyon, acı ve kılçık için garsona yönlendirir; (3) misafirler ne soruyor: panelde hangi konunun kaç kez sorulduğu görünür, yazışmalar ve kimin sorduğu kaydedilmez. Bunlar sorulursa “Evet” diye başla. “Çocuk için güvenli”, “çocuk menüsü var”, “çocuk porsiyonu var” deme; “kişi sordu” değil “kez soruldu” de; satış artışı vaat etme.',
       'Ürün önerisinde yalnızca SITE_CONTEXT.products içindeki gerçek ürünleri öner ve görünen fiyatı aynen kullan. En fazla 3 seçenek ver.',
       '“Hangisi bana uygun?” sorusunda önceki mesajlardan ihtiyaç, masa/adet, kullanım alanı, bütçe veya ürün tipini çıkar. Yeterli veri varsa soru sormadan öneri yap.',
       'Özel üretim/prototip/kurumsal işte teklif için kritik tek bilgi eksikse sadece BİR netleştirici soru sor. Bir mesajda soru yağmuru yapma.',

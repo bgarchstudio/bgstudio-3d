@@ -47,6 +47,8 @@
   const cardCount = form.querySelector('[data-nfc-kart]');
   const extras = form.querySelector('[data-nfc-ekler]');
   const menuText = form.querySelector('[data-nfc-menu-metin]');
+  const linkBox = form.querySelector('[data-nfc-baglar]');
+  const linkSelects = [...form.querySelectorAll('[data-nfc-bag]')];
   const detail = form.elements.detay;
   const detailLabel = form.querySelector('label[for="quote-detail"]');
   const detailText = { label: detailLabel?.textContent, hint: detail?.placeholder, rows: detail?.rows };
@@ -190,6 +192,7 @@
         title: `Masa Erişim Kartı, ${name.split('-').map(word => word === 'qr' ? 'QR' : word[0].toUpperCase() + word.slice(1)).join(' ')}`,
         base: number(row.price),
         renewal: number(row.renewal),
+        cards,
         qrCount: row.qr || 0,
         capacityText: `${cards} kart, ${row.qr} QR${row.nfc ? ` ve ${row.nfc} NFC` : ''}`
       };
@@ -241,10 +244,10 @@
     };
   };
 
-  // Fiyatlar her şey dahildir. Ek kalemler: Premium Feedback'e ve karta dijital menü (feedback'te 25 standdan sonra yenilemesi artar), kartla birlikte Kasa Wi-Fi standı.
+  // Fiyatlar her şey dahildir. Ek kalemler: Premium Feedback'e ve karta dijital menü (25 adet ve üzerinde yenilemesi artar), kartla birlikte Kasa Wi-Fi standı.
   const isTable = key => ['baslangic', 'profesyonel', 'premium'].includes(key) || key.startsWith('ozel-kapasite-');
   const allowedExtras = key => ({ nfc_menu: isFeedback(key) || isCard(key), nfc_wifi: isCard(key) });
-  const menuAddon = facts => pricing.extras?.[isCard(facts.key) ? 'card_menu' : facts.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] || {};
+  const menuAddon = facts => pricing.extras?.[`${isCard(facts.key) ? 'card' : 'trio'}_menu${(facts.stands || facts.cards) >= 25 ? '_25' : ''}`] || {};
   const picked = name => nfcOptions.some(input => input.name === name && input.checked && !input.disabled);
   const withMenu = () => picked('nfc_menu');
   const totalOf = items => items.reduce((sum, item) => sum + (Number(item[1]) || 0), 0);
@@ -259,6 +262,36 @@
     items.push([isTable(facts.key) ? 'Logo çizimi ve kurulum' : 'Logo çizimi', 'Dahil']);
     return items;
   };
+
+  // Standdaki ya da karttaki bağlantılar: sistem seçilince yer sayısı kadar liste çıkar. Hazır gelen sıra ve numaralar kur_v33194.py ile aynıdır.
+  const GOOGLE = '0', INSTAGRAM = '1', MENU = '4';
+  let linkSystem = '', linkOpen = 0;
+  const menuInput = nfcOptions.find(input => input.name === 'nfc_menu');
+  const linkCount = key => isTable(key) || key === 'feedback-trio' || key === 'hizli-stand' ? 3 : key === 'hizli-stand-4' ? 4 : key === 'feedback-duo' ? 2 : isCard(key) ? (key.endsWith('trio') ? 3 : 2) : 0;
+  const openLinks = () => linkSelects.filter(select => !select.disabled);
+  const linkName = select => select.value ? select.selectedOptions[0].textContent : 'Henüz seçmedim';
+  const syncLinks = key => {
+    if (!linkBox) return;
+    const count = linkCount(key), quick = isQuick(key), system = isTable(key) ? 'masa' : isCard(key) ? 'kart' : quick ? 'hizli' : key.replace(/-(duo|trio)$/, '');
+    linkBox.hidden = !count;
+    linkSelects.forEach((select, i) => { select.disabled = i >= count; select.closest('.field').hidden = i >= count; });
+    const list = openLinks(), ready = [INSTAGRAM, GOOGLE, quick ? '' : MENU, ''];
+    if (count && system !== linkSystem) list.forEach((select, i) => { select.value = ready[i]; });
+    else if (count > linkOpen && !quick) list[2].value = [MENU, INSTAGRAM, GOOGLE].find(value => !list.some(other => other.value === value)) || '';      // Duo'dan Trio'ya geçince üçüncü yer
+    linkSelects.slice(count).forEach(select => { select.value = ''; });
+    if (count) linkSystem = system;
+    linkOpen = count;
+    if (menuInput?.checked && !menuInput.disabled && !list.some(select => select.value === MENU)) {      // ek açıkken bağlantılardan biri menü olur; Google yorumu yerinde kalır
+      const spot = list.find(select => !select.value) || [...list].reverse().find(select => select.value !== GOOGLE);
+      if (spot) spot.value = MENU;
+    }
+    list.forEach(select => [...select.options].forEach(option => { option.hidden = option.disabled = !!option.value && ((quick && option.value === MENU) || list.some(other => other !== select && other.value === option.value)); }));
+    linkBox.querySelector('[data-nfc-bag-not]').textContent = isTable(key) ? 'Üçü de değişir, fiyat değişmez.' : quick ? 'Seçim fiyatı değiştirmez.' : 'Seçim fiyatı değiştirmez. Kendi menü adresinizi ücretsiz bağlarız.';
+  };
+  linkSelects.forEach(select => select.addEventListener('change', () => {
+    if (menuInput?.checked && !openLinks().some(other => other.value === MENU)) menuInput.checked = false;      // menü bağlantısı kaldırıldıysa ek de kalkar
+    updateNfc();
+  }));
 
   const updateNfc = () => {
     if (!nfcConfig || nfcConfig.hidden) return;
@@ -287,6 +320,7 @@
       input.closest('label').hidden = !open;
     });
     if (extras) extras.hidden = !Object.values(allowed).some(Boolean);
+    syncLinks(key);
 
     const facts = selectedPackageFacts();
     sliders.forEach(slider => slider.sync(facts));
@@ -301,7 +335,7 @@
     if (packageRenewal) packageRenewal.textContent = renewal === null ? '' : `İlk 12 ay fiyatın içinde. Sonra yıllık yenileme ${money(renewal)}.`;
     const items = nfcItems(facts);
     if (lineList) {
-      lineList.replaceChildren(...items.map(([name, amount]) => {
+      lineList.replaceChildren(...[...items, ...(openLinks().length ? [['Bağlantılar', openLinks().map(linkName).join(', ')]] : [])].map(([name, amount]) => {
         const row = document.createElement('div');
         const dt = document.createElement('dt');
         const dd = document.createElement('dd');
@@ -486,6 +520,7 @@
     if (facts.base !== null) lines.push(`Toplam: ${money(totalOf(items))}`);
     const renewal = renewalOf(facts);
     if (renewal !== null) lines.push(`Yıllık yenileme: ${money(renewal)}`);
+    if (openLinks().length) lines.push('', 'Soldan sağa sıra:', ...openLinks().map((select, i) => `${i + 1}. ${linkName(select)}`));
     return lines;
   };
 

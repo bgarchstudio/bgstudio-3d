@@ -2228,15 +2228,6 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   cards.forEach((el) => io.observe(el));
 })();
 
-/* v3.3.53 — Architecture önizlemesi: 1440px iframe'i kutuya ölçekler. */
-(() => {
-  const frames = [...document.querySelectorAll('[data-arch-frame]')];
-  if (!frames.length) return;
-  const fit = (f) => { const w = f.parentElement.clientWidth || 600; f.parentElement.style.setProperty('--arch-scale', (w / 1440).toFixed(4)); };
-  frames.forEach(fit);
-  if ('ResizeObserver' in window) { const ro = new ResizeObserver((es) => es.forEach((e) => { const f = e.target.querySelector('[data-arch-frame]'); if (f) fit(f); })); frames.forEach((f) => ro.observe(f.parentElement)); }
-})();
-
 /* v3.3.53 — Yukarı dön butonu: kaydırma ilerlemesi (--p, 0–1). */
 (() => {
   const btns = [...document.querySelectorAll('.back-to-top')];
@@ -2434,131 +2425,117 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   io.observe(section.querySelector('.home-stat-card-v3198')?.parentElement || section);
 })();
 
-/* v3.3.68 — Drone harita (kaydırmaya bağlı): kart ekranda sabit kalır, kaydırdıkça
-   Türkiye → Ege → Kuşadası iner. Geri kaydırınca geri oynar. Kaydırma kilitlenmez. */
+/* Drone harita (kaydırmaya bağlı): kart ekranda sabit kalır, kaydırdıkça Türkiye → Ege → Kuşadası iner, geri kaydırınca geri oynar.
+   v3.3.209: harita her karede yeniden çizilmez (Safari'de takılıyordu). Yedi yakınlık bir kez resme çizilir; kaydırırken yalnız bu
+   katmanlar büyür (transform + opacity). Şehir adları HTML'dir, hep aynı boyda durur. Katmanlar hazır olana kadar SVG gösterilir. */
 (() => {
   const svg = document.querySelector('[data-drone-map]');
   if (!svg) return;
-  const section = svg.closest('.home-gplace-v3350');
-  const card = svg.closest('.gplace-map-v3350');
-  const tag = card?.querySelector('[data-drone-tag]');
+  const section = svg.closest('.home-gplace-v3350'), card = svg.closest('.gplace-map-v3350');
   let views;
   try { views = JSON.parse(svg.dataset.views); } catch (_) { return; }
-  if (!section || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  section.classList.add('is-drone-scroll');
-  const setVB = (v) => svg.setAttribute('viewBox', v.map((n) => n.toFixed(2)).join(' '));
-  /* v3.3.87 — gösterge: adım çubuğu, görünen alan (km), Kuşadası nabız noktası */
-  const steps = card?.querySelector('[data-drone-steps]');
-  const bar = card?.querySelector('[data-drone-progress]');
-  const scaleEl = card?.querySelector('[data-drone-scale]');
-  const beacon = card?.querySelector('[data-drone-beacon]');
-  const KUS = [3026, 7199];          // Kuşadası (harita birimi)
-  const KM_PER_UNIT = 0.085;         // İzmir–Bodrum ≈ 165 km'den
-  let lastKm = -1;
-  /* Telefonda kart, sabit başlığın altında 12px boşlukla kilitlenir (kırpılmaz) */
-  const stickyEl = section.querySelector('.gplace-card-v3350');
-  const phoneMq = window.matchMedia('(max-width:760px)');
-  let lastTop = '';
-  /* v3.3.108 — kart ekrana sığmıyorsa harita kısalır; harita 190px altına inecekse bölüm sabitlenmeyen
-     normal düzene döner ve son görünümü (Kuşadası) gösterir. Ölçü 100svh'den alınır (adres çubuğu açılıp
-     kapanınca değişmez); yalnız genişlik ya da svh değişince yeniden ölçülür. */
-  const mapBox = section.querySelector('.gplace-map-v3350');
-  const svhProbe = document.createElement('div');
-  svhProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
-  document.body.appendChild(svhProbe);
-  let staticMode = false;
-  let fitKey = '';
-  const fitCard = () => {
-    if (!stickyEl || !mapBox) return;
-    const svh = svhProbe.offsetHeight;
-    const key = `${window.innerWidth}x${svh}x${lastTop}`;
-    if (key === fitKey) return;
-    fitKey = key;
-    staticMode = false;
-    section.classList.add('is-drone-scroll');
-    stickyEl.style.removeProperty('--gplace-map-max');
-    const top = parseFloat(getComputedStyle(stickyEl).top) || 0;
-    const avail = svh - top - 8;
-    const over = stickyEl.offsetHeight - avail;
-    if (over > 0) {
-      const target = Math.floor(mapBox.offsetHeight - over);
-      if (target >= 190) stickyEl.style.setProperty('--gplace-map-max', `${target}px`);
-      /* iki sütunlu düzende yüksekliği metin belirleyebilir: kısaltma yetmediyse sabitleme kalkar */
-      if (target < 190 || stickyEl.offsetHeight > avail) {
-        stickyEl.style.removeProperty('--gplace-map-max');
-        staticMode = true;
-        section.classList.remove('is-drone-scroll');
-      }
-    }
-    req();
+  if (!section || !card) return;
+  const KUS = [3026, 7199], KM_PER_UNIT = 0.085;      // Kuşadası (harita birimi); ölçek İzmir–Bodrum ≈ 165 km'den
+  const steps = card.querySelector('[data-drone-steps]'), bar = card.querySelector('[data-drone-progress]'), scaleEl = card.querySelector('[data-drone-scale]');
+  const beacon = card.querySelector('[data-drone-beacon]'), pins = card.querySelectorAll('.gplace-pin-v3350,.gplace-place-v3350');
+  let W = svg.clientWidth, H = svg.clientHeight, cam = [], raf = 0, cur = null, son = 0, lastKm = -1, lastLvl = 0, staticMode = false;
+
+  // Görünüm kutunun oranına getirilir (SVG'deki "slice" ile aynı)
+  const kutu = v => { const s = Math.max(W / v[2], H / v[3]), w = W / s, h = H / s; return { x: v[0] + (v[2] - w) / 2, y: v[1] + (v[3] - h) / 2, w, h }; };
+  // İki görünüm arası: genişlik üstel küçülür, hedef yerinden oynamaz; her görünüm bir öncekinin içindedir
+  const ara = (a, b, t) => { const w = Math.exp(Math.log(a.w) + (Math.log(b.w) - Math.log(a.w)) * t), u = (w - b.w) / (a.w - b.w); return { x: b.x + (a.x - b.x) * u, y: b.y + (a.y - b.y) * u, w, h: w * H / W }; };
+  const olc = () => {
+    W = svg.clientWidth; H = svg.clientHeight; if (!W || !H) return;
+    cam = [kutu(views.tr), kutu(views.ege), kutu(views.kus)]; const c = cam[2];
+    pins.forEach(p => { p.style.setProperty('left', `${(KUS[0] - c.x) / c.w * W}px`, 'important'); p.style.setProperty('top', `${(KUS[1] - c.y) / c.h * H + (p.matches('.gplace-place-v3350') ? 18 : 0)}px`, 'important'); });
   };
-  let fitRaf = 0;
-  const reqFit = () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitCard(); }); };
-  window.addEventListener('resize', reqFit, { passive: true });
-  const placeSticky = () => {
-    if (!stickyEl) return;
-    let top = '';
-    if (phoneMq.matches) {
-      const header = document.querySelector('.site-header');
-      const b = header ? Math.max(0, header.getBoundingClientRect().bottom) : 0;
-      top = `${Math.round(b + 12)}px`;
+  olc();
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { if ('ResizeObserver' in window) new ResizeObserver(olc).observe(svg); return; }
+
+  // ---------- katmanlar ----------
+  const zemin = document.createElement('div'); zemin.className = 'gmap-kat'; zemin.setAttribute('aria-hidden', 'true'); svg.after(zemin);
+  const adlar = [...svg.querySelectorAll('text')].map(t => {
+    const n = t.previousElementSibling, nokta = n?.tagName === 'circle' ? n : null, e = document.createElement('span');
+    e.className = `gmap-ad ${t.getAttribute('class').replace('m-lab', '').trim()} ${nokta ? 'is-nokta' : ''} ${/Pamucak|Güzelçamlı/.test(t.textContent) ? 'is-sol' : ''} ${t.textContent === 'Güzelçamlı' ? 'is-guney' : t.textContent === 'Pamucak' ? 'is-kuzey' : ''}`; e.dataset.lvl = t.dataset.lvl; e.append(document.createElement('b')); e.firstChild.textContent = t.textContent;
+    return { e, x: +(nokta || t).getAttribute(nokta ? 'cx' : 'x'), y: nokta ? +nokta.getAttribute('cy') : +t.getAttribute('y') - t.getAttribute('font-size') * 0.34 };
+  });
+  const yollar = [...svg.querySelectorAll('path')].map(p => ({ p2: new Path2D(p.getAttribute('d')), el: p, yol: p.classList.contains('m-road') }));
+  let kat = [], hazir = false, no = 0, yakin = false, olcu = '', adLvl = '', eskiLvl = '', gecis = 0;
+  const ciz = (k, i) => {
+    const dpr = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'), g = c.getContext('2d'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+    const o = c.width / k.w; g.fillStyle = getComputedStyle(svg.querySelector('.m-sea')).fill; g.fillRect(0, 0, c.width, c.height); g.setTransform(o, 0, 0, o, -k.x * o, -k.y * o); g.lineJoin = g.lineCap = 'round';
+    for (const y of yollar) { if (y.yol && i < 5) continue; const s = getComputedStyle(y.el); if (s.fill !== 'none') { g.fillStyle = s.fill; g.fill(y.p2); } g.strokeStyle = s.stroke; g.lineWidth = parseFloat(s.strokeWidth) * dpr / o; g.stroke(y.p2); }
+    return c;
+  };
+  const bosta = self.requestIdleCallback ? f => requestIdleCallback(f, { timeout: 400 }) : f => setTimeout(f, 30);
+  const hazirla = () => {                                  // her boşlukta bir katman çizilir; kaydırmayı bekletmez
+    if (!yakin || staticMode || !W || olcu === `${W}x${H}`) return;
+    olcu = `${W}x${H}`; const bu = ++no, l = [0, 1 / 3, 2 / 3].map(t => ara(cam[0], cam[1], t)).concat([0, 1 / 3, 2 / 3, 1].map(t => ara(cam[1], cam[2], t))), yeni = [];
+    const sirada = () => {
+      if (bu !== no) return;
+      yeni.push({ ...l[yeni.length], c: ciz(l[yeni.length], yeni.length) });
+      if (yeni.length < l.length) return bosta(sirada);
+      kat = yeni; zemin.replaceChildren(...kat.map(k => k.c), ...adlar.map(a => a.e)); hazir = true; card.classList.add('is-kat'); lastLvl = 0; req();
+    };
+    bosta(sirada);
+  };
+  const goster = v => {
+    if (!hazir) { svg.setAttribute('viewBox', [v.x, v.y, v.w, v.h].map(n => n.toFixed(2)).join(' ')); return; }
+    let i = 0; while (i < kat.length - 1 && v.w <= kat[i + 1].w * 1.0005) i++;
+    const f = i ? Math.min(1, (kat[i].w - v.w) / (kat[i].w * 0.18)) : 1;     // yeni katman bir öncekinin üstünde açılır
+    kat.forEach((k, j) => {
+      const acik = j === i || (j === i - 1 && f < 1); k.c.style.visibility = acik ? 'visible' : 'hidden'; if (!acik) return;
+      const s = k.w / v.w; k.c.style.transform = `translate(${((k.x - v.x) / v.w * W).toFixed(2)}px,${((k.y - v.y) / v.h * H).toFixed(2)}px) scale(${s.toFixed(4)})`; k.c.style.opacity = j === i && (i < kat.length - 1 || f < 1) ? f.toFixed(3) : '1';
+    });
+    const simdi = performance.now(), z = zemin.dataset.level; if (z !== adLvl) { eskiLvl = adLvl; adLvl = z; gecis = simdi + 260; }   // yalnız görünen (ve solmakta olan) adlar taşınır
+    for (const a of adlar) if (a.e.dataset.lvl === z || (a.e.dataset.lvl === eskiLvl && simdi < gecis)) a.e.style.transform = `translate(${((a.x - v.x) / v.w * W).toFixed(1)}px,${((a.y - v.y) / v.h * H).toFixed(1)}px)`;
+  };
+
+  // ---------- kartın ekranda sabitlenmesi ----------
+  /* Kart ekrana sığmıyorsa harita kısalır; 190px altına inecekse bölüm sabitlenmez ve son görünüm (Kuşadası) durur.
+     Ölçü 100svh'den alınır (adres çubuğu açılıp kapanınca değişmez). Telefonda kart başlığın 12px altında kilitlenir. */
+  const stickyEl = section.querySelector('.gplace-card-v3350'), phoneMq = matchMedia('(max-width:760px)'), svhProbe = document.createElement('div');
+  svhProbe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none'; document.body.append(svhProbe);
+  let lastTop = '', fitKey = '', fitRaf = 0;
+  const fitCard = () => {
+    const svh = svhProbe.offsetHeight, key = `${innerWidth}x${svh}x${lastTop}`; if (key === fitKey) return;
+    fitKey = key; staticMode = false; section.classList.add('is-drone-scroll'); stickyEl.style.removeProperty('--gplace-map-max');
+    const avail = svh - (parseFloat(getComputedStyle(stickyEl).top) || 0) - 8, over = stickyEl.offsetHeight - avail;
+    if (over > 0) {
+      const target = Math.floor(card.offsetHeight - over); if (target >= 190) stickyEl.style.setProperty('--gplace-map-max', `${target}px`);
+      if (target < 190 || stickyEl.offsetHeight > avail) { stickyEl.style.removeProperty('--gplace-map-max'); staticMode = true; section.classList.remove('is-drone-scroll'); }
     }
+    olc(); hazirla(); req();
+  };
+  const reqFit = () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; fitCard(); }); };
+  const placeSticky = () => {
+    const top = phoneMq.matches ? `${Math.round(Math.max(0, document.querySelector('.site-header')?.getBoundingClientRect().bottom || 0) + 12)}px` : '';
     if (top !== lastTop) { lastTop = top; stickyEl.style.setProperty('top', top, top ? 'important' : ''); reqFit(); }
   };
-  const hud = (vb, p) => {
+
+  const ease = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2), seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
+  const render = simdi => {
+    raf = 0; placeSticky(); if (!cam.length) return;
+    const r = section.getBoundingClientRect(), hedef = staticMode ? 1 : Math.min(1, Math.max(0, -r.top / Math.max(1, r.height - innerHeight)));
+    // Fare tekerleğinin basamakları yumuşatılır; parmakla kaydırmada gecikme hissedilmeyecek kadar kısa
+    const dt = Math.min(64, simdi - son || 16); son = simdi; if (cur === null || staticMode) cur = hedef;
+    cur += (hedef - cur) * (1 - Math.exp(-dt / (phoneMq.matches ? 38 : 90))); if (Math.abs(hedef - cur) < 0.0006) cur = hedef;
+    const p = cur, v = p < 0.5 ? ara(cam[0], cam[1], ease(seg(p, 0.1, 0.46))) : ara(cam[1], cam[2], ease(seg(p, 0.54, 0.88)));
+    const lvl = (v.w > 8800 ? 1 : v.w > 950 ? 2 : 3) + (p >= 0.9 ? 1 : 0);
+    if (lvl !== lastLvl) { lastLvl = lvl; const d = String(Math.min(3, lvl)); svg.dataset.level = zemin.dataset.level = d; if (steps) steps.dataset.level = d; card.classList.toggle('is-flying', p < 0.9); }
+    goster(v);
     if (bar) bar.style.transform = `scaleX(${p.toFixed(3)})`;
-    const km = vb[2] * KM_PER_UNIT;
-    const r = km > 200 ? Math.round(km / 100) * 100 : km > 20 ? Math.round(km / 5) * 5 : Math.round(km);
-    if (scaleEl && r !== lastKm) { lastKm = r; scaleEl.textContent = `≈ ${r.toLocaleString('tr-TR')} km`; }
-    if (beacon) {
-      const W = svgSize[0], H = svgSize[1];
-      const s = Math.max(W / vb[2], H / vb[3]);
-      const x = (KUS[0] - vb[0]) * s - (vb[2] * s - W) / 2;
-      const y = (KUS[1] - vb[1]) * s - (vb[3] * s - H) / 2;
-      beacon.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
-    }
+    if (beacon) beacon.style.transform = `translate(${((KUS[0] - v.x) / v.w * W).toFixed(1)}px,${((KUS[1] - v.y) / v.h * H).toFixed(1)}px)`;
+    const km = v.w * KM_PER_UNIT, k = km > 200 ? Math.round(km / 100) * 100 : km > 20 ? Math.round(km / 5) * 5 : Math.round(km); if (scaleEl && k !== lastKm) { lastKm = k; scaleEl.textContent = `≈ ${k.toLocaleString('tr-TR')} km`; }
+    if (cur !== hedef) req();
   };
-  const lerpView = (a, b, t) => {
-    const ca = [a[0] + a[2] / 2, a[1] + a[3] / 2], cb = [b[0] + b[2] / 2, b[1] + b[3] / 2];
-    const w = Math.exp(Math.log(a[2]) + (Math.log(b[2]) - Math.log(a[2])) * t);
-    const h = w * (a[3] / a[2]);
-    return [ca[0] + (cb[0] - ca[0]) * t - w / 2, ca[1] + (cb[1] - ca[1]) * t - h / 2, w, h];
-  };
-  const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-  const seg = (p, a, b) => Math.min(1, Math.max(0, (p - a) / (b - a)));
-  let last = '';
-  /* v3.3.106 — SVG boyutu kaydırmada okunmaz (viewBox yazıldıktan sonra okumak her karede zorunlu yerleşim yapıyordu) */
-  const svgSize = [svg.clientWidth, svg.clientHeight];
-  if ('ResizeObserver' in window) new ResizeObserver(() => { svgSize[0] = svg.clientWidth; svgSize[1] = svg.clientHeight; req(); }).observe(svg);
-  const render = () => {
-    raf = 0;
-    placeSticky();
-    const r = section.getBoundingClientRect();
-    const total = Math.max(1, r.height - window.innerHeight);
-    const p = staticMode ? 1 : Math.min(1, Math.max(0, -r.top / total));
-    let vb, level, label;
-    if (p < 0.12) { vb = views.tr; level = 1; label = 'Türkiye'; }
-    else if (p < 0.46) { vb = lerpView(views.tr, views.ege, ease(seg(p, 0.12, 0.46))); level = p < 0.32 ? 1 : 2; label = 'Ege Bölgesi'; }
-    else if (p < 0.56) { vb = views.ege; level = 2; label = 'Ege Bölgesi'; }
-    else if (p < 0.88) { vb = lerpView(views.ege, views.kus, ease(seg(p, 0.56, 0.88))); level = p < 0.6 ? 2 : 3; label = 'Kuşadası'; }
-    else { vb = views.kus; level = 3; label = 'Kuşadası'; }
-    setVB(vb);
-    hud(vb, p);
-    const key = level + label + (p >= 0.9);
-    if (key !== last) {
-      last = key;
-      svg.dataset.level = String(level);
-      if (steps) steps.dataset.level = String(level);
-      if (tag) tag.textContent = label;
-      card?.classList.toggle('is-flying', p < 0.9);
-    }
-  };
-  let raf = 0;
   const req = () => { if (!raf) raf = requestAnimationFrame(render); };
-  window.addEventListener('scroll', req, { passive: true });
-  window.addEventListener('resize', req, { passive: true });
-  render();
-  reqFit();
+  const kaydir = () => { if (yakin) req(); };
+  section.classList.add('is-drone-scroll');
+  if ('IntersectionObserver' in window) new IntersectionObserver(es => { yakin = es[0].isIntersecting; if (yakin) { hazirla(); req(); } }, { rootMargin: '1400px 0px' }).observe(section); else yakin = true;
+  if ('ResizeObserver' in window) new ResizeObserver(() => { olc(); hazirla(); req(); }).observe(svg);
+  addEventListener('scroll', kaydir, { passive: true }); addEventListener('resize', () => { reqFit(); kaydir(); }, { passive: true });
+  req(); reqFit();
 })();
 
 /* v3.3.90 — Üretim hattı ("Nasıl ilerliyoruz"): masaüstünde bölüm sabitlenir ve kaydırma
