@@ -206,7 +206,7 @@
 (() => {
   const all = [...document.querySelectorAll('[data-kur]')];
   if (!all.length) return;
-  const place = { 3: [-4.71, .04, 4.79], 4: [-7.08, -2.33, 2.42, 7.17] };
+  const place = { 3: [30.22, 45.69, 61.07], 4: [22.44, 37.94, 53.4, 68.74] }, top = { 3: 65.38, 4: 68.4 }; // kur_v33194.py HIZLI_YER
   const picks = [0, 1, 2]; // sayfadaki kartlar aynı seçimi paylaşır; null boş yer
   const max = all.some(r => r.dataset.kur === 'hizli') ? 4 : 3;
   const cards = [...all[0].querySelectorAll('[data-kur-k]')];
@@ -226,7 +226,7 @@
       });
       root.querySelectorAll('[data-kur-yuva]').forEach((slot, i) => {
         const k = picks[i], on = k !== undefined && k !== null, icon = slot.firstElementChild;
-        if (quick) slot.style.left = `${50 + place[n][Math.min(i, n - 1)] * 40 / 10.88}%`;
+        if (quick) Object.assign(slot.style, { left: `${place[n][Math.min(i, n - 1)]}%`, top: `${top[n]}%` });
         if (on) icon.style.setProperty('--n', k);
         icon.classList.toggle('var', on);
         slot.hidden = !on;

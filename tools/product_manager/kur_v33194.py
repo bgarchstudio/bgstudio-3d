@@ -1,7 +1,7 @@
 """Standın bağlantılarını müşterinin seçtiği bölümler (kullanıcı isteği, 29.12.2026): Hızlı Bağlantı Standı'nda #baglantilar, 3'lü QR standlarında her ürünün içi.
 
 Seçim standın üstünde görünür, WhatsApp mesajına soldan sağa numaralı yazılır. Davranış nfc-hub.js sonundadır (data-kur); JS kapalıyken ilk seçim ve bağlantısı çalışır.
-Görseller taslaklar/site-yenileme/standini-kur altındaki betiklerle asıl baskı dosyalarından üretildi; atlaslardaki sıra ADLAR sırasıdır, araya ad eklenmez.
+3'lü standın görselleri taslaklar/site-yenileme/standini-kur, Hızlı standın stüdyo görselleri taslaklar/site-yenileme/model-cekim/masa/on/atlas.py ile asıl baskı dosyalarından üretildi; atlaslardaki sıra ADLAR sırasıdır, araya ad eklenmez.
 """
 from urllib.parse import quote
 
@@ -13,6 +13,8 @@ ADLAR = [('Google yorum', 'Müşteri doğrudan yorum ekranına gelir.'), ('Insta
          ('Telegram', 'Kanalınız ya da sohbetiniz açılır.'), ('Snapchat', 'Profiliniz açılır.'), ('Başka bağlantı', 'İstediğiniz sayfa açılır.')]
 ILK = (0, 1, 2)
 # 3'lü standın fotoğrafında simge yerleri: sol, üst, en, boy (%)
+# Hızlı standda kart yüzlerinin yeri: 3 ve 4 bağlantı için sol, üst (%); aynı sayılar nfc-hub.js place içinde
+HIZLI_YER = {3: ((30.22, 65.38), (45.69, 65.38), (61.07, 65.38)), 4: ((22.44, 68.4), (37.94, 68.4), (53.4, 68.4), (68.74, 68.4))}
 UCLU_YER = ((16.5, 50.667, 11.0, 16.583), (38.625, 54.0, 12.062, 17.5), (61.875, 58.167, 13.125, 18.417))
 
 
@@ -39,11 +41,11 @@ def _sira():
 
 def hizli(pricing, tl, prefix='../../'):
     g, p3, p4 = f'{prefix}assets/images/nfc/kur/', *(tl(pricing['packages'][k]['price']) for k in ('hizli_stand', 'hizli_stand_4'))
-    yer = [(50 + x * 40 / 10.88) for x in (-4.71, .04, 4.79)]
-    yuva = ''.join(_yuva(i, f'left:{yer[min(i, 2)]:.3f}%') for i in range(4))
-    return f'''<section class="kur" id="baglantilar" data-kur="hizli" data-fiyat3="{p3}" data-fiyat4="{p4}" style="--atlas:url('{g}kart.webp')"><div class="shell">
+    yuva = ''.join(_yuva(i, 'left:{}%;top:{}%'.format(*HIZLI_YER[3][min(i, 2)])) for i in range(4))
+    foto = lambda n, alt: f'<img data-g="{n}" src="{g}stand-{n}.webp" srcset="{g}stand-{n}-640.webp 640w, {g}stand-{n}.webp 1280w" sizes="(max-width:900px) 210px, 620px" width="1280" height="1224" alt="{alt}" loading="lazy" decoding="async">'
+    return f'''<section class="kur" id="baglantilar" data-kur="hizli" data-fiyat3="{p3}" data-fiyat4="{p4}" style="--atlas:url('{g}kart.webp');--yuva:url('{g}yuva.webp')"><div class="shell">
 <div class="kur-bas"><h2>Standınıza hangi bağlantılar gelsin?</h2><p>Kartlara dokunun, standda yerini alsın. Üç bağlantı standart, isterseniz dördüncüsü eklenir.</p></div>
-<div class="kur-sag"><div class="kur-stand"><img data-g="3" src="{g}stand-3.webp" width="1088" height="1040" alt="Koala Petshop tasarımıyla örnek stand; seçtiğiniz bağlantılar önünde soldan sağa dizilir" loading="lazy" decoding="async"><img data-g="4" src="{g}stand-4.webp" width="1088" height="1040" alt="" loading="lazy" decoding="async">{yuva}</div>
+<div class="kur-sag"><div class="kur-stand">{foto(3, 'Koala Petshop tasarımıyla örnek stand; seçtiğiniz bağlantılar önünde soldan sağa dizilir')}{foto(4, '')}{yuva}</div>
 <div class="kur-alt"><p class="kur-fiyat"><span data-kur-fiyat>{p3}</span><span data-kur-adet>3 bağlantı, ilk 12 ay dahil</span></p><a class="nx-btn nx-btn-koyu" data-kur-git href="{WA}{quote(mesaj('3 bağlantılı Hızlı Bağlantı Standı', p3))}" rel="noopener" target="_blank">WhatsApp’tan isteyin</a></div></div>
 <div class="kur-liste">{_dugme('is-nesne')}{_sira()}<p class="kur-durum" aria-live="polite" data-kur-durum></p><p class="kur-not">Seçtiğiniz sıra WhatsApp mesajına kendiliğinden yazılır. Bağlantınız sonradan değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz. Görseldeki renkler Koala Petshop’un standından; QR kodlar örnektir.</p></div>
 </div></section>'''
