@@ -95,7 +95,7 @@ def urun(name, lead, foto, kucukler, model, durum, kademeler, kademe_alani, sece
     liste = ''.join(f'<div><h2>{b}</h2><ul>{"".join(f"<li>{html.escape(x)}</li>" for x in m)}</ul></div>' for b, m in listeler)
     baska = f'<p>Farklı bir isim, renk ya da ölçü mü lazım? <a class="y-bag" href="{p}ozel-uretim/">Kişiye özel üretim</a></p>' if kisisel else f'<p>Elinde benzer bir parça mı var? <a class="y-bag" href="{p}prototip-parca/">Parça üretimi</a></p>'
     kade = f'<div class="y-alan"><b>Kaç tane?</b><div class="set-pricing-grid">{"".join(kademeler)}</div></div>' if len(kademeler) > 1 else ''
-    sec = f'<div class="y-alan"><b>Seçenek</b><div aria-label="Ürün seçeneği" class="order-option-chips" data-order-option-chips="" role="group">{secenek_dugme}</div></div>' if secenek_dugme else ''
+    sec = f'<div class="y-alan"><b>{"Renk" if "renk-iki" in secenek_dugme else "Seçenek"}</b><div aria-label="{"Renk" if "renk-iki" in secenek_dugme else "Ürün seçeneği"}" class="order-option-chips" data-order-option-chips="" role="group">{secenek_dugme}</div></div>' if secenek_dugme else ''
     renk = f'<div class="order-color-section"><div class="order-color-slots" data-order-color-slots></div></div>{renkler}' if renkler else ''
     paket = kademe_alani.replace('<label class="order-field">', '<label class="order-field" data-y-paket>').replace('<select ', '<select tabindex="-1" ')
     if benzer_sayi < 4:

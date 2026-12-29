@@ -8061,15 +8061,22 @@ main .ys-uc-foto img{object-position:50% 56%}main .ys-hero figure img{object-pos
 @media(max-width:1040px){.nav-kol+.nav-kol{margin-top:6px}.site-header.site-header .nav-kol>p{padding:8px 14px 2px}}
 
 /* ---------- 360° ürün görünümü (cevir.js) ---------- */
-.cv{position:relative;aspect-ratio:25/19;overflow:hidden;border-radius:var(--kose);background:#ececea}.cv[hidden],.gallery-stage[hidden]{display:none!important}
-.product-gallery:has(.cv){gap:0!important}.cv canvas{display:block;width:100%;height:calc(100% - 46px);object-fit:contain;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cv.is-tutuldu canvas{cursor:grabbing}
-.cv input{position:absolute;right:16px;bottom:16px;width:min(30%,190px);height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
-.cv input::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(20,17,15,.26)}.cv input::-moz-range-track{height:3px;border-radius:3px;background:rgba(20,17,15,.26)}
-.cv input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border:0;border-radius:50%;background:var(--d-mur)}.cv input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--d-mur)}
-.cv input:focus-visible{outline:3px solid var(--d-bronz);outline-offset:2px;border-radius:10px}
-.cv-sec{position:relative;z-index:2;display:flex;width:max-content;margin:-66px 0 16px 16px;padding:3px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(20,17,15,.12),0 6px 14px -8px rgba(20,17,15,.4)}
-.cv-sec button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 17px;border-radius:99px;color:var(--d-mur);font:600 var(--y7)/1.2 "DM Sans",Arial,sans-serif;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background-color .16s ease,color .16s ease,transform .14s var(--cikis)}
+.cv{position:relative;width:100%;aspect-ratio:25/19;max-height:calc(100svh - 260px);overflow:hidden;border-radius:var(--kose);background:#e4e4e3}.cv[hidden],.gallery-stage[hidden],.cv-alt input[hidden]{display:none!important}
+.product-gallery:has(.cv){gap:12px!important}.cv canvas{display:block;width:100%;height:100%;object-fit:cover;cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}.cv.is-tutuldu canvas{cursor:grabbing}
+.cv-alt{display:flex;align-items:center;justify-content:space-between;gap:18px;min-width:0}
+.cv-alt input{flex:0 1 220px;min-width:0;height:44px;margin:0;appearance:none;-webkit-appearance:none;background:none;cursor:pointer}
+.cv-alt input::-webkit-slider-runnable-track{height:3px;border-radius:3px;background:rgba(20,17,15,.26)}.cv-alt input::-moz-range-track{height:3px;border-radius:3px;background:rgba(20,17,15,.26)}
+.cv-alt input::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-9.5px;border:0;border-radius:50%;background:var(--d-mur)}.cv-alt input::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:var(--d-mur)}
+.cv-alt input:focus-visible{outline:3px solid var(--d-bronz);outline-offset:2px;border-radius:10px}
+.cv-sec{display:flex;flex:none;padding:3px;border-radius:99px;background:#ececeb}
+.cv-sec button{all:unset;box-sizing:border-box;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 17px;border-radius:99px;color:var(--d-mur);font:600 var(--y7)/1.2 "DM Sans",Arial,sans-serif;white-space:nowrap;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;transition:background-color .16s ease,color .16s ease,transform .14s var(--cikis)}
 .cv-sec button[aria-pressed=true]{background:var(--d-mur);color:#fff}.cv-sec button:active{transform:scale(.97)}.cv-sec button:focus-visible{outline:3px solid var(--d-bronz);outline-offset:2px}
 .cv-sec svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-@media(max-width:560px){.cv{aspect-ratio:1}.cv-sec{margin:-60px 0 10px 10px}.cv-sec button{padding:0 14px}.cv input{right:12px;bottom:10px;width:27%}}
+@media(max-width:560px){.cv,.y-urun .product-gallery:has(.cv) .gallery-stage{aspect-ratio:1}.cv-sec button{padding:0 14px}}@media(max-width:359px){.cv-alt{gap:10px}.cv-sec button{padding:0 11px;gap:5px}}
 @media(prefers-reduced-motion:reduce){.cv-sec button{transition:none}}
+/* ---------- renk düğmesi: üst yarı gövde, alt yarı taban rengi ---------- */
+.order-option-chips:has(.renk-iki){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.order-option-choice:has(.renk-iki){display:flex;align-items:center;gap:12px;min-height:62px!important;padding:9px 14px 9px 10px;font-size:var(--y7);font-weight:600}
+.renk-iki{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(var(--ust) 0 64%,var(--alt) 64%);box-shadow:inset 0 0 0 1px rgba(20,17,15,.2)}
+.order-option-choice:has(.renk-iki) span{min-width:0;line-height:1.3}.order-option-choice small{display:block;margin-top:1px;color:#5f5750;font-size:.8125rem;font-weight:400}
+@media(max-width:359px){.order-option-chips:has(.renk-iki){grid-template-columns:1fr}}

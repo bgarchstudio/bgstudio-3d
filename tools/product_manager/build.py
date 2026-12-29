@@ -2181,13 +2181,20 @@ def render_product_page(p, related):
                         '<span><strong>3D’de döndür</strong><small>Gerçek baskı modelini incele</small></span></button>'
                         f'<script defer src="../../assets/js/product-3d.js?v={SITE_ASSET_VERSION}"></script>')
     # v3.3.179: montajlı modelden çekilmiş kareler varsa aynı çerçevede 360° çevrilir; model dosyası siteye konmaz.
-    kare360 = sorted((ROOT / 'assets' / 'images' / '360' / str(p.get('slug'))).glob('[0-9][0-9].webp'))
-    if len(kare360) >= 24:
-        model3d_html = (f'<div class="cv" data-cevir="../../assets/images/360/{esc(p.get("slug"))}/" data-kare="{len(kare360)}" data-surum="{SITE_ASSET_VERSION}" hidden>'
-                        f'<canvas width="900" height="900" role="img" aria-label="{esc(p.get("name") or "")}, her yönden görünüm"></canvas>'
-                        f'<input type="range" min="0" max="{len(kare360) - 1}" value="0" step="1" aria-label="Ürünü çevir"></div>'
-                        '<div class="cv-sec" role="group" aria-label="Görünüm"><button type="button" data-cevir-sec="foto" aria-pressed="true">Fotoğraf</button>'
+    # renkler.json: {"seçenek adı": "klasör"}; seçenek değişince dönen ürün de o renge geçer.
+    kok360 = ROOT / 'assets' / 'images' / '360' / str(p.get('slug')); renk360 = {}; adet360 = 0
+    if (kok360 / 'renkler.json').is_file():
+        renk360 = json.loads((kok360 / 'renkler.json').read_text(encoding='utf-8'))
+        sayilar = {len(list((kok360 / k).glob('[0-9][0-9].webp'))) for k in renk360.values()}
+        if len(sayilar) != 1 or min(sayilar) < 24:
+            raise SystemExit(f"360 kareleri eksik: {p.get('slug')} {sayilar}")
+        adet360 = sayilar.pop()
+    if adet360:
+        model3d_html = (f'<div class="cv" data-cevir="../../assets/images/360/{esc(p.get("slug"))}/" data-kare="{adet360}" data-renkler="{html.escape(json.dumps(renk360, ensure_ascii=False), quote=True)}" data-surum="{SITE_ASSET_VERSION}" hidden>'
+                        f'<canvas width="1200" height="912" role="img" aria-label="{esc(p.get("name") or "")}, her yönden görünüm"></canvas></div>'
+                        '<div class="cv-alt"><div class="cv-sec" role="group" aria-label="Görünüm"><button type="button" data-cevir-sec="foto" aria-pressed="true">Fotoğraf</button>'
                         '<button type="button" data-cevir-sec="360" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 17.700C4.900 17 2.500 15.200 2.500 13c0-2.900 4.250-5.200 9.500-5.200s9.500 2.300 9.500 5.200c0 2.500-3.200 4.600-7.500 5.100M16.500 15l-3 3.100 3.100 2.900"/></svg>360° çevir</button></div>'
+                        f'<input type="range" data-cevir-ayar min="0" max="{adet360 - 1}" value="0" step="1" aria-label="Ürünü çevir" hidden></div>'
                         f'<script defer src="../../assets/js/cevir.js?v={SITE_ASSET_VERSION}"></script>')
     if len(slide_items) > 1:
         gallery_thumbs_html = '<div aria-label="Ürün görselleri" class="gallery-thumbs gallery-thumbs-slots">' + ''.join(
@@ -2207,12 +2214,32 @@ def render_product_page(p, related):
     )
     option_field_html = ''
     option_chips_html = ''
+    # v3.3.181: seçeneklerin hepsi zaten renk söylüyorsa ("Bone White gövde + Siyah taban") ayrı renk satırı aynı
+    # soruyu ikinci kez sorar ve siparişe çelişen iki renk yazabilir. Rengin kendisi düğmenin içinde gösterilir.
+    renk_hex = {str(c.get('name') or ''): str(c.get('hex') or '') for c in color_entries}
+    def secenek_renkleri(o):
+        bulunan = []
+        for parca in o.split(' + '):
+            ad = next((n for n in sorted(renk_hex, key=len, reverse=True) if n and renk_hex[n] and re.search(rf'\b{re.escape(n)}\b', parca)), None)
+            if not ad:
+                return []
+            bulunan.append(renk_hex[ad])
+        return bulunan
+    renkli_secenek = bool(legacy_options and renk_hex) and all(secenek_renkleri(o) for o in legacy_options)
+    def secenek_ici(o):
+        if not renkli_secenek:
+            return esc(o)
+        r = secenek_renkleri(o); ust, *alt = o.split(' + ')
+        return (f'<i class="renk-iki" aria-hidden="true" style="--ust:{esc(r[0])};--alt:{esc(r[-1])}"></i><span>{esc(ust)}'
+                + (f'<small>{esc(" + ".join(alt))}</small>' if alt else '') + '</span>')
+    if renkli_secenek:
+        color_entries = []
     if legacy_options:
         # V3.3.29: options render as visible choice cards; the hidden select stays
         # the single source of truth the order configurator reads.
         option_field_html = f'<select aria-hidden="true" data-order-option="" hidden tabindex="-1">{options_html}</select>'
         option_buttons = ''.join(
-            f'<button aria-pressed="{"true" if i == 0 else "false"}" class="order-option-choice{" selected" if i == 0 else ""}" data-option-value="{esc(o)}" type="button">{esc(o)}</button>'
+            f'<button aria-pressed="{"true" if i == 0 else "false"}" class="order-option-choice{" selected" if i == 0 else ""}" data-option-value="{esc(o)}" type="button">{secenek_ici(o)}</button>'
             for i, o in enumerate(legacy_options)
         )
         option_chips_html = (
