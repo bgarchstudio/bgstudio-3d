@@ -25,12 +25,7 @@ def order_link(kind):
     return _WA_ORDER + quote(f'Merhaba BG Studio 3D, {name} Google yorum standı ({_tl(PRICES[kind])}) istiyorum.\nİşletmemin adı: \nStand adedi: ')
 
 
-_QR_ART = _CIZ % '<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2.500v2.500M20 14v3M14 20h2.500M19.500 19.500h.5"/>'
-_NFC_ART = _CIZ % '<rect x="3" y="3" width="10" height="18" rx="2.500"/><path d="M7 18h2M16 9.500a4 4 0 0 1 0 5M18.700 7a8 8 0 0 1 0 10"/>'
-OPTIONS = [
-    ('qr', 'Yalnızca QR', 'Müşteri telefonunun kamerasıyla okutur, Google yorum ekranınız açılır.', [_QR_ART]),
-    ('nfc', 'QR + NFC', 'Müşteri telefonunu dokundurur ya da QR’ı okutur. NFC’si olmayan telefon da açar.', [_QR_ART, _NFC_ART]),
-]
+OPTIONS = [('qr', 'Yalnızca QR'), ('nfc', 'QR + NFC')]      # şemadaki adlar
 
 _PIN = _CIZ % '<path d="M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12z"/><path d="m12 6 .95 1.900 2.100.300-1.525 1.475.375 2.075L12 10.750l-1.900 1 .375-2.075L8.950 8.200l2.100-.300z"/>'
 _AG = _CIZ % '<circle cx="6" cy="12" r="2.500"/><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="m8.200 10.800 7.100-4.100M8.200 13.200l7.100 4.100"/>'
@@ -118,25 +113,16 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
         f'<article><h3>{esc(n)}</h3><p>{esc(who)}</p><dl>' + ''.join(f'<div><dt>{esc(k)}</dt><dd>{esc(v)}</dd></div>' for k, v in rows) + '</dl>'
         + (f'<a class="text-cta" href="{href}">İncele</a>' if href else '<a class="text-cta" href="#fiyat">Fiyatlara dön</a>') + '</article>'
         for n, who, href, rows in compare_rows(quick, quick4))
-    options = ''.join(
-        f'<article class="ys-opt is-{k}" id="{"yalniz-qr" if k == "qr" else "qr-nfc"}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
-        f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'
-        for k, n, t, art in OPTIONS)
-    # müşteri üç bağlantıyı ve sırasını kendi seçer; kart ve mesaj kur_v33194.py'dedir
-    uclu = KUR.uclu(_tl(PRICES['uc']), _tl(PRICES['ucn']), image)
-    if wifi:                                                # v3.3.167: Kasa Wi-Fi standı; (tek başına, Masa Erişim Kartı ile) fiyatı panelin NFC listesinden gelir
-        uclu += ('<article class="ys-uc is-wifi" id="wifi"><div class="ys-uc-foto"><div>'
-                 + image("assets/images/yenileme/stand-wifi.webp", "Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand", "(max-width:900px) 92vw, 50vw", False)
-                 + '</div></div><div class="ys-uc-yazi"><h3>Kasa Wi-Fi standı</h3><p>Kasada durur. Misafir QR’ı okutur, telefonu Wi-Fi’nize bağlanır; şifre sormaz, siz de söylemezsiniz.</p>'
-                 f'<p class="ys-price"><b>{_tl(wifi[0])}</b> <span>tek ödeme</span></p><p class="ys-uc-kart"><a href="../masa-erisim-karti/#kasa-wifi">Masa Erişim Kartı</a> ile birlikte alırsanız <b>{_tl(wifi[1])}</b></p>'
-                 f'<a class="primary-cta" href="{esc(order_link("wifi"))}" rel="noopener" target="_blank">Wi-Fi standı iste</a></div></article>')
+    # müşteri standı, bağlantıları ve sırasını tek ekranda seçer; bölüm ve mesaj kur_v33194.py'dedir
+    kur = KUR.yorum(PRICES, _tl, wifi, lambda k: esc(order_link(k)))
     return f'''<div class="ys">
 <section class="ys-hero shell"><div><nav class="nfc-breadcrumb" aria-label="Konum"><a href="../../nfc-qr/">NFC + QR</a><span>/</span><b>Google Yorum Standı</b></nav>
 <h1>{esc(d["h1"])}</h1><p class="lead">{esc(d["lead"])}</p>
 <div class="hero-actions"><a class="primary-cta" href="#fiyat">Fiyatları gör</a><a class="secondary-cta" href="#karsilastir">Hangi stand size göre?</a></div></div>
 <figure>{image("assets/images/yenileme/stand-google.webp", "Üstünde QR kod ve Google G simgesi olan beyaz Google yorum standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
-<section class="section-pad-sm shell ys-buy" id="fiyat"><div class="split-title"><div><h2>Tek ödeme, yıllık ücret yok.</h2></div><p>Yalnız Google yorumu için iki seçenek, üç bağlantı için 3’lü stand, misafir interneti için Wi-Fi standı. Üyelik ya da panel yok. Kargo ücreti alıcıya ait; Kuşadası’nda elden teslim alabilirsiniz.</p></div>
-<div class="ys-opts">{options}</div>{uclu}<p class="ys-fine">Görsellerdeki QR kodlar örnektir; sizin standınıza işletmenizin bağlantıları ve Wi-Fi bilgisi basılır.</p></section>
+</div>
+{kur}
+<div class="ys">
 <section class="section-pad-sm shell ys-why"><h2>Yorum yazacak müşteriyi yolda kaybetmeyin.</h2>
 <div class="ys-paths"><div><h3>Stand yokken</h3><ol><li>Google’ı açar</li><li>İşletmenizin adını arar</li><li>Doğru profili bulur</li><li>Yorum bölümüne iner</li><li>Yorumunu yazar</li></ol></div>
 <div class="is-stand"><h3>Stand varken</h3><ol><li>QR’ı okutur ya da dokundurur</li><li>Yorumunu yazar</li></ol><p>Uygulama indirmez, işletmenizi aramaz. Dokundurarak açma, NFC’li seçenekte bulunur.</p></div></div><ul class="ys-where">{where}</ul></section>

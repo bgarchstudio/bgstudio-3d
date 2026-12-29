@@ -73,14 +73,14 @@
     arrive(root, /^#masa-(\d+)$/, ([, n]) => go(sizeFor(sizes.map(row => row[0]), n)));
   });
 
-  // Premium Feedback (kur_v33194.py feedback): Duo ya da Trio, bağlantılar, stand sayısı, isteğe bağlı dijital menü ve toplam aynı yerde. Sipariş WhatsApp mesajına yazılır.
+  // Premium Feedback (kur_v33194.py feedback): Duo ya da Trio, iki tasarımdan biri, bağlantılar, stand sayısı, isteğe bağlı dijital menü ve toplam aynı yerde. Sipariş WhatsApp mesajına yazılır.
   document.querySelectorAll('[data-kur-fb]').forEach(root => {
     const get = name => root.querySelector(`[data-fb-${name}]`), all = name => [...root.querySelectorAll(`[data-${name}]`)];
     const sizes = JSON.parse(root.dataset.adet), place = JSON.parse(root.dataset.yer), MENU = 4;
-    const cards = all('kur-k'), slots = all('kur-yuva'), names = all('kur-ad'), models = all('fb-model'), range = get('kaydir'), status = root.querySelector('[data-kur-durum]');
+    const cards = all('kur-k'), slots = all('kur-yuva'), names = all('kur-ad'), models = all('fb-model'), designs = all('fb-tasarim'), photos = all('g'), range = get('kaydir'), status = root.querySelector('[data-kur-durum]');
     const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`, pair = text => text.split('|').map(Number);
     const name = k => cards[k].querySelector('span').textContent;
-    let index = 0, menu = false, picks = [0, 1]; // null boş yer
+    let index = 0, menu = false, design = 's', picks = [0, 1]; // null boş yer; design s simge önde, q QR önde
     const gaps = () => { const n = picks.filter(k => k === null).length; return n ? `${n} yer boş, dokunup seçin.` : ''; };
 
     const render = (note = gaps()) => {
@@ -88,11 +88,12 @@
       const [price, renewal] = pair(trio ? trioRow : duoRow), [menuPrice, menuRenewal] = pair(stands >= 25 ? root.dataset.menuBuyuk : root.dataset.menu);
       if (!trio || !picks.includes(MENU)) menu = false;
       const total = money(price + (menu ? menuPrice : 0));
-      root.classList.toggle('is-trio', trio);
+      photos.forEach(img => img.classList.toggle('var', img.dataset.g === n + design));
+      designs.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.fbTasarim === design)));
       models.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.fbModel) === n)));
       cards.forEach((b, k) => { const at = picks.indexOf(k); b.setAttribute('aria-pressed', String(at >= 0)); b.querySelector('b').textContent = at >= 0 ? at + 1 : ''; });
       slots.forEach((slot, i) => {
-        const k = picks[i], on = k !== undefined && k !== null, icon = slot.firstElementChild, [x, y, w, h, b, c] = place[n][i] || place[3][i];
+        const k = picks[i], on = k !== undefined && k !== null, icon = slot.firstElementChild, [x, y, w, h, b, c] = place[n + design][i] || place[`3${design}`][i];
         Object.assign(slot.style, { left: `${x}%`, top: `${y}%` });
         slot.style.setProperty('--w', `${w}%`); slot.style.setProperty('--h', `${h}%`); slot.style.setProperty('--m', `matrix(1,${b},${c},1,0,0)`);
         if (on) { icon.style.setProperty('--n', k); slot.setAttribute('aria-label', `${i + 1}. sıra: ${name(k)}. Çıkarmak için dokunun`); }
@@ -114,7 +115,7 @@
       get('yenileme').textContent = `Yıllık yenileme ${money(renewal + (menu ? menuRenewal : 0))}`;
       status.textContent = note;
       const order = picks.map((k, i) => `${i + 1}. ${k === null ? 'Henüz seçmedim' : name(k)}`).join('\n');
-      get('git').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${stands} adet Premium Feedback ${trio ? 'Trio' : 'Duo'} (${total}) istiyorum.\nSoldan sağa sıra:\n${order}${menu ? '\nDijital menüyü siz hazırlayın.' : ''}\nİşletmemin adı: `)}`;
+      get('git').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${stands} adet Premium Feedback ${trio ? 'Trio' : 'Duo'} (${total}) istiyorum.\nTasarım: ${designs.find(b => b.dataset.fbTasarim === design).firstChild.textContent}\nSoldan sağa sıra:\n${order}${menu ? '\nDijital menüyü siz hazırlayın.' : ''}\nİşletmemin adı: `)}`;
     };
     const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(status.textContent); };
     const pick = k => {
@@ -134,6 +135,7 @@
       render();
     };
     models.forEach(b => b.addEventListener('click', () => setModel(Number(b.dataset.fbModel))));
+    designs.forEach(b => b.addEventListener('click', () => { design = b.dataset.fbTasarim; render(); }));
     const toggleMenu = () => {
       menu = !menu;
       if (!menu || picks.includes(MENU)) return render('');
@@ -148,52 +150,138 @@
     });
     render('');
     arrive(root, /^#(duo|trio)(?:-(\d+))?(-menu)?$/, ([, kind, n, add]) => {
+      if (kind === 'trio') design = 'q'; // Trio bağlantıları öteden beri QR önde tasarımı gösterir
       setModel(kind === 'trio' ? 3 : 2);
       if (n) go(sizeFor(sizes.map(row => row[0]), n));
       if (add && !menu && picks.length === 3) toggleMenu();
     });
   });
 
-  // Masa Erişim Kartı: dört model, kart sayısı, isteğe bağlı dijital menü ve Kasa Wi-Fi standı.
-  document.querySelectorAll('[data-kart-hesap]').forEach(root => {
-    const get = name => root.querySelector(`[data-kart-${name}]`);
-    const sizes = [...root.querySelectorAll('[data-kart-adet]')];
-    const models = [...root.querySelectorAll('[data-kart-model]')];
-    const range = get('kaydir');
-    const extras = ['menu', 'wifi'].map(name => ({ name, button: get(name) }));
-    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`;
-    const pair = text => text.split('|').map(Number);
-    let index = 0, model = models[0];
-    const render = () => {
-      const size = sizes[index], cards = Number(size.dataset.kartAdet), qr = cards * model.dataset.qr, nfc = cards * model.dataset.nfc;
-      const added = extras.filter(item => item.on);
-      const [price, renewal] = [pair(size.getAttribute(`data-${model.dataset.kartModel}`)), ...added.map(item => pair(item.button.getAttribute(`data-kart-${item.name}`)))]
-        .reduce((sum, row) => [sum[0] + row[0], sum[1] + row[1]], [0, 0]);
+  // Google Yorum Standı ve Masa Erişim Kartı (kur_v33194.py yorum, kart): bağlantı düğmeleri, seçilen sıra ve durum satırı. draw sayfanın kendi görselini ve fiyatını çizer.
+  const linkPicker = (root, start, full, draw) => {
+    const all = name => [...root.querySelectorAll(`[data-${name}]`)], cards = all('kur-k'), slots = all('kur-yuva'), names = all('kur-ad'), status = root.querySelector('[data-kur-durum]');
+    const name = k => cards[k].querySelector('span').textContent;
+    const gaps = () => { const n = self.picks.filter(k => k === null).length; return n ? `${n} yer boş, dokunup seçin.` : ''; };
+    const self = {
+      picks: start, name, // null boş yer
+      order: () => self.picks.map((k, i) => `${i + 1}. ${k === null ? 'Henüz seçmedim' : name(k)}`).join('\n'),
+      paint(note = gaps(), shown = true) {
+        cards.forEach((b, k) => { const at = self.picks.indexOf(k); b.setAttribute('aria-pressed', String(at >= 0)); b.querySelector('b').textContent = at >= 0 ? at + 1 : ''; });
+        slots.forEach((slot, i) => {
+          const k = self.picks[i], on = shown && k !== undefined && k !== null, icon = slot.firstElementChild;
+          if (on) { icon.style.setProperty('--n', k); slot.setAttribute('aria-label', `${i + 1}. sıra: ${name(k)}. Çıkarmak için dokunun`); }
+          icon.classList.toggle('var', on);
+          slot.hidden = !on;
+        });
+        names.forEach((li, i) => { const k = self.picks[i], no = k === null || k === undefined; li.hidden = i >= self.picks.length; li.classList.toggle('is-bos', no); li.textContent = no ? 'Boş' : name(k); });
+        status.textContent = note;
+      },
+      note: () => status.textContent,
+      slots
+    };
+    root.addEventListener('click', e => {
+      const card = e.target.closest('[data-kur-k]'), slot = e.target.closest('[data-kur-yuva]');
+      if (!card && !slot) return;
+      const k = card ? Number(card.dataset.kurK) : self.picks[Number(slot.dataset.kurYuva)], at = self.picks.indexOf(k), gap = self.picks.indexOf(null);
+      if (at >= 0) { self.picks[at] = null; return draw(`${name(k)} çıkarıldı. ${gaps()}`); }
+      if (gap < 0) return draw(full(self.picks.length));
+      self.picks[gap] = k;
+      draw(`${name(k)}: ${cards[k].dataset.acilir}`);
+    });
+    return self;
+  };
+  const press = (buttons, key, value) => buttons.forEach(b => b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
+  const order = message => `https://wa.me/905302466903?text=${encodeURIComponent(message)}`;
+
+  // Google Yorum Standı sayfası: tek bağlantı, 3 bağlantı ya da Wi-Fi; yalnız QR ya da QR + NFC. Wi-Fi yalnız QR'dır.
+  document.querySelectorAll('[data-kur-yorum]').forEach(root => {
+    const get = name => root.querySelector(`[data-yorum-${name}]`), all = name => [...root.querySelectorAll(`[data-${name}]`)];
+    const prices = JSON.parse(root.dataset.fiyat), models = all('yorum-model'), kinds = all('yorum-nfc'), notes = all('yorum-not'), photos = all('g');
+    let model = '1', nfc = '0';
+    const draw = note => {
+      const wifi = model === 'w', three = model === '3', tap = nfc === '1' && !wifi, price = prices[wifi ? 'wifi' : three ? (tap ? 'ucn' : 'uc') : tap ? 'nfc' : 'qr'];
+      press(models, 'yorumModel', model); press(kinds, 'yorumNfc', nfc);
+      kinds[0].parentElement.hidden = wifi;
+      notes.forEach(p => { p.hidden = p.dataset.yorumNot !== model; });
+      photos.forEach(img => img.classList.toggle('var', img.dataset.g === `${model}-${Number(tap)}`));
+      links.paint(note, three);
+      get('fiyat').textContent = price;
+      get('ad').textContent = `${tap ? (three ? '3 QR ve 3 NFC' : 'QR ve NFC') : three ? '3 QR' : 'Yalnız QR'}, tek ödeme`;
+      const product = wifi ? 'Kasa Wi-Fi standı' : three ? `3 QR${tap ? ' + 3 NFC’li' : '’lı'} stand` : `${tap ? 'QR + NFC’li' : 'QR’lı'} Google yorum standı`;
+      get('git').href = order(`Merhaba BG Studio 3D, ${product} (${price}) istiyorum.${three ? `\nSoldan sağa sıra:\n${links.order()}` : ''}\nİşletmemin adı: \nStand adedi: `);
+    };
+    const links = linkPicker(root, [0, 1, 2], () => 'Stand üç bağlantı taşır. Önce çıkarmak istediğinize dokunun.', draw);
+    models.forEach(b => b.addEventListener('click', () => { model = b.dataset.yorumModel; draw(); }));
+    kinds.forEach(b => b.addEventListener('click', () => { nfc = b.dataset.yorumNfc; draw(); }));
+    draw();
+    arrive(root, /^#(yalniz-qr|qr-nfc|uc-qr|uc-nfc|wifi)$/, ([, at]) => {
+      model = at === 'wifi' ? 'w' : at.startsWith('uc') ? '3' : '1';
+      nfc = at.endsWith('nfc') ? '1' : '0';
+      draw();
+    });
+  });
+
+  // Masa Erişim Kartı: Duo ya da Trio, yalnız QR ya da QR + NFC (Hybrid), bağlantılar, kart sayısı, isteğe bağlı dijital menü ve Kasa Wi-Fi standı.
+  document.querySelectorAll('[data-kur-kart]').forEach(root => {
+    const get = name => root.querySelector(`[data-kart-${name}]`), all = name => [...root.querySelectorAll(`[data-${name}]`)];
+    const sizes = JSON.parse(root.dataset.adet), place = JSON.parse(root.dataset.yer), MENU = 4;
+    const counts = all('kart-sayi-sec'), kinds = all('kart-tur'), photos = all('g'), range = get('kaydir');
+    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`, pair = text => text.split('|').map(Number);
+    let index = 0, kind = 'qr', menu = false, wifi = false;
+    const draw = note => {
+      const n = links.picks.length, nfc = kind === 'hybrid', size = n === 3 ? 'trio' : 'duo', model = `${kind}-${size}`, [cards, rows] = sizes[index];
+      if (!links.picks.includes(MENU)) menu = false;
+      const [price, renewal] = [rows[model], menu && get('menu').dataset.kartMenu, wifi && get('wifi').dataset.kartWifi].filter(Boolean).map(pair).reduce((sum, row) => [sum[0] + row[0], sum[1] + row[1]]);
+      press(counts, 'kartSayiSec', String(n)); press(kinds, 'kartTur', kind);
+      photos.forEach(img => img.classList.toggle('var', img.dataset.g === model));
+      links.slots.forEach((slot, i) => {
+        const [x, y, w, h, b, c] = place[model][i] || place[`${kind}-trio`][i];
+        Object.assign(slot.style, { left: `${x}%`, top: `${y}%` });
+        slot.style.setProperty('--w', `${w}%`); slot.style.setProperty('--h', `${h}%`); slot.style.setProperty('--m', `matrix(1,${b},${c},1,0,0)`);
+      });
+      links.paint(note);
       range.value = String(index);
-      models.forEach(button => button.setAttribute('aria-pressed', String(button === model)));
-      extras.forEach(item => item.button.setAttribute('aria-pressed', String(Boolean(item.on))));
+      range.setAttribute('aria-valuetext', `${cards} kart`);
       get('sayi').textContent = cards;
-      get('icerik').textContent = `${qr} QR${nfc ? ` ve ${nfc} NFC` : ''}`;
-      get('kod').textContent = `${qr} QR kod${nfc ? ` ve ${nfc} NFC` : ''}`;
-      get('tutar').textContent = money(price);
-      get('yenileme').textContent = `Yıllık yenileme: ${money(renewal)}`;
+      get('icerik').textContent = `${cards * n} QR${nfc ? ` ve ${cards * n} NFC` : ''}`;
       get('az').toggleAttribute('disabled', index <= 0);
       get('cok').toggleAttribute('disabled', index >= sizes.length - 1);
-      get('git').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${cards} adet ${model.textContent} Masa Erişim Kartı (${money(price)}) istiyorum.\n${added.length ? `Yanında: ${added.map(item => ({ menu: 'dijital menü', wifi: 'Kasa Wi-Fi standı' })[item.name]).join(' ve ')}\n` : ''}İşletmemin adı: `)}`;
+      get('menu').setAttribute('aria-pressed', String(menu)); get('wifi').setAttribute('aria-pressed', String(wifi));
+      get('tutar').textContent = money(price);
+      get('yenileme').textContent = `Yıllık yenileme ${money(renewal)}`;
+      const beside = [menu && 'dijital menü', wifi && 'Kasa Wi-Fi standı'].filter(Boolean).join(' ve ');
+      get('git').href = order(`Merhaba BG Studio 3D, ${cards} adet ${nfc ? 'Hybrid' : 'QR'} ${n === 3 ? 'Trio' : 'Duo'} Masa Erişim Kartı (${money(price)}) istiyorum.\nSoldan sağa sıra:\n${links.order()}${beside ? `\nYanında: ${beside}` : ''}\nİşletmemin adı: `);
     };
-    const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(); };
+    const links = linkPicker(root, [0, 1], n => n === 2 ? 'Duo iki bağlantı taşır. Birini çıkarın ya da Trio’yu seçin.' : 'Trio üç bağlantı taşır. Önce çıkarmak istediğinize dokunun.', draw);
+    const setCount = n => {
+      if (n === links.picks.length) return;
+      if (n === 2) links.picks = links.picks.filter(k => k !== null).slice(0, 2);
+      while (links.picks.length < n) links.picks.push(n === 3 && links.picks.length === 2 ? [MENU, 0, 1, 2].find(k => !links.picks.includes(k)) : null);
+      draw();
+    };
+    const toggleMenu = () => {
+      menu = !menu;
+      const { picks } = links;
+      if (!menu || picks.includes(MENU)) return draw('');
+      const at = picks.includes(null) ? picks.indexOf(null) : picks.length - 1, old = picks[at];
+      picks[at] = MENU; // menüyü açacak bağlantı kartta olmalı
+      draw(`Dijital menü ${at + 1}. sıraya geldi${old === null ? '' : `, ${links.name(old)} çıktı`}.`);
+    };
+    const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); draw(links.note()); };
     range.addEventListener('input', () => go(range.value));
     get('az').addEventListener('click', () => go(index - 1));
     get('cok').addEventListener('click', () => go(index + 1));
-    models.forEach(button => button.addEventListener('click', () => { model = button; render(); }));
-    extras.forEach(item => item.button.addEventListener('click', () => { item.on = !item.on; render(); }));
-    render();
-    arrive(root, /^#(qr|hybrid)-(duo|trio)(?:-(\d+))?(-menu)?(-wifi)?$/, ([, kind, size, n, menu, wifi]) => {
-      model = models.find(button => button.dataset.kartModel === `${kind}-${size}`) || model;
-      if (n) index = sizeFor(sizes.map(button => Number(button.dataset.kartAdet)), n);
-      if (menu) extras[0].on = true;
-      if (wifi) extras[1].on = true;
-      render();
+    counts.forEach(b => b.addEventListener('click', () => setCount(Number(b.dataset.kartSayiSec))));
+    kinds.forEach(b => b.addEventListener('click', () => { kind = b.dataset.kartTur; draw(links.note()); }));
+    get('menu').addEventListener('click', toggleMenu);
+    get('wifi').addEventListener('click', () => { wifi = !wifi; draw(links.note()); });
+    draw();
+    arrive(root, /^#(qr|hybrid)-(duo|trio)(?:-(\d+))?(-menu)?(-wifi)?$/, ([, way, size, n, addMenu, addWifi]) => {
+      kind = way;
+      setCount(size === 'trio' ? 3 : 2);
+      if (n) index = sizeFor(sizes.map(row => row[0]), n);
+      if (addWifi) wifi = true;
+      if (addMenu && !menu) toggleMenu(); else draw();
     });
   });
 
@@ -358,10 +446,6 @@
     const k = Number(card.dataset.kurK), at = picks.indexOf(k);
     if (at >= 0) remove(at); else add(k);
   }));
-  const nfc = document.querySelector('[name="uc-tur"][value="1"]');
-  const arrive = () => { if (nfc && location.hash === '#uc-nfc') nfc.checked = true; };
-  arrive();
-  addEventListener('hashchange', arrive);
 })();
 
 /* v3.3.195 Sipariş mesajında boş kalan "İşletmemin adı" ve "Stand adedi" satırlarını WhatsApp açılmadan önce sorar; v3.3.199: her siparişte ad soyad da sorulur, mesajda işletmenin altına yazılır. Adet zaten seçildiyse (Premium Feedback) sorulmaz. JS kapalıysa bağlantı eskisi gibi açılır. */
