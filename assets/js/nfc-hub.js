@@ -31,43 +31,79 @@
     selectIndex(selected >= 0 ? selected : 0);
   });
 
-  // Premium Feedback: Duo (2 nokta) ve Trio (3 nokta) aynı hesapta. Fiyata QR ve logo çizimi dahildir; Trio'ya dijital menü eklenebilir.
-  document.querySelectorAll('[data-fb-hesap]').forEach(root => {
-    const get = name => root.querySelector(`[data-fb-${name}]`);
-    const sizes = [...root.querySelectorAll('[data-fb-stand]')];
-    const models = [...root.querySelectorAll('[data-fb-model]')];
-    const range = get('kaydir'), menuButton = get('menu');
-    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`;
-    const pair = text => text.split('|').map(Number);
-    let index = 0, model = 'duo', menu = false;
-    const render = () => {
-      const size = sizes[index], stands = Number(size.dataset.fbStand), trio = model === 'trio', points = stands * (trio ? 3 : 2);
-      const [price, renewal] = pair(size.dataset[model]);
-      const [menuPrice, menuRenewal] = pair(stands >= 25 ? root.dataset.menuBuyuk : root.dataset.menu);
-      const added = trio && menu;
+  // Premium Feedback (kur_v33194.py feedback): Duo ya da Trio, bağlantılar, stand sayısı, isteğe bağlı dijital menü ve toplam aynı yerde. Sipariş WhatsApp mesajına yazılır.
+  document.querySelectorAll('[data-kur-fb]').forEach(root => {
+    const get = name => root.querySelector(`[data-fb-${name}]`), all = name => [...root.querySelectorAll(`[data-${name}]`)];
+    const sizes = JSON.parse(root.dataset.adet), place = JSON.parse(root.dataset.yer), MENU = 4;
+    const cards = all('kur-k'), slots = all('kur-yuva'), names = all('kur-ad'), models = all('fb-model'), range = get('kaydir'), status = root.querySelector('[data-kur-durum]');
+    const money = value => `${new Intl.NumberFormat('tr-TR').format(value)} TL`, pair = text => text.split('|').map(Number);
+    const name = k => cards[k].querySelector('span').textContent;
+    let index = 0, menu = false, picks = [0, 1]; // null boş yer
+    const gaps = () => { const n = picks.filter(k => k === null).length; return n ? `${n} yer boş, dokunup seçin.` : ''; };
+
+    const render = (note = gaps()) => {
+      const n = picks.length, trio = n === 3, [stands, duoRow, trioRow] = sizes[index];
+      const [price, renewal] = pair(trio ? trioRow : duoRow), [menuPrice, menuRenewal] = pair(stands >= 25 ? root.dataset.menuBuyuk : root.dataset.menu);
+      if (!trio || !picks.includes(MENU)) menu = false;
+      const total = money(price + (menu ? menuPrice : 0));
+      root.classList.toggle('is-trio', trio);
+      models.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.fbModel) === n)));
+      cards.forEach((b, k) => { const at = picks.indexOf(k); b.setAttribute('aria-pressed', String(at >= 0)); b.querySelector('b').textContent = at >= 0 ? at + 1 : ''; });
+      slots.forEach((slot, i) => {
+        const k = picks[i], on = k !== undefined && k !== null, icon = slot.firstElementChild, [x, y, w, h, b, c] = place[n][i] || place[3][i];
+        Object.assign(slot.style, { left: `${x}%`, top: `${y}%` });
+        slot.style.setProperty('--w', `${w}%`); slot.style.setProperty('--h', `${h}%`); slot.style.setProperty('--m', `matrix(1,${b},${c},1,0,0)`);
+        if (on) { icon.style.setProperty('--n', k); slot.setAttribute('aria-label', `${i + 1}. sıra: ${name(k)}. Çıkarmak için dokunun`); }
+        icon.classList.toggle('var', on);
+        slot.hidden = !on;
+      });
+      names.forEach((li, i) => { const k = picks[i], no = k === null || k === undefined; li.hidden = i >= n; li.classList.toggle('is-bos', no); li.textContent = no ? 'Boş' : name(k); });
       range.value = String(index);
-      models.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.fbModel === model)));
+      range.setAttribute('aria-valuetext', `${stands} stand`);
       get('sayi').textContent = stands;
-      get('nfc').textContent = `${points} NFC`;
-      get('qr').textContent = points;
-      get('tutar').textContent = money(price + (added ? menuPrice : 0));
-      get('yenileme').textContent = `Yıllık yenileme: ${money(renewal + (added ? menuRenewal : 0))}`;
-      get('menu-alan').hidden = !trio;
-      menuButton.setAttribute('aria-pressed', String(added));
-      get('menu-not').textContent = `10 dilde menü ve web sitesi. Yıllık yenilemeye ${money(menuRenewal)} ekler.`;
-      get('menu-tutar').textContent = `+${money(menuPrice)}`;
+      get('nokta').textContent = `${stands * n} NFC ve ${stands * n} QR`;
       get('az').toggleAttribute('disabled', index <= 0);
       get('cok').toggleAttribute('disabled', index >= sizes.length - 1);
-      get('teklif').href = `${root.dataset.offerBase}?tur=nfc&paket=feedback-${model}&masa=${stands}${added ? '&menu=1' : ''}`;
-      get('teklif').textContent = `${stands} stand ${trio ? 'Trio' : 'Duo'} için teklif al`;
+      get('menu-alan').hidden = !trio;
+      get('menu').setAttribute('aria-pressed', String(menu));
+      get('menu-not').textContent = `10 dilde menü ve web sitesi. Yıllık yenilemeye ${money(menuRenewal)} ekler.`;
+      get('menu-tutar').textContent = `+${money(menuPrice)}`;
+      get('tutar').textContent = total;
+      get('yenileme').textContent = `Yıllık yenileme ${money(renewal + (menu ? menuRenewal : 0))}`;
+      status.textContent = note;
+      const order = picks.map((k, i) => `${i + 1}. ${k === null ? 'Henüz seçmedim' : name(k)}`).join('\n');
+      get('git').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${stands} adet Premium Feedback ${trio ? 'Trio' : 'Duo'} (${total}) istiyorum.\nSoldan sağa sıra:\n${order}${menu ? '\nDijital menüyü siz hazırlayın.' : ''}\nİşletmemin adı: `)}`;
     };
-    const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(); };
+    const go = value => { index = Math.max(0, Math.min(sizes.length - 1, Number(value) || 0)); render(status.textContent); };
+    const pick = k => {
+      const at = picks.indexOf(k), gap = picks.indexOf(null);
+      if (at >= 0) { picks[at] = null; return render(`${name(k)} çıkarıldı. ${gaps()}`); }
+      if (gap < 0) return render(picks.length === 2 ? 'Duo iki bağlantı taşır. Birini çıkarın ya da Trio’yu seçin.' : 'Trio üç bağlantı taşır. Önce çıkarmak istediğinize dokunun.');
+      picks[gap] = k;
+      render(`${name(k)}: ${cards[k].dataset.acilir}`);
+    };
     range.addEventListener('input', () => go(range.value));
     get('az').addEventListener('click', () => go(index - 1));
     get('cok').addEventListener('click', () => go(index + 1));
-    models.forEach(button => button.addEventListener('click', () => { model = button.dataset.fbModel; render(); }));
-    menuButton.addEventListener('click', () => { menu = !menu; render(); });
-    render();
+    models.forEach(b => b.addEventListener('click', () => {
+      const n = Number(b.dataset.fbModel);
+      if (n === picks.length) return;
+      if (n === 2) picks = picks.filter(k => k !== null).slice(0, 2);
+      while (picks.length < n) picks.push(n === 3 && picks.length === 2 ? [MENU, 0, 1, 2].find(k => !picks.includes(k)) : null);
+      render();
+    }));
+    get('menu').addEventListener('click', () => {
+      menu = !menu;
+      if (!menu || picks.includes(MENU)) return render('');
+      const at = picks.includes(null) ? picks.indexOf(null) : 2, old = picks[at];
+      picks[at] = MENU;
+      render(`Dijital menü ${at + 1}. sıraya geldi${old === null ? '' : `, ${name(old)} çıktı`}.`);
+    });
+    root.addEventListener('click', e => {
+      const card = e.target.closest('[data-kur-k]'), slot = e.target.closest('[data-kur-yuva]');
+      if (card) pick(Number(card.dataset.kurK)); else if (slot) pick(picks[Number(slot.dataset.kurYuva)]);
+    });
+    render('');
   });
 
   // Masa Erişim Kartı: dört model, kart sayısı, isteğe bağlı dijital menü ve Kasa Wi-Fi standı.
@@ -243,9 +279,11 @@
         root.querySelector('[data-kur-adet]').textContent = `${n} bağlantı, ilk 12 ay dahil`;
       }
       root.querySelector('[data-kur-durum]').textContent = note;
-      const product = quick ? `${n} bağlantılı Hızlı Bağlantı Standı` : root.dataset.urun;
       const order = picks.map((k, i) => `${i + 1}. ${k === null ? 'Henüz seçmedim' : name(k)}`).join('\n');
-      root.querySelector('[data-kur-git]').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${product} (${price}) istiyorum.\nSoldan sağa sıra:\n${order}\nİşletmemin adı: \nStand adedi: `)}`;
+      root.querySelectorAll('[data-kur-git]').forEach(a => {
+        const product = quick ? `${n} bağlantılı Hızlı Bağlantı Standı` : a.dataset.urun;
+        a.href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${product} (${price || a.dataset.fiyat}) istiyorum.\nSoldan sağa sıra:\n${order}\nİşletmemin adı: \nStand adedi: `)}`;
+      });
     });
   };
   const remove = at => {
@@ -266,11 +304,16 @@
     const k = Number(card.dataset.kurK), at = picks.indexOf(k);
     if (at >= 0) remove(at); else add(k);
   }));
+  const nfc = document.querySelector('[name="uc-tur"][value="1"]');
+  const arrive = () => { if (nfc && location.hash === '#uc-nfc') nfc.checked = true; };
+  arrive();
+  addEventListener('hashchange', arrive);
 })();
 
-/* v3.3.195 Sipariş mesajında boş kalan "İşletmemin adı" ve "Stand adedi" satırlarını WhatsApp açılmadan önce sorar. JS kapalıysa bağlantı eskisi gibi açılır. */
+/* v3.3.195 Sipariş mesajında boş kalan "İşletmemin adı" ve "Stand adedi" satırlarını WhatsApp açılmadan önce sorar; adet zaten seçildiyse (Premium Feedback) yalnız işletme adını sorar. JS kapalıysa bağlantı eskisi gibi açılır. */
 (() => {
-  const blank = 'İşletmemin adı: \nStand adedi: ';
+  const nameOnly = 'İşletmemin adı: ', blank = `${nameOnly}\nStand adedi: `;
+  const tail = message => [blank, nameOnly].find(end => message.endsWith(end));
   const text = a => { try { return new URL(a.href).searchParams.get('text') || ''; } catch { return ''; } };
   let box, link, passing = false;
 
@@ -281,7 +324,7 @@
     box.innerHTML = `<form method="dialog" novalidate><button type="button" class="sor-kapat" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
 <h2 id="sor-ad"></h2><p class="sor-sira"></p>
 <label for="sor-isletme">İşletmenizin adı</label><input id="sor-isletme" name="isletme" type="text" maxlength="80" autocomplete="organization" enterkeyhint="done" aria-describedby="sor-hata"><p class="sor-hata" id="sor-hata" role="alert"></p>
-<label for="sor-adet">Kaç stand istiyorsunuz?</label><div class="sor-adet"><button type="button" data-adim="-1" aria-label="Bir azalt">−</button><input id="sor-adet" name="adet" type="text" inputmode="numeric" maxlength="3" value="1"><button type="button" data-adim="1" aria-label="Bir artır">+</button></div>
+<div class="sor-kac"><label for="sor-adet">Kaç stand istiyorsunuz?</label><div class="sor-adet"><button type="button" data-adim="-1" aria-label="Bir azalt">−</button><input id="sor-adet" name="adet" type="text" inputmode="numeric" maxlength="3" value="1"><button type="button" data-adim="1" aria-label="Bir artır">+</button></div></div>
 <button type="submit" class="sor-git">WhatsApp’ı açın</button><p class="sor-not">Mesajınız hazır gelir, göndermeden önce görürsünüz.</p></form>`;
     document.body.append(box);
     const form = box.querySelector('form'), name = form.elements.isletme, count = form.elements.adet, error = box.querySelector('.sor-hata');
@@ -304,7 +347,7 @@
         return;
       }
       const empty = link.href;
-      link.href = `https://wa.me/905302466903?text=${encodeURIComponent(text(link).replace(blank, () => `İşletmemin adı: ${who}\nStand adedi: ${number()}`))}`;
+      link.href = `https://wa.me/905302466903?text=${encodeURIComponent(text(link).replace(new RegExp(`${tail(text(link))}$`), () => `İşletmemin adı: ${who}${tail(text(link)) === blank ? `\nStand adedi: ${number()}` : ''}`))}`;
       passing = true;
       link.click();
       passing = false;
@@ -315,14 +358,15 @@
 
   document.addEventListener('click', e => {
     const a = e.target.closest?.('a[href^="https://wa.me/"]');
-    if (!a || passing || e.ctrlKey || e.metaKey || e.shiftKey || !text(a).endsWith(blank) || !window.HTMLDialogElement) return;
+    if (!a || passing || e.ctrlKey || e.metaKey || e.shiftKey || !tail(text(a)) || !window.HTMLDialogElement) return;
     e.preventDefault();
     e.stopImmediatePropagation(); // ziyaret sayacı asıl açılışta bir kez saysın
     if (!box) build();
     link = a;
-    const message = text(a), order = message.split('Soldan sağa sıra:\n')[1]?.replace(blank, '').trim().split('\n').map(s => s.replaceAll(' ', '\u00a0')).join(', ');
+    const message = text(a), order = message.split('Soldan sağa sıra:\n')[1]?.replace(tail(message), '').trim().split('\n').map(s => s.replaceAll(' ', '\u00a0')).join(', ');
     box.querySelector('h2').textContent = message.match(/BG Studio 3D, (.+?) istiyorum/)?.[1] || 'Siparişiniz';
     box.querySelector('.sor-sira').textContent = order || '';
+    box.querySelector('.sor-kac').hidden = tail(message) !== blank;
     box.showModal();
     box.querySelector('#sor-isletme').focus();
   }, true);

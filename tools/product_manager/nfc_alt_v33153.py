@@ -129,24 +129,6 @@ def restoran(pricing, items, medya, b):
 
 
 # ---------------------------------------------------------------- Premium Feedback
-def _feedback_hesap(pricing, tl):
-    """Duo ve Trio aynı hesaptadır; seçimi ve toplamı nfc-hub.js yapar."""
-    duo, trio, ek = pricing['feedback_duo_packages'], pricing['feedback_trio_packages'], pricing['extras']
-    say = sorted((int(k) for k in duo), key=int)
-    cift = lambda r: f'{int(r["price"])}|{int(r["renewal"])}'
-    s, ilk = say[0], duo[str(say[0])]
-    dugme = ''.join(f'<button type="button" data-fb-stand="{n}" data-duo="{cift(duo[str(n)])}" data-trio="{cift(trio[str(n)])}">{n}</button>' for n in say)
-    tablo = ''.join(f'<tr><th scope="row">{n} stand</th>' + ''.join(f'<td>{tl(t[str(n)]["price"])}</td><td>{tl(t[str(n)]["renewal"])}</td>' for t in (duo, trio)) + '</tr>' for n in say)
-    return f'''<section class="nx-fiyat" id="fiyat"><div class="shell"><div class="nx-hesap nx-hesap-tek" data-fb-hesap data-menu="{cift(ek['trio_menu'])}" data-menu-buyuk="{cift(ek['trio_menu_25'])}" data-offer-base="{P}teklif/"><div class="nx-hesap-sol"><h2>Duo ve Trio fiyatınızı görün.</h2><p>Modeli seçin, stand sayısını kaydırın.</p>
-<div class="nx-adet nx-model" role="group" aria-label="Model"><div><button type="button" data-fb-model="duo" aria-pressed="true">Duo</button><button type="button" data-fb-model="trio" aria-pressed="false">Trio</button></div></div>
-<div class="nx-adim"><button type="button" data-fb-az aria-label="Stand sayısını azalt">−</button><p><strong data-fb-sayi>{s}</strong> stand<span data-fb-nfc>{s * 2} NFC</span></p><button type="button" data-fb-cok aria-label="Stand sayısını artır">+</button></div>
-<input class="nx-kaydir" data-fb-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" aria-label="Stand sayısı"><p class="nx-olcek"><span>{s}</span><span>{say[-1]} stand</span></p><div hidden>{dugme}</div>
-<details class="nx-hepsi"><summary>{len(say)} hazır kapasitenin tüm fiyatları</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm Duo ve Trio fiyatları"><table><thead><tr><th scope="col">Stand</th><th scope="col">Duo</th><th scope="col">Duo yenileme</th><th scope="col">Trio</th><th scope="col">Trio yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
-<div class="nx-hesap-sag">{NX.tutar(pricing['year'], tl(ilk['price']), tl(ilk['renewal']), 'data-fb-tutar', 'data-fb-yenileme')}
-<div class="nx-secenek" data-fb-menu-alan hidden><button type="button" data-fb-menu aria-pressed="false"><i>{NX._TIK}</i><span>Dijital menü ekle<small data-fb-menu-not>10 dilde menü ve web sitesi. Yıllık yenilemeye {tl(ek['trio_menu']['renewal'])} ekler.</small></span><b data-fb-menu-tutar>+{tl(ek['trio_menu']['price'])}</b></button></div>
-{NX.dahil(f'<span data-fb-qr>{s * 2}</span> QR kod', 'Logo çizimi', 'İşletme paneli ve raporlar', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-fb-teklif href="{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}">{s} stand Duo için teklif al</a></div></div></div></section>'''
-
-
 def _akis():
     adim = [('Çalışanınız adisyonu standa takar', 'Hesap zaten masaya gidecek. Kâğıt, standın tutucu bölümüne yerleşir.'),
             ('Stand hesapla birlikte masaya gelir', 'Müşteri hesabına bakarken Google ve Instagram simgelerini de görür.'),
@@ -174,19 +156,13 @@ def _circolo():
 
 def feedback(pricing, items, medya, b):
     f, tl = NX.ozet(pricing), b['tl']
-    ilk, uc, yil = f['duo'], f['trio'], f['yil']
-    s = ilk['stands']
-    nokta = [(RS._G, 'Google yorumu', 'Doğrudan açılır. İsterseniz önce kendi sorularınız gelir.'), (RS._IG, 'Sosyal ya da iletişim', 'Instagram, WhatsApp ya da seçtiğiniz hesap.'), (_MENU, 'Menü ya da bağlantı', 'Dijital menünüz, web siteniz ya da özel bir adres.')]
-    dizi = lambda k: '<ol>' + ''.join(f'<li>{i}<div><b>{a}</b><span>{t}</span></div></li>' for i, a, t in nokta[:k]) + '</ol>'
-    kars = f'''<section class="nx-ikili" id="duo-trio"><div class="shell"><div class="nx-bas"><h2>Duo iki, Trio üç temas noktası taşır.</h2><p>İkisi de adisyon tutucuyla birlikte gelir, raporları işletme panelinde görürsünüz. QR kodlar ve logo çizimi ikisinde de fiyatın içindedir.</p></div><div class="nx-ikili-izgara">
-<article><h3>Duo</h3><p class="nx-ikili-alt">Stand başına 2 NFC ve 2 QR</p>{dizi(2)}<p class="nx-ikili-fiyat"><strong>{tl(ilk.get('price'))}</strong><span>{s} stand, {yil} fiyatı</span></p>{_btn('koyu', f'{TEKLIF}&amp;paket=feedback-duo&amp;masa={s}', 'Duo için teklif alın')}</article>
-<article class="is-trio"><h3>Trio</h3><p class="nx-ikili-alt">Stand başına 3 NFC ve 3 QR</p>{dizi(3)}<p class="nx-ikili-fiyat"><strong>{tl(uc['price'])}</strong><span>{uc['stands']} stand, {yil} fiyatı</span></p>{_btn('acik', f'{TEKLIF}&amp;paket=feedback-trio&amp;masa={s}', 'Trio için teklif alın')}</article></div><p class="nx-ikili-not">Trio’ya dijital menü eklerseniz saatli indirim, çocuk için öneri ve misafirlerin ne sorduğunu gösteren panel ekranı da içinde gelir. <a href="../restoran/#dijital-menu">Menünün özelliklerini görün</a></p></div></section>'''
+    ilk = f['duo']; s = ilk['stands']
     soru = '''<section class="nx-ne nx-soru" id="degerlendirme"><div class="shell nx-ne-ic"><div><h2>İsterseniz müşteri önce size anlatır.</h2><p>Bu bir seçenektir. İsteyen işletmede Google yorumunun önüne bir değerlendirme ekranı ekleriz.</p></div><ul><li><h3>Soruları siz seçersiniz</h3><p>Servis, lezzet, temizlik ya da işletmeniz için önemli olan başka bir konu.</p></li><li><h3>Yanıtlar anında gelir</h3><p>Müşteri daha masadayken ne düşündüğünü görürsünüz.</p></li><li><h3>Sonra Google adımı açılır</h3><p>Ekranı istemezseniz müşteri doğrudan Google yorum sayfanıza gider.</p></li></ul></div></section>'''
     return '\n'.join([
         _giris('feedback', 'Premium Feedback', 'Adisyon tutucunuz Google yorumu da toplasın.', 'Premium Feedback Duo ve Trio, adisyon tutucu ile değerlendirme standını birleştirir. Hesap masaya gelir, müşteri telefonunu yaklaştırır, Google yorumunuz ya da Instagram hesabınız açılır.',
-               _btn('acik', '#fiyat', 'Fiyatı görün') + _btn('cizgi', TEKLIF + '&amp;paket=feedback-duo', 'Teklif alın'), f'{s} standlık Duo paketi {tl(ilk["price"])}, QR ve logo çizimi dahil.', medya, 'feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı'),
-        _akis(), _circolo(), _ornekler(items, b, 'feedback'), kars, soru, _feedback_hesap(pricing, tl), NM.panel('feedback'), NX.guvence('stand'),
-        _son('Stand sayınızı yazın, Duo mu Trio mu birlikte seçelim.', 'Kafe, restoran, otel ya da adisyon veren başka bir işletme.', TEKLIF + '&amp;paket=feedback-duo', 'Premium Feedback için teklif alın', 'Merhaba BG Studio 3D, Premium Feedback Duo ve Trio hakkında bilgi almak istiyorum.')])
+               _btn('acik', '#fiyat', 'Standınızı kurun') + _btn('cizgi', '#saha', 'Örnekleri görün'), f'{s} standlık Duo paketi {tl(ilk["price"])}, QR ve logo çizimi dahil.', medya, 'feedback_duo', 'Adisyon tutuculu Premium Feedback Duo standı'),
+        _akis(), _circolo(), _ornekler(items, b, 'feedback'), KUR.feedback(pricing, tl), soru, NM.panel('feedback'), NX.guvence('stand'),
+        _son('Duo mu, Trio mu? Standınızı kurup görün.', 'Bağlantılarınızı ve stand sayınızı seçin, fiyatı hemen çıksın.', '#fiyat', 'Standınızı kurun', 'Merhaba BG Studio 3D, Premium Feedback Duo ve Trio hakkında bilgi almak istiyorum.')])
 
 
 # ---------------------------------------------------------------- Hızlı Bağlantı

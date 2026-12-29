@@ -123,8 +123,7 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
         f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'
         for k, n, t, art in OPTIONS)
     # müşteri üç bağlantıyı ve sırasını kendi seçer; kart ve mesaj kur_v33194.py'dedir
-    uclu = (KUR.uclu('uc', 'uc-qr', '3 QR’lı stand', 'Üç bağlantıyı ve sırasını siz seçersiniz: Google yorum, Instagram, IBAN ya da başka bir sayfanız. Müşteri hangisini isterse onu okutur.', _tl(PRICES['uc']), image)
-            + KUR.uclu('ucn', 'uc-nfc', '3 QR + 3 NFC’li stand', 'Seçtiğiniz üç bağlantı dokundurarak da açılır. Müşteri telefonunu istediği simgeye yaklaştırır ya da üstündeki QR’ı okutur.', _tl(PRICES['ucn']), image, ' is-ters is-nfc'))
+    uclu = KUR.uclu(_tl(PRICES['uc']), _tl(PRICES['ucn']), image)
     if wifi:                                                # v3.3.167: Kasa Wi-Fi standı; (tek başına, Masa Erişim Kartı ile) fiyatı panelin NFC listesinden gelir
         uclu += ('<article class="ys-uc is-wifi" id="wifi"><div class="ys-uc-foto"><div>'
                  + image("assets/images/yenileme/stand-wifi.webp", "Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand", "(max-width:900px) 92vw, 50vw", False)
