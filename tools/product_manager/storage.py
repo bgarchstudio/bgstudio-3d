@@ -799,6 +799,9 @@ GUNCEL_GORSEL = {
     'assets/images/references/yusuf-sef.webp': '9a75965af3d2',
     'assets/images/references/kusadasi-asansor.webp': '8b3b68efce89',
     'assets/images/references/luckyland-kusadasi.webp': '825f359e4573',
+    'assets/images/references/kabalci-hukuk-burosu.webp': 'a24ea7aef515',
+    'assets/images/references/qnb-bank.webp': '0964718fa7ca',
+    'assets/images/references/naz-balik-restaurant.webp': 'c7105992c54e',
 }
 
 

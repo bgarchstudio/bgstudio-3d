@@ -133,6 +133,13 @@ def katalog(t):
 
 
 # ---------------------------------------------------------------- Projeler
+IS_ALT = {      # v3.3.193 stüdyo çekimlerinde görünen
+    'naz-balik-restaurant': 'Naz Balık Restaurant’ın Google ve Tripadvisor yorum kartı, masada camın altında',
+    'kabalci-hukuk-burosu': 'Kabalcı Hukuk Bürosu logolu, zincirli ve halkalı beyaz anahtarlıklar',
+    'qnb-bank': 'QNB Bank için siyah tabanlı 6 mavi ATM maskot figürü',
+}
+
+
 def proje_foto(item, p, etiket='', ek='loading="lazy" decoding="async"', olcu='(max-width:900px) 92vw, 30vw'):
     etiket = IKI.get(str(item.get('slug')), etiket); etiket += ', güncel tasarım' if str(item.get('slug')) in GUNCEL else ''; y = gorsel(item.get('project_cover_image') or item.get('image')); ad = esc(item.get('project_client') or item.get('name') or 'BG Studio projesi')
     if not y:
@@ -140,7 +147,7 @@ def proje_foto(item, p, etiket='', ek='loading="lazy" decoding="async"', olcu='(
     from PIL import Image
     with Image.open(ROOT / y) as m:
         w, h = m.size
-    return foto(p, y, ad, etiket, w, h, ek, olcu)
+    return foto(p, y, IS_ALT.get(str(item.get('slug')), ad), etiket, w, h, ek, olcu)
 
 
 def projeler(items, slug, tur, ld):
@@ -164,6 +171,8 @@ def proje(item, ld, slug, tur, ad, baslik, ozet, bilgi, hikaye, detay, etiket, s
     ek = EK.get(slug.replace('prototip-', ''), [])
     ek = '<div class="y-ikili">' + ''.join(foto(p, f'{Y}{a}.webp', b, c, *((1200, 1200) if 'testere' in a else (1600, 1100)), 'loading="lazy" decoding="async"', '(max-width:900px) 92vw, 44vw') for a, b, c in ek) + '</div>' if ek else ''
     yazi = ''.join(f'<h3>{esc(b)}</h3><p>{esc(m)}</p>' for b, m in hikaye) + ''.join(f'<p>{esc(m)}</p>' for m in detay)
+    if slug.endswith('naz-balik-restaurant'):      # kullanıcı bildirdi (29.12.2026): kartlar ayaklı değil, masa camının altında
+        yazi = yazi.replace('Misafirlerin masa üzerinden', 'Kartlar masa camının altında, düz ve sabit durur. Misafirlerin masa üzerinden', 1)
     kart = ''.join(is_kart(f'../{benzer_slug(x)}/', proje_foto(x, p, esc(x.get('project_client') or x.get('name'))), esc(x.get('project_title') or x.get('headline') or ''), ek=' data-project-related') for x in benzer)
     return (ld + f'''<section class="y-giris y-proje-giris" data-project-detail data-project-slug="{esc(slug)}" data-project-kind="{esc(tur)}" data-project-name="{esc(ad)}"><div class="shell"><nav class="project-breadcrumb breadcrumb" aria-label="İçerik yolu"><a href="../../projeler/">Projeler</a><span aria-hidden="true">/</span><b>{esc(ad)}</b></nav><div class="y-giris-ic"><div><h1>{esc(baslik)}</h1><p>{esc(ozet)}</p><div class="y-dugler"><a class="y-dug" data-project-quote href="{teklif}">Benzeri için teklif al</a><a class="y-dug2" data-project-service href="{hizmet}">Bu hizmeti gör</a></div></div>{proje_foto(item, p, esc(ad), 'fetchpriority="high" decoding="async"', '(max-width:900px) 92vw, 48vw')}</div></div></section>'''
             + (bolum(ek, 'is-bitisik') if ek else '')

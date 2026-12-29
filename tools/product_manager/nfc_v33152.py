@@ -27,7 +27,7 @@ KARE = {
     REF + 'istavrit-restaurant.webp': ('e9b79f8c8dcd', 'istavrit-restaurant', (1000, 667)),
     REF + 'yusuf-sef.webp': ('45f03001c3a1', 'yusuf-sef', None),
     REF + 'koala-petshop.webp': ('1e94fd8b1ae9', 'koala-petshop', (1000, 667)),
-    REF + 'naz-balik-restaurant.webp': ('c7105992c54e', 'naz-balik-restaurant', None),
+    REF + 'naz-balik-restaurant.webp': ('de83dc3e29fe', 'naz-balik-restaurant', None),
     URUN + 'feedback-duo.webp': ('3d6b1655b46b', 'duo', (1000, 667)),
     URUN + 'restaurant-packages.webp': ('30ed9a02c76b', 'yusuf-sef-set', (1000, 667)),
     URUN + 'quick-stand.webp': ('0046836ed648', 'koala-petshop', (1000, 667)),
