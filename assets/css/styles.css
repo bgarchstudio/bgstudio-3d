@@ -8172,7 +8172,7 @@ main .nx-ws .nx-ne-ic>ul>li{padding:22px 0 0;border-top:1px solid var(--line)}
 .alt .alt-soz{margin:22px 0 0;color:rgba(255,255,255,.62);font-family:"Playfair Display",Georgia,serif;font-size:clamp(1.3rem,2vw,1.55rem);line-height:1.32}
 .alt .alt-tanim{max-width:42ch;margin:16px 0 0;color:rgba(255,255,255,.62);font-size:.875rem;line-height:1.6}
 .alt-cagri{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
-.alt-etiket{display:block;color:rgba(255,255,255,.74);font-size:12px;font-weight:700;line-height:1.55;letter-spacing:.16em}
+.alt-etiket{display:block;color:rgba(255,255,255,.92);font-size:12px;font-weight:700;line-height:1.55;letter-spacing:.16em}
 .alt-liste{display:grid}
 .alt-liste .alt-etiket{margin-bottom:16px}
 .alt .alt-liste a{display:flex;align-items:center;justify-content:space-between;width:auto;min-height:43px;border-bottom:1px solid var(--cizgi);color:rgba(255,255,255,.84);font-size:12.5px;font-weight:600;letter-spacing:.075em;text-decoration:none;text-transform:uppercase;transition:color .2s ease,padding-left .2s ease}
@@ -8180,8 +8180,8 @@ main .nx-ws .nx-ne-ic>ul>li{padding:22px 0 0;border-top:1px solid var(--line)}
 .alt .alt-liste a span{color:#e0c49b}
 .alt .alt-liste a::before,.alt .alt-harita a::before{display:none!important;content:none!important}
 .alt-harita{display:grid;grid-template-columns:minmax(0,1.93fr) minmax(0,1fr) minmax(0,1fr);column-gap:80px;margin-top:44px;padding-top:26px;border-top:1px solid var(--cizgi)}
-.alt-ikili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 40px}
-.alt-harita .alt-etiket{margin-bottom:8px}
+.alt-ikili{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px 80px}
+.alt-harita .alt-etiket{margin-bottom:10px;padding-bottom:16px;border-bottom:1px solid var(--cizgi);color:rgba(255,255,255,.92)}
 .alt .alt-harita a,.alt .alt-harita p{display:flex;align-items:center;width:max-content;max-width:100%;min-height:32px;margin:0;color:rgba(255,255,255,.7);font-size:.875rem;font-weight:500;line-height:1.35;text-decoration:none;transition:color .2s ease}
 .alt-satir{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;margin-top:36px;padding-top:24px;border-top:1px solid var(--cizgi)}
 .alt .alt-satir p{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0;color:rgba(255,255,255,.68);font-size:12px;font-weight:600;line-height:1.55;letter-spacing:.11em}
@@ -8198,7 +8198,7 @@ main .nx-ws .nx-ne-ic>ul>li{padding:22px 0 0;border-top:1px solid var(--line)}
 .alt a:focus-visible{outline:2px solid var(--altin);outline-offset:3px}
 @media(hover:hover) and (pointer:fine){.alt .alt-liste a:hover{color:#fff;padding-left:6px}.alt .alt-harita a:hover,.alt .alt-yasal a:hover{color:#fff}}
 @media(prefers-reduced-motion:reduce){.alt .alt-liste a{transition:color .2s ease}.alt .alt-liste a:hover{padding-left:0}}
-@media(max-width:1100px){.alt-ust,.alt-harita{column-gap:40px}}
+@media(max-width:1100px){.alt-ust,.alt-harita,.alt-ikili{column-gap:40px}}
 @media(max-width:900px){
   .alt .alt-ic{padding:54px 0 96px}
   .alt-ust{grid-template-columns:minmax(0,1fr) minmax(0,1fr);row-gap:44px}.alt-marka{grid-column:1/-1}
