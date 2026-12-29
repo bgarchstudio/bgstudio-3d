@@ -2792,24 +2792,21 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   queue();
   requestAnimationFrame(updateArrows);
 })();
-/* v3.3.124 — Yüzen düğmeler okumayı ve tuşları kapatmaz.
-   Aşağı okurken asistan ve yukarı düğmesi çekilir, WhatsApp kalır; altına bir tuş ya da yazı denk gelirse o da kenara kayar.
-   Yukarı kaydırmak düğmeleri çağırmaktır: hepsi döner, o zaman yalnızca bir tuşun üstüne gelen çekilir.
-   v3.3.177 — Büyük kart bağlantıları tuş sayılmaz (kartın her yeri tıklanır); sayfa sonunda yukarı düğmesi görünür;
-   menü sayfayı kilitlerken oluşan sahte kaydırma sayılmaz. */
+/* v3.3.187 — Yüzen düğmeler: asistan ve WhatsApp bir çifttir, hep yerinde durur. Yalnızca altlarındaki bir tuşun
+   büyük bölümünü kapatırlarsa ikisi birlikte kenara çekilir.
+   Yukarı oku çağrılınca gelir: ziyaretçi yukarı kaydırınca ya da footer görününce. Aşağı inerken gizlenir.
+   Menü sayfayı kilitlerken oluşan sahte kaydırma sayılmaz. */
 (() => {
   // iOS Safari :active durumunu ancak sayfada bir dokunma dinleyicisi varsa uygular.
   document.addEventListener('touchstart', () => {}, { passive: true });
   const rail = document.querySelector('.floating-actions');
   if (!rail || typeof document.elementsFromPoint !== 'function') return;
   const CONTROL = 'a[href],button,summary,input,select,textarea,label,[role="button"],.fbrand-switch';
-  const NOKTA = [.08, .5, .92];
-  const topBtn = rail.querySelector('.back-to-top');
-  let reading = false, asked = false, lastY = window.scrollY, travel = 0, timer = 0;
+  const NOKTA = [.08, .5, .92], KAPANAN = .4;
+  const topBtn = rail.querySelector('.back-to-top'), cift = [...rail.children].filter(fab => fab !== topBtn);
+  let touched = false, asked = false, footerSeen = false, lastY = window.scrollY, travel = 0, timer = 0;
   const busy = () => document.body.matches('.bg-assistant-open,.wa-quick-open,.nav-open');
-  const bigCard = el => el.matches('a[href],figure,[role="button"]:not(button)') && (el.offsetHeight >= 88 || (el.offsetHeight >= 56 && !!el.querySelector('img,picture')));
-  const atEnd = () => window.scrollY > 650 && window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 160;
-  const covers = (fab, countText) => {
+  const covers = fab => {
     // Yer, düğme kenara çekilmişken de aynı ölçülsün diye rayın konumundan hesaplanır.
     const r = rail.getBoundingClientRect();
     const L = r.left + fab.offsetLeft, T = r.top + fab.offsetTop, W = fab.offsetWidth, H = fab.offsetHeight;
@@ -2817,41 +2814,36 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     const seen = new Set();
     for (const nx of NOKTA) for (const ny of NOKTA) {
       const under = document.elementsFromPoint(L + W * nx, T + H * ny).find(el => !rail.contains(el));
-      if (!under || seen.has(under)) continue;
-      seen.add(under);
-      const control = under.closest(CONTROL);
-      if (control && !bigCard(control)) return true;
-      if (!countText) continue;
-      const range = document.createRange();
-      for (const node of under.childNodes) {
-        if (node.nodeType !== 3 || !node.nodeValue.trim()) continue;
-        range.selectNodeContents(node);
-        for (const q of range.getClientRects()) if (q.left < L + W && q.right > L && q.top < T + H && q.bottom > T) return true;
-      }
+      const control = under && under.closest(CONTROL);
+      if (!control || seen.has(control)) continue;
+      seen.add(control);
+      const q = control.getBoundingClientRect();
+      const w = Math.min(q.right, L + W) - Math.max(q.left, L), h = Math.min(q.bottom, T + H) - Math.max(q.top, T);
+      if (w > 0 && h > 0 && w * h > q.width * q.height * KAPANAN) return true;
     }
     return false;
   };
+  const placeTop = () => { if (topBtn) topBtn.classList.toggle('is-yielding', !(asked || footerSeen)); };
   const settle = () => {
     timer = 0;
-    const open = busy();
-    [...rail.children].forEach(fab => {
-      const chat = fab.classList.contains('floating-whatsapp');
-      const end = fab === topBtn && atEnd();
-      fab.classList.toggle('is-yielding', !open && ((reading && !chat && !end) || covers(fab, !asked && !end && !(chat && document.body.classList.contains('consent-bar-open')))));
-    });
+    const kenara = !busy() && cift.some(covers);
+    cift.forEach(fab => fab.classList.toggle('is-yielding', kenara));
   };
   const later = wait => { clearTimeout(timer); timer = setTimeout(settle, wait); };
+  placeTop();
+  const footer = document.querySelector('footer.footer');
+  if (footer && 'IntersectionObserver' in window) {
+    new IntersectionObserver(es => { footerSeen = es[es.length - 1].isIntersecting; placeTop(); }, { rootMargin: '0px 0px -120px 0px' }).observe(footer);
+  }
+  // Yenilemede tarayıcı konumu geri yüklerken sayfa oynar: ziyaretçi dokunmadan yukarı kaydırma sayılmaz.
+  ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach(ad => window.addEventListener(ad, () => { touched = true; }, { once: true, passive: true }));
   window.addEventListener('scroll', () => {
     if (document.body.style.position === 'fixed') return;
-    const y = window.scrollY, dy = y - lastY;
+    const y = window.scrollY, dy = touched ? y - lastY : 0;
     lastY = y;
     travel = Math.sign(dy) === Math.sign(travel) ? travel + dy : dy;
-    if (travel < -24) asked = true; else if (travel > 40 || y < 240) asked = false;
-    const next = y < 240 ? false : travel > 40 ? true : travel < -24 ? false : reading;
-    if (next !== reading) {
-      reading = next;
-      if (!busy()) [...rail.children].forEach(fab => { if (reading && fab === topBtn && atEnd()) return; if (!fab.classList.contains('floating-whatsapp') || !reading) fab.classList.toggle('is-yielding', reading); });
-    }
+    const next = travel < -24 ? true : travel > 40 ? false : asked;
+    if (next !== asked) { asked = next; placeTop(); }
     later(130);
   }, { passive: true });
   window.addEventListener('resize', () => later(160), { passive: true });
