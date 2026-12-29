@@ -21,15 +21,15 @@ REF, URUN, VITRIN = 'assets/images/references/', 'assets/images/nfc/products/', 
 # Panelden yeni görsel yüklenirse md5 tutmaz ve yüklenen görsel olduğu gibi kullanılır.
 # Kareleri üreten betik: taslaklar/nfc-vitrin/kareleri-uret.py
 KARE = {
-    REF + 'circolo-kusadasi.webp': ('3816fe1a984d', 'circolo-kusadasi', None),
+    REF + 'circolo-kusadasi.webp': ('a7fa5a1a6b52', 'circolo-kusadasi', None),
     REF + 'planet-yucca.webp': ('c40d0e52a198', 'planet-yucca', None),
     REF + 'yenipazar-pidecisi.webp': ('955bacc53193', 'yenipazar-pidecisi', None),
     REF + 'istavrit-restaurant.webp': ('e9b79f8c8dcd', 'istavrit-restaurant', (1000, 667)),
-    REF + 'yusuf-sef.webp': ('9a75965af3d2', 'yusuf-sef', None),
+    REF + 'yusuf-sef.webp': ('45f03001c3a1', 'yusuf-sef', None),
     REF + 'koala-petshop.webp': ('1e94fd8b1ae9', 'koala-petshop', (1000, 667)),
     REF + 'naz-balik-restaurant.webp': ('c7105992c54e', 'naz-balik-restaurant', None),
-    URUN + 'feedback-duo.webp': ('3d6b1655b46b', 'duo', (750, 626)),
-    URUN + 'restaurant-packages.webp': ('30ed9a02c76b', 'istavrit-restaurant', (1000, 667)),
+    URUN + 'feedback-duo.webp': ('3d6b1655b46b', 'duo', (1000, 667)),
+    URUN + 'restaurant-packages.webp': ('30ed9a02c76b', 'yusuf-sef-set', (1000, 667)),
     URUN + 'quick-stand.webp': ('0046836ed648', 'koala-petshop', (1000, 667)),
 }
 KAPASITE = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120]

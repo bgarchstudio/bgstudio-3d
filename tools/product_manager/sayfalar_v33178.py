@@ -15,11 +15,11 @@ R, U, I = 'assets/images/references/', 'assets/images/products/', 'assets/images
 
 # Yazılı afiş -> aynı ürünün temiz fotoğrafı (md5 başı). Panelden yeni görsel yüklenirse md5 tutmaz, yüklenen görsel kullanılır.
 TEMIZ = {
-    R + 'circolo-kusadasi.webp': ('3816fe1a984d', Y + 'circolo-kusadasi.webp'),
+    R + 'circolo-kusadasi.webp': ('a7fa5a1a6b52', Y + 'circolo-kusadasi.webp'),
     R + 'planet-yucca.webp': ('c40d0e52a198', Y + 'planet-yucca.webp'),
     R + 'yenipazar-pidecisi.webp': ('955bacc53193', Y + 'yenipazar-pidecisi.webp'),
     R + 'istavrit-restaurant.webp': ('e9b79f8c8dcd', Y + 'istavrit-restaurant.webp'),
-    R + 'yusuf-sef.webp': ('9a75965af3d2', Y + 'yusuf-sef.webp'),
+    R + 'yusuf-sef.webp': ('45f03001c3a1', Y + 'yusuf-sef.webp'),
     R + 'koala-petshop.webp': ('1e94fd8b1ae9', Y + 'koala-stand.webp'),
     'assets/images/prototypes/bot-sisirme-pompasi-ara-parcasi.webp': ('f42aee1e5d93', Y + 'valf.webp'),
     'assets/images/prototypes/burc-temali-dekoratif-tablo-uretimi.webp': ('2d5a7a205698', Y + 'burc.webp'),

@@ -3,6 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 from datetime import datetime
 import os
+import hashlib
 import json
 import re
 import sqlite3
@@ -791,6 +792,23 @@ def copy_media(src_rel, dst_rel):
     return True
 
 
+# Panel deposundaki görselin güncel hâli: karekodu okunmaz yapılan ya da yeniden çekilen kareler (v3.3.183).
+# Depodaki dosyaya dokunulmaz; panelden yeni görsel yüklenirse md5 tutmaz ve yüklenen görsel kullanılır.
+GUNCEL_GORSEL = {
+    'assets/images/references/circolo-kusadasi.webp': '3816fe1a984d',
+    'assets/images/references/yusuf-sef.webp': '9a75965af3d2',
+    'assets/images/references/kusadasi-asansor.webp': '8b3b68efce89',
+    'assets/images/references/luckyland-kusadasi.webp': '825f359e4573',
+}
+
+
+def _guncel_gorselleri_koy():
+    for rel, ozet in GUNCEL_GORSEL.items():
+        hedef, yeni = ROOT / rel, Path(__file__).resolve().parent / 'gorsel' / Path(rel).name
+        if hedef.is_file() and yeni.is_file() and hashlib.md5(hedef.read_bytes()).hexdigest().startswith(ozet):
+            shutil.copy2(yeni, hedef)
+
+
 def export_to_repo():
     """Kalıcı kasayı GitHub repo çıktısına yansıtır. Repo veri kaynağı değildir."""
     ensure_initialized()
@@ -803,6 +821,7 @@ def export_to_repo():
             src = MEDIA_ROOT / prefix.rstrip('/')
             dst = ROOT / prefix.rstrip('/')
             _copy_tree_contents(src, dst)
+        _guncel_gorselleri_koy()
 
 
 def create_db_backup(label='auto'):
