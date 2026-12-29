@@ -802,6 +802,16 @@ GUNCEL_GORSEL = {
     'assets/images/references/kabalci-hukuk-burosu.webp': 'a24ea7aef515',
     'assets/images/references/qnb-bank.webp': '0964718fa7ca',
     'assets/images/references/naz-balik-restaurant.webp': 'c7105992c54e',
+    # v3.3.201: asıl modelinden stüdyo çekimi yapılan ürünler
+    'assets/images/products/dekoratif-kus-obje.webp': '30e2dd8e1b85',
+    'assets/images/products/dekoratif-mirket-obje.webp': 'd65f9de58fe3',
+    'assets/images/products/dekoratif-tavsan-obje.webp': '2ecc31fedc10',
+    'assets/images/products/dekoratif-lale.webp': '5495a5ddd385',
+    'assets/images/products/cizgili-dekor-tepsi-seti.webp': 'd36feb4d9ea5',
+    'assets/images/products/taki-aksesuar-tepsisi.webp': '022aa74cc275',
+    'assets/images/products/makyaj-pamugu-pamuklu-cubuk-organizer.webp': '89a44cc83128',
+    'assets/images/products/masaustu-telefon-tutucu-stand.webp': '5f1215587524',
+    'assets/images/products/sonsuzluk-kupu-fidget-oyuncak.webp': 'a1cfc7922c73',
 }
 
 
