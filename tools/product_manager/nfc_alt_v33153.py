@@ -9,6 +9,7 @@ from datetime import date
 
 import content_v3396 as C
 import nfc_menu_v33154 as NM
+import ozellik_v33212 as OZ
 import nfc_v33152 as NX
 import kazanim_v33137 as KZ
 import review_stand_v33118 as RS
@@ -124,7 +125,7 @@ def _rest_hesap(f, tl):
 <div class="nx-adim"><button type="button" data-rest-az aria-label="Masa sayısını azalt">−</button><p><strong data-rest-sayi>{m}</strong> masa<span data-rest-nokta>{m * 3} NFC ve {m * 3} QR</span></p><button type="button" data-rest-cok aria-label="Masa sayısını artır">+</button></div>
 <input class="nx-kaydir" data-rest-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" autocomplete="off" aria-label="Masa sayısı"><p class="nx-olcek"><span>{m}</span><span>{say[-1][0]} masa</span></p>
 <div class="nx-bag"><h3>Standda hangi üç bağlantı olsun?</h3><p>Hazır gelen sıra öneridir. Üçü de değişir, fiyat değişmez.</p>{KUR._bagla(KUR.ILK_MASA)}</div>
-<details class="nx-hepsi"><summary>Bütün masa sayılarının fiyatı</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Masa</th><th scope="col">Dokunma noktası</th><th scope="col">{f['yil']} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details><div class="nx-rest-dahil">{NX.dahil(f'<span data-rest-stand>{m} özel stand, masa başına 3 NFC ve 3 QR</span>', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İşletme paneli ve raporlar', 'İlk 12 ay')}</div></div>
+<details class="nx-hepsi"><summary>Bütün masa sayılarının fiyatı</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Masa</th><th scope="col">Dokunma noktası</th><th scope="col">{f['yil']} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details><p class="nx-rest-dahil"><span data-rest-stand>{m} özel stand</span>, kurulum ve bütün özellikler bu fiyatın içindedir. <a class="y-bag" href="#ozellikler">Pakette neler var?</a></p></div>
 <div class="nx-rest-sag">{KUR.restoran_sahne()}<div class="nx-hesap-sag">{NX.tutar(f['yil'], tl(fiyat), tl(yenileme), 'data-rest-tutar', 'data-rest-yenileme')}<a class="nx-btn nx-btn-acik" data-rest-git href="{NX.rest_ileti(m, tl(fiyat), ad, KUR.sirali(KUR.ILK_MASA))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div></div>'''
 
 
@@ -139,7 +140,7 @@ def restoran(pricing, items, medya, b):
         _giris('restoran', 'Restoran Sistemleri', 'Restoranınız için NFC ve QR menü tek standda.', 'Misafir telefonunu masadaki standa yaklaştırır, menünüz açılır. Değerlendirme, raporlar ve bağlantılar aynı sistemde toplanır.',
                _btn('acik', '#paketler', 'Paketinizi seçin') + _btn('cizgi', '#dijital-menu', 'Menüyü görün'),
                f'10 masalık paket {tl(f["packages"]["baslangic"].get("price"))}, QR ve dijital menü dahil. 120 masaya kadar ölçeklenir.', medya, 'restaurant_packages', 'Restoran için basılmış masa numaralı NFC + QR standlar'),
-        ne, NM.dijital_menu(), NM.menu_yonetimi(), _web_sitesi(), paket, NX.guvence('menu'), NM.panel('restoran'), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', _rest_sss(f, tl)),
+        ne, NM.dijital_menu(), _web_sitesi(), paket, OZ.bolum(f['ek']['restaurant_stand'], tl), NX.guvence('menu'), NM.panel('restoran'), _ornekler(items, b, 'restoran', 'Restoranlarda çalışan örnekler.'), _sss('Restoran sistemi hakkında', _rest_sss(f, tl)),
         _son('Masa sayınızı seçin, fiyatınızı hemen görün.', '10 masadan 120 masaya kadar aynı sistem kurulur.', '#paketler', 'Paketinizi seçin', 'Merhaba BG Studio 3D, restoranım için NFC + QR menü sistemi hakkında bilgi almak istiyorum.')])
 
 

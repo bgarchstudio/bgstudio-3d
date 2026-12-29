@@ -89,17 +89,6 @@ def dijital_menu():
             f'<div class="nx-dm-sahne" aria-hidden="true"><div class="nx-dm-telefon"><div class="nx-dm-ekran">{_ekranlar()}<div class="dm-cubuk">{_CUBUK}</div></div></div><p>Ekranlar örnektir.</p></div></div></section>')
 
 
-def menu_yonetimi():
-    """Restoran sayfası: işletmenin menüsünü panelden kendisinin yönetmesi."""
-    m = [('Ürün, fiyat ve sıra sizde', 'Ürün ekleyin, fiyat değiştirin, sırayı sürükleyin. Biten ürüne “Tükendi” deyin ya da menüden gizleyin.'),
-         ('Toplu fiyat değişir', 'Bütün menüye ya da bir kategoriye yüzdeyle zam yapın; kaydetmeden önce yeni fiyatları görün.'),
-         ('Önce taslak, sonra yayın', 'Değişiklik siz Yayınla demeden misafire görünmez. Bekleyen değişiklik varsa panel söyler.'),
-         ('Eskisine dönmek tek dokunuş', 'Son 5 yayın saklanır, istediğinize geri dönersiniz.'),
-         ('Menü sağlığı', 'Eksik görseli, çeviriyi, alerjeni ve fiyatı panel size gösterir.')]
-    return (f'<section class="nx-ne" id="menu-yonetimi"><div class="shell nx-ne-ic"><div><h2>Menünüzü panelden siz yönetirsiniz.</h2><p>İstediğiniz kadar değiştirirsiniz, bizi beklemeniz gerekmez. Standa ve QR koda dokunmazsınız.</p></div>'
-            f'<ul>{"".join(f"<li><h3>{a}</h3><p>{t}</p></li>" for a, t in m)}</ul></div></section>')
-
-
 PANEL_EK = [('Haftalık rapor', 'Her hafta okutma, yorum ve öne çıkanlar tek raporda.'),
             ('Düşük puan uyarısı', 'Değerlendirme ekranında düşük puan gelirse hemen haberiniz olur.'),
             ('Öneri Merkezi', 'Panel, sayılara bakıp ne yapabileceğinizi kısa cümlelerle söyler.'),
@@ -146,6 +135,8 @@ def panel(tur):
     soru = ('' if tur != 'restoran' else '<li class="is-tam"><div><h3>Misafirinizin aklından geçeni görün</h3><p>Misafirler asistana en çok ne soruyor, panelinizin Menü sekmesinde görün. Glutensiz kaç kez soruldu, menünüzde kaç uygun yemek var, hangi istek karşılıksız kaldı? Menünüze ne ekleyeceğinize tahminle değil, sorulanlara bakarak karar verin. En çok sorulanlar haftalık raporunuza da gelir.</p>'
             f'<p class="nx-pb-not">Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.</p></div>{_sorulanlar()}</li>')
     ic = soru + ''.join(f'<li class="{s}"><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' if s else f'<li><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' for s, a, t, v in kutu)
+    # Restoranda bu dört madde ozellik_v33212 bölümünde anlatılır, burada yinelenmez.
+    ek = '' if tur == 'restoran' else f'<dl class="nx-pb-ek">{"".join(f"<div><dt>{a}</dt><dd>{t}</dd></div>" for a, t in PANEL_EK)}</dl>'
     mesaj = NX.quote('Merhaba BG Studio 3D, NFC işletme panelini görmek istiyorum.')
-    return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul><dl class="nx-pb-ek">{"".join(f"<div><dt>{a}</dt><dd>{t}</dd></div>" for a, t in PANEL_EK)}</dl>'
+    return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul>{ek}'
             f'<div class="nx-pb-son"><a class="nx-btn nx-btn-acik" href="{NX.WA}{mesaj}" target="_blank" rel="noopener">Paneli görmek için yazın</a><p>Kutulardaki sayılar örnektir.</p></div></div></section>')

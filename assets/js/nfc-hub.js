@@ -185,7 +185,7 @@
       packs.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.restPaket) === index)));
       get('sayi').textContent = tables;
       get('nokta').textContent = `${tables * 3} NFC ve ${tables * 3} QR`;
-      get('stand').textContent = `${tables} özel stand, masa başına 3 NFC ve 3 QR`;
+      get('stand').textContent = `${tables} özel stand`;
       get('tutar').textContent = money(price);
       get('yenileme').textContent = `Yıllık yenileme: ${money(renewal)}`;
       get('az').toggleAttribute('disabled', index <= 0);
@@ -200,6 +200,16 @@
     packs.forEach(b => b.addEventListener('click', () => go(b.dataset.restPaket)));
     go(0);
     arrive(root, /^#masa-(\d+)$/, ([, n]) => go(sizeFor(sizes.map(row => row[0]), n)));
+  });
+
+  // Restoran özellikleri (ozellik_v33212.py): geniş ekranda hepsi açık durur, telefonda ilk grup açık gelir.
+  document.querySelectorAll('[data-oz]').forEach(root => {
+    const groups = [...root.querySelectorAll('details')], phone = matchMedia('(max-width:760px)');
+    const target = () => { const box = groups.find(g => `#${g.id}` === location.hash); if (box) box.open = true; };
+    const fit = () => groups.forEach((g, i) => { g.open = !phone.matches || i === 0; g.firstElementChild.tabIndex = phone.matches ? 0 : -1; });
+    fit(); target();
+    phone.addEventListener('change', fit);
+    addEventListener('hashchange', target);
   });
 
   // Hızlı Bağlantı Standı: 3 ya da 4 bağlantı üstten seçilir; hazır gelen sıra öneridir, hiç boş açılmaz. 4'e geçince ilk boştaki öneri (IBAN) eklenir.

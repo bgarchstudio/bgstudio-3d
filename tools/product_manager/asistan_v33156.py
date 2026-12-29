@@ -34,7 +34,7 @@ NFC_REHBER = {
     'guarantee': 'Baskıdan önce 2 ücretsiz tasarım düzeltmesi. Üretim hatası olan ya da okumayan stand 12 ay ücretsiz değişir, kırılma ve kaybolma girmez. Yıllık yenileme sürdükçe uzaktan destek ve yeni özellikler ücretsiz. Dijital menü olan paketlerde ürünleri, içerikleri, çevirileri ve görselleri BG Studio girer, işletme onaylar.',
     'phones': 'NFC özelliği olan Android telefonlar ile iPhone XS ve sonraki modeller dokunarak açar. NFC’si olmayan ya da kapalı telefon aynı standdaki QR kodu okutur. Uygulama indirmek gerekmez.',
     'qr': 'QR paket fiyatının içindedir, ayrıca ücreti yoktur: her hedefe bir QR. 10 masa × 3 hedef = 30 QR. Yalnız Google yorum standında QR + NFC ayrı bir seçenektir.',
-    'logo': 'Logo çizimi fiyatın içindedir; standda, dijital menüde ve web sitesinde kullanılır; SVG’ye çevrilir, 3D baskı için ayarlanır.',
+    'logo': 'Logo çizimi fiyatın içindedir; standda, dijital menüde ve web sitesinde kullanılır.',
     'design': 'Stand işletmeye özel tasarlanıp 3D basılır; logo, renk ve masa numarası işletmeye göre hazırlanır.',
     'web': 'Zaten web sitesi olan işletmede bağlantı kendi sitesine yönlendirilir. Yoksa pakete dahil sayfa kullanılır, alan adı almak gerekmez.',
     'quote_form': 'Sipariş ürünün kendi sayfasında verilir: masa, kart ya da stand sayısı seçilir, fiyat hemen görünür, işletme adı yazılır, talep WhatsApp’tan bize ulaşır.',

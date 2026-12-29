@@ -2856,6 +2856,7 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
 /* v3.3.190 — Soru listeleri: yeni satır açılınca açık olan kapanır. Dokunulan başlık ekranda yerinden oynamaz. */
 document.addEventListener('click', event => {
   const row = event.target.closest('summary')?.parentElement;
+  if (row?.closest('[data-oz]')) return; // paket özellikleri: gruplar birlikte açık kalabilir
   if (!row || row.tagName !== 'DETAILS' || row.open || event.defaultPrevented) return;
   const others = [...row.parentElement.children].filter(el => el !== row && el.tagName === 'DETAILS' && el.open);
   if (!others.length) return;
