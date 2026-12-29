@@ -13,7 +13,8 @@
 
 
 // v3.3.128 — ziyaretçi sayfaya dokunduysa (tekerlek, parmak, tuş) açılıştaki konum düzeltmeleri durur; sayfa onu geri çekmez.
-const bgVisitor = { moved: false };
+// v3.3.185 — yenileme ve geri/ileri dönüşte de durur: tarayıcı ziyaretçiyi kaldığı yere koyar.
+const bgVisitor = { moved: ['reload', 'back_forward'].includes(performance.getEntriesByType?.('navigation')[0]?.type) };
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => { bgVisitor.moved = true; }, { capture: true, passive: true }));
 
 // v3.3.129 — dosya yükleme sınırı kişi başına sayılsın diye sekmeye özel rastgele kod (kimlik bilgisi içermez, sekme kapanınca silinir).
@@ -26,9 +27,13 @@ window.bgYuklemeKodu = () => {
   } catch (_) { return window.bgYuklemeGecici ||= yeni(); }
 };
 
-// v2.4.1 — direct/search-engine landings should start at the top, not at a restored footer position.
+// Yeni gelen ziyaretçi (arama motoru, bağlantı) sayfanın başından başlar.
 (() => {
-  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if ('scrollRestoration' in history) history.scrollRestoration = 'auto';
+  if (bgVisitor.moved) {      // dönüşte süzülmeden, anında yerine oturur
+    const kok = document.documentElement; kok.style.scrollBehavior = 'auto';
+    window.addEventListener('load', () => setTimeout(() => kok.style.removeProperty('scroll-behavior'), 900), { once: true });
+  }
   const goTop = () => {
     if (!window.location.hash && !bgVisitor.moved) window.scrollTo({top:0,left:0,behavior:'auto'});
   };
@@ -2897,6 +2902,11 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
       if (row.bas > 0 && gain > 0) {
         put(root, 'yuzde', fmt(Math.round(gain / row.bas * 100))); put(root, 'kat', new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 }).format(row.simdi / row.bas));
         root.style.setProperty('--oran', (row.bas / row.simdi).toFixed(4));
+      }
+      if (root.dataset.kazanimGun) {      // başlangıçtan bugüne geçen gün, Türkiye takvimiyle
+        const bugun = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Istanbul' });
+        const gun = Math.round((Date.parse(bugun) - Date.parse(root.dataset.kazanimGun)) / 864e5);
+        if (gun > 0) { put(root, 'gun', fmt(gun)); put(root, 'bugun', new Date(bugun).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })); }
       }
       show(root, 'yorum', gain > 0); show(root, 'okutma', row.okutma >= 50);
     });

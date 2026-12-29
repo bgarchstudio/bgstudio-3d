@@ -2490,7 +2490,7 @@ body{min-height:100dvh;background:#fff}
 .wa-quick-panel{bottom:max(88px,calc(70px + env(safe-area-inset-bottom)));right:max(18px,env(safe-area-inset-right))}
 
 /* Below-the-fold sections can skip initial layout/paint work. */
-.home-products-v3163,.home-production-v3163,.home-business-v3163,.home-projects-v3163,.home-why-v3163,.home-final-v3163,.footer{content-visibility:auto;contain-intrinsic-size:900px}
+.home-products-v3163,.home-production-v3163,.home-business-v3163,.home-projects-v3163,.home-why-v3163,.home-final-v3163{content-visibility:auto;contain-intrinsic-size:900px}
 
 @media(max-width:760px){
   .home-hero-v3163{padding-top:32px;padding-bottom:58px}
@@ -4558,7 +4558,7 @@ body.bg-assistant-open .bg-assistant-trigger{
    Other sections keep the optimisation but remember their real size ("auto") so
    scrolling back up no longer collapses them to the placeholder and jumps. */
 .home-process-v3200{content-visibility:visible;contain-intrinsic-size:none}
-.home-products-v3163,.home-production-v3163,.home-business-v3163,.home-projects-v3163,.home-why-v3163,.home-final-v3163,.footer{contain-intrinsic-size:auto 900px}
+.home-products-v3163,.home-production-v3163,.home-business-v3163,.home-projects-v3163,.home-why-v3163,.home-final-v3163{contain-intrinsic-size:auto 900px}
 .context-clients-v3200{contain-intrinsic-size:auto 760px}
 
 /* v3.3.39 — ürün görselleri: hepsi 1000×760. Sahne kapakla aynı oranda (önceden 1:1 idi ve yatay görseller kırpılıyordu);

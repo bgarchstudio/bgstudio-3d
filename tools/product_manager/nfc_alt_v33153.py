@@ -4,6 +4,8 @@ Ana NFC sayfasının (nfc_v33152) parçalarını kullanır. Fiyatlar panelden, i
 Stand şeması, standın arka yüzü ve panelin ekran görüntüsü bilerek gösterilmez (rakiplere yol göstermemek için).
 data-* adları main.js ve nfc-hub.js içindeki hesapların kancalarıdır, değiştirilmez.
 """
+from datetime import date
+
 import content_v3396 as C
 import nfc_menu_v33154 as NM
 import nfc_v33152 as NX
@@ -125,7 +127,8 @@ def _akis():
 
 
 # Başlangıç günü NFC sistemindeki "Etki başlangıcı" kaydıdır (27.12.2026'da okundu). Sayılar canlı güncellenir.
-ORNEK_BASLANGIC = '16 Eylül 2026'
+ORNEK_BASLANGIC, ORNEK_GUN = '16 Eylül 2026', date(2026, 9, 16)
+AYLAR = 'Ocak Şubat Mart Nisan Mayıs Haziran Temmuz Ağustos Eylül Ekim Kasım Aralık'.split()
 
 
 def _circolo():
@@ -133,9 +136,10 @@ def _circolo():
     if not s or not s['bas'] or s['fark'] <= 0:
         return ''
     kat = f"{s['simdi'] / s['bas']:.1f}".replace('.', ',').removesuffix(',0')
-    return f'''<section class="nx-kazanc" id="ornek" data-kazanim="{KZ.anahtar('circolo-kusadasi')}" style="--oran:{s['bas'] / s['simdi']:.4f}"><div class="shell nx-kazanc-ic"><div><h2>Circolo Kuşadası’nın Google yorumu <span class="nx-tek"><span data-k="kat">{kat}</span> katına</span> çıktı.</h2>
+    b = date.today()  # yazılı gün ve tarih yedektir, main.js her açılışta bugüne göre yeniler
+    return f'''<section class="nx-kazanc" data-kazanim-gun="{ORNEK_GUN}" id="ornek" data-kazanim="{KZ.anahtar('circolo-kusadasi')}" style="--oran:{s['bas'] / s['simdi']:.4f}"><div class="shell nx-kazanc-ic"><div><h2>Circolo Kuşadası’nın Google yorumu <span class="nx-tek"><span data-k="gun">{(b - ORNEK_GUN).days}</span> günde</span> <span class="nx-tek"><span data-k="kat">{kat}</span> katına</span> çıktı.</h2>
 <p>{ORNEK_BASLANGIC}’da 5 adisyon tutuculu Duo stand ile başladı. O günden bugüne toplam yorum sayısı yüzde <span data-k="yuzde">{round(s['fark'] / s['bas'] * 100)}</span> arttı, standlar <span data-k="okutma">{KZ.tr(s['okutma'])}</span> kez okutuldu.</p><a class="nx-btn nx-btn-cizgi" href="{P}projeler/circolo-kusadasi/">Circolo projesini inceleyin</a></div>
-<div class="nx-kazanc-grafik"><dl><div><dt>{ORNEK_BASLANGIC}</dt><dd><i></i><b data-k="bas">{KZ.tr(s['bas'])}</b></dd></div><div class="is-son"><dt>Bugün</dt><dd><i></i><b data-k="simdi">{KZ.tr(s['simdi'])}</b></dd></div></dl><p>İşletmenin toplam Google yorum sayısıdır, başka yollardan yazılan yorumlar da içindedir. Sayılar sistemden otomatik güncellenir.</p></div></div></section>'''
+<div class="nx-kazanc-grafik"><dl><div><dt>{ORNEK_BASLANGIC}</dt><dd><i></i><b data-k="bas">{KZ.tr(s['bas'])}</b></dd></div><div class="is-son"><dt>Bugün, <span data-k="bugun">{b.day} {AYLAR[b.month - 1]} {b.year}</span></dt><dd><i></i><b data-k="simdi">{KZ.tr(s['simdi'])}</b></dd></div></dl><p>İşletmenin toplam Google yorum sayısıdır, başka yollardan yazılan yorumlar da içindedir. Sayılar sistemden otomatik güncellenir.</p></div></div></section>'''
 
 
 def feedback(pricing, items, medya, b):
