@@ -206,6 +206,7 @@ kok.querySelector('.isk-panel').addEventListener('submit', async e => {
   if (giden) satir.push(`Tasarım dosyası: ${giden}`); else satir.push(`Tasarım: ${location.origin}${location.pathname}#${yaziyaCevir(s)}`);
   satir.push('', FIYAT.length ? 'Siparişimi onaylar mısınız?' : 'Fiyatı öğrenebilir miyim?');
   const adres = WA + encodeURIComponent(satir.join('\n')); if (!giden && blob) indir(blob, dosyaAdi(ekli, tel));
+  window.bgSay?.('whatsapp');
   if (sekme && !sekme.closed) { sekme.opener = null; sekme.location.href = adres; } else location.href = adres;
   gidiyor = false; dugme.disabled = false; dugme.lastElementChild.textContent = dugmeYazi;
   if (giden) de(`Tasarımın bize ulaştı (${kod}). WhatsApp’ta mesajı göndermen yeterli.`); else de('Tasarım otomatik yüklenemedi. Cihazına indirdik; WhatsApp sohbetine ekle.', true);

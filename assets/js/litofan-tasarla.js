@@ -309,6 +309,7 @@ $('form').addEventListener('submit', async e => {
   lines.push('', 'Teslim süresini öğrenebilir miyim?');
   const url = WA + encodeURIComponent(lines.join('\n'));
   if (!sent && blob) save(blob, name, tel);
+  window.bgSay?.('whatsapp');
   if (tab && !tab.closed) { tab.opener = null; tab.location.href = url; } else location.href = url;
   sending = false; $('submit').disabled = false; $('submit').textContent = 'Tasarımı WhatsApp’tan gönder';
   if (sent) say(`Tasarımın bize ulaştı (${code}). WhatsApp’ta mesajı göndermen yeterli.`);

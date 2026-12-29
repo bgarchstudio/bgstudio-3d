@@ -1332,6 +1332,7 @@
     const answer = String(state.lastAssistant || '').replace(/\s+/g, ' ').slice(0, 260);
     const summary = answer ? `\nBG Assistant son yanıtı: ${answer}` : '';
     const message = `Merhaba BG Studio 3D, web sitenizdeki asistanla şu konuyu konuşuyordum: ${topic}${summary}`;
+    window.bgSay?.('whatsapp');
     window.open(`https://wa.me/905302466903?text=${encodeURIComponent(message)}`, '_blank', 'noopener');
   });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && state.open) closePanel(); });

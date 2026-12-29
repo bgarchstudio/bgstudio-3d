@@ -2043,6 +2043,13 @@ class Handler(BaseHTTPRequestHandler):
             import reviews_v3397 as R3397
             products = [{'slug': p.get('slug'), 'name': p.get('name'), 'active': p.get('active', True)} for p in read_products()]
             return self.send_json({'ok': True, 'items': get_collection('reviews', []), 'products': products, 'sources': R3397.SOURCES})
+        if u.path == '/api/sayilar':
+            import sayilar as SY
+            from urllib.parse import parse_qs
+            try:
+                return self.send_json(SY.ekran(int((parse_qs(u.query).get('gun') or ['7'])[0]), read_products()))
+            except (SY.SayacHatasi, ValueError) as hata:
+                return self.send_json({'ok': False, 'error': str(hata)}, 502)
         if u.path == '/api/projects-admin':
             return self.send_json({'ok': True, 'items': project_admin_items(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/site-content-v3175':
@@ -2453,6 +2460,18 @@ class Handler(BaseHTTPRequestHandler):
                 set_collection('reviews', items)
                 result = build_site()
                 return self.send_json({'ok': True, 'message': message, 'items': items, 'result': result})
+
+            if self.path in ('/api/sayilar/satis', '/api/sayilar/satis-sil'):
+                import sayilar as SY
+                payload = self.read_json()
+                try:
+                    if self.path.endswith('-sil'):
+                        SY.satis_sil(str(payload.get('id') or ''))
+                        return self.send_json({'ok': True, 'message': 'Satış kaydı silindi.'})
+                    SY.satis_ekle(payload)
+                    return self.send_json({'ok': True, 'message': 'Satış kaydedildi.'})
+                except ValueError as hata:
+                    return self.send_json({'ok': False, 'error': str(hata)}, 400)
 
             if self.path == '/api/projects-admin/save':
                 payload = self.read_json()

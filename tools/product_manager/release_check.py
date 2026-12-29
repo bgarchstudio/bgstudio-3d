@@ -348,7 +348,7 @@ def check():
     runtime_js = ROOT/'assets/js/main.js'
     if runtime_js.is_file():
         runtime_text = runtime_js.read_text(encoding='utf-8', errors='replace')
-        for token in ('view_project','project_quote_click','project_service_click','project_related_click','project_index_quote_click','phone_click'):
+        for token in ('project_quote_click','project_service_click','project_related_click','project_index_quote_click','phone_click'):
             if token not in runtime_text:
                 report['critical'].append(f'main.js: V3.3.23 analytics olayı eksik: {token}')
 

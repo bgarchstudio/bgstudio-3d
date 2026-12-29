@@ -12,6 +12,7 @@
     if (file === 'nfc-settings.html') return 'nfc';
     if (file === 'content.html') return 'content';
     if (file === 'reviews.html') return 'reviews';
+    if (file === 'sayilar.html') return 'sayilar';
     return 'manager';
   }
 

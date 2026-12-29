@@ -1,0 +1,22 @@
+name = "bgstudio-sayac"
+main = "sayac-worker.js"
+compatibility_date = "2026-09-28"
+workers_dev = false
+
+[vars]
+SITE = "https://3d.bgstudio.com.tr"
+
+[[routes]]
+pattern = "sayac.bgstudio.com.tr"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "bgstudio-sayac"
+database_id = "wrangler d1 create bgstudio-sayac sonucundaki kimlik"
+
+[[ratelimits]]
+name = "HIZ"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }
+# Gizli: wrangler secret put SAYAC_ANAHTAR (panelin okuma anahtarı, depoya yazılmaz)

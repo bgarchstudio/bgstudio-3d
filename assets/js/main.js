@@ -445,11 +445,11 @@ else mountAnnouncementBar();
 
 
 
-// Google Analytics helper. gtag is defined in every page head and queues events until GA4 loads.
+// Kendi sayacımız (sayac.js). Olay adları eskiden kaldı; burada sayacın adımlarına çevrilir, gerisi sayılmaz.
+const SAYAC_ADIMI = { whatsapp_click: 'whatsapp', whatsapp_order: 'whatsapp', whatsapp_quick_contact: 'whatsapp', quote_request: 'whatsapp', phone_click: 'telefon', shopier_click: 'shopier' };
 const trackEvent = (name, params = {}) => {
-  if (typeof window.gtag === 'function') {
-    window.gtag('event', name, params);
-  }
+  const adim = name === 'social_click' ? (params.network === 'instagram' && 'instagram') : SAYAC_ADIMI[name];
+  if (adim) window.bgSay?.(adim);
 };
 
 const analyticsProductContext = () => {
@@ -461,31 +461,6 @@ const analyticsProductContext = () => {
   const numeric = Number(String(priceText).replace(/[^0-9,]/g, '').replace(',', '.')) || undefined;
   return { item_name: itemName, item_id: itemId, price: numeric };
 };
-
-let initialAnalyticsTracked = false;
-const trackInitialAnalyticsContext = () => {
-  if (initialAnalyticsTracked || typeof window.gtag !== 'function') return;
-  const product = analyticsProductContext();
-  if (product) {
-    const item = { item_id: product.item_id, item_name: product.item_name };
-    if (product.price) item.price = product.price;
-    const payload = { currency: 'TRY', items: [item] };
-    if (product.price) payload.value = product.price;
-    trackEvent('view_item', payload);
-  }
-  const project = document.querySelector('[data-project-detail]');
-  if (project) {
-    trackEvent('view_project', {
-      project_id: project.dataset.projectSlug || undefined,
-      project_name: project.dataset.projectName || undefined,
-      project_type: project.dataset.projectKind || undefined,
-      page_location: canonicalUrl
-    });
-  }
-  initialAnalyticsTracked = true;
-};
-trackInitialAnalyticsContext();
-window.addEventListener('bg-consent-granted', trackInitialAnalyticsContext);
 
 // Track high-intent outbound actions without changing navigation behavior.
 document.addEventListener('click', (event) => {
@@ -503,6 +478,8 @@ document.addEventListener('click', (event) => {
     };
     trackEvent('whatsapp_click', payload);
     trackEvent('generate_lead', payload);
+  } else if (href.includes('shopier.com/')) {
+    trackEvent('shopier_click');
   } else if (href.includes('instagram.com/bgstudio.3dtr')) {
     trackEvent('social_click', {
       network: 'instagram',
@@ -2845,7 +2822,6 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
     later(130);
   }, { passive: true });
   window.addEventListener('resize', () => later(160), { passive: true });
-  window.addEventListener('bgstudio:consent-bar', () => later(340));
   // Yavaş telefonda ray yerine oturmadan ölçülmesin: hareket bitince bir kez daha bakılır.
   rail.addEventListener('transitionend', event => { if (event.target === rail) later(80); });
   document.addEventListener('click', () => later(360));

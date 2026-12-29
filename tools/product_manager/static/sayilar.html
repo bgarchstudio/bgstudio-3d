@@ -1,0 +1,179 @@
+<!doctype html>
+<html data-bg-admin-ui="v3182" lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BG Studio 3D | Sayılar</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{--paper:#fff;--stone:#f4f3f1;--stone-2:#eceae6;--line:#dcd8d2;--ink:#14110f;--soft:#5f5750;--bronze:#8a4e0e;--good:#2e7557;--bad:#a54236}
+*{box-sizing:border-box}
+body{margin:0;background:var(--stone);color:var(--ink);font:15px/1.5 "DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--bronze);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 28px;flex-wrap:wrap}
+.top b{display:block;font-size:15px}.top small{display:block;color:var(--line);font-size:12px}
+.top button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font-size:13px;font-weight:600;cursor:pointer}
+.wrap{width:min(100% - 48px,1200px);margin:32px auto 80px;display:grid;gap:20px}
+.bas{display:flex;justify-content:space-between;align-items:flex-end;gap:20px 40px;flex-wrap:wrap}
+.bas h1{font:500 clamp(28px,3vw,40px)/1.18 "Playfair Display",Georgia,serif;margin:0;max-width:24em;text-wrap:pretty;flex:1 1 520px}
+.bas h1 b{font-weight:500;white-space:nowrap}
+.sec{display:flex;gap:4px;padding:4px;background:var(--stone-2);border-radius:999px}
+.sec button{min-height:44px;padding:0 18px;border:0;border-radius:999px;background:transparent;font-size:14px;font-weight:600;cursor:pointer}
+.sec button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 3px rgba(20,17,15,.14)}
+.alt{color:var(--soft);margin:10px 0 0;max-width:70ch}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}
+.card h2{font-size:17px;font-weight:700;margin:0 0 4px}.card>p{margin:0 0 18px;color:var(--soft);font-size:14px;max-width:62ch}
+.iki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:start}
+.grafik{position:relative;height:200px;margin:0 0 6px 40px;border-bottom:1px solid var(--line)}
+.grafik i{position:absolute;left:0;right:0;border-top:1px solid var(--stone-2)}
+.grafik i span{position:absolute;right:calc(100% + 10px);top:-9px;font:12px/18px "DM Sans",system-ui,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums}
+.sut{position:absolute;inset:0;display:flex}
+.sut div{flex:1;display:flex;justify-content:center;align-items:flex-end;padding:0 1px;min-width:0}
+.sut div::before{content:"";width:100%;max-width:24px;height:var(--h);background:var(--bronze);border-radius:4px 4px 0 0}
+.sut div:hover{background:var(--stone)}
+.ipuc{position:absolute;z-index:2;bottom:calc(100% - 8px);transform:translateX(-50%);background:var(--ink);color:#fff;padding:7px 12px;border-radius:10px;font-size:13px;white-space:nowrap;pointer-events:none}
+.eks{display:flex;margin-left:40px;color:var(--soft);font-size:12px;min-height:18px}
+.eks span{flex:1;min-width:0;display:flex;justify-content:center;white-space:nowrap}
+details{margin-top:14px;font-size:14px}summary{cursor:pointer;color:var(--soft);min-height:44px;display:flex;align-items:center;width:max-content;text-decoration:underline;text-underline-offset:3px}
+.kay{max-height:260px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:9px 0;border-bottom:1px solid var(--stone-2);vertical-align:top;overflow-wrap:anywhere}
+th{color:var(--soft);font-weight:600;font-size:13px}td.s,th.s{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:16px;overflow-wrap:normal}
+.cubuk{display:grid;gap:14px;margin:0;padding:0;list-style:none}
+.cubuk li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 12px;font-size:14px}
+.cubuk b{font-variant-numeric:tabular-nums}
+.cubuk li::after{content:"";grid-column:1/-1;height:8px;width:max(var(--w),2px);background:var(--bronze);border-radius:0 4px 4px 0}
+.cubuk li.sifir::after{background:var(--line)}
+.not{font-size:13px!important;margin:18px 0 0!important}
+form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) auto;gap:12px;align-items:end}
+form label{display:grid;gap:6px;font-size:13px;font-weight:600;min-width:0}
+input{width:100%;min-height:46px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:0 12px}
+input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--bronze)}
+.btn{min-height:46px;padding:0 22px;border-radius:999px;border:0;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
+.btn:active,.sec button:active{transform:scale(.97)}.btn:disabled{opacity:.55;cursor:default}
+.hata{grid-column:1/-1;margin:0;color:var(--bad);font-size:14px;font-weight:600}
+.sil{min-height:44px;padding:0 4px 0 14px;border:0;background:transparent;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:13px}
+#satislar{margin-top:20px}#satislar td{vertical-align:middle;padding:3px 0}#satislar .t{white-space:nowrap;padding-left:14px}#satislar th:nth-child(2){padding-left:14px}#satislar .s{padding-left:14px}
+.bos{margin:0;padding:22px;color:var(--soft);background:var(--stone);border-radius:14px;font-size:14px}
+.uyari{border-color:rgba(138,78,14,.4)}
+.yukle{opacity:.5}
+.toast{position:fixed;right:24px;bottom:24px;z-index:50;background:var(--ink);color:#fff;padding:14px 18px;border-radius:14px;max-width:420px}
+[hidden]{display:none!important}
+@media (max-width:900px){.iki{grid-template-columns:minmax(0,1fr)}form{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}form label:first-child,form .btn{grid-column:1/-1}}
+@media (max-width:760px){.top{padding:12px 14px}.wrap{width:calc(100% - 24px);margin-top:22px}.card{padding:18px 16px}.toast{left:12px;right:12px;bottom:12px}.sec{width:100%}.sec button{flex:1;padding:0 8px}}
+@media (prefers-reduced-motion:reduce){.btn:active,.sec button:active{transform:none}}
+</style>
+</head>
+<body data-bg-admin-page="sayilar">
+<header class="top"><div><b>BG Studio 3D</b><small>Sayılar</small></div><button type="button" id="geri">Ürün yöneticisine dön</button></header>
+<main class="wrap" id="ana">
+  <section class="bas">
+    <div style="flex:1 1 520px"><h1 id="cumle">Sayılar yükleniyor</h1><p class="alt" id="alt"></p></div>
+    <div class="sec" id="sec" role="group" aria-label="Dönem"><button type="button" data-gun="7" aria-pressed="true">7 gün</button><button type="button" data-gun="28" aria-pressed="false">28 gün</button><button type="button" data-gun="84" aria-pressed="false">12 hafta</button></div>
+  </section>
+  <section class="card uyari" id="uyari" hidden><h2 id="uyariBas"></h2><p id="uyariYazi" style="margin:0"></p></section>
+  <section class="card" id="ziyaret"><h2 id="ziyaretBas">Günlük ziyaret</h2><p id="ziyaretAlt"></p>
+    <div class="grafik" id="grafik"></div><div class="eks" id="eks" aria-hidden="true"></div>
+    <details><summary>Tablo olarak göster</summary><div class="kay"><table><thead><tr><th id="gunBas">Gün</th><th class="s">Ziyaret</th></tr></thead><tbody id="gunTablo"></tbody></table></div></details>
+  </section>
+  <div class="iki" id="ikili">
+    <section class="card"><h2>Siparişe giden yol</h2><p>Ürün sayfalarında hangi adım kaç kez yapıldı.</p><ul class="cubuk" id="yol"></ul><p class="alt not">Tasarım aracı olmayan ürünlerde müşteri ilk adımdan doğrudan WhatsApp’a geçer. Bu yüzden ortadaki adımlar daha düşük çıkabilir.</p></section>
+    <section class="card"><h2>Nereden geldiler</h2><p>Ziyaretin başladığı yer. Adresi elle yazanlar ve bazı uygulamalar “Doğrudan” görünür.</p><ul class="cubuk" id="kaynak"></ul></section>
+  </div>
+  <section class="card" id="bakilan"><h2>En çok bakılan ürünler</h2><p>Sayfanın kaç kez açıldığı ve o sayfadan kaç kez WhatsApp’a basıldığı.</p><div id="urunler"></div></section>
+  <section class="card"><h2>Satış oldu</h2><p>Satış WhatsApp’ta ya da Shopier’de bittiği için buraya sen yazarsın. Yalnız bu bilgisayarda durur, siteye çıkmaz.</p>
+    <form id="form" autocomplete="off" novalidate><label>Ürün<input id="urun" list="liste" maxlength="120" placeholder="Seç ya da yaz"></label><datalist id="liste"></datalist><label>Tutar (TL)<input id="tutar" inputmode="decimal" maxlength="14" placeholder="1.499"></label><label>Tarih<input id="tarih" type="date"></label><button class="btn" id="ekle">Satışı kaydet</button><p class="hata" id="hata" role="alert" hidden></p></form>
+    <div id="satislar"></div></section>
+  <section class="card"><h2>Kendi ziyaretlerini saydırma</h2><p style="margin:0">Siteyi kendi telefonunda ve bilgisayarında bir kez şu adresle aç, o tarayıcı bir daha sayılmaz: <b style="overflow-wrap:anywhere;color:var(--ink)">3d.bgstudio.com.tr/#sayma</b></p></section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(() => {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const say = n => Number(n || 0).toLocaleString('tr-TR'), tl = n => Number(n || 0).toLocaleString('tr-TR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' TL';
+  const gunYaz = (g, uzun) => new Date(g + 'T12:00:00').toLocaleDateString('tr-TR', uzun ? { day: 'numeric', month: 'long', weekday: 'long' } : { day: 'numeric', month: 'short' });
+  const bugun = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+  let gun = 7, sira = 0, saat;
+  const toast = m => { $('toast').textContent = m; $('toast').hidden = false; clearTimeout(saat); saat = setTimeout(() => { $('toast').hidden = true; }, 4200); };
+  const cubuk = (satir, bos) => { const en = Math.max(1, ...satir.map(s => s.adet)); return satir.length ? satir.map(s => `<li class="${s.adet ? '' : 'sifir'}" style="--w:${s.adet / en * 100}%"><span>${esc(s.ad)}</span><b>${say(s.adet)}</b></li>`).join('') : `<li style="display:block"><p class="bos">${bos}</p></li>`; };
+  const tavan = n => { if (n <= 4) return 4; const b = 10 ** Math.floor(Math.log10(n)); return [1, 2, 4, 6, 8, 10].map(k => k * b).find(x => x >= n); };
+
+  // 12 haftada 84 ince sütun okunmaz: haftalık toplanır.
+  function grafik(gunluk) {
+    const hafta = gunluk.length === 84;
+    if (hafta) gunluk = Array.from({ length: 12 }, (_, i) => { const h = gunluk.slice(i * 7, i * 7 + 7); return { gun: h[0].gun, son: h[6].gun, adet: h.reduce((t, g) => t + g.adet, 0) }; });
+    const ad = g => hafta ? `${gunYaz(g.gun)} – ${gunYaz(g.son)}` : gunYaz(g.gun, 1);
+    $('ziyaretBas').textContent = hafta ? 'Haftalık ziyaret' : 'Günlük ziyaret'; $('gunBas').textContent = hafta ? 'Hafta' : 'Gün';
+    const en = tavan(Math.max(...gunluk.map(g => g.adet)));
+    $('grafik').innerHTML = [1, .5].map(k => `<i style="bottom:${k * 100}%"><span>${say(en * k)}</span></i>`).join('') + `<div class="sut">${gunluk.map((g, i) => `<div data-i="${i}" style="--h:${g.adet / en * 100}%"></div>`).join('')}</div><div class="ipuc" hidden></div>`;
+    const n = gunluk.length, yaz = new Set(n === 7 ? [0, 1, 2, 3, 4, 5, 6] : [0, Math.floor(n / 2), n - 1]);
+    $('eks').innerHTML = gunluk.map((g, i) => `<span>${yaz.has(i) ? gunYaz(g.gun) : ''}</span>`).join('');
+    $('gunTablo').innerHTML = [...gunluk].reverse().map(g => `<tr><td>${ad(g)}</td><td class="s">${say(g.adet)}</td></tr>`).join('');
+    const ipuc = $('grafik').querySelector('.ipuc');
+    $('grafik').onpointermove = e => { const s = e.target.closest('[data-i]'); if (!s) return; const g = gunluk[s.dataset.i], w = $('grafik').clientWidth; ipuc.textContent = `${ad(g)}: ${say(g.adet)} ziyaret`; ipuc.hidden = false; const y = ipuc.offsetWidth / 2; ipuc.style.left = Math.min(w - y, Math.max(y, s.offsetLeft + s.offsetWidth / 2)) + 'px'; };
+    $('grafik').onpointerleave = () => { ipuc.hidden = true; };
+  }
+
+  function satisCiz(liste) {
+    $('satislar').innerHTML = liste.length ? `<table><thead><tr><th>Ürün</th><th>Tarih</th><th class="s">Tutar</th><th></th></tr></thead><tbody>${liste.map(s => `<tr><td>${esc(s.urun)}</td><td class="t">${gunYaz(s.tarih)}</td><td class="s">${tl(s.tutar)}</td><td class="s"><button class="sil" type="button" data-sil="${esc(s.id)}" aria-label="${esc(s.urun)} satışını sil">Sil</button></td></tr>`).join('')}</tbody></table>` : '<p class="bos">Henüz satış yazılmadı. İlk satışı yukarıdan ekle.</p>';
+  }
+
+  function ciz(v) {
+    const d = v.donem, o = v.onceki, ilk = v.urunler[0], donem = v.gun === 84 ? '12 hafta' : `${v.gun} gün`, donemde = v.gun === 84 ? '12 haftada' : `${v.gun} günde`;
+    $('uyari').hidden = v.bagli;
+    for (const id of ['ziyaret', 'ikili', 'bakilan']) $(id).hidden = !v.bagli;
+    if (v.bagli) {
+      $('cumle').innerHTML = `Son ${donemde} <b>${say(d.ziyaret)} ziyaret</b>, <b>${say(d.inceleme)} ürün incelemesi</b>, <b>${say(d.whatsapp)} WhatsApp</b> ve <b>${say(d.satis)} satış</b>.`;
+      $('alt').textContent = [ilk && ilk.sayfa ? `En çok bakılan: ${ilk.ad} (${say(ilk.sayfa)} kez).` : '', d.satis ? `Satış toplamı ${tl(d.ciro)}.` : '', o ? `Önceki ${donem}: ${say(o.ziyaret)} ziyaret, ${say(o.whatsapp)} WhatsApp, ${say(o.satis)} satış.` : ''].filter(Boolean).join(' ');
+      $('ziyaretAlt').textContent = 'Siteye dışarıdan her giriş bir ziyarettir. Aynı kişi iki kez gelirse iki sayılır.';
+      grafik(v.gunluk);
+      $('yol').innerHTML = cubuk(['Ürünü açtı', 'Tasarlamaya başladı', 'Siparişe geçti', 'WhatsApp, Shopier ya da telefona bastı'].map((ad, i) => ({ ad, adet: v.yol[i] })));
+      $('kaynak').innerHTML = cubuk(v.kaynak, 'Bu dönemde ziyaret yok.');
+      $('urunler').innerHTML = v.urunler.length ? `<table><thead><tr><th>Ürün</th><th class="s">Açıldı</th><th class="s">WhatsApp</th></tr></thead><tbody>${v.urunler.map(u => `<tr><td>${esc(u.ad)}</td><td class="s">${say(u.sayfa)}</td><td class="s">${say(u.whatsapp)}</td></tr>`).join('')}</tbody></table>` : '<p class="bos">Bu dönemde ürün sayfası açılmadı.</p>';
+    } else {
+      $('cumle').textContent = d.satis ? `Son ${donemde} ${say(d.satis)} satış, toplam ${tl(d.ciro)}.` : 'Sayılar burada görünecek.';
+      $('alt').textContent = '';
+      $('uyariBas').textContent = 'Ziyaret sayacı henüz açılmadı';
+      $('uyariYazi').textContent = 'Sayaç açıldığında ziyaretler, kaynaklar ve en çok bakılan ürünler burada çıkar. Satışlarını şimdiden yazabilirsin.';
+    }
+    $('liste').innerHTML = v.secenek.map(a => `<option value="${esc(a)}">`).join('');
+    satisCiz(v.satislar);
+  }
+
+  async function yukle() {
+    const benim = ++sira; $('ana').classList.add('yukle');
+    try {
+      const r = await fetch('/api/sayilar?gun=' + gun, { cache: 'no-store' }), v = await r.json();
+      if (benim !== sira) return;
+      if (!v.ok) throw new Error(v.error);
+      ciz(v);
+    } catch (e) {
+      if (benim !== sira) return;
+      $('cumle').textContent = 'Sayılar alınamadı.'; $('alt').textContent = '';
+      for (const id of ['ziyaret', 'ikili', 'bakilan']) $(id).hidden = true;
+      $('uyari').hidden = false; $('uyariBas').textContent = 'Bağlantı kurulamadı'; $('uyariYazi').textContent = e instanceof TypeError || !e.message ? 'Panel yanıt vermedi. Paneli kapatıp yeniden aç.' : e.message;
+    } finally { if (benim === sira) $('ana').classList.remove('yukle'); }
+  }
+  const gonder = async (yol, veri) => { const r = await fetch(yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) }), v = await r.json(); if (!v.ok) throw new Error(v.error || 'Kaydedilemedi.'); return v; };
+
+  $('sec').addEventListener('click', e => { const b = e.target.closest('[data-gun]'); if (!b) return; gun = +b.dataset.gun; for (const x of $('sec').children) x.setAttribute('aria-pressed', x === b); yukle(); });
+  $('geri').addEventListener('click', () => { location.href = 'index.html'; });
+  $('tarih').value = $('tarih').max = bugun();
+  $('form').addEventListener('submit', async e => {
+    e.preventDefault(); $('ekle').disabled = true; $('hata').hidden = true;
+    try { const v = await gonder('/api/sayilar/satis', { urun: $('urun').value, tutar: $('tutar').value, tarih: $('tarih').value }); $('urun').value = $('tutar').value = ''; toast(v.message); await yukle(); }
+    catch (err) { $('hata').textContent = err.message; $('hata').hidden = false; }
+    finally { $('ekle').disabled = false; }
+  });
+  $('satislar').addEventListener('click', async e => {
+    const b = e.target.closest('[data-sil]'); if (!b || !confirm('Bu satış kaydı silinsin mi?')) return;
+    b.disabled = true;
+    try { toast((await gonder('/api/sayilar/satis-sil', { id: b.dataset.sil })).message); await yukle(); } catch (err) { toast(err.message); b.disabled = false; }
+  });
+  yukle();
+})();
+</script>
+</body>
+</html>

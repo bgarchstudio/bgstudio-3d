@@ -435,6 +435,7 @@
       }
     }
     const url = waUrl(lines);
+    window.bgSay?.('whatsapp');
     if (popup && !popup.closed) { popup.opener = null; popup.location.href = url; }
     else if (!window.open(url, '_blank', 'noopener,noreferrer')) window.location.href = url;
     const ok = !tooBig && uploaded && uploaded.file === file && uploaded.customer === customer;
