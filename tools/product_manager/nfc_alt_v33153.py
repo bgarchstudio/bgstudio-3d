@@ -204,17 +204,17 @@ def _hizli_fiyat(pricing, tl):
 {NX.dahil('İşletmenize özel tasarlanan stand', 'Her bağlantıya dokunma noktası ve QR kod', 'Logo çizimi', 'Bağlantı değişikliği istediğiniz ve açılışları gördüğünüz panel')}<a class="nx-btn nx-btn-acik" href="{TEKLIF}&amp;paket=hizli-stand">Hızlı stand için teklif al</a></div></div></div></section>'''
 
 
-# v3.3.165: 3 ve 4 bağlantılı hâlin görseli. Defne uydurma bir örnek işletmedir, QR'lar da örnektir; ikisi de sayfada yazar.
+# v3.3.192: 3 ve 4 bağlantılı hâl, Koala Petshop'un standıyla (kullanıcı isteği). 4 bağlantılısı örnek görünümdür, QR'lar da örnektir; ikisi de sayfada yazar.
 SECENEK = (
-    ('uc', '3 bağlantı', 'Standart stand. Taban genişliği yaklaşık 16&nbsp;cm.', 'Beyaz Hızlı Bağlantı Standı: örnek Defne logosu, altında 3 QR kod, önünde Instagram, Google ve WhatsApp dokunma noktaları'),
-    ('dort', '4 bağlantı', 'IBAN, menü ya da web siteniz için bir yer daha. Taban genişliği yaklaşık 21&nbsp;cm.', 'Siyah Hızlı Bağlantı Standı: örnek Defne logosu, altında 4 QR kod, önünde Google, Instagram, WhatsApp ve IBAN dokunma noktaları'),
+    ('uc', '3 bağlantı', 'Standart stand. Taban genişliği yaklaşık 16&nbsp;cm.', 'Koala Petshop logolu beyaz Hızlı Bağlantı Standı: altında 3 QR kod, önünde pembe Instagram, Google ve WhatsApp dokunma noktaları'),
+    ('dort', '4 bağlantı', 'IBAN, menü ya da web siteniz için bir yer daha. Taban genişliği yaklaşık 21&nbsp;cm.', 'Aynı tasarımın 4 bağlantılı hâli: altında 4 QR kod, önünde Instagram, Google, WhatsApp ve IBAN dokunma noktaları'),
 )
 
 
 def _secenek(pricing, tl):
     g = '../../assets/images/nfc/vitrin/hizli-stand-'
     kart = ''.join(f'<li><img src="{g}{k}.webp" srcset="{g}{k}-800.webp 800w, {g}{k}.webp 1500w" sizes="(max-width:900px) 92vw, 46vw" width="1500" height="1000" alt="{alt}" loading="lazy" decoding="async"><h3>{ad}</h3><p>{t}</p><p class="nx-secenek-fiyat"><strong>{tl(pricing["packages"][p]["price"])}</strong><span>Yıllık yenileme {tl(pricing["packages"][p]["renewal"])}</span></p></li>' for (k, ad, t, alt), p in zip(SECENEK, ('hizli_stand', 'hizli_stand_4')))
-    return f'<section class="nx-secenek" id="secenek"><div class="shell"><div class="nx-bas"><h2>3 bağlantı mı, 4 bağlantı mı?</h2><p>Her bağlantının önünde dokunma noktası, üstünde kendi QR kodu olur. İkisinde de QR kodlar, logo çizimi ve ilk 12 ay fiyatın içindedir.</p></div><ul>{kart}</ul><p class="nx-secenek-not">Görsellerdeki Defne örnek bir işletmedir, QR kodlar da örnektir.</p></div></section>'
+    return f'<section class="nx-secenek" id="secenek"><div class="shell"><div class="nx-bas"><h2>3 bağlantı mı, 4 bağlantı mı?</h2><p>Her bağlantının önünde dokunma noktası, üstünde kendi QR kodu olur. İkisinde de QR kodlar, logo çizimi ve ilk 12 ay fiyatın içindedir.</p></div><ul>{kart}</ul><p class="nx-secenek-not">Koala Petshop’un standı 3 bağlantılıdır; 4 bağlantılı hâli aynı tasarımla hazırlanmış örnek görünümdür. QR kodlar da örnektir.</p></div></section>'
 
 
 def hizli_soru(pricing, tl):
