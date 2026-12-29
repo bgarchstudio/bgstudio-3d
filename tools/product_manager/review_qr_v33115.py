@@ -91,7 +91,7 @@ def body_html(esc, prefix='../../', asset_version='', quick=None):
 <section class="yqr-next shell" aria-labelledby="yqr-next-title">
 <h2 id="yqr-next-title">Kâğıt kart masada kaybolur. Stand kalır.</h2>
 <p>QR kodun hazır. Müşterinin gözü önünde durması ve dokunarak da açılması için onu işletmene özel bir standa dönüştürelim.</p>
-<div class="yqr-stand"><div class="yqr-stand-art"><picture><source media="(min-width:901px)" srcset="{prefix}assets/images/yenileme/koala-stand-kare.webp"><img src="{prefix}assets/images/yenileme/koala-stand.webp" alt="Koala Petshop için üretilen, Instagram, Google ve WhatsApp noktalı Hızlı Bağlantı Standı ve QR ayağı" loading="lazy" decoding="async" width="1600" height="1067"></picture></div>
+<div class="yqr-stand"><div class="yqr-stand-art"><picture><source media="(min-width:901px)" srcset="{prefix}assets/images/yenileme/koala-stand-kare.webp"><img src="{prefix}assets/images/yenileme/koala-stand.webp" alt="Koala Petshop’un Hızlı Bağlantı Standı, güncel tasarım: üç NFC noktası ve üç QR kod aynı gövdede" loading="lazy" decoding="async" width="1600" height="1067"></picture></div>
 <div class="yqr-stand-copy"><h3>Hızlı Bağlantı Standı</h3><p>Google yorumun yanında öteki bağlantılarınızı da tek standda toplar. İşletmeniz için 3D tasarlanıp Kuşadası’ndaki atölyemizde üretilir.</p>
 <ul class="yqr-feats">{feats}</ul>
 <div class="yqr-buy"><p><b>{esc(quick.get("price", ""))}</b><span>3 bağlantılı stand. Yıllık yenileme {esc(quick.get("renewal", ""))}.</span></p><div class="hero-actions"><a class="primary-cta" href="{prefix}teklif/?tur=nfc&amp;paket=hizli-stand">Stand için teklif al ↗</a><a class="secondary-cta" href="{prefix}nfc-qr/hizli-baglanti/">Fiyatı gör</a></div></div></div></div>

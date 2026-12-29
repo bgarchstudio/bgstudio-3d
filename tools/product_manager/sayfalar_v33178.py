@@ -33,6 +33,8 @@ EK = {'cfmoto-450-sr-mars-butonu': [('mars-once', 'Butonu eksik gidon kumandası
       'el-testeresi-bicak-kilavuz-parcasi': [('testere-eski', 'Yıpranmış orijinal el testeresi parçası', 'Eski parça'), ('testere-yeni', '3D baskıyla yeniden üretilen parça', 'Bastığımız parça')]}
 # Eskisi solda, yenisi sağda duran kareler
 IKI = {'cikolata-selalesi-spiral-aksami': 'Eski parça|Bastığımız parça', 'el-testeresi-bicak-kilavuz-parcasi': 'Eski parça|Bastığımız parça'}
+# İlk NFC işleri: teslimde QR ayrı ayaktaydı, görselleri QR'ı gövdede olan güncel tasarımı gösterir
+GUNCEL = {'koala-petshop', 'istavrit-restaurant'}
 _md5 = {}
 
 
@@ -132,7 +134,7 @@ def katalog(t):
 
 # ---------------------------------------------------------------- Projeler
 def proje_foto(item, p, etiket='', ek='loading="lazy" decoding="async"', olcu='(max-width:900px) 92vw, 30vw'):
-    etiket = IKI.get(str(item.get('slug')), etiket); y = gorsel(item.get('project_cover_image') or item.get('image')); ad = esc(item.get('project_client') or item.get('name') or 'BG Studio projesi')
+    etiket = IKI.get(str(item.get('slug')), etiket); etiket += ', güncel tasarım' if str(item.get('slug')) in GUNCEL else ''; y = gorsel(item.get('project_cover_image') or item.get('image')); ad = esc(item.get('project_client') or item.get('name') or 'BG Studio projesi')
     if not y:
         return f'<span class="y-foto is-bos"><b>{ad}</b></span>'
     from PIL import Image
@@ -219,7 +221,7 @@ def kusadasi(t):
     p = '../'; u, g, a = D.ana(t); k = lambda h, y, alt, et, b, m, w=1000, hh=760: is_kart(h, foto(p, y, alt, et, w, hh, olcu='(max-width:900px) 92vw, 30vw'), b, m)
     f = lambda y, alt, et, w=1600, h=900: foto(p, y, alt, et, w, h, olcu='(max-width:900px) 92vw, 30vw')
     yeni = (giris('Kuşadası 3D baskı <em>stüdyosu.</em>', 'Hediyeden yedek parçaya, işletme standından toplu anahtarlığa kadar çizimi de baskıyı da Kuşadası’nda yapıyoruz. Elden teslim ediyor, Türkiye’nin her yerine gönderiyoruz.', [('3D baskı teklifi al', '../teklif/'), ('Ürünleri gör', '../urunler/')],
-                  cift(p, (Y + 'koala-stand-kare.webp', 'Koala Petshop için basılan NFC standı ve QR ayağı', 'Koala Petshop', 1600, 1600), (R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu mavi beyaz anahtarlıklar', 'Kuşadası Asansör', 1600, 900)))
+                  cift(p, (Y + 'koala-stand-kare.webp', 'Koala Petshop’un Hızlı Bağlantı Standı, güncel tasarım: üç NFC noktası ve üç QR kod aynı gövdede', 'Koala Petshop', 1600, 1600), (R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu mavi beyaz anahtarlıklar', 'Kuşadası Asansör', 1600, 900)))
             + bolum(bas('Kuşadası’nda neler basıyoruz?') + isler([
                 k('../urunler/', U + 'dekoratif-lale.webp', 'Pembe ve sarı dekoratif laleler', 'Dekoratif lale', 'Dekoratif ürün', 'Ev, masa ve raf için hazır tasarımlar.'),
                 k('../ozel-uretim/', I + 'organizer.webp', 'Selin yazılı pembe makyaj organizeri', 'İsimli organizer', 'Kişiye özel', 'İsim, renk ve ölçüye göre hazırlanan ürünler.', 1400, 1050),
@@ -266,7 +268,7 @@ def hakkimizda(m, g):
                 k('../kurumsal/', R + 'kusadasi-asansor.webp', 'Kuşadası Asansör logolu anahtarlıklar', 'Kurumsal üretim', 'Logolu anahtarlık ve telefon standı gibi ürünler. 30, 50 ve 100 adetlik işler projeler sayfasında.', 1600, 900),
                 k('../prototip-parca/', Y + 'spiral.webp', 'Çizilmiş eski spiral aksam ve 3D baskıyla üretilen yenisi', 'Prototip ve yedek parça', 'Bulunamayan ya da kırılan parçalar ölçüsüne göre çizilip basılır.'),
                 k('../mimari-maket-3d-baski/', Y + 'mimari-maket.webp', 'Beyaz konut maketi, temsili görsel', 'Mimari maket', 'STL, 3MF veya OBJ dosyasından kütle, cephe ve vaziyet maketleri.', 1600, 1280).replace('</span><h3>', '<span class="y-etiket">Temsili görsel</span></span><h3>', 1),
-                k('../nfc-qr/', Y + 'koala-stand.webp', 'Koala Petshop için basılan NFC standı ve QR ayağı', 'NFC ve QR sistemleri', 'Masa standı, hızlı bağlantı standı ve masa kartı. Bağlantı sonradan ücretsiz değişir.', 1600, 1067)]))
+                k('../nfc-qr/', Y + 'koala-stand.webp', 'Koala Petshop’un Hızlı Bağlantı Standı, güncel tasarım: üç NFC noktası ve üç QR kod aynı gövdede', 'NFC ve QR sistemleri', 'Masa standı, hızlı bağlantı standı ve masa kartı. Bağlantı sonradan ücretsiz değişir.', 1600, 1067)]))
             + bolum(bas('Modelden teslimata.', 'Ürünün nasıl görüneceği kadar nerede ve kim tarafından kullanılacağı da tasarımın parçasıdır.') + D.adimlar(p), 'is-gri')
             + bolum(bas('İki malzeme, doğru yerde.', 'Yalnızca PLA ve PETG ile çalışıyoruz. Hangisinin uygun olduğunu ürünün kullanılacağı yere göre seçeriz.') + kol([('PLA', 'İç mekân dekoru, hediyelik ürünler, maket ve sunum parçaları için. Temiz yüzey ve keskin detay verir.'), ('PETG', 'Darbeye, neme ve sıcaklığa daha dayanıklıdır; iş gören parçalarda bunu kullanırız.'), ('Çok renkli baskı', 'Logo ve yazılar boya ya da etiket değildir; baskı sırasında farklı renkte filamentle ürünün kendisine işlenir.')], 3)
                     + '<div class="y-ara"></div>' + bas('Kuşadası’ndan Türkiye’ye.') + kol([('Kuşadası', 'Üretim burada. Uygun siparişler elden teslim edilir.'), ('Ege bölgesi', 'İzmir, Aydın, Söke, Selçuk, Didim ve Bodrum’daki işletmeler ve mimarlarla çalışıyoruz.'), ('Türkiye geneli', 'Gönderime uygun ürünler her yere kargoyla ulaşır; kargo genellikle 1 hafta içinde teslim edilir.')], 3))
