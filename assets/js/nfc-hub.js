@@ -399,12 +399,14 @@
       const missing = asked.find(([field]) => !tidy(field));
       if (missing) { missing[0].focus(); return; }
       const [business, person] = asked.map(([field]) => tidy(field));
-      const empty = link.href;
-      link.href = `https://wa.me/905302466903?text=${encodeURIComponent(text(link).replace(new RegExp(`${tail(text(link))}$`), () => `İşletmemin adı: ${business}\nAdım soyadım: ${person}${tail(text(link)) === blank ? `\nStand adedi: ${number()}` : ''}`))}`;
+      const url = `https://wa.me/905302466903?text=${encodeURIComponent(text(link).replace(new RegExp(`${tail(text(link))}$`), () => `İşletmemin adı: ${business}\nAdım soyadım: ${person}${tail(text(link)) === blank ? `\nStand adedi: ${number()}` : ''}`))}`;
+      // Ad ve işletme bağlantıya yazılmaz: ziyaret sayacı isimsiz bağlantıyı sayar, isim yalnız WhatsApp'a gider.
+      link.addEventListener('click', stop => stop.preventDefault(), { once: true });
       passing = true;
       link.click();
       passing = false;
-      link.href = empty;
+      const opened = window.open(url, '_blank');
+      if (opened) opened.opener = null; else location.href = url;
       box.close();
     });
   };
