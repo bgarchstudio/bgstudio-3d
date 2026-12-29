@@ -48,7 +48,7 @@ def urunler(root):
         yol = re.search(r'href="\.\./([^"]+)"', a)[1]
         ad = yol.strip('/').split('/')[-1]
         p = veri.get(ad, {})
-        kat = re.search(r'data-category="([^"]+)"', a)[1]
+        kat = re.search(r'data-category="([^" ]+)[^"]*"', a)[1]      # ilk yazılan asıl kategoridir
         kisa, tam = _fiyat(ad, p, a)
         gorsel = re.search(r'srcset="([^"]+)"', a) or re.search(r'<img[^>]*\ssrc="([^"]+)"', a)
         cikti.append(dict(ad=ad, yol=yol, kat=BIRLIK.get(kat, kat), etiket=_duz(re.search(r'catalog-card-category">(.*?)</span>', a, re.S)[1]), isim=_duz(re.search(r'<h3>(.*?)</h3>', a, re.S)[1]), kisa=kisa, tam=tam,

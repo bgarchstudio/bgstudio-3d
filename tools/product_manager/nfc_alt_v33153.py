@@ -11,6 +11,7 @@ import nfc_menu_v33154 as NM
 import nfc_v33152 as NX
 import kazanim_v33137 as KZ
 import review_stand_v33118 as RS
+import kur_v33194 as KUR
 
 P = '../../'
 TEKLIF = P + 'teklif/?tur=nfc'
@@ -189,8 +190,6 @@ def feedback(pricing, items, medya, b):
 
 
 # ---------------------------------------------------------------- Hızlı Bağlantı
-# Paneldeki platform listesiyle aynı tutulur (kullanıcı, 29.12.2026)
-HEDEFLER = ['Google yorum', 'Instagram', 'WhatsApp', 'IBAN ve ödeme bilgileri', 'Dijital menü', 'Web sitesi', 'Tripadvisor', 'Facebook', 'TikTok', 'X', 'YouTube', 'LinkedIn', 'Pinterest', 'Threads', 'Telegram', 'Snapchat', 'Başka bir bağlantı']
 
 
 def _hizli_fiyat(pricing, tl):
@@ -225,7 +224,7 @@ def hizli_soru(pricing, tl):
 
 def hizli(pricing, items, medya, b, sema):
     tl, r, r4 = b['tl'], pricing['packages']['hizli_stand'], pricing['packages']['hizli_stand_4']
-    hedef = f'''<section class="nx-hedef" id="baglantilar"><div class="shell"><h2>Standınıza koyabileceğiniz bağlantılar</h2><ul>{''.join(f'<li>{x}</li>' for x in HEDEFLER)}</ul><p>Standart stand 3 bağlantılıdır, isterseniz 4 bağlantılı yapılır. Instagram hesabınız ya da kampanya sayfanız değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz.</p></div></section>'''
+    hedef = KUR.hizli(pricing, tl)
     kim = f'''<section class="nx-ne nx-kim"><div class="shell nx-ne-ic"><div><h2>Bankoda, kasada, masada durur.</h2><p>Tek noktadan birkaç kanala yönlendirmek isteyen her işletmeye uyar. İşletmenize özel tasarlanıp 3D basılır, hazır pleksi üzerine etiket değildir.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in C.QUICK_FOR)}</ul></div></section>'''
     return '\n'.join([
         _giris('hizli', 'Hızlı Bağlantı', 'Instagram, Google ve WhatsApp tek standda.', 'Müşteri telefonunu yaklaştırır, istediği sayfanız tarayıcıda açılır. Web sitenizi ya da IBAN bilgilerinizi de ekleyebilirsiniz.',

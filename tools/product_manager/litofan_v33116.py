@@ -15,7 +15,7 @@ PATH = '/litofan-lamba/'
 
 # Ürünler sayfasındaki kart; ayrı ürün sayfası açılmaz, karta basan tasarım sayfasına gider
 CATALOG_ITEM = {
-    'name': 'Fotoğraflı Litofan Gece Lambası', 'slug': 'litofan-lamba', 'page_path': 'litofan-lamba/', 'category': 'aydinlatma',
+    'name': 'Fotoğraflı Litofan Gece Lambası', 'slug': 'litofan-lamba', 'page_path': 'litofan-lamba/', 'category': 'aydinlatma', 'ek_kategoriler': ['hediye-kisiye-ozel'],
     'card_description': 'Kendi 4 ya da 5 fotoğrafınla küp litofan (lithophane) lamba. Sitede tasarla, ışığını yakıp gör.',
     'main_image': 'assets/images/litofan/ev-acik.webp', 'main_image_width': 1200, 'main_image_height': 800,
     'price_value': str(min(PRICES.values())), 'price_text': f'{tl(min(PRICES.values()))}’den başlayan fiyatlarla', 'material_ids': ['pla'],

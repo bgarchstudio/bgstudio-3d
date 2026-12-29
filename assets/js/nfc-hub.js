@@ -201,3 +201,69 @@
   items.forEach(li => li.querySelector('h3 button').addEventListener('click', () => open(li)));
   langs.forEach(b => b.addEventListener('click', () => speak(b)));
 })();
+
+/* v3.3.194 Standın bağlantılarını müşteri seçer (kur_v33194.py). Seçim standda görünür, WhatsApp mesajına soldan sağa numaralı yazılır. */
+(() => {
+  const all = [...document.querySelectorAll('[data-kur]')];
+  if (!all.length) return;
+  const place = { 3: [-4.71, .04, 4.79], 4: [-7.08, -2.33, 2.42, 7.17] };
+  const picks = [0, 1, 2]; // sayfadaki kartlar aynı seçimi paylaşır; null boş yer
+  const max = all.some(r => r.dataset.kur === 'hizli') ? 4 : 3;
+  const cards = [...all[0].querySelectorAll('[data-kur-k]')];
+  const name = k => cards[k].querySelector('span').textContent;
+  const filled = () => picks.filter(k => k !== null).length;
+  const empty = () => { const n = 3 - filled(); return n > 0 ? `${n} yer boş, dokunup seçin.` : ''; };
+
+  const paint = (note = empty()) => {
+    const n = picks.length > 3 ? 4 : 3;
+    all.forEach(root => {
+      const quick = root.dataset.kur === 'hizli';
+      root.classList.toggle('is-dort', n === 4);
+      root.querySelectorAll('[data-kur-k]').forEach(b => {
+        const at = picks.indexOf(Number(b.dataset.kurK));
+        b.setAttribute('aria-pressed', String(at >= 0));
+        b.querySelector('b').textContent = at >= 0 ? at + 1 : '';
+      });
+      root.querySelectorAll('[data-kur-yuva]').forEach((slot, i) => {
+        const k = picks[i], on = k !== undefined && k !== null, icon = slot.firstElementChild;
+        if (quick) slot.style.left = `${50 + place[n][Math.min(i, n - 1)] * 40 / 10.88}%`;
+        if (on) icon.style.setProperty('--n', k);
+        icon.classList.toggle('var', on);
+        slot.hidden = !on;
+        if (on) slot.setAttribute('aria-label', `${i + 1}. sıra: ${name(k)}. Çıkarmak için dokunun`);
+      });
+      root.querySelectorAll('[data-kur-ad]').forEach((li, i) => {
+        li.hidden = i >= n;
+        li.classList.toggle('is-bos', picks[i] === null || picks[i] === undefined);
+        li.textContent = picks[i] === null || picks[i] === undefined ? 'Boş' : name(picks[i]);
+      });
+      const price = root.dataset[`fiyat${n}`];
+      if (quick) {
+        root.querySelector('[data-kur-fiyat]').textContent = price;
+        root.querySelector('[data-kur-adet]').textContent = `${n} bağlantı, ilk 12 ay dahil`;
+      }
+      root.querySelector('[data-kur-durum]').textContent = note;
+      const product = quick ? `${n} bağlantılı Hızlı Bağlantı Standı` : root.dataset.urun;
+      const order = picks.map((k, i) => `${i + 1}. ${k === null ? 'Henüz seçmedim' : name(k)}`).join('\n');
+      root.querySelector('[data-kur-git]').href = `https://wa.me/905302466903?text=${encodeURIComponent(`Merhaba BG Studio 3D, ${product} (${price}) istiyorum.\nSoldan sağa sıra:\n${order}\nİşletmemin adı: \nStand adedi: `)}`;
+    });
+  };
+  const remove = at => {
+    const gone = name(picks[at]);
+    if (picks.length > 3) picks.splice(at, 1); else picks[at] = null; // dördüncü çıkınca stand üçlüye döner, üçlüde yeri boş kalır
+    paint(`${gone} çıkarıldı. ${empty()}`.trim());
+  };
+  const add = k => {
+    const gap = picks.indexOf(null);
+    if (gap < 0 && picks.length >= max) return paint(`Standda en fazla ${max} bağlantı olur. Önce çıkarmak istediğinize dokunun.`);
+    if (gap < 0) picks.push(k); else picks[gap] = k;
+    paint(`${name(k)}: ${cards[k].dataset.acilir}`);
+  };
+  all.forEach(root => root.addEventListener('click', e => {
+    const card = e.target.closest('[data-kur-k]'), slot = e.target.closest('[data-kur-yuva]');
+    if (slot) return remove(Number(slot.dataset.kurYuva));
+    if (!card) return;
+    const k = Number(card.dataset.kurK), at = picks.indexOf(k);
+    if (at >= 0) remove(at); else add(k);
+  }));
+})();

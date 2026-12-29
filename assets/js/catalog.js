@@ -33,7 +33,7 @@ window.BGStudioCatalogV3164 = true;
   const originalOrder = new Map(cards.map((card, index) => [card, index]));
 
   const matchesBase = (card, { ignoreFeatured = false, ignorePersonalizable = false } = {}) => {
-    if (state.category !== 'all' && card.dataset.category !== state.category) return false;
+    if (state.category !== 'all' && !String(card.dataset.category || '').split(' ').includes(state.category)) return false;
     if (state.query && !normalize(card.dataset.search || card.textContent).includes(state.query)) return false;
 
     if (state.material) {

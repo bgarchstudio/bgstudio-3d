@@ -118,12 +118,15 @@ def hub_html(prefix, version):
 ETIKET = {'kalemlik': ['Kalem kutusu', 'Çalışma masası', 'Öğretmen hediyesi'], 'organizer': ['Makyaj düzenleyici', 'Fırça', 'Ruj'],
           'taki': ['Küpelik', 'Kolye askısı', 'Takı askısı'], 'bebek': ['Bebek odası', 'Yenidoğan', 'Doğum hediyesi', 'Baş harf']}
 
+# Ürünler sayfasında 'Hediye & Kişiye Özel' yanında bu kategorilerde de çıkar (kullanıcı, 29.12.2026)
+EK_KATEGORI = {'kalemlik': ['gaming-masaustu', 'ev-duzen'], 'organizer': ['taki-makyaj'], 'taki': ['taki-makyaj'], 'bebek': ['dekoratif-duvar']}
+
 
 def katalog():
     """Ürünler sayfasındaki kartlar; litofan lamba gibi ayrı ürün sayfası açılmaz, karta basan tasarım sayfasına gider."""
     if not YAYINDA:
         return []
-    return [{'name': ' '.join(w[0].upper() + w[1:] for w in s['h1'].split()), 'slug': s['yol'].strip('/'), 'page_path': s['yol'][1:], 'category': 'hediye-kisiye-ozel', 'card_description': s['kart'],
+    return [{'name': ' '.join(w[0].upper() + w[1:] for w in s['h1'].split()), 'slug': s['yol'].strip('/'), 'page_path': s['yol'][1:], 'category': 'hediye-kisiye-ozel', 'ek_kategoriler': EK_KATEGORI.get(k, []), 'card_description': s['kart'],
              'main_image': f'{GORSEL}{k}.webp', 'main_image_width': 1600, 'main_image_height': 1200, 'price_value': str(dilimler(k)[0][1] if dilimler(k) else FIYAT[k] or ''),
              'price_text': tl(FIYAT[k][0][1]) + '’den başlayan fiyatlarla' if dilimler(k) else tl(FIYAT[k]) if FIYAT[k] else '', 'material_ids': ['pla'],
              'tags': ['İsme özel', 'İsimli', 'Hediye'] + ETIKET[k], 'features': [], 'personalizable': True, 'sort_order': 2} for k, s in SAYFA.items()]

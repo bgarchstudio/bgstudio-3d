@@ -180,7 +180,7 @@ def _tekli(fiyat, tl, prefix):
     kart = [('google-yorum-standi', 'Google yorum standı', 'QR’ı okutan müşteri doğrudan Google yorum ekranınıza gelir.', RS.PRICES['qr'], '#yalniz-qr', 'Üstünde QR kod ve Google simgesi olan beyaz stand'),
             ('google-yorum-nfc', 'QR + NFC’li Google yorum standı', 'QR’ın yanında NFC de var; telefonunu yaklaştıran da yorum ekranını açar.', RS.PRICES['nfc'], '#qr-nfc', 'Üstünde QR kod, Google simgesi ve dokunma işareti olan beyaz stand'),
             ('wifi-standi', 'Wi-Fi QR standı', 'QR’ı okutan misafir şifre yazmadan Wi-Fi’nize bağlanır.', wifi, '#wifi', 'Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand'),
-            ('uclu-whatsapp', '3 QR’lı stand', 'Sosyal medya hesabınız, Google yorumunuz ve WhatsApp ya da IBAN’ınız yan yana.', RS.PRICES['uc'], '#uc-qr', 'Üstünde Instagram, Google ve WhatsApp için üç QR kod olan beyaz stand'),
+            ('uclu-whatsapp', '3 QR’lı stand', 'Üç bağlantıyı siz seçersiniz: Google yorum, Instagram, IBAN ya da başka bir sayfanız.', RS.PRICES['uc'], '#uc-qr', 'Üstünde Instagram, Google ve WhatsApp için üç QR kod olan beyaz stand'),
             ('uclu-nfc-whatsapp', '3 QR + 3 NFC’li stand', 'Aynı üç bağlantı, telefon yaklaştırılarak da açılır.', RS.PRICES['ucn'], '#uc-nfc', 'Üç QR kodu ve üç dokunma noktası olan beyaz stand')]
     d = f'{prefix}assets/images/nfc/yorum/'
     li = ''.join(f'<li><figure><img src="{d}{g}-640.webp" srcset="{d}{g}-640.webp 640w, {d}{g}-1200.webp 1200w" sizes="(max-width:600px) 94vw, (max-width:900px) 46vw, {"46vw" if i > 2 else "30vw"}" width="640" height="488" alt="{alt}" loading="lazy" decoding="async"></figure>'

@@ -1780,6 +1780,11 @@ def product_technical_parts(p):
     personalization = _detail_lines(p.get('personalization_info'))
     return rows, [(b, m) for b, m in (('Kutu içeriği', box), ('Teknik notlar', tech), ('Kullanım', usage), ('Kişiselleştirme', personalization)) if m]
 
+def urun_kategorileri(p):
+    """Asıl kategori, ardından ürünün de uyduğu öbür kategoriler (ek_kategoriler). Kartta asıl kategorinin adı yazar."""
+    return [k for k in dict.fromkeys([p.get('category'), *(p.get('ek_kategoriler') or [])]) if k]
+
+
 def category_label(p):
     return CATEGORY_LABELS.get(p.get('category'), p.get('category', '').replace('-', ' ').title())
 
@@ -1865,7 +1870,7 @@ def render_card(p, prefix='', catalog=False, catalog_index=0):
         badge_markup = f'<span class="catalog-card-badges">{"".join(badges[:2])}</span>' if badges else ''
         return (
             f'<article class="product-card catalog-product-card" '
-            f'data-category="{esc(p.get("category"))}" data-search="{esc(search)}" '
+            f'data-category="{esc(" ".join(urun_kategorileri(p)))}" data-search="{esc(search)}" '
             f'data-price="{esc(price_value)}" data-order="{order_value}" data-added-rank="{int(catalog_index or 0)}" '
             f'data-featured="{"1" if p.get("featured") else "0"}" '
             f'data-personalizable="{"1" if personalizable else "0"}" '
@@ -2364,7 +2369,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION='3.3.193'
+SITE_ASSET_VERSION='3.3.194'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: Analytics (after consent), three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2773,7 +2778,7 @@ def _bg_assistant_payload(prefix=''):
             'photo_figure': 'Fotoğraftan kişiye özel 3D figür ve biblo yapılır: müşteri fotoğraf gönderir, figür modellenir ve PLA ile basılır. Fiyat, renk ve süre figürün boyutuna, ayrıntısına ve modelleme ihtiyacına göre teklifte belirlenir; hazır fiyat veya süre söyleme. En iyi sonuç için yüzün net göründüğü, iyi ışıkta, mümkünse önden ve yandan fotoğraflar; tüm vücut figürü için boydan bir fotoğraf da istenir. Kişiye özel üretildiği için iade kapsamında değildir; detaylar baskıdan önce birlikte netleştirilir.',
             'photo_lamp': 'Fotoğraflı litofan lamba (/litofan-lamba/): müşteri sayfada 4 ya da 5 fotoğrafını yükler, küp lambayı 3B ve ışıklı görür, 5 fotoğraflı modelde üstteki fotoğrafı istediği tarafa çevirir, tasarımını WhatsApp ile gönderir. Dış ölçü 116 × 116 × 119 mm. Yatay ve dikey fotoğraf olur; kareye kırpılır ya da tamamı görünür. ' + LT.PRICE_LINE + '; kargo ücreti alıcıya ait. Teslim süresi WhatsApp’tan yazılır; süre söyleme.',
             'google_review_qr': 'Ücretsiz Google yorum QR oluşturucu (/nfc-qr/google-yorum-qr/): işletme Google yorum bağlantısını yapıştırır, QR kodu ve yazdırılabilir masa kartı tarayıcıda ücretsiz oluşur; üyelik yok, bağlantı hiçbir yere gönderilmez. QR sabittir, bağlantı değişirse yeniden basılır. Masada kalıcı çözüm için Google yorum standı önerilir (QR’lı 990 TL, QR + NFC’li 1.490 TL).',
-            'google_review_stand': 'Google yorum standı (/nfc-qr/google-yorum-standi/): yalnızca QR’lı stand 990 TL, QR + NFC’li stand 1.490 TL, 3 QR’lı stand (sosyal medya, Google yorum, WhatsApp ya da IBAN) 1.990 TL, 3 QR + 3 NFC’li stand (aynı üç bağlantı, dokundurarak da açılır) 2.990 TL. Tek ödeme, yıllık ücret yok, kargo alıcıya ait. İlk ikisinin tek hedefi vardır: işletmenin Google yorum ekranı. 3 QR’lı standda NFC yoktur. Basılan QR sonradan değişmez. Uygulama indirmek gerekmez. BG Studio NFC sisteminin dışında satılan düz bir standdır; panel, açılış takibi ve uzaktan bağlantı değiştirme yoktur. Bunları isteyenlere Hızlı Bağlantı Standı önerilir; panelsiz ve tek ödemeli üç bağlantı isteyene 3 QR’lı ya da 3 QR + 3 NFC’li stand. Stand yorum sayısını garanti etmez; Google yorum karşılığı indirim veya hediye verilmesine izin vermez.',
+            'google_review_stand': 'Google yorum standı (/nfc-qr/google-yorum-standi/): yalnızca QR’lı stand 990 TL, QR + NFC’li stand 1.490 TL, 3 QR’lı stand (üç bağlantıyı ve sırasını müşteri seçer: Google yorum, Instagram, WhatsApp, IBAN, menü, web sitesi…) 1.990 TL, 3 QR + 3 NFC’li stand (aynı üç bağlantı, dokundurarak da açılır) 2.990 TL. Tek ödeme, yıllık ücret yok, kargo alıcıya ait. İlk ikisinin tek hedefi vardır: işletmenin Google yorum ekranı. 3 QR’lı standda NFC yoktur. Basılan QR sonradan değişmez. Uygulama indirmek gerekmez. BG Studio NFC sisteminin dışında satılan düz bir standdır; panel, açılış takibi ve uzaktan bağlantı değiştirme yoktur. Bunları isteyenlere Hızlı Bağlantı Standı önerilir; panelsiz ve tek ödemeli üç bağlantı isteyene 3 QR’lı ya da 3 QR + 3 NFC’li stand. Stand yorum sayısını garanti etmez; Google yorum karşılığı indirim veya hediye verilmesine izin vermez.',
             'architectural_model': 'Mimari maket 3D baskı: STL, 3MF veya OBJ dosyasından kütle, cephe, vaziyet ve iç mekân maketleri. Kurucu mimardır. Süre maketin boyutuna, ölçeğine ve parça sayısına göre dosya görüldükten sonra verilir; jüri veya sunum tarihi varsa ona göre planlanır. Fiyatı malzeme miktarı, baskı süresi ve montaj işçiliği belirler. En çok mat beyaz ve açık gri kullanılır; peyzaj, cam veya vurgu için farklı renkler olabilir. Baskı alanından büyük maketler parçalara bölünüp birleştirilir. Baskıya hazır olmayan dosyalar birlikte düzenlenir.',
             'gift_finder': 'Hediye bulucu (/hediye-bulucu/): müşteri kime alacağını, neyi sevdiğini ve bütçesini seçer, katalogdaki uygun hediyeleri fiyatıyla görür. Hediye önerisi isteyenlere bu sayfa önerilir. Okul çağındaki çocuk ve yeni doğan bebek seçenekleri de var.',
             'material_test': 'Malzeme testi (/rehber/pla-mi-petg-mi/): parçanın nerede duracağı, ısınması, nem ve zorlanma sorulur; dört cevapla PLA ya da PETG önerilir.',
@@ -5804,8 +5809,7 @@ def build_site(nfc_family_theme_overrides=None):
     )
     category_counts = {category: 0 for category in present_categories}
     for product in katalog:
-        category = product.get('category')
-        if category:
+        for category in urun_kategorileri(product):
             category_counts[category] = category_counts.get(category, 0) + 1
 
     filter_buttons = [

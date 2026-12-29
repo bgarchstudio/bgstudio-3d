@@ -618,7 +618,7 @@ if (catalogCards.length && !window.BGStudioCatalogV3164) {
   const applyCatalog = () => {
     let visible = 0;
     catalogCards.forEach(card => {
-      const categoryOK = activeFilter === 'all' || card.dataset.category === activeFilter;
+      const categoryOK = activeFilter === 'all' || String(card.dataset.category || '').split(' ').includes(activeFilter);
       const searchOK = !searchTerm || normalize(card.dataset.search || card.textContent).includes(searchTerm);
       const show = categoryOK && searchOK;
       card.classList.toggle('hidden', !show);

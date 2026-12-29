@@ -9,19 +9,18 @@ _CIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width=
 _BANK = _CIZ % '<path d="M4 10h16L12 4 4 10zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16"/>'
 _WEB = _CIZ % '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/>'
 
+import kur_v33194 as KUR
+
 PRICES = {'qr': 990, 'nfc': 1490, 'uc': 1990, 'ucn': 2990}                       # tek kaynak: sayfa, şema, sık sorulanlar, asistan ve llms.txt buradan okur
 _tl = lambda n: f'{n:,}'.replace(',', '.') + ' TL'
 PRICE_LINE = f"Yalnızca QR’lı stand {_tl(PRICES['qr'])}, QR + NFC’li stand {_tl(PRICES['nfc'])}, 3 QR’lı stand {_tl(PRICES['uc'])}, 3 QR + 3 NFC’li stand {_tl(PRICES['ucn'])}. Tek ödeme, yıllık ücret yok"
 _WA_ORDER = 'https://wa.me/905302466903?text='
 
 
-def order_link(kind, son='WhatsApp'):
+def order_link(kind):
     from urllib.parse import quote
     if kind == 'wifi':
         return _WA_ORDER + quote('Merhaba BG Studio 3D, Kasa Wi-Fi standı istiyorum.\nİşletmemin adı: \nStand adedi: ')
-    if kind in ('uc', 'ucn'):
-        ad = '3 QR’lı' if kind == 'uc' else '3 QR + 3 NFC’li'
-        return _WA_ORDER + quote(f'Merhaba BG Studio 3D, {ad} stand ({_tl(PRICES[kind])}) istiyorum: sosyal medya, Google yorum, {son}.\nİşletmemin adı: \nStand adedi: ')
     name = 'QR’lı' if kind == 'qr' else 'QR + NFC’li'
     return _WA_ORDER + quote(f'Merhaba BG Studio 3D, {name} Google yorum standı ({_tl(PRICES[kind])}) istiyorum.\nİşletmemin adı: \nStand adedi: ')
 
@@ -80,7 +79,7 @@ def compare_rows(quick, quick4):
 
 EXTRA_FAQ = [
     ('Kaç kişinin açtığını görebilir miyim?', 'Bu standda panel yoktur; stand müşteriyi doğrudan Google yorum ekranınıza götürür. Açılışları, saatleri ve bağlantıları görmek isterseniz panelli BG Studio NFC sistemlerinden Hızlı Bağlantı Standı ya da Premium Feedback uygundur.'),
-    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', f'Evet. 3’lü standda sosyal medya hesabınız, Google yorum ekranınız ve WhatsApp ya da IBAN’ınız yan yana durur; yalnızca QR’lısı {_tl(PRICES["uc"])}, QR + NFC’lisi {_tl(PRICES["ucn"])}, tek ödeme. Bu standlarda panel yoktur, bağlantı uzaktan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek isterseniz Hızlı Bağlantı Standı uygundur.'),
+    ('Standa Instagram ya da WhatsApp da ekleyebilir miyim?', f'Evet. 3’lü standda üç bağlantıyı ve soldan sağa sırasını siz seçersiniz: Google yorum, Instagram, WhatsApp, IBAN, dijital menü, web sitesi ve başka sayfalar. Yalnızca QR’lısı {_tl(PRICES["uc"])}, QR + NFC’lisi {_tl(PRICES["ucn"])}, tek ödeme. Bu standlarda panel yoktur, bağlantı uzaktan değişmez. Bağlantıyı uzaktan değiştirmek ya da açılışları görmek isterseniz Hızlı Bağlantı Standı uygundur.'),
     ('Wi-Fi standında neden NFC yok?', 'iPhone, NFC etiketinden Wi-Fi ağına bağlanmaz; bunu yalnız Android telefonlar yapar. QR kod ikisinde de çalışır: kamerayla okutulur, telefon ağa katılmayı sorar, onaylayınca bağlanır. Şifre yazılmaz.'),
 ]
 
@@ -123,19 +122,9 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
         f'<article class="ys-opt is-{k}" id="{"yalniz-qr" if k == "qr" else "qr-nfc"}"><i aria-hidden="true">{"".join(art)}</i><h3>{esc(n)}</h3><p>{esc(t)}</p><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
         f'<a class="{"primary-cta" if k == "nfc" else "secondary-cta"}" href="{esc(order_link(k))}" rel="noopener" target="_blank">{esc(n)} stand iste</a></article>'
         for k, n, t, art in OPTIONS)
-    son = ('WhatsApp', 'IBAN')
-
-    def uclu_kart(k, kimlik, ad, metin, dosya, alt, ters=''):          # k: PRICES anahtarı; iki 3'lü stand aynı düzeni kullanır
-        return (f'<article class="ys-uc{ters}" id="{kimlik}"><div class="ys-uc-foto">'
-                + ''.join(f'<div data-uc="{i}">{image(f"assets/images/yenileme/{dosya}{"-iban" if i else ""}.webp", alt.format(x), "(max-width:900px) 92vw, 50vw", False)}</div>' for i, x in enumerate(son))
-                + f'</div><div class="ys-uc-yazi"><h3>{esc(ad)}</h3><p>{esc(metin)}</p><fieldset class="ys-uc-sec"><legend>Üçüncü bağlantı ne olsun?</legend>'
-                + ''.join(f'<label><input type="radio" name="ys-{k}" value="{i}"{" checked" if i == 0 else ""}><span>{esc(x)}</span></label>' for i, x in enumerate(son))
-                + f'</fieldset><p class="ys-price"><b>{_tl(PRICES[k])}</b> <span>tek ödeme</span></p>'
-                + ''.join(f'<a class="primary-cta" data-uc="{i}" href="{esc(order_link(k, x))}" rel="noopener" target="_blank">{esc(ad)} iste</a>' for i, x in enumerate(son)) + '</div></article>')
-    uclu = (uclu_kart('uc', 'uc-qr', '3 QR’lı stand', 'Sosyal medya hesabınız, Google yorum ekranınız ve WhatsApp ya da IBAN’ınız yan yana. Müşteri hangisini isterse onu okutur.',
-                      'stand-uclu', 'Üstünde Instagram, Google ve {} için üç QR kod olan beyaz stand')
-            + uclu_kart('ucn', 'uc-nfc', '3 QR + 3 NFC’li stand', 'Aynı üç bağlantı, dokundurarak da açılır. Müşteri telefonunu istediği simgeye yaklaştırır ya da üstündeki QR’ı okutur.',
-                        'stand-uclu-nfc', 'Üstünde Instagram, Google ve {} için üç QR kod ve üç dokunma işareti olan beyaz stand', ' is-ters is-nfc'))
+    # müşteri üç bağlantıyı ve sırasını kendi seçer; kart ve mesaj kur_v33194.py'dedir
+    uclu = (KUR.uclu('uc', 'uc-qr', '3 QR’lı stand', 'Üç bağlantıyı ve sırasını siz seçersiniz: Google yorum, Instagram, IBAN ya da başka bir sayfanız. Müşteri hangisini isterse onu okutur.', _tl(PRICES['uc']), image)
+            + KUR.uclu('ucn', 'uc-nfc', '3 QR + 3 NFC’li stand', 'Seçtiğiniz üç bağlantı dokundurarak da açılır. Müşteri telefonunu istediği simgeye yaklaştırır ya da üstündeki QR’ı okutur.', _tl(PRICES['ucn']), image, ' is-ters is-nfc'))
     if wifi:                                                # v3.3.167: Kasa Wi-Fi standı; (tek başına, Masa Erişim Kartı ile) fiyatı panelin NFC listesinden gelir
         uclu += ('<article class="ys-uc is-wifi" id="wifi"><div class="ys-uc-foto"><div>'
                  + image("assets/images/yenileme/stand-wifi.webp", "Üstünde QR kod ve Wi-Fi simgesi olan beyaz stand", "(max-width:900px) 92vw, 50vw", False)
