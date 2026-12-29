@@ -1557,7 +1557,7 @@ def write_llms_sections_v33169():
     ]
     nfc = [
         satir('Restoran QR menü ve NFC menü sistemi', 'nfc-qr/restoran', 'Masa standı, 10 dilde dijital menü, değerlendirme ve işletme paneli', [('Standart Restoran · Başlangıç', '10 masa'), ('Standart Restoran · Profesyonel', '15 masa'), ('Standart Restoran · Premium', '20 masa')]),
-        satir('Premium Feedback Duo ve Trio', 'nfc-qr/feedback', 'Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, Trio’da menü bağlantısı', [('Premium Feedback Duo · 5 Stand / 10 NFC', '5 standlık Duo'), ('Premium Feedback Trio · 5 Stand / 15 NFC', '5 standlık Trio')]),
+        satir('Premium Feedback Duo ve Trio', 'nfc-qr/feedback', 'Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, isteğe bağlı dijital menü', [('Premium Feedback Duo · 5 Stand / 10 NFC', '5 standlık Duo'), ('Premium Feedback Trio · 5 Stand / 15 NFC', '5 standlık Trio')]),
         satir('Masa Erişim Kartı', 'nfc-qr/masa-erisim-karti', 'Masaya sabitlenen, işletmeye özel QR ya da QR + NFC kartı, 10 kartlık paketler', [('QR Duo · 10 Kart', 'QR Duo'), ('QR Trio · 10 Kart', 'QR Trio'), ('Hybrid Duo · 10 Kart', 'Hybrid Duo'), ('Hybrid Trio · 10 Kart', 'Hybrid Trio')]),
         satir('Hızlı Bağlantı Standı', 'nfc-qr/hizli-baglanti', 'Instagram, Google, WhatsApp, web ve IBAN bağlantılarından 3 ya da 4 tanesi tek standda', [('Hızlı Bağlantı Standı, 3 bağlantı', '3 bağlantı'), ('Hızlı Bağlantı Standı, 4 bağlantı', '4 bağlantı')]),
         satir('Premium Plus', 'nfc-qr/premium-plus', 'Yakında; henüz satışta değil'),
@@ -2369,7 +2369,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION='3.3.204'
+SITE_ASSET_VERSION='3.3.205'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
@@ -2754,7 +2754,7 @@ def _bg_assistant_payload(prefix=''):
                 'extra_stand': 'Tekli masa ya da stand ilk satışta verilmez; sonradan en çok 4 tane eklenir (extras.restaurant_stand, duo_stand, trio_stand; renewal yıllık yenilemeye eklenir). 5 ve üzerinde iki paketin farkı ödenip üst pakete geçilir.',
                 'menu_edit': 'İşletme menüsünü panelden sınırsız değiştirir. BG Studio’ya yaptırılan düzenleme yılda 2 kez dahildir (biri en çok 20 ürün), sonrası extras.menu_edit. Bağlantı değişikliğini işletme panelden ister, BG Studio yapar; sınırsız ve ücretsizdir. İşletmenin kendisinin değiştirdiği iki şey dijital menüsü ve IBAN hesaplarıdır.',
                 'cards': 'Masa Erişim Kartı fiyatları card_packages tablosundadır (rows: kart sayısı, fiyat, yıllık yenileme). Karta dijital menü extras.card_menu, kart sayısından bağımsızdır. Kasa Wi-Fi standı kartla extras.wifi_stand_card, tek başına extras.wifi_stand; tek ödeme. Tekli kart sonradan en çok 4 tane: extras.card_qr_duo, card_qr_trio, card_hybrid_duo, card_hybrid_trio.',
-                'trio_menu': 'Trio’ya dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25.',
+                'trio_menu': 'Premium Feedback Duo’ya ve Trio’ya aynı ücretle dijital menü eklenebilir: extras.trio_menu, 25 stand ve üzerinde extras.trio_menu_25. Menü bağlantılardan birinin yerini alır.',
                 'quick_stand': 'Hızlı Bağlantı Standı standart olarak 3 NFC bağlantılıdır; isteyene 4 bağlantı kurulur. Fiyatları ayrıdır: 3 bağlantı packages.hizli_stand, 4 bağlantı packages.hizli_stand_4; bağlantı sayısı söylenmediyse iki fiyatı da yaz. İkisinde de QR, logo çizimi ve ilk 12 ay dahildir. En fazla 4 bağlantı olur; 5 ya da 6 bağlantılı stand yapılmaz, özel üretim olarak da önerilmez. Her bağlantının QR kodu dahildir.',
                 'feedback_duo': 'Feedback Duo kapasite ve fiyatı feedback_duo_packages tablosundan seçilir; her standda 2 NFC ve 2 QR vardır, QR dahildir.',
                 'special_restaurant': '25-120 masa özel restoran hazır paketleri special_restaurant_packages tablosundan seçilir; her masa için 3 NFC hesabı kullanılır.',

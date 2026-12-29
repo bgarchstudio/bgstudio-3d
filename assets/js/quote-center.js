@@ -241,9 +241,9 @@
     };
   };
 
-  // Fiyatlar her şey dahildir. Ek kalemler: Trio'ya ve karta dijital menü (Trio'da 25 standdan sonra yenilemesi artar), kartla birlikte Kasa Wi-Fi standı.
+  // Fiyatlar her şey dahildir. Ek kalemler: Premium Feedback'e ve karta dijital menü (feedback'te 25 standdan sonra yenilemesi artar), kartla birlikte Kasa Wi-Fi standı.
   const isTable = key => ['baslangic', 'profesyonel', 'premium'].includes(key) || key.startsWith('ozel-kapasite-');
-  const allowedExtras = key => ({ nfc_menu: key === 'feedback-trio' || isCard(key), nfc_wifi: isCard(key) });
+  const allowedExtras = key => ({ nfc_menu: isFeedback(key) || isCard(key), nfc_wifi: isCard(key) });
   const menuAddon = facts => pricing.extras?.[isCard(facts.key) ? 'card_menu' : facts.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] || {};
   const picked = name => nfcOptions.some(input => input.name === name && input.checked && !input.disabled);
   const withMenu = () => picked('nfc_menu');
@@ -296,7 +296,7 @@
 
     if (packageTitle) packageTitle.textContent = facts.title;
     if (packageCapacity) packageCapacity.textContent = facts.capacityText || '';
-    if (menuText) menuText.textContent = `+${money(menuAddon(facts).price)}, yıllık yenilemeye ${money(menuAddon(facts).renewal)} ekler. ${isCard(facts.key) ? 'Karttaki hedeflerden biri' : 'Üçüncü nokta'} 10 dilde menünüzü ve web sitenizi açar.`;
+    if (menuText) menuText.textContent = `+${money(menuAddon(facts).price)}, yıllık yenilemeye ${money(menuAddon(facts).renewal)} ekler. ${isCard(facts.key) ? 'Karttaki hedeflerden biri' : 'Standdaki bağlantılardan biri'} 10 dilde menünüzü ve web sitenizi açar.`;
     const renewal = renewalOf(facts);
     if (packageRenewal) packageRenewal.textContent = renewal === null ? '' : `İlk 12 ay fiyatın içinde. Sonra yıllık yenileme ${money(renewal)}.`;
     const items = nfcItems(facts);

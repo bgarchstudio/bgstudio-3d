@@ -32,7 +32,7 @@ Kargo ücreti alıcıya aittir.
 Fiyatlara QR ve logo çizimi ile ilk 12 ay dahildir; yıllık yenileme ve diğer adetler sayfadadır.
 
 - [Restoran QR menü ve NFC menü sistemi](https://3d.bgstudio.com.tr/nfc-qr/restoran/): Masa standı, 10 dilde dijital menü, değerlendirme ve işletme paneli; 10 masa 28.900 TL, 15 masa 36.900 TL, 20 masa 44.900 TL
-- [Premium Feedback Duo ve Trio](https://3d.bgstudio.com.tr/nfc-qr/feedback/): Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, Trio’da menü bağlantısı; 5 standlık Duo 13.900 TL, 5 standlık Trio 14.900 TL
+- [Premium Feedback Duo ve Trio](https://3d.bgstudio.com.tr/nfc-qr/feedback/): Adisyon tutuculu NFC + QR stand; Google yorumu, sosyal hesap, isteğe bağlı dijital menü; 5 standlık Duo 13.900 TL, 5 standlık Trio 14.900 TL
 - [Masa Erişim Kartı](https://3d.bgstudio.com.tr/nfc-qr/masa-erisim-karti/): Masaya sabitlenen, işletmeye özel QR ya da QR + NFC kartı, 10 kartlık paketler; QR Duo 11.900 TL, QR Trio 12.900 TL, Hybrid Duo 16.900 TL, Hybrid Trio 18.900 TL
 - [Hızlı Bağlantı Standı](https://3d.bgstudio.com.tr/nfc-qr/hizli-baglanti/): Instagram, Google, WhatsApp, web ve IBAN bağlantılarından 3 ya da 4 tanesi tek standda; 3 bağlantı 3.900 TL, 4 bağlantı 4.900 TL
 - [Premium Plus](https://3d.bgstudio.com.tr/nfc-qr/premium-plus/): Yakında; henüz satışta değil

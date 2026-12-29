@@ -13,9 +13,8 @@ ADLAR = [('Google yorum', 'Müşteri doğrudan yorum ekranına gelir.'), ('Insta
          ('X', 'Profiliniz açılır.'), ('YouTube', 'Kanalınız açılır.'), ('LinkedIn', 'Sayfanız açılır.'), ('Pinterest', 'Panolarınız açılır.'), ('Threads', 'Profiliniz açılır.'),
          ('Telegram', 'Kanalınız ya da sohbetiniz açılır.'), ('Snapchat', 'Profiliniz açılır.'), ('Başka bağlantı', 'İstediğiniz sayfa açılır.')]
 ILK = (0, 1, 2)
-# 3'lü standın fotoğrafında simge yerleri: sol, üst, en, boy (%)
-# Hızlı standda kart yüzlerinin yeri: 3 ve 4 bağlantı için sol, üst (%); aynı sayılar nfc-hub.js place içinde
-HIZLI_YER = {3: ((30.08, 63.02), (45.66, 63.02), (61.08, 63.02)), 4: ((22.41, 71.15), (37.92, 71.15), (53.39, 71.15), (68.71, 71.15))}
+# Hızlı standda kart yüzlerinin merkezi: 3 ve 4 bağlantı için sol, üst (%)
+HIZLI_YER = {3: ((34.555, 67.92), (50.135, 67.92), (65.555, 67.92)), 4: ((26.885, 76.05), (42.395, 76.05), (57.865, 76.05), (73.185, 76.05))}
 # Premium Feedback: 2 Duo, 3 Trio; s "simge önde" (simge eğik karoda, QR kodlar arkada), q "QR önde" (simge dokunma halkasında). Merkez, en, boy (%) ve eğim; masa/fb/fbisle.py yazar
 FB_YER = {'2s': ((35.274, 65.876, 21.547, 22.229, .0066, -.0094), (65.114, 66.083, 21.8, 22.363, .0066, .016)),
           '2q': ((35.001, 84.942, 14.848, 8.711, 0, -.0485), (64.991, 84.938, 14.842, 8.709, 0, .0486)),
@@ -44,35 +43,32 @@ def _yuva(i, stil='', secim=ILK):
             f'<u{" class=\"var\"" if dolu else ""} style="--n:{secim[i] if dolu else 0}"></u></button>')
 
 
-def _sira():
-    return '<ol class="kur-sira" aria-label="Soldan sağa sıra">' + ''.join(f'<li data-kur-ad="{i}">{ADLAR[k][0]}</li>' for i, k in enumerate(ILK)) + '<li data-kur-ad="3" hidden></li></ol>'
-
-
 def hizli(pricing, tl, prefix='../../'):
+    """Hızlı Bağlantı Standı: 3 ya da 4 bağlantı üstten seçilir, dolu standa kendiliğinden dördüncü eklenmez. Davranış nfc-hub.js data-kur-hizli."""
     g, p3, p4 = f'{prefix}assets/images/nfc/kur/', *(tl(pricing['packages'][k]['price']) for k in ('hizli_stand', 'hizli_stand_4'))
-    yuva = ''.join(_yuva(i, 'left:{}%;top:{}%'.format(*HIZLI_YER[3][min(i, 2)])) for i in range(4))
-    foto = lambda n, alt: f'<img data-g="{n}" src="{g}stand-{n}.webp" srcset="{g}stand-{n}-640.webp 640w, {g}stand-{n}.webp 1280w" sizes="(max-width:900px) 210px, 620px" width="1280" height="1224" alt="{alt}" loading="lazy" decoding="async">'
-    return f'''<section class="kur" id="baglantilar" data-kur="hizli" data-fiyat3="{p3}" data-fiyat4="{p4}" style="--atlas:url('{g}kart.webp');--yuva:url('{g}yuva.webp')"><div class="shell">
-<div class="kur-bas"><h2>Standınıza hangi bağlantılar gelsin?</h2><p>Kartlara dokunun, standda yerini alsın. Üç bağlantı standart, isterseniz dördüncüsü eklenir.</p></div>
-<div class="kur-sag"><div class="kur-stand">{foto(3, 'Koala Petshop tasarımıyla örnek stand; seçtiğiniz bağlantılar önünde soldan sağa dizilir')}{foto(4, '')}{yuva}</div>
-<div class="kur-alt"><p class="kur-fiyat"><span data-kur-fiyat>{p3}</span><span data-kur-adet>3 bağlantı, ilk 12 ay dahil</span></p><a class="nx-btn nx-btn-koyu" data-kur-git href="{WA}{quote(mesaj('3 bağlantılı Hızlı Bağlantı Standı', p3))}" rel="noopener" target="_blank">WhatsApp’tan isteyin</a></div></div>
-<div class="kur-liste">{_dugme('is-nesne')}{_sira()}<p class="kur-durum" aria-live="polite" data-kur-durum></p><p class="kur-not">Seçtiğiniz sıra WhatsApp mesajına kendiliğinden yazılır. Bağlantınız sonradan değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz. Görseldeki renkler Koala Petshop’un standından; QR kodlar örnektir.</p></div>
+    yuva = ''.join(_yuva(i, 'left:{}%;top:{}%;--w:8.95%;--h:9.8%;--m:matrix(1,0,0,1,0,0)'.format(*(HIZLI_YER[3] + HIZLI_YER[4][3:])[i])) for i in range(4))
+    return f'''<section class="kur kur-fb" id="baglantilar" data-kur-hizli data-fiyat3="{p3}" data-fiyat4="{p4}" data-yer='{json.dumps(HIZLI_YER, separators=(',', ':'))}' style="--atlas:url('{g}kart.webp');--yuva:url('{g}yuva.webp')"><div class="shell">
+<div class="kur-kol"><div class="kur-bas"><h2>Standınıza hangi bağlantılar gelsin?</h2><p>Önce bağlantı sayısını seçin, sonra kartlara dokunup sırasını belirleyin.</p></div>
+<div class="kur-liste">{_secenek('hizli-sayi', 'Bağlantı sayısı', ('3', '3 bağlantı', p3), ('4', '4 bağlantı', p4))}{_bagla(ILK, 'is-nesne', 4)}</div>
+<div class="kur-son"><p class="kur-not">Seçtiğiniz sıra WhatsApp mesajına kendiliğinden yazılır. Bağlantınız sonradan değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz. Görseldeki renkler Koala Petshop’un standından; QR kodlar örnektir.</p></div></div>
+<div class="kur-kol">{_sahne(yuva, ('3', g + 'stand-3', 1280, 'Koala Petshop tasarımıyla örnek stand; seçtiğiniz bağlantılar önünde soldan sağa dizilir'), ('4', g + 'stand-4', 1280, ''), boy=1224)}
+<div class="kur-kontrol"><div class="kur-alt"><p class="kur-fiyat"><span data-hizli-fiyat>{p3}</span><span data-kur-adet data-hizli-ad>3 bağlantı, ilk 12 ay dahil</span></p><a class="nx-btn nx-btn-koyu" data-hizli-git href="{WA}{quote(mesaj('3 bağlantılı Hızlı Bağlantı Standı', p3))}" rel="noopener" target="_blank">WhatsApp’tan isteyin</a></div></div></div>
 </div></section>'''
 
 
-def _sahne(yuvalar, *fotolar):
+def _sahne(yuvalar, *fotolar, boy=None):
     """Sağdaki örnek görsel: (anahtar, dosya, açıklama), ilki görünür. yuvalar: simge yerleri."""
     return '<div class="kur-sahne"><div class="kur-stand">' + ''.join(
-        f'<img{" class=\"var\"" if not i else ""} data-g="{k}" src="{d}.webp" srcset="{d}-640.webp 640w, {d}.webp {en}w" sizes="(max-width:900px) 270px, 620px" width="{en}" height="{en * 3 // 4}" alt="{alt}" loading="lazy" decoding="async">' for i, (k, d, en, alt) in enumerate(fotolar)) + yuvalar + '</div></div>'
+        f'<img{" class=\"var\"" if not i else ""} data-g="{k}" src="{d}.webp" srcset="{d}-640.webp 640w, {d}.webp {en}w" sizes="(max-width:900px) 270px, 620px" width="{en}" height="{boy or en * 3 // 4}" alt="{alt}" loading="lazy" decoding="async">' for i, (k, d, en, alt) in enumerate(fotolar)) + yuvalar + '</div></div>'
 
 
 def _secenek(ad, etiket, *dugme):
     return f'<div class="kur-tur" role="group" aria-label="{etiket}">' + ''.join(f'<button type="button" data-{ad}="{k}" aria-pressed="{"false" if i else "true"}">{a}<span>{n}</span></button>' for i, (k, a, n) in enumerate(dugme)) + '</div>'
 
 
-def _bagla(secim, *satir):
+def _bagla(secim, sinif='is-simge', yer=3):
     """Bağlantı düğmeleri, seçilen sıra ve durum satırı."""
-    return f'{_dugme("is-simge", secim)}<ol class="kur-sira" aria-label="Soldan sağa sıra">' + ''.join(f'<li data-kur-ad="{i}"{"" if i < len(secim) else " hidden"}>{ADLAR[secim[i]][0] if i < len(secim) else ""}</li>' for i in range(3)) + '</ol><p class="kur-durum" aria-live="polite" data-kur-durum></p>'
+    return f'{_dugme(sinif, secim)}<ol class="kur-sira" aria-label="Soldan sağa sıra">' + ''.join(f'<li data-kur-ad="{i}"{"" if i < len(secim) else " hidden"}>{ADLAR[secim[i]][0] if i < len(secim) else ""}</li>' for i in range(yer)) + '</ol><p class="kur-durum" aria-live="polite" data-kur-durum></p>'
 
 
 def yorum(p, tl, wifi, iste):
@@ -150,6 +146,6 @@ def feedback(pricing, tl):
 <div class="kur-kol"><div class="kur-sahne"><div class="kur-stand">{foto('2s', 'Adisyon tutuculu Premium Feedback standı; seçtiğiniz bağlantılar önünde soldan sağa dizilir')}{foto('2q')}{foto('3s')}{foto('3q')}{yuva}</div></div>
 <div class="kur-kontrol"><div class="nx-adim"><button type="button" data-fb-az aria-label="Stand sayısını azalt">−</button><p><strong data-fb-sayi>{s}</strong> stand<span data-fb-nokta>{s * 2} NFC ve {s * 2} QR</span></p><button type="button" data-fb-cok aria-label="Stand sayısını artır">+</button></div>
 <input class="nx-kaydir" data-fb-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" autocomplete="off" aria-label="Stand sayısı"><p class="nx-olcek"><span>{s}</span><span>{say[-1]} stand</span></p>
-<div class="kur-ek" data-fb-menu-alan hidden><button type="button" data-fb-menu aria-pressed="false"><i aria-hidden="true"></i><span>Dijital menüyü biz hazırlayalım<em data-fb-menu-not>10 dilde menü ve web sitesi. Yıllık yenilemeye {tl(ek['trio_menu']['renewal'])} ekler.</em></span><b data-fb-menu-tutar>+{tl(ek['trio_menu']['price'])}</b></button><a href="../restoran/#dijital-menu">Menünün özelliklerini görün</a></div>
+<div class="kur-ek"><button type="button" data-fb-menu aria-pressed="false"><i aria-hidden="true"></i><span>Dijital menüyü biz hazırlayalım<em data-fb-menu-not>10 dilde menü ve web sitesi. Yıllık yenilemeye {tl(ek['trio_menu']['renewal'])} ekler.</em></span><b data-fb-menu-tutar>+{tl(ek['trio_menu']['price'])}</b></button><a href="../restoran/#dijital-menu">Menünün özelliklerini görün</a></div>
 <div class="kur-alt"><p class="kur-fiyat"><span data-fb-tutar>{tl(ilk['price'])}</span><span data-kur-adet data-fb-yenileme>Yıllık yenileme {tl(ilk['renewal'])}</span></p><a class="nx-btn nx-btn-koyu" data-fb-git href="{WA}{quote(ileti)}" rel="noopener" target="_blank">WhatsApp’tan isteyin</a></div></div></div>
 </div></section>'''

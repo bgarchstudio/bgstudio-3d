@@ -431,7 +431,7 @@
     } else if (plan.kind === 'duo' || plan.kind === 'trio') {
       const title = plan.kind === 'duo' ? 'Duo' : 'Trio', rows = fits(nfc[`feedback_${plan.kind}_packages`], 'stands'), row = count ? rows.find(item => item.stands >= count) : null;
       if (row) plan.size = { name: `Premium Feedback ${title}`, cap: row.stands, nfc: row.nfc, price: row.price, renewal: row.renewal, included: `${row.nfc} QR ve logo çizimi` };
-      plan.addon = plan.menu && plan.kind === 'trio' ? nfc.extras?.[row?.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
+      plan.addon = plan.menu ? nfc.extras?.[row?.stands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
       plan.over = Boolean(count && !row);
       plan.from = rows[0]; plan.unit = 'stand'; plan.page = makeAction('Premium Feedback Duo ve Trio', links.feedback);
       plan.quote = plan.over ? makeAction(`${title} için teklif al`, `${form}&paket=feedback-${plan.kind}`) : makeAction(row ? `${row.stands} stand ${title} seç` : `${title} standını kur`, `${links.feedback}#${plan.kind}${row ? `-${row.stands}` : ''}${plan.addon ? '-menu' : ''}`);
@@ -449,7 +449,7 @@
     } else if (plan.kind === 'hizli') {
       plan.four = fourLinks(fold(turns.join(' ')));
       plan.page = makeAction('Hızlı Bağlantı Standı', links.quick_stand);
-      plan.quote = makeAction('Bağlantılarını seç', `${links.quick_stand}#baglantilar`);
+      plan.quote = makeAction('Bağlantılarını seç', `${links.quick_stand}#baglantilar${plan.four === true ? '-4' : ''}`);
     } else if (plan.kind === 'ucqr') {
       plan.page = makeAction('3’lü standı gör', `${links.review_stand}#uc-qr`);
       plan.quote = makeAction('Panelli Hızlı Bağlantı Standı', links.quick_stand);

@@ -229,7 +229,7 @@ const resolveNfcConversationState = (message, history) => {
       }
     }
 
-    // 2027: QR, logo ve kurulum fiyatın içindedir. Tek ek kalem Trio'ya eklenen dijital menüdür.
+    // 2027: QR, logo ve kurulum fiyatın içindedir. Tek ek kalem Premium Feedback Duo ya da Trio'ya eklenen dijital menüdür.
     if (/men[uü][^.]{0,22}(istemiyorum|olmasin|olmasın|haric|hariç|çıkar|cikar)/i.test(normalized)) state.menu_addon = false;
     else if (/dijital men[uü]|men[uü][^\s]*\s*(de |da )?(ekle|olsun|dahil|iste)/i.test(normalized)) state.menu_addon = true;
 
@@ -269,7 +269,7 @@ const deriveNfcFacts = (message, history, context) => {
 
     const packageStands = numeric(chosen.stands);
     const basePrice = numeric(chosen.price);
-    const menu = trio && state.menu_addon ? nfc.extras?.[packageStands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
+    const menu = state.menu_addon ? nfc.extras?.[packageStands >= 25 ? 'trio_menu_25' : 'trio_menu'] : null;
     const menuPrice = numeric(menu?.price) || 0;
     const total = basePrice === null ? null : basePrice + menuPrice;
     const renewal = numeric(chosen.renewal);

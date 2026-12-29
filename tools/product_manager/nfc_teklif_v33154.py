@@ -2,7 +2,7 @@
 
 NFC düğmesinden gelen (?tur=nfc ya da ?paket=…) ziyaretçi STL alanını, çalışma tiplerini ve dosya notunu görmez:
 sayfa <html class="teklif-nfc"> ile açılır (GIRIS_JS boyamadan önce koyar), gerisini styles.css "teklif-nfc" gizler.
-Fiyatlar her şey dahildir; ek kalemler Trio'ya ve karta eklenen dijital menü ile kartla alınan Kasa Wi-Fi standıdır.
+Fiyatlar her şey dahildir; ek kalemler Premium Feedback'e ve karta eklenen dijital menü ile kartla alınan Kasa Wi-Fi standıdır.
 Sistem düğmeleri ve masa listesi yalnızca #quote-nfc-package seçimini değiştirir; fiyatı assets/js/quote-center.js yazar.
 """
 import nfc_fiyat as NF
@@ -27,7 +27,7 @@ def sistem(pricing, tl, package_options, duo_options, kapasiteler):
         ('hizli-stand', 'Hızlı Bağlantı Standı', 'Tek stand, 3 ya da 4 ayrı bağlantı.', f'3 bağlantı {tl(p["hizli_stand"]["price"])}')))
     masa = ''.join(f'<option value="{v}">{m} masa</option>' for v, m in [('baslangic', 10), ('profesyonel', 15), ('premium', 20)] + [(f'ozel-kapasite-{m}', m) for m in kapasiteler])
     menu = (f'<label data-nfc-ek="nfc_menu"><input type="checkbox" id="nfc_menu" name="nfc_menu" data-nfc-option><span><strong>Dijital menü</strong>'
-            f'<small data-nfc-menu-metin>+{tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. Üçüncü nokta 10 dilde menünüzü ve web sitenizi açar.</small></span></label>'
+            f'<small data-nfc-menu-metin>+{tl(ek["price"])}, yıllık yenilemeye {tl(ek["renewal"])} ekler. Standdaki bağlantılardan biri 10 dilde menünüzü ve web sitenizi açar.</small></span></label>'
             f'<label data-nfc-ek="nfc_wifi"><input type="checkbox" id="nfc_wifi" name="nfc_wifi" data-nfc-option><span><strong>Kasa Wi-Fi standı</strong><small>+{tl(pricing["extras"]["wifi_stand_card"]["price"])}, tek ödeme. Kasada durur, okutan misafir şifre sormadan bağlanır.</small></span></label>')
     model = ''.join(f'<option value="kart-{k}">{v[0]}, {v[1]} QR{f" ve {v[2]} NFC" if v[2] else ""}</option>' for k, v in NF.KART_MODEL.items())
     adet = ''.join(f'<option value="{n}">{n} kart</option>' for n in NF.KARTLAR)
