@@ -88,8 +88,23 @@
       if (!hazır) { k.istendi = false; if (ilk) { başladı = false; geç(false); } }
     };
 
+    // Tek sütunlu ekranda renk düğmeleri açıklamanın altında kalır; 360° açıkken aynı renkler görselin altında da durur.
+    // Basınca asıl düğmeye basılmış olur: sipariş seçimi ve dönen ürün birlikte değişir.
+    const kaynak = [...document.querySelectorAll('[data-option-value]')].filter((d) => d.querySelector('.renk-iki') && renkler[d.dataset.optionValue]);
+    const satır = document.createElement('div'), adı = document.createElement('span');
+    const kısa = kaynak.map((d) => {
+      const k = document.createElement('button'); k.type = 'button'; k.setAttribute('aria-label', d.dataset.optionValue);
+      k.append(d.querySelector('.renk-iki').cloneNode()); k.addEventListener('click', () => d.click()); return k;
+    });
+    const renkYaz = () => kaynak.forEach((d, i) => {
+      const seçili = d.dataset.optionValue === seçim.value; kısa[i].setAttribute('aria-pressed', String(seçili));
+      if (seçili) adı.replaceChildren(...d.querySelector('span').cloneNode(true).childNodes);
+    });
+    satır.className = 'cv-renk'; satır.hidden = true; satır.setAttribute('role', 'group'); satır.setAttribute('aria-label', 'Renk'); adı.setAttribute('aria-hidden', 'true');
+    if (kaynak.length > 1) { satır.append(...kısa, adı); galeri.querySelector('.cv-alt').after(satır); renkYaz(); seçim.addEventListener('change', renkYaz); }
+
     const geç = (dön) => {
-      kutu.hidden = !dön; ayar.hidden = !dön; fotoğraf.hidden = dön;
+      satır.hidden = !dön; kutu.hidden = !dön; ayar.hidden = !dön; fotoğraf.hidden = dön;
       düğmeler.forEach((d) => d.setAttribute('aria-pressed', String((d.dataset.cevirSec === '360') === dön)));
       if (dön) yükle(); else dur();
     };
