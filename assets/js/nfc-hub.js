@@ -170,9 +170,9 @@
     const before = head.getBoundingClientRect().top;
     const changed = item !== active;
     active = item;
-    // v3.3.162: geniş ekranda önceki madde açık kalır; kapansaydı üstteki yazı kadar sayfa kayardı.
+    // v3.3.190: tek madde açık kalır; öncekinin kapanmasıyla kayan yer aşağıda geri alınır, dokunulan başlık yerinde durur.
     items.forEach(li => {
-      if (li === item) spread(li, true); else if (!wide) spread(li, false);
+      spread(li, li === item);
       li.classList.toggle('is-secili', li === item);
     });
     place();
@@ -186,6 +186,9 @@
   const speak = button => {
     const page = pages.find(p => p.dataset.dmDilek === button.dataset.dmDil);
     langs.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    // Telefonda başka bir ekran duruyorsa önce menü ekranı gelir; yoksa seçilen dil görünmez.
+    const owner = button.closest('[data-dm]');
+    if (owner !== active) open(owner);
     if (!page.hidden) return;
     pages.forEach(p => { p.hidden = p !== page; });
     enter(page);

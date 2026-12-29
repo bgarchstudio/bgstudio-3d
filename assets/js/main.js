@@ -2855,6 +2855,19 @@ displayAmpObserver.observe(document.body,{subtree:true,childList:true,characterD
   later(600);
 })();
 
+/* v3.3.190 — Soru listeleri: yeni satır açılınca açık olan kapanır. Dokunulan başlık ekranda yerinden oynamaz. */
+document.addEventListener('click', event => {
+  const row = event.target.closest('summary')?.parentElement;
+  if (!row || row.tagName !== 'DETAILS' || row.open || event.defaultPrevented) return;
+  const others = [...row.parentElement.children].filter(el => el !== row && el.tagName === 'DETAILS' && el.open);
+  if (!others.length) return;
+  const before = row.getBoundingClientRect().top;
+  others.forEach(el => { el.classList.add('is-anlik'); el.open = false; });
+  const moved = row.getBoundingClientRect().top - before;
+  if (Math.abs(moved) > 1) window.scrollBy({ top: moved, behavior: 'instant' });
+  requestAnimationFrame(() => others.forEach(el => el.classList.remove('is-anlik')));
+});
+
 /* v3.3.136 — Google puanı ve yorum sayısı işletme profilinden gelir (tools/google-yorum). Bölüm ekrana yaklaşınca bir kez sorulur;
    servis yanıt vermezse ya da değer geçersizse sayfadaki son sayı kalır. */
 (() => {

@@ -6426,6 +6426,7 @@ img,svg,video,canvas,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 .ltf-faq [open] summary::after{transform:rotate(45deg)}
 .ltf-faq details::details-content{height:0;overflow:clip;transition:height .24s cubic-bezier(.23,1,.32,1),content-visibility .24s allow-discrete}
 .ltf-faq details[open]::details-content{height:auto}
+.ltf-faq details.is-anlik::details-content{transition:none}
 .ltf-faq p{margin:0;padding:0 40px 24px 0;color:var(--ink-soft);line-height:1.65;max-width:68ch}
 .ltf-ask *:focus-visible,.ltf-spec *:focus-visible{outline:2px solid var(--brown);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.ltf-faq details::details-content,.ltf-faq summary::after{transition:none}}
