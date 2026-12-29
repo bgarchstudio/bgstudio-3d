@@ -12,7 +12,7 @@ GORSEL = 'assets/images/nfc/kart/'
 UYAR = {'qr-duo': 'İki hedef yeter diyene, en uygun fiyat.', 'qr-trio': 'Üç hedef isteyene.',
         'hybrid-duo': 'İki hedef dokunarak da açılsın isteyene.', 'hybrid-trio': 'Üç hedef dokunarak da açılsın isteyene.'}
 ALT = {'qr-duo': 'QR Duo kart: Instagram ve Google yorumu için iki QR kod', 'qr-trio': 'QR Trio kart: Instagram, Google yorumu ve menü için üç QR kod',
-       'hybrid-duo': 'Hybrid Duo karta yaklaştırılan telefon, kartta iki QR kod', 'hybrid-trio': 'Hybrid Trio karta yaklaştırılan telefon, kartta üç QR kod'}
+       'hybrid-duo': 'Hybrid Duo karta yaklaştırılan telefon, kartta iki QR kod ve iki NFC işareti', 'hybrid-trio': 'Hybrid Trio karta yaklaştırılan telefon, kartta üç QR kod ve üç NFC işareti'}
 
 
 def gorsel(model):
