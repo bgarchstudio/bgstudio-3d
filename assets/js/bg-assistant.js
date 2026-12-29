@@ -384,7 +384,7 @@
     if (wifiStand(folded)) return 'wifi';
     if (threeQr(folded)) return 'ucqr';
     if (kidsTable(folded)) return 'kart';
-    if (!/kartvizit|(kredi|banka|hediye|kimlik) kart/.test(folded) && (/erisim kart|\bhybrid|\bhibrit|yapis\w* kart|kart\w* yapis|\b(masa|qr|nfc|duo|trio) kart/.test(folded) || (/\bkart(a|i|lar|lari|im|la|li|ta|tan)?\b/.test(folded) && /masa|\bqr\b|nfc|menu|\bduo\b|\btrio\b/.test(folded)) || /stand (istemi|olmasin|durmasin|koymak istemi)/.test(folded))) return 'kart';
+    if (!/kartvizit|(kredi|banka|hediye|kimlik) kart/.test(folded) && (/erisim kart|\bhybrid|\bhibrit|yapis\w* kart|kart\w* yapis|\b(masa|qr|nfc|duo|trio) kart/.test(folded) || (/\bqr (duo|trio)\b/.test(folded) && !/stand|feedback|adisyon/.test(folded)) || (/\bkart(?!viz|on|al|us|pos)/.test(folded) && /masa|\bqr\b|nfc|menu|\bduo\b|\btrio\b/.test(folded)) || /stand (istemi|olmasin|durmasin|koymak istemi)/.test(folded))) return 'kart';
     if (/\btrio\b/.test(folded)) return 'trio';
     if (/\bduo\b|feedback|adisyon|memnuniyet|geri bildirim|\bhesa(p|bi|bin)\b.{0,24}(getir|gotur|gel|ver|stand|tutucu)/.test(folded)) return 'duo';
     if (/hizli (baglanti|stand)|\biban\b|\b(kasa|banko|resepsiyon|tezgah)(da|ya|ye|de|m|mda|mizda|nin|nda|sinda)?\b/.test(folded)) return 'hizli';
@@ -412,7 +412,7 @@
       if (/dijital menu|menu\w* (de |da )?(ekle|olsun|iste|dahil|koy|ac)|menulu|menu(su)?yle|(\+|\bve|\bile|\bart[ie]) ?menu/.test(folded)) plan.menu = !/menu\w* (istemi|olmasin)/.test(folded);
       if (kind && kind !== plan.kind) { if (plan.kind) plan.count = 0; plan.kind = kind; plan.named = null; }
       if (business && business !== plan.business) { if (plan.business && !kind) { plan.kind = ''; plan.count = 0; } plan.business = business; }
-      const count = folded.match(/(\d{1,3}) ?(?:adet |tane )?(?:masa|stand|adisyon|kart|(?:qr|hybrid|hibrit) (?:duo|trio))/)?.[1] || (/^\D{0,12}\d{1,3}\D{0,14}$/.test(folded.trim()) && !/tl|lira|cm|yas/.test(folded) ? folded.match(/\d{1,3}/)[0] : contextualCount(text));
+      const count = folded.match(/(\d{1,3}) ?(?:adet |tane )?(?:masa|stand|adisyon|kart|(?:qr |hybrid |hibrit |(?:premium )?feedback )?(?:duo|trio)\b)/)?.[1] || (['kart', 'duo', 'trio'].includes(plan.kind) && folded.match(/(\d{1,3}) ?(?:adet|tane)\w*\b(?! (?:qr|nfc|baglanti|link|hedef|menu))/)?.[1]) || (/^\D{0,12}\d{1,3}\D{0,14}$/.test(folded.trim()) && !/tl|lira|cm|yas/.test(folded) ? folded.match(/\d{1,3}/)[0] : contextualCount(text));
       if (Number(count)) plan.count = Number(count);
       const named = nfcPackageMatch(text);
       if (named?.tables && /paket|baslangic|profesyonel|premium/.test(folded)) plan.named = named;
@@ -477,7 +477,7 @@
     if (/\b(3|uc)\b ?['’]? ?(lu|baglantili) stand|\buclu\b|\b(3|uc) (qr|nfc|karekod)/.test(folded) && !/feedback|kart/.test(folded)) return 'ucqr';
     if (wifiStand(folded)) return 'wifi';
     if (/yorum stand/.test(folded)) return 'yorum';
-    if (nfcKind(folded) === 'kart' || (/\bkart(ta|taki|a|in|im|lar|larda)?\b/.test(folded) && /baglanti|link/.test(folded))) return 'kart';
+    if (nfcKind(folded) === 'kart' || (/\bkart(?!viz|on|al|us|pos)/.test(folded) && /baglanti|link/.test(folded))) return 'kart';
     if (/\btrio\b/.test(folded)) return 'trio';
     if (/\bduo\b|adisyon|feedback/.test(folded)) return 'duo';
     if (/restoran|lokanta|\d ?masal/.test(folded)) return 'restoran';

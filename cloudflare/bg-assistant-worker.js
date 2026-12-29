@@ -146,7 +146,7 @@ const isQuickStand = topic => String(topic || '').startsWith('hizli_stand');
 
 const resolveNfcTopic = text => {
   const normalized = fold(text);
-  if (/(^|\s)kart(a|ı|i|lar|ları|lari|la|lı|li|ta)?(\s|$|[?.,!])/i.test(normalized) || includesAny(normalized, ['hybrid','hibrit'])) return 'masa_karti';
+  if ((/(^|\s)kart(?!viz|on|al|uş|us|pos)/i.test(normalized) && !/(kredi|banka|hediye|kimlik) kart/i.test(normalized)) || (/(^|\s)qr (duo|trio)/i.test(normalized) && !/stand|feedback|adisyon/i.test(normalized)) || includesAny(normalized, ['hybrid','hibrit'])) return 'masa_karti';
   if (includesAny(normalized, ['feedback trio','premium feedback trio']) || /(^|\s)trio(?:[^a-zçğıöşü]|$)/i.test(normalized)) return 'feedback_trio';
   if (includesAny(normalized, ['feedback duo','premium feedback duo']) || /(^|\s)duo(?:[^a-zçğıöşü]|$)/i.test(normalized)) return 'feedback_duo';
   if (includesAny(normalized, ['başlangıç paket','baslangic paket','başlangıç','baslangic'])) return 'baslangic';
@@ -215,7 +215,7 @@ const resolveNfcConversationState = (message, history) => {
     }
 
     const tables = extractCount(text, 'masa|masalik|masalık');
-    const stands = extractCount(text, 'stand|standlik|standlık');
+    const stands = extractCount(text, '(?:(?:adet|tane|premium|feedback|duo|trio)\\s+)*stand|(?:(?:adet|tane|premium|feedback)\\s+)*(?:duo|trio)(?![a-zçğıöşü])');
     const numberOnly = bareCount(text);
     const bundled = contextualCount(text);
 
