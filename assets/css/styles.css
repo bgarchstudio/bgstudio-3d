@@ -8085,3 +8085,15 @@ main .ys-uc-foto img{object-position:50% 56%}main .ys-hero figure img{object-pos
 .renk-iki{flex:none;width:42px;height:42px;border-radius:50%;background:linear-gradient(var(--ust) 0 64%,var(--alt) 64%);box-shadow:inset 0 0 0 1px rgba(20,17,15,.2)}
 .order-option-choice:has(.renk-iki) span{min-width:0;line-height:1.3}.order-option-choice small{display:block;margin-top:1px;color:#5f5750;font-size:.8125rem;font-weight:400}
 @media(max-width:359px){.order-option-chips:has(.renk-iki){grid-template-columns:1fr}}
+/* ---------- v3.3.188 · NFC girişleri ve stand kartları: ürün görseli hiçbir ekran genişliğinde kesilmez ----------
+   Görsel kendi oranında bir kutuda durur (--nx-oran), kutu ekranın enine ve boyuna göre küçülüp büyür; başlık da kendi sütununa göre ölçülenir. */
+@media(min-width:901px){
+.nx-alt,.nx-alt-feedback{--nx-oran:1;--nx-kenar:max(24px,calc((100% - 1360px)/2));--nx-foto:clamp(400px,min(45vw,calc((100svh - 170px)*var(--nx-oran))),780px);box-sizing:border-box;align-items:center;gap:clamp(36px,4.5vw,88px);min-height:0;padding:clamp(24px,2.4vw,48px) var(--nx-kenar);grid-template-columns:minmax(0,1fr) var(--nx-foto)}
+.nx-alt-feedback{grid-template-columns:var(--nx-foto) minmax(0,1fr)}.nx-alt-kart{--nx-oran:1.156}
+.nx-alt .nx-alt-yazi,.nx-alt-feedback .nx-alt-yazi{container-type:inline-size;justify-self:stretch;padding:0}
+.nx-alt .nx-alt-foto{width:100%;aspect-ratio:var(--nx-oran);border-radius:28px}
+main .nx-alt h1{font-size:clamp(2.7rem,12cqi,6rem)!important}
+.ys-uc{grid-template-columns:min(50%,760px) minmax(0,1fr)}.ys-uc.is-ters{grid-template-columns:minmax(0,1fr) min(50%,760px)}
+main .ys-uc-foto{align-self:stretch;min-height:0;aspect-ratio:4/3}
+}
+@media(min-width:1800px){.nx-alt,.nx-alt-feedback{--nx-kenar:max(80px,calc((100% - 1760px)/2))}}
