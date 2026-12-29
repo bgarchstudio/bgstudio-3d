@@ -27,6 +27,39 @@ window.bgKlasorAdi = (kisi, kod) => {
   return `${temiz} · ${gun} · ${String(kod || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'TALEP'}`;
 };
 
+// v3.3.207 — 15 MB'tan büyük dosya: servis müşterinin klasörünü açar ve tek kullanımlık yükleme adresi verir, dosya tarayıcıdan
+// doğrudan Drive'a gider. Bağlantı koparsa kaldığı yerden sürer. Klasöre bir de özet görseli girer; bildirim e-postasını o tetikler.
+window.bgBuyukSinir = 200;
+const bgBetikYolu = document.currentScript?.src || '';
+window.bgBuyukYukle = async (file, { ref, customer, ilerleme }) => {
+  const u = new URL('litofan-ortak.js', bgBetikYolu); u.search = new URL(bgBetikYolu).search;
+  const { servis } = await import(u.href);
+  const r = await servis({ is: 'buyuk', name: file.name, size: file.size, ref, customer, visitor: window.bgYuklemeKodu(), kok: location.origin });
+  if (!r?.adres || !/^https:\/\/www\.googleapis\.com\/upload\/drive\//.test(r.adres)) throw new Error(r?.error || 'Yükleme adresi alınamadı.');
+  const gonder = (bas) => new Promise((tamam, olmadi) => {
+    const x = new XMLHttpRequest(); x.open('PUT', r.adres); if (bas) x.setRequestHeader('Content-Range', `bytes ${bas}-${file.size - 1}/${file.size}`);
+    x.upload.onprogress = (e) => ilerleme?.(Math.min(1, (bas + e.loaded) / file.size));
+    x.onload = () => (x.status === 200 || x.status === 201 ? tamam() : olmadi(new Error('Drive ' + x.status))); x.onerror = () => olmadi(new Error('bağlantı')); x.send(bas ? file.slice(bas) : file);
+  });
+  const nerede = async () => { const y = await fetch(r.adres, { method: 'PUT', headers: { 'Content-Range': `bytes */${file.size}` } }); if (y.ok) return file.size; const m = /-(\d+)$/.exec(y.headers.get('Range') || ''); return m ? +m[1] + 1 : 0; };
+  let bas = 0;
+  for (let deneme = 0; ; deneme += 1) {
+    try { await gonder(bas); return; } catch (hata) {
+      if (deneme >= 3) throw hata;
+      await new Promise((z) => setTimeout(z, 1500 * (deneme + 1))); bas = await nerede().catch(() => bas); if (bas >= file.size) return;
+    }
+  }
+};
+// Talebin özeti düz bir karta yazılır (klasörde "Talep özeti.png")
+window.bgOzetKarti = (satirlar) => new Promise((tamam, olmadi) => {
+  const cv = document.createElement('canvas'), c = cv.getContext('2d'), yazi = [];
+  c.font = '30px "DM Sans",sans-serif';
+  for (const s of satirlar.filter(Boolean)) { let l = ''; for (const k of String(s).split(' ')) { if (l && c.measureText(l + ' ' + k).width > 1040) { yazi.push(l); l = k; } else l = l ? l + ' ' + k : k; } yazi.push(l); }
+  cv.width = 1200; cv.height = 180 + yazi.length * 46; c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.fillStyle = '#14110f';
+  c.font = '700 40px "DM Sans",sans-serif'; c.fillText('Talep özeti', 80, 90); c.font = '30px "DM Sans",sans-serif'; yazi.forEach((s, i) => c.fillText(s, 80, 160 + i * 46));
+  cv.toBlob((b) => (b ? tamam(new File([b], 'Talep özeti.png', { type: 'image/png' })) : olmadi(new Error('özet'))), 'image/png');
+});
+
 window.bgYuklemeKodu = () => {
   const yeni = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
   try {

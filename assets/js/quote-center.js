@@ -400,8 +400,8 @@
   });
 
   const validFile = file => {
-    const max = 15 * 1024 * 1024;
-    if (file.size > max) return { ok: false, reason: `${file.name}: 15 MB sınırını aşıyor.` };
+    const max = (window.bgBuyukSinir || 15) * 1024 * 1024;
+    if (file.size > max) return { ok: false, reason: `${file.name}: ${max / 1048576} MB sınırını aşıyor.` };
     const ext = `.${String(file.name).split('.').pop()?.toLowerCase() || ''}`;
     const input = fileInputs.find(node => [...node.files].includes(file));
     const accepted = (input?.getAttribute('accept') || '')
@@ -498,9 +498,15 @@
 
   // Dosyaları müşterinin adıyla açılan Drive klasörüne yükler; klasörün adını döner (kural: main.js bgKlasorAdi).
   // bgYuklemeKodu: sekme başına rastgele kod, yükleme sınırı kişi başına sayılsın diye gönderilir (main.js).
+  const KUCUK_SINIR = 15 * 1024 * 1024; // Apps Script tek parçada en çok bunu alır
   const uploadFiles = async (files, customer) => {
     const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
     const folder = window.bgKlasorAdi(customer, ref);
+    // Küçük dosyalar teklif betiğinden, büyükler doğrudan Drive'a gider; hepsi aynı klasöre girer
+    const buyuk = files.filter(f => f.size > KUCUK_SINIR), kucuk = files.filter(f => f.size <= KUCUK_SINIR);
+    for (const f of buyuk) await window.bgBuyukYukle(f, { ref, customer, ilerleme: o => setStatus(`Dosya gönderiliyor… %${Math.round(o * 100)} · ${f.name}`, '') });
+    if (buyuk.length) kucuk.push(await window.bgOzetKarti([`Müşteri: ${customer}`, ...files.map(f => `Dosya: ${f.name} (${(f.size / 1048576).toFixed(1).replace('.', ',')} MB)`), String(form.querySelector('textarea[name="talep"], textarea')?.value || '').slice(0, 600)]));
+    files = kucuk;
     for (let i = 0; i < files.length; i += 1) {
       const file = files[i];
       setStatus(`Dosyalar gönderiliyor… ${i + 1}/${files.length} · ${file.name}`, '');

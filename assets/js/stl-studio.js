@@ -1,7 +1,7 @@
 /* BG Studio 3D — STL Stüdyo (v3.3.76: kendi 3MF okuyucusu + OBJ; v3.3.128: dilimleme simülasyonu)
    Müşteri STL dosyasını bırakır; model tarayıcıda 3D açılır, dilimleme.js onu Bambu Lab A2L ayarlarıyla katman katman
    keser, süre ve gram bu yollardan çıkar, WhatsApp teklif mesajı hazırlanır. İnceleme tarayıcıda yapılır; v3.3.113'ten beri teklif
-   istenince dosya teklif formuyla aynı özel Drive klasörüne yüklenir (en çok 15 MB).
+   istenince dosya teklif formuyla aynı özel Drive klasörüne yüklenir (15 MB'tan büyükse doğrudan Drive'a, en çok 200 MB).
    three.js yalnızca dosya seçilince CDN'den yüklenir (sayfa hızını etkilemez). */
 (() => {
   const root = document.querySelector('[data-stl-studio]');
@@ -63,6 +63,14 @@
   // Dosyayı müşterinin adıyla açılan Drive klasörüne yükler; klasörün adını döner (kural: main.js bgKlasorAdi).
   const uploadFile = async (file, customer) => {
     const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
+    if (file.size > UPLOAD_MAX_MB * 1024 * 1024) {
+      await window.bgBuyukYukle(file, { ref, customer, ilerleme: (o) => setStatus(`Dosyan BG Studio’ya gönderiliyor… %${Math.round(o * 100)}`) });
+      const ozet = await window.bgOzetKarti(summaryLines.slice(1));
+      return { ...(await kucukYukle(ozet, customer, ref)), file };
+    }
+    return kucukYukle(file, customer, ref);
+  };
+  const kucukYukle = async (file, customer, ref) => {
     const data = await readBase64(file);
     const response = await fetch(uploadEndpoint, {
       method: 'POST',
@@ -411,7 +419,7 @@
   const handleFile = async (file) => {
     if (!file) return;
     if (!/\.(stl|3mf|obj)$/i.test(file.name)) { setStatus('STL, 3MF veya OBJ dosyası açabiliyoruz. STEP ya da başka bir format için dosyanı WhatsApp’tan gönder, biz açalım.', true); return; }
-    if (file.size > MAX_MB * 1024 * 1024) { setStatus(`Dosya ${MAX_MB} MB’tan büyük. WhatsApp’tan gönderirsen birlikte bakalım.`, true); return; }
+    if (file.size > MAX_MB * 1024 * 1024) { setStatus(`Dosya ${MAX_MB} MB’tan büyük olduğu için burada açılmıyor. Aşağıdaki formda “Prototip / Parça” seçip ${window.bgBuyukSinir} MB’a kadar gönderebilirsin.`, true); return; }
     root.classList.add('is-loading');
     setStatus('Model açılıyor…');
     try {
@@ -476,13 +484,10 @@
     }
     render();
     const file = currentFile;
-    const tooBig = file.size > UPLOAD_MAX_MB * 1024 * 1024;
     // Pencereyi tıklama anında aç; yükleme bitince WhatsApp'a yönlendir (açılır pencere engeline takılmaz).
     const popup = window.open('about:blank', '_blank');
     let lines;
-    if (tooBig) {
-      lines = [...summaryLines, `Dosya ${UPLOAD_MAX_MB} MB’tan büyük olduğu için bu sohbete ekliyorum, fiyat teklifi alabilir miyim?`];
-    } else {
+    {
       sending = true;
       waLink.setAttribute('aria-disabled', 'true');
       setStatus('Dosyan BG Studio’ya gönderiliyor…');
@@ -501,7 +506,7 @@
     window.bgSay?.('whatsapp');
     if (popup && !popup.closed) { popup.opener = null; popup.location.href = url; }
     else if (!window.open(url, '_blank', 'noopener,noreferrer')) window.location.href = url;
-    const ok = !tooBig && uploaded && uploaded.file === file && uploaded.customer === customer;
+    const ok = uploaded && uploaded.file === file && uploaded.customer === customer;
     setStatus(ok ? 'Dosyan iletildi; WhatsApp’ta mesajı göndermen yeterli.' : 'Dosyan otomatik gönderilemedi; WhatsApp açıldığında dosyayı sohbete ekle.', !ok);
   });
   resetBtn?.addEventListener('click', () => {
