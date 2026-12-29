@@ -101,6 +101,7 @@ dialog[open]::backdrop{opacity:1}
 .bilgi div{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:12px;padding:10px 4px;font-variant-numeric:tabular-nums}.bilgi div+div{border-top:1px solid var(--line)}
 .bilgi dt{color:var(--muted)}.bilgi dd{margin:0;font-weight:600;overflow-wrap:anywhere}
 .two{display:grid;grid-template-columns:3fr 2fr;gap:10px}
+.btn.sil{background:none;color:#f0a493;min-height:46px}.btn.tehlike{background:#e58f7c;color:#2a0f0a}.dosya{grid-column:1/-1;margin:0;display:grid;border-radius:14px}.dosya li{display:flex;justify-content:space-between;gap:14px;padding:13px 16px}.dosya li+li{border-top:1px solid var(--line)}.dosya span{min-width:0;overflow-wrap:anywhere}.dosya small{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}.photos .kucuk{grid-column:span 3}.photos .kucuk img{width:100%;aspect-ratio:1;object-fit:contain;display:block;border-radius:14px;background:var(--panel)}#s-not:empty{display:none}#s-not{color:#f0a493}
 .sheet>p:last-child{font-size:.94rem;text-align:center}
 /* kamera */
 .tara{margin:0;width:100%;height:100dvh;max-height:none;border-radius:0;overflow:hidden;background:#000}
@@ -147,12 +148,19 @@ dialog[open]::backdrop{opacity:1}
 <div class="sheet-head"><div><h2 id="d-ad"></h2><p id="d-alt"></p></div><button type="button" class="btn small" id="d-kapat">Kapat</button></div>
 <div class="photos" id="d-foto"></div>
 <div class="two" id="d-tel"><a class="btn main" id="d-wa" target="_blank" rel="noopener">WhatsApp’tan yaz</a><a class="btn" id="d-ara">Ara</a></div>
+<a class="btn main" id="d-drive" target="_blank" rel="noopener" hidden>Klasörü Drive’da aç</a>
 <p id="d-telsiz" hidden>Bu siparişte telefon numarası yok.</p>
 <button type="button" class="btn" id="d-bitir"></button>
-<p>Baskı dosyasını bilgisayardaki BG Studio 3D’den indir.</p>
+<button type="button" class="btn sil" id="d-sil">Siparişi sil</button>
+<p id="d-baski">Baskı dosyasını bilgisayardaki BG Studio 3D’den indir.</p>
+</div></dialog>
+<dialog id="sil" aria-labelledby="s-ad" aria-describedby="s-alt"><div class="sheet">
+<div class="sheet-head"><div><h2 id="s-ad"></h2><p id="s-alt"></p></div></div>
+<p id="s-not" role="alert"></p>
+<div class="two"><button type="button" class="btn tehlike" id="s-tamam">Sil</button><button type="button" class="btn" id="s-vazgec">Vazgeç</button></div>
 </div></dialog>
 <dialog id="tara" class="tara" aria-labelledby="tara-b"><video id="tara-v" muted playsinline aria-hidden="true"></video><div class="cerceve" aria-hidden="true"></div>
 <div class="tara-ust"><h2 id="tara-b">Kareyi okut</h2><p id="tara-p" role="status" aria-live="polite"></p></div><button type="button" class="btn" id="tara-kapat">Vazgeç</button></dialog>
-<script type="module" src="app.js?v=20261224f"></script>
+<script type="module" src="app.js?v=20261229a"></script>
 </body>
 </html>

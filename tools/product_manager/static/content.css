@@ -31,7 +31,7 @@
 
 /* v2.7.3 — premium logo editor for reference cards */
 .section-head>div{display:grid;grid-template-columns:30px minmax(0,1fr);align-items:center;column-gap:12px;min-width:0}
-.section-head>div>span{justify-self:start}
+.section-head>div>span{justify-self:start}.section-head>.tek-baslik{display:block}
 .section-head h2{white-space:normal;line-height:1.05}
 
 .profile-image-field{gap:12px}

@@ -73,6 +73,8 @@ export function cleanOrders(list) {
   const var_ = new Set();
   return list.map(s => ({ ...s, ...splitCustomer(s.ad) })).filter(s => { const k = orderKey(s.kod, s.ad); return !var_.has(k) && var_.add(k); });
 }
+/* Stüdyo ve telefonun gösterdiği tek liste: siparişler ile teklif formu ve STL Stüdyo'dan gelen dosyalar (tur: 'dosya'), en yenisi üstte. */
+export const gelenler = d => [...cleanOrders(d.siparisler), ...(d.talepler || []).map(t => ({ ...t, tel: '', tur: 'dosya' }))].sort((a, b) => b.zaman - a.zaman);
 /* Durum kaydı { durum, zaman, onceki, t }: zaman görülen gönderimin, t işaretin zamanıdır.
    Müşteri sonradan yeniden gönderirse kayıt eskir ve sipariş tekrar "yeni" olur. */
 export const statusIn = (kayitlar, s) => { const g = kayitlar[orderKey(s.kod, s.ad)]; return g && g.zaman >= s.zaman ? g.durum : 'yeni'; };

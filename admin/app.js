@@ -1,4 +1,4 @@
-/* BG Studio 3D — sipariş uygulaması (telefon): litofan lamba ve isme özel ürünler. Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
+/* BG Studio 3D — sipariş uygulaması (telefon): litofan lamba, isme özel ürünler, teklif formu ve STL Stüdyo dosyaları. Anahtar sayfada yazmaz; stüdyodaki QR ile gelir, yalnızca bu telefona aittir, stüdyodan iptal edilir. */
 import * as ortak from '../assets/js/litofan-ortak.js';
 import { URUNLER, urunAyir, tasarimOku, satirlar } from '../assets/js/isimlik-ortak.js';
 import { servis, cleanOrders, statusIn, finishRecord, mergeStatus, orderKey, DURUM, numara, numaraYaz, waLinki } from '../assets/js/litofan-ortak.js';
@@ -13,6 +13,7 @@ const kutu = await caches.open('litofan-ayar');             // service worker da
 const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const kurulu = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let anahtar = await (await kutu.match('/anahtar'))?.text() || '', liste = [], seen = JSON.parse(localStorage.getItem('litofan-siparis') || '{}');
+const silinen = new Set();
 let vapid = '', acik = null, kurOlay = null, sira = 0, alindi = false, acilis = Date.now(), deneGeldi = false;
 const say = t => { $('durum').textContent = $('giris-durum').textContent = t; };      // giriş ve liste ekranından yalnızca biri görünür
 const isik = d => { $('giris').dataset.isik = d; };
@@ -39,11 +40,12 @@ navigator.serviceWorker?.addEventListener('message', e => { if (e.data !== 'dene
 // ---------- liste ----------
 const saat = new Intl.DateTimeFormat('tr-TR', { hour: '2-digit', minute: '2-digit' }), tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long' });
 const zaman = ms => new Date(ms).toDateString() === new Date().toDateString() ? `bugün ${saat.format(ms)}` : `${tarih.format(ms)} ${saat.format(ms)}`;
+const turu = s => (s.tur === 'dosya' ? { kisi: s.ad, dosya: true } : urunAyir(s.ad)), dosyaMi = s => s?.tur === 'dosya', boyYaz = b => (b >= 1048576 ? `${(b / 1048576).toFixed(1).replace('.', ',')} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 const urunAdi = m => { const t = m ? URUNLER[m].ek : 'litofan lamba'; return t[0].toLocaleUpperCase('tr') + t.slice(1); };
 function satir(s) {
   const li = document.createElement('li'), b = document.createElement('button'), d = statusIn(seen, s);
   const [ad, alt, em] = ['b', 'small', 'em'].map(t => document.createElement(t));
-  b.type = 'button'; b.className = 'row'; b.dataset.durum = d; const { kisi, model } = urunAyir(s.ad); ad.textContent = kisi; alt.textContent = `${urunAdi(model)}, ${zaman(s.zaman)}`; em.textContent = DURUM[d];
+  b.type = 'button'; b.className = 'row'; b.dataset.durum = d; const { kisi, model, dosya } = turu(s); ad.textContent = kisi; alt.textContent = `${dosya ? 'Gönderilen dosya' : urunAdi(model)}, ${zaman(s.zaman)}`; em.textContent = DURUM[d];
   b.append(ad, alt, em); b.addEventListener('click', () => ac(s)); li.append(b); return li;
 }
 function ciz() {
@@ -61,7 +63,7 @@ async function yenile() {
   if (!alindi) { ciz(); $('liste').replaceChildren(...[1, 2, 3].map(() => { const li = document.createElement('li'); li.className = 'bekle'; li.setAttribute('aria-hidden', 'true'); return li; })); }
   try {
     const d = await sor({ is: 'siparisler' }); if (no !== sira) return;
-    liste = cleanOrders(d.siparisler); vapid = d.bildirim || ''; const gonder = mergeStatus(seen, d.durumlar || {}, liste); sakla(); gonder.forEach(bildirDurum);
+    liste = (ortak.gelenler?.(d) ?? cleanOrders(d.siparisler)).filter(s => !silinen.has(s.id)); vapid = d.bildirim || ''; const gonder = mergeStatus(seen, d.durumlar || {}, liste); sakla(); gonder.forEach(bildirDurum);
     alindi = true; say(''); ciz(); bildirimHali();
     reg?.getNotifications().then(l => l.forEach(n => { if (n.data?.t < acilis) n.close(); })).catch(() => {});   // yalnız uygulamaya dönmeden önce gelenler; açıkken gelen, dokunulana kadar kalır
   } catch (e) {
@@ -80,15 +82,29 @@ async function tasarimGoster(u8, model, acikMi) {
   if (t) dl.append(...satirlar(t.d, id => id === t.d.govde ? t.renk.govde.name : t.renk.harf.name).map(([a, v]) => { const x = document.createElement('div'), k = document.createElement('dt'), y = document.createElement('dd'); k.textContent = a; y.textContent = v; x.append(k, y); return x; }));
   f.append(im); $('d-foto').classList.remove('four'); $('d-foto').replaceChildren(f, dl);
 }
+/* teklif formu ya da STL Stüdyo dosyaları: adları, boyları ve görsellerin küçük hâli; dosyanın kendisi Drive'da açılır */
+async function dosyaGoster(s) {
+  const { dosyalar } = await sor({ is: 'talep', id: s.id }); if (acik !== s) return;
+  const ul = document.createElement('ul'), kucuk = []; ul.className = 'dosya';
+  for (const d of dosyalar) {
+    const li = document.createElement('li'), ad = document.createElement('span'), boy = document.createElement('small'); ad.textContent = d.ad; boy.textContent = boyYaz(d.boy); li.append(ad, boy); ul.append(li);
+    if (!d.kucuk) continue;
+    const f = document.createElement('figure'), im = new Image(); f.className = 'kucuk'; im.alt = d.ad; im.src = URL.createObjectURL(new Blob([Uint8Array.from(atob(d.kucuk), c => c.charCodeAt(0))]));
+    if (await im.decode().then(() => true, () => false)) { f.append(im); kucuk.push(f); } URL.revokeObjectURL(im.src);
+  }
+  if (acik === s) { $('d-foto').classList.remove('four'); $('d-foto').replaceChildren(...kucuk, ul); }
+}
 async function ac(s) {
   acik = s; const tel = numara(s.tel);
-  const { kisi, model } = urunAyir(s.ad); $('d-ad').textContent = kisi; $('d-alt').textContent = `${urunAdi(model)}, ${s.kod}, ${zaman(s.zaman)}${tel ? `, ${numaraYaz(tel).replace(/ /g, '\u00a0')}` : ''}`;
-  $('d-tel').hidden = !tel; $('d-telsiz').hidden = Boolean(tel);
+  const { kisi, model, dosya } = turu(s); $('d-ad').textContent = kisi; $('d-alt').textContent = `${dosya ? 'Gönderilen dosya' : urunAdi(model)}, ${s.kod}, ${zaman(s.zaman)}${tel ? `, ${numaraYaz(tel).replace(/ /g, '\u00a0')}` : ''}`;
+  $('d-tel').hidden = !tel; $('d-telsiz').hidden = Boolean(tel); $('d-telsiz').textContent = dosya ? 'Müşterinin mesajı WhatsApp’tan gelir; bu kod mesajda da yazar.' : 'Bu siparişte telefon numarası yok.';
+  $('d-drive').hidden = !dosya; $('d-baski').hidden = Boolean(dosya); $('d-sil').textContent = dosya ? 'Bu talebi sil' : 'Siparişi sil'; if (dosya) $('d-drive').href = `https://drive.google.com/drive/folders/${encodeURIComponent(s.id)}`;
   if (tel) { $('d-wa').href = waLinki(tel, `Merhaba ${s.ad.split(' ')[0]}, sitemizden gönderdiğiniz ${model ? URUNLER[model].ad.toLocaleLowerCase('tr') : 'litofan lamba'} tasarımı (${s.kod}) bize ulaştı.`); $('d-ara').href = `tel:+${tel}`; }
   $('d-bitir').textContent = statusIn(seen, s) === 'bitti' ? 'Bekleyenlere geri al' : 'Tamamlandı olarak işaretle';
-  const p = document.createElement('p'); const ne = model ? 'Tasarım' : 'Fotoğraflar'; p.textContent = `${ne} yükleniyor…`; $('d-foto').replaceChildren(p); $('detay').showModal();
+  const p = document.createElement('p'); const ne = dosya ? 'Dosyalar' : model ? 'Tasarım' : 'Fotoğraflar'; p.textContent = `${ne} yükleniyor…`; $('d-foto').replaceChildren(p); $('detay').showModal();
   if (statusIn(seen, s) === 'yeni') isaretle(s, { durum: 'acildi', zaman: s.zaman });
   try {
+    if (dosya) return await dosyaGoster(s);
     const d = await sor({ is: 'siparis', id: s.id }); if (acik !== s) return;
     const u8 = Uint8Array.from(atob(d.veri), c => c.charCodeAt(0)); if (model) return await tasarimGoster(u8, model, () => acik === s);
     const yon = ortak.yonOku?.(u8), im = await createImageBitmap(new Blob([u8], { type: 'image/jpeg' })); if (acik !== s) return;
@@ -104,7 +120,25 @@ $('detay').addEventListener('click', e => { if (e.target === $('detay')) $('deta
 $('detay').addEventListener('close', () => { acik = null; setTimeout(() => { if (!acik) $('d-foto').replaceChildren(); }, 300); });   // kapanırken içerik kaybolmasın
 $('d-bitir').addEventListener('click', () => {
   const s = acik, bitti = statusIn(seen, s) !== 'bitti'; isaretle(s, finishRecord(seen, s, bitti)); $('detay').close();
-  say(`${urunAyir(s.ad).kisi} siparişi ${bitti ? 'tamamlandı' : 'bekleyenlere geri alındı'}.`);
+  say(`${turu(s).kisi} ${dosyaMi(s) ? 'talebi' : 'siparişi'} ${bitti ? 'tamamlandı' : 'bekleyenlere geri alındı'}.`);
+});
+/* Silme: önce adıyla sorulur, Google sildiğini söylemeden listeden kalkmaz. Drive'ın çöp kutusuna gider. */
+let silinecek = null;
+$('d-sil').addEventListener('click', () => {
+  const s = silinecek = acik; $('s-ad').textContent = `${turu(s).kisi} ${dosyaMi(s) ? 'talebi' : 'siparişi'} silinsin mi?`;
+  $('s-alt').textContent = `${dosyaMi(s) ? 'Gönderdiği dosyalar' : 'Tasarımı ve önizleme bağlantısı'} silinir. 30 gün içinde Drive’ın çöp kutusundan geri alabilirsin.`; $('s-not').textContent = ''; $('sil').showModal();
+});
+$('s-vazgec').addEventListener('click', () => $('sil').close());
+$('sil').addEventListener('click', e => { if (e.target === $('sil') && !$('s-tamam').disabled) $('sil').close(); });
+$('sil').addEventListener('cancel', e => { if ($('s-tamam').disabled) e.preventDefault(); });
+$('s-tamam').addEventListener('click', async () => {
+  const s = silinecek, k = orderKey(s.kod, s.ad), t = $('s-tamam'); t.disabled = $('s-vazgec').disabled = true; t.textContent = 'Siliniyor…'; $('s-not').textContent = '';
+  try {
+    await sor({ is: 'sil', id: s.id, k, ...(dosyaMi(s) && { tur: 'dosya' }) });
+    silinen.add(s.id); liste = liste.filter(x => x.id !== s.id); delete seen[k]; sakla(); ciz(); $('sil').close(); $('detay').close(); say(`${turu(s).kisi} ${dosyaMi(s) ? 'talebi' : 'siparişi'} silindi.`);
+  } catch (e) {
+    $('s-not').textContent = `Silinemedi: ${e.message === 'yetki' ? 'Google’daki sipariş kodunun yeni sürümü henüz dağıtılmadı' : neden(e)}.`;
+  } finally { t.disabled = $('s-vazgec').disabled = false; t.textContent = 'Sil'; }
 });
 $('biten-d').addEventListener('click', () => { const a = $('biten').hidden; $('biten').hidden = !a; $('biten-d').setAttribute('aria-expanded', String(a)); });
 $('yenile').addEventListener('click', yenile);

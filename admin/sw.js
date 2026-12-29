@@ -1,6 +1,8 @@
-/* BG Studio 3D — sipariş uygulaması (litofan lamba ve isme özel ürünler): yalnız bildirim. Sayfa açılışlarına karışmaz ("fetch" dinleyicisi yok).
+/* BG Studio 3D — sipariş uygulaması (litofan lamba, isme özel ürünler, teklif ve STL dosyaları): yalnız bildirim. Sayfa açılışlarına karışmaz ("fetch" dinleyicisi yok).
    Bildirimin içi boş gelir; siparişler cihazdaki anahtarla burada okunur. */
-import { servis, cleanOrders, statusIn, randomCode } from '../assets/js/litofan-ortak.js';
+import * as ortak from '../assets/js/litofan-ortak.js';
+
+const { servis, cleanOrders, statusIn, randomCode } = ortak;
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
@@ -16,9 +18,10 @@ async function haber() {
     dene = await kutu.delete('/dene');
     if (dene) { body = `Deneme, LT-${randomCode(4)}`; }   // gerçek sipariş bildirimiyle aynı görünür
     else {
-      const d = await sure(servis({ is: 'siparisler', anahtar }), 12000), yeni = cleanOrders(d.siparisler).filter(s => statusIn(d.durumlar || {}, s) === 'yeni');
+      const d = await sure(servis({ is: 'siparisler', anahtar }), 12000), yeni = (ortak.gelenler?.(d) ?? cleanOrders(d.siparisler)).filter(s => statusIn(d.durumlar || {}, s) === 'yeni');
       if (yeni.length) { body = `${yeni.length > 1 ? 'Son gelen: ' : ''}${yeni[0].ad}, ${yeni[0].kod}`; }
-      if (yeni.length > 1) title = `${yeni.length} sipariş`;
+      if (yeni[0]?.tur === 'dosya') title = 'Yeni dosya';
+      if (yeni.length > 1) title = yeni.every(s => s.tur === 'dosya') ? `${yeni.length} yeni dosya` : yeni.some(s => s.tur === 'dosya') ? `${yeni.length} yeni talep` : `${yeni.length} sipariş`;
       await self.navigator.setAppBadge?.(yeni.length);
     }
   } catch { /* okunamadı: genel metin gösterilir, bildirim yine gelir */ }

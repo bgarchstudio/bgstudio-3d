@@ -75,8 +75,9 @@ def _rest_sss(f, tl):
 # v3.3.191 Örnek web sitesi: dizüstü ve telefon ekranı. Defne uydurma örnek işletmedir; yorum, puan ve fiyat yazılmaz.
 W = '../../assets/images/nfc/web/'
 _ik = lambda d: f'<svg viewBox="0 0 24 24"><path d="{d}"/></svg>'
-_DEFNE = '<svg class="ws-dal" viewBox="0 0 24 24"><path d="M12 21V8M12 13c-4 0-6-2-6.500-5.500C9 7.500 12 9.500 12 13zM12 10c4 0 6-2 6.500-5.500C15 4.500 12 6.500 12 10zM12 18c4 0 6-2 6.500-5.500C15 12.500 12 14.500 12 18z"/></svg>'
-_HARITA = '<svg class="ws-harita" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice"><path fill="#e8ebe6" d="M0 0h320v180H0z"/><path fill="#c9dbe4" d="M0 128c70-22 120 8 190-6s90-24 130-14v72H0z"/><path fill="#d3dfcd" d="M0 0h84v52H0zM236 18h84v48h-84z"/><path d="M-5 84 130 72l200 18M108-5l22 130M222-5l-16 128" fill="none" stroke="#fff" stroke-width="9"/><path d="M165 100c-15-17-22-27-22-37a22 22 0 0 1 44 0c0 10-7 20-22 37z" fill="#2c5443"/><circle cx="165" cy="63" r="8" fill="#fff"/></svg>'
+# Simgeler tek görselden gelir: kayan ekranda vektör çizmek ekran kartını ilk seferde 60 ms bekletiyordu (v3.3.211 ölçümü).
+_SIMGE = lambda n: f'<i class="ws-simge" style="--n:{n}"></i>'
+_HARITA = f'<img class="ws-harita" src="{W}harita.webp" width="640" height="360" alt="" loading="lazy" decoding="async">'
 _SAAT = '<p><i>Pazartesi–Perşembe</i><b>09.00–23.00</b></p><p><i>Cuma–Pazar</i><b>09.00–00.00</b></p>'
 
 
@@ -84,17 +85,14 @@ def _web_ekran():
     y = lambda ad, m: f'<li><img src="{NM.G}{ad}-160.webp" width="160" height="160" alt="" loading="lazy" decoding="async"><b>{m}</b></li>'
     kapak = lambda boy, w, h: f'<img src="{W}kapak{boy}.webp" width="{w}" height="{h}" alt="" loading="lazy" decoding="async">'
     galeri = ''.join(f'<img src="{W}{ad}.webp" width="640" height="480" alt="" loading="lazy" decoding="async">' for ad in ('kahvalti', 'masa'))
-    genis = (f'<div class="ws-ust"><b>{_DEFNE}Defne</b><span>Menü</span><span>Galeri</span><span>Konum</span><em>Rezervasyon</em></div>'
+    genis = (f'<div class="ws-ust"><b>{_SIMGE(4)}Defne</b><span>Menü</span><span>Galeri</span><span>Konum</span><em>Rezervasyon</em></div>'
              f'<div class="ws-kapak">{kapak("", 1344, 768)}<div><b>Defne Kahve &amp; Mutfak</b><p><u></u>Şu an açık, kapanış 23.00</p><p class="ws-dugme"><em>Menüyü gör</em><em class="is-acik">Yol tarifi</em></p></div></div>'
              f'<div class="ws-bolum"><b>Menüden</b><ul>{y("levrek", "Levrek ızgara")}{y("kofte", "Izgara köfte")}{y("salata", "Çoban salata")}{y("sutlac", "Fırın sütlaç")}</ul></div>'
              f'<div class="ws-bolum ws-galeri"><b>Galeri</b><div>{galeri}</div></div>'
              f'<div class="ws-bolum ws-son"><div>{_HARITA}</div><div class="ws-saat"><b>Çalışma saatleri</b>{_SAAT}<p class="ws-dugme"><em>Google yorumları</em></p></div></div>')
-    ikon = [('Ara', 'M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z'),
-            ('WhatsApp', 'M4 20l1.200-4A8 8 0 1 1 8 18.800zM9 9c0 3.500 2.500 6 6 6'),
-            ('Konum', 'M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12zM12 11.500a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z'),
-            ('Menü', 'M7 3v7a2.500 2.500 0 0 0 5 0V3M9.500 3v18M17 21v-7h-2.500V7c0-2.500 1.200-4 2.500-4z')]
-    dar = (f'<div class="ws-kapak">{kapak("-dar", 640, 720)}<div>{_DEFNE}<b>Defne Kahve &amp; Mutfak</b><p><u></u>Şu an açık, kapanış 23.00</p></div></div>'
-           f'<ul class="ws-ikon">{"".join(f"<li>{_ik(p)}<span>{a}</span></li>" for a, p in ikon)}</ul>'
+    ikon = ('Ara', 'WhatsApp', 'Konum', 'Menü')
+    dar = (f'<div class="ws-kapak">{kapak("-dar", 640, 720)}<div>{_SIMGE(5)}<b>Defne Kahve &amp; Mutfak</b><p><u></u>Şu an açık, kapanış 23.00</p></div></div>'
+           f'<ul class="ws-ikon">{"".join(f"<li>{_SIMGE(n)}<span>{a}</span></li>" for n, a in enumerate(ikon))}</ul>'
            '<div class="ws-bolum ws-form"><b>Masa ayırtın</b><p><i>Tarih</i><b>Cuma</b></p><p><i>Saat</i><b>20.00</b></p><p><i>Kişi</i><b>4</b></p><p class="ws-dugme"><em>WhatsApp’tan gönder</em></p></div>'
            f'<div class="ws-bolum ws-saat"><b>Çalışma saatleri</b>{_SAAT}</div><div class="ws-bolum">{_HARITA}</div>')
     return (f'<div class="ws-sahne" aria-hidden="true"><div class="ws-cihazlar"><div class="ws-pc"><div class="ws-ekran"><div class="ws-sayfa">{genis}</div></div></div>'
@@ -125,10 +123,9 @@ def _rest_hesap(f, tl):
 <div class="nx-adet nx-model nx-model-paket" role="group" aria-label="Paket"><div>{kisa}</div></div>
 <div class="nx-adim"><button type="button" data-rest-az aria-label="Masa sayısını azalt">−</button><p><strong data-rest-sayi>{m}</strong> masa<span data-rest-nokta>{m * 3} NFC ve {m * 3} QR</span></p><button type="button" data-rest-cok aria-label="Masa sayısını artır">+</button></div>
 <input class="nx-kaydir" data-rest-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" autocomplete="off" aria-label="Masa sayısı"><p class="nx-olcek"><span>{m}</span><span>{say[-1][0]} masa</span></p>
-<div class="nx-bag"><h3>Standda hangi üç bağlantı olsun?</h3><p>Üçü de değişir, fiyat değişmez.</p>{KUR._bagla(KUR.ILK_MASA)}</div>
-<details class="nx-hepsi"><summary>Bütün masa sayılarının fiyatı</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Masa</th><th scope="col">Dokunma noktası</th><th scope="col">{f['yil']} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
-<div class="nx-hesap-sag">{NX.tutar(f['yil'], tl(fiyat), tl(yenileme), 'data-rest-tutar', 'data-rest-yenileme')}
-{NX.dahil(f'<span data-rest-stand>{m} özel stand, masa başına 3 NFC ve 3 QR</span>', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İşletme paneli ve raporlar', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-rest-git href="{NX.rest_ileti(m, tl(fiyat), ad, KUR.sirali(KUR.ILK_MASA))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div>'''
+<div class="nx-bag"><h3>Standda hangi üç bağlantı olsun?</h3><p>Hazır gelen sıra öneridir. Üçü de değişir, fiyat değişmez.</p>{KUR._bagla(KUR.ILK_MASA)}</div>
+<details class="nx-hepsi"><summary>Bütün masa sayılarının fiyatı</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Masa</th><th scope="col">Dokunma noktası</th><th scope="col">{f['yil']} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details><div class="nx-rest-dahil">{NX.dahil(f'<span data-rest-stand>{m} özel stand, masa başına 3 NFC ve 3 QR</span>', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İşletme paneli ve raporlar', 'İlk 12 ay')}</div></div>
+<div class="nx-rest-sag">{KUR.restoran_sahne()}<div class="nx-hesap-sag">{NX.tutar(f['yil'], tl(fiyat), tl(yenileme), 'data-rest-tutar', 'data-rest-yenileme')}<a class="nx-btn nx-btn-acik" data-rest-git href="{NX.rest_ileti(m, tl(fiyat), ad, KUR.sirali(KUR.ILK_MASA))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div></div>'''
 
 
 def restoran(pricing, items, medya, b):

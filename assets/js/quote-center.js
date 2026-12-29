@@ -556,6 +556,7 @@
       const result = await response.json();
       if (!result || result.error || !result.folder) throw new Error(result?.error || 'Yükleme başarısız.');
     }
+    window.bgHaberVer?.();
     return folder;
   };
 

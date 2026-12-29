@@ -78,6 +78,7 @@
     });
     const res = await response.json();
     if (!res || res.error || !res.folder) throw new Error(res?.error || 'Yükleme başarısız.');
+    window.bgHaberVer?.();
     return { file, customer, folder: window.bgKlasorAdi(customer, ref), ref };
   };
   const fmt = (n, d = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d });

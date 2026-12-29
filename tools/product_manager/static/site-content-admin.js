@@ -11,29 +11,25 @@
   };
 
   const SECTIONS = [
-    ['home','Ana Sayfa'], ['corporate','Kurumsal'], ['prototype','Prototip / Parça'], ['about','Hakkımızda'], ['contact','İletişim']
+    ['home','Ana Sayfa'], ['corporate','Kurumsal'], ['prototype','Prototip ve parça'], ['about','Hakkımızda'], ['contact','İletişim']
   ];
 
   const fields = {
-    home: [
-      ['production_lead','Özel üretim açıklaması','textarea'],
-      ['production_cta_label','Özel üretim CTA','text'], ['production_cta_url','Özel üretim CTA bağlantısı','text'],
-      ['why_eyebrow','Neden BG Studio etiketi','text'], ['why_title','Neden BG Studio başlığı','text'],
-    ],
+    home: [],
     corporate: [
-      ['hero_eyebrow','Hero üst etiketi','text'], ['hero_title','Hero başlığı','text'], ['hero_lead','Hero açıklaması','textarea'],
-      ['primary_label','Ana CTA yazısı','text'], ['primary_url','Ana CTA bağlantısı','text'], ['secondary_label','İkinci CTA yazısı','text'], ['secondary_url','İkinci CTA bağlantısı','text'],
+      ['hero_title','Giriş başlığı','text'], ['hero_lead','Giriş açıklaması','textarea'],
+      ['primary_label','Koyu düğmenin yazısı','text'], ['primary_url','Koyu düğmenin bağlantısı','text'], ['secondary_label','Açık düğmenin yazısı','text'], ['secondary_url','Açık düğmenin bağlantısı','text'],
     ],
     prototype: [
-      ['hero_eyebrow','Hero üst etiketi','text'], ['hero_title','Hero başlığı','text'], ['hero_lead','Hero açıklaması','textarea'],
-      ['primary_label','Ana CTA yazısı','text'], ['primary_url','Ana CTA bağlantısı','text'], ['secondary_label','İkinci CTA yazısı','text'], ['secondary_url','İkinci CTA bağlantısı','text'],
+      ['hero_title','Giriş başlığı','text'], ['hero_lead','Giriş açıklaması','textarea'],
+      ['primary_label','Koyu düğmenin yazısı','text'], ['primary_url','Koyu düğmenin bağlantısı','text'], ['secondary_label','Açık düğmenin yazısı','text'], ['secondary_url','Açık düğmenin bağlantısı','text'],
     ],
     about: [
-      ['hero_eyebrow','Hero üst etiketi','text'], ['hero_title','Hero başlığı','text'], ['hero_lead','Hero açıklaması','textarea'],
-      ['primary_label','Ana CTA yazısı','text'], ['primary_url','Ana CTA bağlantısı','text'], ['secondary_label','İkinci CTA yazısı','text'], ['secondary_url','İkinci CTA bağlantısı','text'],
+      ['hero_title','Giriş başlığı','text'], ['hero_lead','Giriş açıklaması','textarea'],
+      ['primary_label','Koyu düğmenin yazısı','text'], ['primary_url','Koyu düğmenin bağlantısı','text'], ['secondary_label','Açık düğmenin yazısı','text'], ['secondary_url','Açık düğmenin bağlantısı','text'],
     ],
     contact: [
-      ['hero_eyebrow','Hero üst etiketi','text'], ['hero_title','Hero başlığı','text'], ['hero_lead','Hero açıklaması','textarea'],
+      ['hero_title','Giriş başlığı','text'], ['hero_lead','Giriş açıklaması','textarea'],
     ],
   };
 
@@ -41,7 +37,7 @@
     if ($('#bgSiteContentLauncher')) return;
     const launcher = document.createElement('button');
     launcher.id = 'bgSiteContentLauncher'; launcher.className='bg-site-content-launcher'; launcher.type='button';
-    launcher.innerHTML='<span>Site İçerikleri</span><b>V3.1.76</b>';
+    launcher.innerHTML='<span>Site metinleri</span><b>Girişler</b>';
     launcher.addEventListener('click', open);
     document.body.appendChild(launcher);
 
@@ -49,7 +45,7 @@
     modal.id='bgSiteContentModal'; modal.className='bg-site-content-modal'; modal.hidden=true;
     modal.innerHTML=`<div class="bg-site-content-backdrop" data-site-content-close></div>
       <section class="bg-site-content-shell" role="dialog" aria-modal="true" aria-labelledby="bgSiteContentTitle">
-        <header class="bg-site-content-header"><div><p>BG STUDIO 3D · İÇERİK MERKEZİ</p><h2 id="bgSiteContentTitle">Site İçerik Yönetimi</h2><span>Metinleri ve ana sayfadaki ürün yerleşimlerini, hangi ürünün hangi kartta görüneceğine kadar yönet.</span></div><button type="button" data-site-content-close aria-label="Kapat">×</button></header>
+        <header class="bg-site-content-header"><div><h2 id="bgSiteContentTitle">Site metinleri</h2><span>Sayfaların giriş başlığı, açıklaması ve düğmeleri.</span></div><button type="button" data-site-content-close aria-label="Kapat">×</button></header>
         <div class="bg-site-content-body"><nav id="bgSiteContentTabs" class="bg-site-content-tabs"></nav><main id="bgSiteContentEditor" class="bg-site-content-editor"><div class="bg-site-content-loading">İçerikler yükleniyor...</div></main></div>
       </section>`;
     document.body.appendChild(modal);
@@ -81,9 +77,10 @@
       const value=values[key]??'';
       return `<label class="${type==='textarea'?'wide':''}"><span>${esc(label)}</span>${type==='textarea'?`<textarea data-key="${key}" rows="4">${esc(value)}</textarea>`:`<input data-key="${key}" value="${esc(value)}">`}</label>`;
     }).join('');
-    const placementManager=section==='home'?`<section class="bg-site-content-card"><div class="bg-site-content-card-head"><div><b>Ana Sayfa · Giriş</b><small>İlk ekrandaki 14 ürün, Ürünler bölümünde "Öne çıkar" işaretli olanlardan oradaki sırayla gelir. Boş kalan yerler katalogdan dolar. Yeni ürün, fiyat ve kategori kendiliğinden eklenir.</small></div></div></section>`:'';
+    const placementManager=section==='home'?`<section class="bg-site-content-card"><div class="bg-site-content-card-head"><div><b>Ana sayfadaki ürünler</b><small>İlk ekrandaki 14 ürün, Ürünler bölümünde "Öne çıkar" işaretli olanlardan oradaki sırayla gelir. Boş kalan yerler katalogdan dolar. Yeni ürün, fiyat ve kategori kendiliğinden eklenir. Ana sayfanın yazıları tasarımın parçasıdır, buradan değişmez.</small></div></div></section>`:'';
+    if(!rows){ editor.innerHTML=placementManager; return; }
     editor.innerHTML=`<form id="bgSiteContentForm" data-section="${section}">
-      <section class="bg-site-content-card"><div class="bg-site-content-card-head"><div><b>${esc(SECTIONS.find(x=>x[0]===section)?.[1]||section)}</b><small>Boş bırakırsan mevcut güvenli varsayılan korunur. Bağlantılarda site içi yol veya https adresi kullan.</small></div></div><div class="bg-site-content-grid">${rows}</div></section>
+      <section class="bg-site-content-card"><div class="bg-site-content-card-head"><div><b>${esc(SECTIONS.find(x=>x[0]===section)?.[1]||section)}</b><small>Boş bıraktığın alan sitedeki hazır metne döner. Başlıkta *yıldız* arasına yazdığın bölüm vurgulu görünür.</small></div></div><div class="bg-site-content-grid">${rows}</div></section>
       ${placementManager}
       <div class="bg-site-content-savebar"><span id="bgSiteContentState">Değişiklik bekleniyor.</span><button class="primary" type="submit">Kaydet ve siteyi oluştur</button></div>
     </form>`;

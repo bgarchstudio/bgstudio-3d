@@ -77,7 +77,10 @@ def _foto(kaynak, alt, prefix, sizes, dik=''):
             return sar(f'<img src="{prefix}{VITRIN}{kare}.webp" srcset="{kucuk} 480w, {prefix}{VITRIN}{kare}.webp {boy[0]}w" sizes="{sizes}" '
                     f'width="{boy[0]}" height="{boy[1]}" alt="{esc(alt)}" loading="lazy" decoding="async">')
         return f'<img src="{kucuk}" width="480" height="320" alt="{esc(alt)}" loading="lazy" decoding="async">'
-    return f'<img src="{prefix}{esc(kaynak)}" width="1600" height="900" alt="{esc(alt)}" loading="lazy" decoding="async">'
+    from PIL import Image
+    with Image.open(dosya) as m:
+        w, h = m.size
+    return f'<img src="{prefix}{esc(kaynak)}" width="{w}" height="{h}" alt="{esc(alt)}" loading="lazy" decoding="async">'
 
 
 def _giris(fiyat, tl, prefix):

@@ -50,6 +50,11 @@ window.bgBuyukYukle = async (file, { ref, customer, ilerleme }) => {
     }
   }
 };
+// Dosyalar yüklenince BG Studio'nun telefonuna bildirim gider; olmazsa gönderim etkilenmez.
+window.bgHaberVer = () => {
+  const u = new URL('litofan-ortak.js', bgBetikYolu); u.search = new URL(bgBetikYolu).search;
+  import(u.href).then(({ servis }) => servis({ is: 'yeni' }, true)).catch(() => {});
+};
 // Talebin özeti düz bir karta yazılır (klasörde "Talep özeti.png")
 window.bgOzetKarti = (satirlar) => new Promise((tamam, olmadi) => {
   const cv = document.createElement('canvas'), c = cv.getContext('2d'), yazi = [];

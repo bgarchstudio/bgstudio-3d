@@ -23,7 +23,7 @@
     launcher.id = 'bgProjectAdminLauncher';
     launcher.className = 'bg-project-admin-launcher';
     launcher.type = 'button';
-    launcher.innerHTML = '<span>Projeler</span><b>Case Study</b>';
+    launcher.innerHTML = '<span>Projeler</span><b>Detay sayfaları</b>';
     launcher.addEventListener('click', openManager);
     document.body.appendChild(launcher);
 
@@ -35,7 +35,7 @@
       <div class="bg-project-admin-backdrop" data-project-close></div>
       <section class="bg-project-admin-shell" role="dialog" aria-modal="true" aria-labelledby="bgProjectAdminTitle">
         <header class="bg-project-admin-header">
-          <div><p>BG STUDIO 3D · V3.1.74</p><h2 id="bgProjectAdminTitle">Proje / Case Study Yönetimi</h2><span>Projeler sayfasındaki içerik, sıralama, görseller ve SEO burada yönetilir.</span></div>
+          <div><h2 id="bgProjectAdminTitle">Proje detay sayfaları</h2><span>Projeler sayfasındaki sıra, detay metni, galeri ve Google bilgisi. Yeni iş eklemek için “Projeler ve referanslar”ı kullan.</span></div>
           <div class="bg-project-admin-head-actions"><a href="/projeler/" target="_blank" rel="noopener">Projeleri aç ↗</a><button type="button" data-project-close aria-label="Kapat">×</button></div>
         </header>
         <div class="bg-project-admin-layout">
@@ -146,7 +146,7 @@
           <div class="bg-project-admin-grid two"><label class="check"><input id="pa_active" type="checkbox" ${item.project_active ? 'checked':''}> Projeler sayfasında yayınla</label><label>Sıra<input id="pa_sort" type="number" min="1" max="9999" value="${escapeHtml(item.sort_order || 999)}"></label></div>
         </section>
 
-        <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Kimlik & anlatım</b><span>Case study sayfasındaki ana içerik.</span></div>
+        <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Kimlik & anlatım</b><span>Detay sayfasındaki ana içerik.</span></div>
           <div class="bg-project-admin-grid two"><label>Müşteri / işletme<input id="pa_client" maxlength="120" value="${escapeHtml(item.client)}"></label><label>Sektör<input id="pa_sector" maxlength="120" value="${escapeHtml(item.sector)}"></label></div>
           <label>Proje başlığı<input id="pa_title" maxlength="180" value="${escapeHtml(item.title)}"></label>
           <label>Kısa özet<textarea id="pa_summary" rows="3" maxlength="800">${escapeHtml(item.summary)}</textarea></label>
@@ -156,7 +156,7 @@
           <label>Etiketler<input id="pa_tags" value="${escapeHtml((item.tags || []).join(', '))}" placeholder="NFC, QR, Dijital Menü"></label>
         </section>
 
-        <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Görseller</b><span>Kapak ve en fazla 6 proje detayı. Görseller orijinal oranıyla gösterilir.</span></div>
+        <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Görseller</b><span>Kapak (ideal 1600×1200, 4:3 yatay) ve en fazla 6 detay fotoğrafı.</span></div>
           <div class="bg-project-admin-media-row">
             <div class="bg-project-admin-cover" id="paCoverPreview">${cover ? `<img src="${escapeHtml(cover)}" alt="Kapak">` : '<span>Kapak görseli yok</span>'}</div>
             <div class="bg-project-admin-media-actions"><label class="file-btn">Kapak seç<input id="pa_cover_file" type="file" accept="image/*" hidden></label><label class="check"><input id="pa_cover_clear" type="checkbox"> Kapak görselini kaldır</label><small>Yeni kapak seçmezsen mevcut kaynak görseli korunur.</small></div>
@@ -167,8 +167,8 @@
 
         ${isNfc ? `<section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Okutma ve Google yorumu</b><span>Sayılar BG Studio NFC sisteminden otomatik gelir, buradan girilmez.</span></div></section>` : ''}
 
-        <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>SEO</b><span>Boş bırakılırsa proje başlığı ve özeti otomatik değerlendirilir.</span></div>
-          <label>SEO title<input id="pa_seo_title" maxlength="180" value="${escapeHtml(item.seo_title)}"></label><label>SEO description<textarea id="pa_seo_description" rows="3" maxlength="220">${escapeHtml(item.seo_description)}</textarea></label>
+        <section class="bg-project-admin-section"><div class="bg-project-admin-section-title"><b>Google’da görünen</b><span>Boş bırakılırsa proje başlığı ve özeti otomatik değerlendirilir.</span></div>
+          <label>Google başlığı<input id="pa_seo_title" maxlength="180" value="${escapeHtml(item.seo_title)}"></label><label>Google açıklaması<textarea id="pa_seo_description" rows="3" maxlength="220">${escapeHtml(item.seo_description)}</textarea></label>
         </section>
 
         <footer class="bg-project-admin-savebar"><span id="bgProjectSaveState">Değişiklik bekleniyor.</span><button class="primary" type="submit">Kaydet ve siteyi güncelle</button></footer>
@@ -264,7 +264,7 @@
 
   async function resetProject() {
     const item = current(); if (!item || !item.managed) { alert('Bu proje zaten kaynak kaydı kullanıyor.'); return; }
-    if (!confirm('Bu projenin özel Case Study ayarlarını sıfırlayıp kaynak saha kaydına dönmek istiyor musun?')) return;
+    if (!confirm('Bu projenin özel detay ayarlarını sıfırlayıp kaynak saha kaydına dönmek istiyor musun?')) return;
     try {
       const response = await api('/api/projects-admin/reset', { method:'POST', body:JSON.stringify({ id:item.id }) });
       const data = await response.json(); if (!response.ok || !data.ok) throw new Error(data.error || data.message || 'Sıfırlama başarısız.');

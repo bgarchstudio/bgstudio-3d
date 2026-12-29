@@ -202,7 +202,7 @@
     arrive(root, /^#masa-(\d+)$/, ([, n]) => go(sizeFor(sizes.map(row => row[0]), n)));
   });
 
-  // Hızlı Bağlantı Standı: 3 ya da 4 bağlantı üstten seçilir; boş yeri müşteri doldurur.
+  // Hızlı Bağlantı Standı: 3 ya da 4 bağlantı üstten seçilir; hazır gelen sıra öneridir, hiç boş açılmaz. 4'e geçince ilk boştaki öneri (IBAN) eklenir.
   document.querySelectorAll('[data-kur-hizli]').forEach(root => {
     const all = name => [...root.querySelectorAll(`[data-${name}]`)], place = JSON.parse(root.dataset.yer), counts = all('hizli-sayi'), photos = all('g');
     const draw = note => {
@@ -215,11 +215,11 @@
       root.querySelector('[data-hizli-ad]').textContent = `${n} bağlantı, ilk 12 ay dahil`;
       root.querySelector('[data-hizli-git]').href = order(`Merhaba BG Studio 3D, ${n} bağlantılı Hızlı Bağlantı Standı (${price}) istiyorum.\nSoldan sağa sıra:\n${links.order()}\nİşletmemin adı: \nStand adedi: `);
     };
-    const links = linkPicker(root, [INSTAGRAM, GOOGLE, null], n => n === 3 ? 'Stand üç bağlantı taşır. Birini çıkarın ya da 4 bağlantıyı seçin.' : 'Stand dört bağlantı taşır. Önce çıkarmak istediğinize dokunun.', draw);
+    const links = linkPicker(root, [INSTAGRAM, GOOGLE, WHATSAPP], n => n === 3 ? 'Stand üç bağlantı taşır. Birini çıkarın ya da 4 bağlantıyı seçin.' : 'Stand dört bağlantı taşır. Önce çıkarmak istediğinize dokunun.', draw);
     const setCount = n => {
       if (n === links.picks.length) return;
       if (n === 3) links.picks = [...links.picks.filter(k => k !== null), null, null, null].slice(0, 3);
-      else links.picks.push(null);
+      else links.picks.push([IBAN, WHATSAPP, GOOGLE, INSTAGRAM].find(k => !links.picks.includes(k)));
       draw();
     };
     counts.forEach(b => b.addEventListener('click', () => setCount(Number(b.dataset.hizliSayi))));

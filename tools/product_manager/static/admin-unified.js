@@ -57,7 +57,7 @@
 
     const typeButton = Array.from(document.querySelectorAll('button')).find((el) => {
       const t = fold(el.textContent);
-      return t.includes('nfc') && t.includes('referans');
+      return t.includes('nfc') && el.dataset.kind === 'nfc';
     });
     if (typeButton && typeButton.parentElement) typeButton.parentElement.classList.add('bg-v3182-type-tabs');
 
