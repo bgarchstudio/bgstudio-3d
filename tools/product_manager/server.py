@@ -2050,6 +2050,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(SY.ekran(int((parse_qs(u.query).get('gun') or ['7'])[0]), read_products()))
             except (SY.SayacHatasi, ValueError) as hata:
                 return self.send_json({'ok': False, 'error': str(hata)}, 502)
+        if u.path == '/api/sayilar/studyo':
+            import sayilar as SY
+            try:
+                eklenen, cikan, bekleyen = SY.studyo_esle()
+                return self.send_json({'ok': True, 'eklenen': eklenen, 'cikan': cikan, 'bekleyen': bekleyen})
+            except (SY.SayacHatasi, KeyError, TypeError, ValueError) as hata:
+                return self.send_json({'ok': False, 'error': str(hata) if isinstance(hata, SY.SayacHatasi) else 'Stüdyo siparişleri okunamadı.'}, 502)
         if u.path == '/api/projects-admin':
             return self.send_json({'ok': True, 'items': project_admin_items(), 'root': str(ROOT), 'storage': storage_status()})
         if u.path == '/api/site-content-v3175':
@@ -2461,13 +2468,16 @@ class Handler(BaseHTTPRequestHandler):
                 result = build_site()
                 return self.send_json({'ok': True, 'message': message, 'items': items, 'result': result})
 
-            if self.path in ('/api/sayilar/satis', '/api/sayilar/satis-sil'):
+            if self.path in ('/api/sayilar/satis', '/api/sayilar/satis-sil', '/api/sayilar/satis-tutar'):
                 import sayilar as SY
                 payload = self.read_json()
                 try:
                     if self.path.endswith('-sil'):
                         SY.satis_sil(str(payload.get('id') or ''))
                         return self.send_json({'ok': True, 'message': 'Satış kaydı silindi.'})
+                    if self.path.endswith('-tutar'):
+                        SY.satis_tutar(str(payload.get('id') or ''), payload.get('tutar'))
+                        return self.send_json({'ok': True, 'message': 'Tutar değişti.'})
                     SY.satis_ekle(payload)
                     return self.send_json({'ok': True, 'message': 'Satış kaydedildi.'})
                 except ValueError as hata:

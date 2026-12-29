@@ -5,8 +5,9 @@
 """
 from datetime import date, datetime, timedelta
 from html import unescape
+from urllib.parse import parse_qs
 from urllib.request import Request, urlopen
-import json, re, uuid
+import base64, json, re, threading, uuid
 
 from storage import APP_HOME, ROOT, create_db_backup, get_collection, set_collection
 
@@ -18,6 +19,9 @@ KAYNAK = {'google': 'Google', 'instagram': 'Instagram', 'yapay-zeka': 'Yapay zek
 SAYFA = {'/litofan-lamba/': 'Fotoğraflı Litofan Lamba', '/bebek-dogum-harfi/': 'Bebek Doğum Harfi', '/isimli-kalemlik/': 'İsimli Kalemlik', '/isimli-makyaj-organizeri/': 'İsimli Makyaj Organizeri',
          '/isimli-taki-standi/': 'İsimli Takı Standı', '/kisiye-ozel-3d-figur/': 'Kişiye Özel 3D Figür', '/nfc-qr/hizli-baglanti/': 'Hızlı Bağlantı Standı', '/nfc-qr/masa-erisim-karti/': 'Masa Erişim Kartı',
          '/nfc-qr/restoran/': 'Restoran Sistemleri', '/nfc-qr/feedback/': 'Değerlendirme Standları'}
+# Satış listesi: katalog ürünleri panelden kendiliğinden gelir; bunlar ürün kaydı olmayan stand ve kartlar.
+STAND = ('Hızlı Bağlantı Standı', 'Google Yorum Standı', 'Premium Feedback Duo', 'Premium Feedback Trio', 'Masa Erişim Kartı', 'Restoran Paketi', 'Wi-Fi Standı', 'Yıllık yenileme')
+
 
 class SayacHatasi(Exception):
     pass
@@ -83,7 +87,7 @@ def ekran(gun, urun_listesi):
     bagli = AYAR.is_file()
     satir = _oku((bugun - timedelta(days=2 * gun - 1)).isoformat(), bugun.isoformat()) if bagli else []
     return {'ok': True, 'bagli': bagli, 'gun': gun, **ozetle(satir, satis, gun, bugun, urunler), 'satislar': satis[:30],
-            'secenek': sorted(urunler.values(), key=str.casefold)}
+            'secenek': sorted({*urunler.values(), *(ad for yol, ad in SAYFA.items() if not yol.startswith('/nfc-qr/')), *STAND}, key=lambda a: a.casefold().translate(str.maketrans('çğıöşü', 'cgiosu')))}
 
 
 def _tutar(metin):
@@ -112,8 +116,108 @@ def satis_ekle(veri):
 
 def satis_sil(kimlik):
     hepsi = satislar()
-    kalan = [s for s in hepsi if s['id'] != kimlik]
-    if len(kalan) == len(hepsi):
+    giden = [s for s in hepsi if s['id'] == kimlik]
+    if not giden:
         raise ValueError('Satış kaydı bulunamadı.')
     create_db_backup('satis-silmeden-once')
-    set_collection('satislar', kalan)
+    if giden[0].get('siparis'):      # stüdyodan geleni kullanıcı sildiyse bir daha kendiliğinden eklenmez
+        set_collection('satis_atlanan', get_collection('satis_atlanan', []) + [giden[0]['siparis']])
+    set_collection('satislar', [s for s in hepsi if s['id'] != kimlik])
+
+
+def satis_tutar(kimlik, tutar):
+    """Kargo ya da indirim yüzünden gerçekte alınan para farklıysa kullanıcı tutarı düzeltir."""
+    hepsi, yeni = satislar(), _tutar(tutar)
+    if not any(s['id'] == kimlik for s in hepsi):
+        raise ValueError('Satış kaydı bulunamadı.')
+    set_collection('satislar', [{**s, 'tutar': yeni} if s['id'] == kimlik else s for s in hepsi])
+
+
+# ---------------------------------------------------------------- Stüdyo: "Tamamlandı" denen sipariş satış olur
+# Servis ve anahtar stüdyonun kendi dosyalarındadır; depoya yazılmaz. Müşteri adı ve telefonu alınmaz, yalnız sipariş kodu tutulur.
+STUDYO = ROOT.parent / 'modeller' / 'litofan-kup-lamba' / 'baglanti-servisi' / 'anahtar.txt'
+MODEL = {'kalemlik': '/isimli-kalemlik/', 'makyaj organizeri': '/isimli-makyaj-organizeri/', 'takı standı': '/isimli-taki-standi/', 'bebek harfi': '/bebek-dogum-harfi/'}
+
+_ESLE = threading.Lock()      # iki pencere aynı siparişi iki kez eklemesin
+
+
+def _servis(govde):
+    adres = re.search(r'https://script\.google\.com/macros/s/[\w-]+/exec', (ROOT / 'assets/js/litofan-ortak.js').read_text(encoding='utf-8'))[0]
+    istek = Request(adres, data=json.dumps({**govde, 'anahtar': STUDYO.read_text(encoding='utf-8').strip()}).encode('utf-8'), headers={'Content-Type': 'text/plain;charset=utf-8'})
+    try:
+        with urlopen(istek, timeout=30) as cevap:
+            yanit = json.loads(cevap.read().decode('utf-8'))
+    except Exception as hata:
+        raise SayacHatasi('Stüdyo siparişlerine ulaşılamadı.') from hata
+    if yanit.get('error') and yanit['error'] != 'yok':
+        raise SayacHatasi('Stüdyo siparişleri okunamadı.')
+    return yanit
+
+
+def _jpeg(b):
+    """Sipariş görselinin eni ve açıklama alanındaki tasarım yazısı."""
+    en, not_, i = 0, '', 2
+    while i + 9 < len(b) and b[i] == 0xFF and b[i + 1] != 0xDA:
+        n = int.from_bytes(b[i + 2:i + 4], 'big')
+        if b[i + 1] in (0xC0, 0xC1, 0xC2):
+            en = int.from_bytes(b[i + 7:i + 9], 'big')
+        elif b[i + 1] == 0xFE:
+            not_ = b[i + 4:i + 2 + n].decode('utf-8', 'replace')
+        i += 2 + n
+    return en, not_
+
+
+def siparis_tutari(yol, jpeg):
+    """Sayfadaki güncel fiyat: litofanda fotoğraf sayısı görselin eninden (yüz başına 1000), isimli ürünlerde harf sayısı tasarımdan. Kargo hariç."""
+    sayfa, (en, not_) = (ROOT / yol.strip('/') / 'index.html').read_text(encoding='utf-8'), _jpeg(jpeg)
+    if yol == '/litofan-lamba/':
+        fiyat = {re.search(r'value="(\d)"', x)[1]: re.search(r'data-price="([\d.]+) TL"', x)[1] for x in re.findall(r'<input[^>]*data-price="[^>]*>', sayfa)}
+        tutar = fiyat.get(str(en // 1000))
+        return float(tutar.replace('.', '')) if tutar else 0
+    ad = (parse_qs(not_.partition('=')[2]).get('ad') or [''])[0] if not_.startswith('bg-tasarim=') else ''
+    harf = len(ad.replace(' ', ''))
+    return next((t for ust, t in json.loads(re.search(r'data-fiyat="([^"]*)"', sayfa)[1]) if harf <= ust), 0) if harf else 0
+
+
+def studyo_esle():
+    """Tamamlanan siparişleri satışa çevirir; stüdyoda silinen ya da tamamlandısı geri alınan siparişi satıştan çıkarır.
+    Dönen: (eklenen, çıkan, bekleyen). Bekleyenler henüz tamamlanmamış siparişlerdir, ciroya girmez ve saklanmaz."""
+    with _ESLE:
+        return _esle()
+
+
+def _esle():
+    if not STUDYO.is_file():
+        return 0, 0, []
+    d, hepsi, atla = _servis({'is': 'siparisler'}), satislar(), set(get_collection('satis_atlanan', []))
+    var, bitmemis, yeni, bekleyen, gorulen = {s.get('siparis') for s in hepsi}, set(), [], [], set()
+    for s in d.get('siparisler', []):      # en yeni önce; aynı kod yeniden gönderildiyse son hâli geçerlidir
+        if s['kod'] in gorulen:
+            continue
+        gorulen.add(s['kod'])
+        ad = re.sub(r' · \d{8,15}$', '', s['ad'])
+        model = re.search(r' \(([^()]+)\)$', ad)
+        yol = MODEL.get(model[1] if model else '', '/litofan-lamba/')
+        kayit = d.get('durumlar', {}).get(f"{s['kod']} {ad}") or {}
+        if kayit.get('durum') != 'bitti' or kayit.get('zaman', 0) < s['zaman']:
+            bitmemis.add(s['kod'])
+            bekleyen.append({'urun': SAYFA[yol], 'tarih': datetime.fromtimestamp(s['zaman'] / 1000).date().isoformat(), 'siparis': s['kod']})
+            continue
+        if s['kod'] in var or s['kod'] in atla:
+            continue
+        an = datetime.fromtimestamp((kayit.get('t') or s['zaman']) / 1000)
+        yeni.append({'id': uuid.uuid4().hex[:12], 'urun': SAYFA[yol], 'tutar': siparis_tutari(yol, base64.b64decode(_servis({'is': 'siparis', 'id': s['id']})['veri'])),
+                     'tarih': an.date().isoformat(), 'kayit': an.isoformat(timespec='seconds'), 'siparis': s['kod'], 'dosya': s['id'], 'gonderim': s['zaman']})
+        var.add(s['kod'])
+    liste = d.get('siparisler', [])
+    listede = {s['kod'] for s in liste}
+
+    def silinmis(s):      # servis en yeni 40 siparişi verir; daha eskisi listede yok diye silinmiş sayılmaz, silindiği dosyadan doğrulanır
+        if not s.get('siparis') or s['siparis'] in listede or (len(liste) >= 40 and s.get('gonderim', 0) <= liste[-1]['zaman']):
+            return False
+        return _servis({'is': 'siparis', 'id': s.get('dosya', '')}).get('error') == 'yok'
+    kalan = [s for s in satislar() if not (s.get('siparis') and s['siparis'] in bitmemis) and not silinmis(s)]
+    cikan = len(hepsi) - len(kalan)
+    if yeni or cikan:
+        set_collection('satislar', kalan + yeni)
+    return len(yeni), cikan, bekleyen

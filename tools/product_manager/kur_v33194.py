@@ -15,7 +15,7 @@ ADLAR = [('Google yorum', 'Müşteri doğrudan yorum ekranına gelir.'), ('Insta
 ILK = (0, 1, 2)
 # 3'lü standın fotoğrafında simge yerleri: sol, üst, en, boy (%)
 # Hızlı standda kart yüzlerinin yeri: 3 ve 4 bağlantı için sol, üst (%); aynı sayılar nfc-hub.js place içinde
-HIZLI_YER = {3: ((30.22, 65.38), (45.69, 65.38), (61.07, 65.38)), 4: ((22.44, 68.4), (37.94, 68.4), (53.4, 68.4), (68.74, 68.4))}
+HIZLI_YER = {3: ((30.08, 63.02), (45.66, 63.02), (61.08, 63.02)), 4: ((22.41, 71.15), (37.92, 71.15), (53.39, 71.15), (68.71, 71.15))}
 # Premium Feedback: Duo'da simge eğik karoda, Trio'da dildeki halkanın içinde durur. Merkez, en, boy (%) ve eğim; masa/fb/fbisle.py yazar
 FB_YER = {2: ((35.274, 65.876, 21.547, 22.229, .0066, -.0094), (65.114, 66.083, 21.8, 22.363, .0066, .016)),
           3: ((20.506, 84.526, 14.827, 8.687, 0, -.0953), (49.98, 84.526, 14.826, 8.686, 0, 0), (79.485, 84.524, 14.825, 8.686, 0, .0955))}

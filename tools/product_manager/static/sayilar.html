@@ -53,7 +53,10 @@ input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--
 .btn:active,.sec button:active{transform:scale(.97)}.btn:disabled{opacity:.55;cursor:default}
 .hata{grid-column:1/-1;margin:0;color:var(--bad);font-size:14px;font-weight:600}
 .sil{min-height:44px;padding:0 4px 0 14px;border:0;background:transparent;color:var(--soft);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:13px}
+#yeniler{margin-top:22px;padding:14px 16px;border-radius:14px;background:var(--stone)}#yeniler h3{margin:0;font-size:15px;letter-spacing:-.01em}#yeniler p{margin:2px 0 8px;font-size:13px}#yeniler li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}#yeniler ul{margin:0;padding:0;list-style:none}#yeniler li span:last-child{flex:none;color:var(--soft);font-variant-numeric:tabular-nums}
 #satislar{margin-top:20px}#satislar td{vertical-align:middle;padding:3px 0}#satislar .t{white-space:nowrap;padding-left:14px}#satislar th:nth-child(2){padding-left:14px}#satislar .s{padding-left:14px}
+.ciro{color:var(--ink)!important;font-size:24px!important;font-weight:700;letter-spacing:-.02em;margin:0 0 4px!important;font-variant-numeric:tabular-nums}.studyo{font-size:13px!important;min-height:20px;margin:0 0 18px!important}
+#satislar input{width:110px;min-height:44px;padding:0 10px;text-align:right;border-color:transparent;background:var(--stone);font-variant-numeric:tabular-nums}#satislar input:hover{border-color:var(--line)}#satislar .eksik{border-color:var(--bad)}#satislar small{display:block;color:var(--soft);font-size:12.5px}
 .bos{margin:0;padding:22px;color:var(--soft);background:var(--stone);border-radius:14px;font-size:14px}
 .uyari{border-color:rgba(138,78,14,.4)}
 .yukle{opacity:.5}
@@ -81,8 +84,9 @@ input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--
     <section class="card"><h2>Nereden geldiler</h2><p>Ziyaretin başladığı yer. Adresi elle yazanlar ve bazı uygulamalar “Doğrudan” görünür.</p><ul class="cubuk" id="kaynak"></ul></section>
   </div>
   <section class="card" id="bakilan"><h2>En çok bakılan ürünler</h2><p>Sayfanın kaç kez açıldığı ve o sayfadan kaç kez WhatsApp’a basıldığı.</p><div id="urunler"></div></section>
-  <section class="card"><h2>Satış oldu</h2><p>Satış WhatsApp’ta ya da Shopier’de bittiği için buraya sen yazarsın. Yalnız bu bilgisayarda durur, siteye çıkmaz.</p>
+  <section class="card"><h2>Satışlar ve ciro</h2><p>Stüdyoda ya da telefonda “Tamamlandı” dediğin kişiye özel siparişler buraya kendiliğinden düşer, stüdyodan sildiğin buradan da çıkar. Katalog ürünlerini, standları ve Shopier satışlarını sen yazarsın. Yalnız bu bilgisayarda durur, siteye çıkmaz.</p><p class="ciro" id="ciro"></p><p class="studyo" id="studyo" role="status"></p>
     <form id="form" autocomplete="off" novalidate><label>Ürün<input id="urun" list="liste" maxlength="120" placeholder="Seç ya da yaz"></label><datalist id="liste"></datalist><label>Tutar (TL)<input id="tutar" inputmode="decimal" maxlength="14" placeholder="1.499"></label><label>Tarih<input id="tarih" type="date"></label><button class="btn" id="ekle">Satışı kaydet</button><p class="hata" id="hata" role="alert" hidden></p></form>
+    <div id="yeniler" hidden></div>
     <div id="satislar"></div></section>
   <section class="card"><h2>Kendi ziyaretlerini saydırma</h2><p style="margin:0">Siteyi kendi telefonunda ve bilgisayarında bir kez şu adresle aç, o tarayıcı bir daha sayılmaz: <b style="overflow-wrap:anywhere;color:var(--ink)">3d.bgstudio.com.tr/#sayma</b></p></section>
 </main>
@@ -117,7 +121,7 @@ input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--
   }
 
   function satisCiz(liste) {
-    $('satislar').innerHTML = liste.length ? `<table><thead><tr><th>Ürün</th><th>Tarih</th><th class="s">Tutar</th><th></th></tr></thead><tbody>${liste.map(s => `<tr><td>${esc(s.urun)}</td><td class="t">${gunYaz(s.tarih)}</td><td class="s">${tl(s.tutar)}</td><td class="s"><button class="sil" type="button" data-sil="${esc(s.id)}" aria-label="${esc(s.urun)} satışını sil">Sil</button></td></tr>`).join('')}</tbody></table>` : '<p class="bos">Henüz satış yazılmadı. İlk satışı yukarıdan ekle.</p>';
+    $('satislar').innerHTML = liste.length ? `<table><thead><tr><th>Ürün</th><th>Tarih</th><th class="s">Tutar (TL)</th><th></th></tr></thead><tbody>${liste.map(s => `<tr><td>${esc(s.urun)}${s.siparis ? `<small>Stüdyo, ${esc(s.siparis)}</small>` : ''}</td><td class="t">${gunYaz(s.tarih)}</td><td class="s"><input data-tutar="${esc(s.id)}" class="${s.tutar ? '' : 'eksik'}" inputmode="decimal" maxlength="14" value="${s.tutar ? tl(s.tutar).slice(0, -3) : ''}" placeholder="Tutar yaz" aria-label="${esc(s.urun)} tutarı, TL"></td><td class="s"><button class="sil" type="button" data-sil="${esc(s.id)}" aria-label="${esc(s.urun)} satışını sil">Sil</button></td></tr>`).join('')}</tbody></table>` : '<p class="bos">Henüz satış yazılmadı. İlk satışı yukarıdan ekle.</p>';
   }
 
   function ciz(v) {
@@ -139,7 +143,7 @@ input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--
       $('uyariYazi').textContent = 'Sayaç açıldığında ziyaretler, kaynaklar ve en çok bakılan ürünler burada çıkar. Satışlarını şimdiden yazabilirsin.';
     }
     $('liste').innerHTML = v.secenek.map(a => `<option value="${esc(a)}">`).join('');
-    satisCiz(v.satislar);
+    $('ciro').textContent = `${tl(d.ciro)} ciro, son ${donemde.replace(/da$|de$/, '')}`; satisCiz(v.satislar);
   }
 
   async function yukle() {
@@ -158,6 +162,20 @@ input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--
   }
   const gonder = async (yol, veri) => { const r = await fetch(yol, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(veri) }), v = await r.json(); if (!v.ok) throw new Error(v.error || 'Kaydedilemedi.'); return v; };
 
+  $('satislar').addEventListener('change', async e => {
+    const k = e.target.closest('[data-tutar]'); if (!k) return;
+    try { toast((await gonder('/api/sayilar/satis-tutar', { id: k.dataset.tutar, tutar: k.value })).message); await yukle(); } catch (err) { k.classList.add('eksik'); toast(err.message); }
+  });
+  const studyo = async () => { // sayılar beklemeden açılır, stüdyo arkadan gelir
+    $('studyo').textContent = 'Stüdyodaki siparişlere bakılıyor.';
+    try {
+      const v = await (await fetch('/api/sayilar/studyo', { cache: 'no-store' })).json(); if (!v.ok) throw new Error(v.error);
+      if (v.eklenen || v.cikan) await yukle();
+      const b = v.bekleyen || []; $('yeniler').hidden = !b.length;
+      $('yeniler').innerHTML = b.length ? `<h3>${say(b.length)} yeni sipariş</h3><p>Stüdyoda “Tamamlandı” deyince ciroya eklenir.</p><ul>${b.map(s => `<li><span>${esc(s.urun)}</span><span>${esc(s.siparis)}, ${gunYaz(s.tarih)}</span></li>`).join('')}</ul>` : '';
+      $('studyo').textContent = v.eklenen ? `Stüdyodan ${say(v.eklenen)} yeni satış eklendi.` : v.cikan ? 'Stüdyoda silinen ya da geri alınan sipariş satışlardan çıktı.' : 'Stüdyo ile güncel.';
+    } catch (e) { $('studyo').textContent = `${e instanceof TypeError ? 'Stüdyo siparişlerine ulaşılamadı.' : e.message} Sayfayı yenileyince yeniden denenir.`; }
+  };
   $('sec').addEventListener('click', e => { const b = e.target.closest('[data-gun]'); if (!b) return; gun = +b.dataset.gun; for (const x of $('sec').children) x.setAttribute('aria-pressed', x === b); yukle(); });
   $('geri').addEventListener('click', () => { location.href = 'index.html'; });
   $('tarih').value = $('tarih').max = bugun();
@@ -172,7 +190,7 @@ input:focus{outline:2px solid var(--bronze);outline-offset:0;border-color:var(--
     b.disabled = true;
     try { toast((await gonder('/api/sayilar/satis-sil', { id: b.dataset.sil })).message); await yukle(); } catch (err) { toast(err.message); b.disabled = false; }
   });
-  yukle();
+  yukle().then(studyo);
 })();
 </script>
 </body>

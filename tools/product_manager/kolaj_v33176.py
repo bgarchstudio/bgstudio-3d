@@ -15,9 +15,6 @@ YEDEK = ('litofan-lamba', 'isimli-makyaj-organizeri', 'isimli-kalemlik', 'dekora
 # Müşterinin sitede tasarladığı ürünler: düğmede "Tasarla" yazar.
 OZEL = {'litofan-lamba': 'Fotoğrafların gece lambasının yüzlerine işlenir, ışık yanınca ortaya çıkar.', 'isimli-kalemlik': 'Önü isminin harflerinden oluşan masa kalemliği.', 'isimli-makyaj-organizeri': 'Fırçalar arkada, rujlar önde, ismin ortada.',
         'isimli-taki-standi': 'Baş harfin küpe panosu, ismin önünde.', 'bebek-dogum-harfi': 'Doğum tarihi, saati, boyu ve kilosu baş harfinde.'}
-# Kategori çubuğundaki kısa adlar (anahtar, kısa ad, tam ad). Burada olmayan yeni kategori çubuğa kendi adıyla eklenir.
-KAT = {a: (b, t) for a, b, t in (('dekoratif-duvar', 'Dekor', 'Dekoratif & Duvar'), ('aydinlatma', 'Aydınlatma', 'Aydınlatma'), ('hediye-kisiye-ozel', 'Hediye', 'Hediye & Kişiye Özel'), ('gaming-masaustu', 'Masaüstü', 'Gaming & Masaüstü'), ('anahtarlik-aksesuar', 'Anahtarlık', 'Anahtarlık & Aksesuar'), ('pratik-fonksiyonel', 'Pratik', 'Pratik & Fonksiyonel'), ('ev-duzen', 'Ev', 'Ev & Düzen'), ('taki-makyaj', 'Makyaj', 'Takı & Makyaj'), ('oyun-pet', 'Oyuncak ve pet', 'Oyuncak & Pet'))}
-BIRLIK = {'oyun-oyuncak': 'oyun-pet', 'pet-urunleri': 'oyun-pet'}
 
 _e = lambda s: html.escape(str(s), quote=True)
 _tl = lambda n: f'{int(n):,}'.replace(',', '.')
@@ -48,10 +45,10 @@ def urunler(root):
         yol = re.search(r'href="\.\./([^"]+)"', a)[1]
         ad = yol.strip('/').split('/')[-1]
         p = veri.get(ad, {})
-        kat = re.search(r'data-category="([^" ]+)[^"]*"', a)[1]      # ilk yazılan asıl kategoridir
+        kat = re.search(r'data-category="([^"]*)"', a)[1].split()      # Ürünler sayfasındaki gibi: ürün uyduğu her kategoride görünür
         kisa, tam = _fiyat(ad, p, a)
         gorsel = re.search(r'srcset="([^"]+)"', a) or re.search(r'<img[^>]*\ssrc="([^"]+)"', a)
-        cikti.append(dict(ad=ad, yol=yol, kat=BIRLIK.get(kat, kat), etiket=_duz(re.search(r'catalog-card-category">(.*?)</span>', a, re.S)[1]), isim=_duz(re.search(r'<h3>(.*?)</h3>', a, re.S)[1]), kisa=kisa, tam=tam,
+        cikti.append(dict(ad=ad, yol=yol, kat=kat, isim=_duz(re.search(r'<h3>(.*?)</h3>', a, re.S)[1]), kisa=kisa, tam=tam,
                           gorsel=gorsel[1].replace('../', ''), acik=_duz(p.get('card_description') or p.get('description') or OZEL.get(ad, '')), one='data-featured="1"' in a, sira=p.get('featured_order'), kno=int(re.search(r'data-order="(\d+)"', a)[1])))
     return cikti
 
@@ -75,15 +72,15 @@ def _kart(u, i, yer):
     else:                                                         # ötekiler: betik gerekince indirir
         sinif, stil, im = 'kj-k kj-y is-yok', '', f'<img data-src="{ilk}" data-srcset="{_e(u["gorsel"])}" {ort} decoding="async" loading="eager">'
     ek = (f' data-tam="{_e(u["tam"])}"' if u['tam'] != u['kisa'] else '') + (' data-git="Tasarla"' if u['ad'] in OZEL else '')
-    return (f'<li class="{sinif}" data-t="{_e(u["kat"])}"{" data-lamba" if u["ad"] == "litofan-lamba" else ""}{stil}><span class="kj-iy"><a class="kj-a" href="{_e(u["yol"])}" data-ad="{_e(u["isim"])}" data-acik="{_e(u["acik"])}"{ek}>'
+    return (f'<li class="{sinif}" data-t="{_e(" ".join(u["kat"]))}"{" data-lamba" if u["ad"] == "litofan-lamba" else ""}{stil}><span class="kj-iy"><a class="kj-a" href="{_e(u["yol"])}" data-ad="{_e(u["isim"])}" data-acik="{_e(u["acik"])}"{ek}>'
             f'<span class="kj-yuz">{im}<span class="kj-fiyat">{_e(u["kisa"])}</span></span></a></span></li>')
 
 
 def bolum(root):
     U = urunler(root); V = vitrin(U); n = len(U)
-    var = {u['kat'] for u in U}
-    kat = [(a, *KAT[a]) for a in KAT if a in var] + [(a, b, b) for a, b in {u['kat']: u['etiket'] for u in U if u['kat'] not in KAT}.items()]
-    dugme = f'<button type="button" data-k="" aria-pressed="true">Tümü <i>{n}</i></button>' + ''.join(f'<button type="button" data-k="{_e(a)}" data-ad="{_e(t)}" aria-pressed="false">{_e(b)} <i>{sum(u["kat"] == a for u in U)}</i></button>' for a, b, t in kat)
+    # Kategori çubuğu Ürünler sayfasının süzgeçlerinden okunur: aynı ad, aynı sıra, aynı sayı.
+    kat = [(a, _duz(b)) for a, b in re.findall(r'data-filter="([^"]+)"[^>]*>\s*<span class="filter-label">(.*?)</span>', (root / 'urunler/index.html').read_text(encoding='utf-8'), re.S) if a != 'all']
+    dugme = f'<button type="button" data-k="" aria-pressed="true">Tümü <i>{n}</i></button>' + ''.join(f'<button type="button" data-k="{_e(a)}" data-ad="{_e(b)}" aria-pressed="false">{_e(b)} <i>{sum(a in u["kat"] for u in U)}</i></button>' for a, b in kat)
     sirali = sorted(U, key=lambda u: V.index(u['ad']) if u['ad'] in V else len(YER))
     kartlar = ''.join(_kart(u, i, YER[i] if i < len(V) else None) for i, u in enumerate(sirali))
     foto = ''.join(f'<label><input type="radio" name="kj-adet" value="{x}" data-fiyat="{_tl(LT.PRICES[x])} TL"{" checked" if x == 5 else ""}>{x} fotoğraf</label>' for x in (4, 5))

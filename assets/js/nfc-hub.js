@@ -296,7 +296,7 @@
 (() => {
   const all = [...document.querySelectorAll('[data-kur]')];
   if (!all.length) return;
-  const place = { 3: [30.22, 45.69, 61.07], 4: [22.44, 37.94, 53.4, 68.74] }, top = { 3: 65.38, 4: 68.4 }; // kur_v33194.py HIZLI_YER
+  const place = { 3: [30.08, 45.66, 61.08], 4: [22.41, 37.92, 53.39, 68.71] }, top = { 3: 63.02, 4: 71.15 }; // kur_v33194.py HIZLI_YER
   const picks = [0, 1, 2]; // sayfadaki kartlar aynı seçimi paylaşır; null boş yer
   const max = all.some(r => r.dataset.kur === 'hizli') ? 4 : 3;
   const cards = [...all[0].querySelectorAll('[data-kur-k]')];
