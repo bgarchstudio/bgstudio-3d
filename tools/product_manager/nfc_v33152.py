@@ -34,8 +34,6 @@ KARE = {
 }
 KAPASITE = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 110, 120]
 PAKET = [('baslangic', 'Başlangıç', 10, 30), ('profesyonel', 'Profesyonel', 15, 45), ('premium', 'Premium', 20, 60)]
-MENU_KAPSAM = '10 dilde tek dijital menü (Türkçe, İngilizce ve 8 dile çeviri), her üründe içindekiler, 14 alerjen ve yaklaşık kalori'
-LOGO_KAPSAM = 'Logonuzu biz hazırlarız; standda, menüde ve web sitenizde kullanılır'
 HEDEF = {'restaurant_packages': 'restoran/', 'quick_stand': 'hizli-baglanti/', 'feedback_duo': 'feedback/'}
 WA = 'https://wa.me/905302466903?text='
 # Kamera ekranındaki kodlar (29x29, satır başına onaltılık; 1 = açık kare). Standdaki kodların görünümünden çizildi,
@@ -220,8 +218,8 @@ def _paketler(fiyat, tl, prefix, secim=''):
                  f'<a class="nx-btn {"nx-btn-acik" if one else "nx-btn-cizgi"}" href="restoran/#masa-{masa}">{ad} paketini seçin</a></article>')
     ortak = ['Stand başına 3 NFC', '10 dilde Dijital Menü', 'Pakete dahil web sitesi', 'Misafir Wi-Fi ekranı', 'İşletme müşteri paneli', 'Masa bazlı raporlar', 'İsteğe bağlı değerlendirme ekranı', 'Garson çağır ve hesap iste', 'Anlık bildirimler', 'Ücretsiz bağlantı değişikliği']
     # Restoran sayfasında özellikler tek yerde, ozellik_v33212 bölümündedir.
-    alt = f'''<div class="nx-pk-alt"><div><h3>Üç pakette de var</h3><ul class="nx-tikli">{''.join(f'<li>{_TIK}{t}</li>' for t in ortak)}</ul></div>
-<div><h3>Fiyatın içinde</h3><dl class="nx-ekler"><div><dt>Dijital menü<small>{MENU_KAPSAM}</small></dt><dd>Dahil</dd></div><div><dt>Logo çizimi<small>{LOGO_KAPSAM}</small></dt><dd>Dahil</dd></div><div><dt>Kurulum ve ilk 12 ay</dt><dd>Dahil</dd></div><div><dt>Sonradan tekli stand<small>En çok 4 adet, her biri yıllık yenilemeye {tl(ek['renewal'])} ekler. Daha fazlasında iki paketin farkı ödenir, üst pakete geçilir.</small></dt><dd>{tl(ek['price'])}</dd></div></dl></div></div>
+    alt = f'''<div class="nx-pk-alt"><div><h3>Üç pakette de var</h3><ul class="nx-tikli">{''.join(f'<li>{_TIK}{t}</li>' for t in ortak)}</ul></div></div>
+<p class="oz-son"><b>Sonradan stand eklemek isterseniz: {tl(ek['price'])}</b>En çok 4 tekli stand eklenir, her biri yıllık yenilemeye {tl(ek['renewal'])} ekler. Daha fazlasında iki paketin farkını ödeyip üst pakete geçersiniz. <a class="y-bag" href="restoran/#ozellikler">Bütün özellikleri tek tek görün</a></p>
 {_hesap(fiyat, tl, prefix)}'''
     return f'''<section class="nx-fiyat" id="paket-karsilastirma"><div class="shell">{secim or f'''<div class="nx-bas"><h2>Üç pakette özellikler aynı, masa sayısı farklı.</h2><p>Başlangıç, Profesyonel ve Premium arasındaki fark masa, stand ve NFC kapasitesidir. Ayrıca QR, menü ya da logo ücreti çıkmaz.</p></div>
 <div class="nx-pk-izgara">{kart}</div>'''}
@@ -251,7 +249,7 @@ def _hesap(fiyat, tl, prefix):
 <input class="nx-kaydir" data-capacity-range type="range" min="0" max="{len(KAPASITE) - 1}" step="1" value="0" aria-label="Masa kapasitesi"><p class="nx-olcek"><span>{KAPASITE[0]}</span><span>{KAPASITE[-1]} masa</span></p><div hidden>{dugme}</div>
 <details class="nx-hepsi"><summary>{len(KAPASITE)} hazır kapasitenin tüm fiyatları</summary><div class="nx-tablo" tabindex="0" role="region" aria-label="Tüm fiyatlar"><table><thead><tr><th scope="col">Kapasite</th><th scope="col">NFC</th><th scope="col">{yil} fiyatı</th><th scope="col">Yıllık yenileme</th></tr></thead><tbody>{tablo}</tbody></table></div></details></div>
 <div class="nx-hesap-sag" data-special-package-calculator>{tutar(yil, tl(al(ilk, 'price')), tl(al(ilk, 'renewal')), 'data-special-base-price', 'data-special-renewal')}
-{dahil(f'<span data-special-qr>{n}</span> QR kod', '10 dilde dijital menü ve web sitesi', 'Logo çizimi ve kurulum', 'İlk 12 ay')}<a class="nx-btn nx-btn-acik" data-special-offer href="{rest_ileti(ilk, tl(al(ilk, 'price')))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div>'''
+{dahil(f'<span data-special-qr>{n}</span> QR kod ve yukarıdaki bütün özellikler')}<a class="nx-btn nx-btn-acik" data-special-offer href="{rest_ileti(ilk, tl(al(ilk, 'price')))}" target="_blank" rel="noopener">WhatsApp’tan isteyin</a></div></div>'''
 
 
 def tutar(yil, fiyat, yenileme, kanca='', kanca2=''):

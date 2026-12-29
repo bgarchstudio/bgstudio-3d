@@ -10,6 +10,7 @@ _BANK = _CIZ % '<path d="M4 10h16L12 4 4 10zM6 10v7M10 10v7M14 10v7M18 10v7M4 20
 _WEB = _CIZ % '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9S14.500 18.300 12 21c-2.500-2.700-3.800-5.700-3.800-9S9.500 5.700 12 3z"/>'
 
 import kur_v33194 as KUR
+import ozellik_v33212 as OZ
 
 PRICES = {'qr': 990, 'nfc': 1490, 'uc': 1990, 'ucn': 2990}                       # tek kaynak: sayfa, şema, sık sorulanlar, asistan ve llms.txt buradan okur
 _tl = lambda n: f'{n:,}'.replace(',', '.') + ' TL'
@@ -30,17 +31,6 @@ OPTIONS = [('qr', 'Yalnızca QR'), ('nfc', 'QR + NFC')]      # şemadaki adlar
 _PIN = _CIZ % '<path d="M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12z"/><path d="m12 6 .95 1.900 2.100.300-1.525 1.475.375 2.075L12 10.750l-1.900 1 .375-2.075L8.950 8.200l2.100-.300z"/>'
 _AG = _CIZ % '<circle cx="6" cy="12" r="2.500"/><circle cx="17.500" cy="5.500" r="2.500"/><circle cx="17.500" cy="18.500" r="2.500"/><path d="m8.200 10.800 7.100-4.100M8.200 13.200l7.100 4.100"/>'
 _ZIN = _CIZ % '<path d="M10 14a4 4 0 0 0 5.700 0l3-3A4 4 0 0 0 13 5.300l-1 1M14 10a4 4 0 0 0-5.700 0l-3 3A4 4 0 0 0 11 18.700l1-1"/>'
-
-LINKS = [
-    (_G, 'Google yorum', 'Yorum yazma ekranı doğrudan açılır.', 'Ekranın kaç kez açıldığı. Profiliniz bağlandığında puanınız, yorum sayınız ve en yeni yorumlarınız da tek ekranda.'),
-    (_IG, 'Instagram', 'Hesabınız açılır, takip etmek tek dokunuş kalır.', 'Hesabınızın standdan kaç kez açıldığı.'),
-    (_WA, 'WhatsApp ve duyuru kanalı', 'Size yazar ya da kampanya kanalınıza katılır.', 'Sohbetin ya da kanalın kaç kez açıldığı.'),
-    (_BANK, 'IBAN ve ödeme bilgileri', 'Hesaplarınızı görür, IBAN’ı tek dokunuşla kopyalar.', 'Ödeme sayfasının kaç kez açıldığı.'),
-    (_WEB, 'Web sitesi', 'Web siteniz açılır.', 'Sitenin kaç kez açıldığı.'),
-    (_PIN, 'Tripadvisor', 'İşletme sayfanız açılır.', 'Sayfanın kaç kez açıldığı.'),
-    (_AG, 'Diğer sosyal hesaplar', 'Facebook, TikTok, X, YouTube, LinkedIn, Pinterest, Threads, Telegram ya da Snapchat.', 'Her hesabın kendi açılış sayısı.'),
-    (_ZIN, 'Başka bir bağlantı', 'Randevu, kampanya ya da istediğiniz başka bir sayfa.', 'Bağlantının kaç kez açıldığı.'),
-]
 
 # Örnek panel: (etiket, tekil, [(simge, ad, açılış)], NFC, QR, saatler 10–23, iPhone %)
 PERIODS = [
@@ -104,7 +94,6 @@ def _panel(esc):
 
 def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=None, degisiklik=0):
     """cases: [(ad, tür, okutma, yorum artışı, görsel, proje adresi, NFC kısa adı, artış)]; image(raw, alt, sizes, eager) -> <img>"""
-    links = ''.join(f'<li><i>{ic}</i><h3>{esc(n)}</h3><p>{esc(a)}</p><p><b>Panelde</b> {esc(b)}</p></li>' for ic, n, a, b in LINKS)
     learn = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in LEARN)
     where = ''.join(f'<li><b>{esc(a)}</b><span>{esc(b)}</span></li>' for a, b in d['where'])
     real = ''.join(
@@ -124,6 +113,7 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
 <figure>{image("assets/images/yenileme/stand-google.webp", "Üstünde QR kod ve Google G simgesi olan beyaz Google yorum standı", "(max-width:1000px) 92vw, 50vw", True)}</figure></section>
 </div>
 {kur}
+{OZ.yorum(_tl, degisiklik)}
 <div class="ys">
 <section class="section-pad-sm shell ys-why"><h2>Yorum yazacak müşteriyi yolda kaybetmeyin.</h2>
 <div class="ys-paths"><div><h3>Stand yokken</h3><ol><li>Google’ı açar</li><li>İşletmenizin adını arar</li><li>Doğru profili bulur</li><li>Yorum bölümüne iner</li><li>Yorumunu yazar</li></ol></div>
@@ -132,7 +122,6 @@ def body_html(esc, d, cases, faq_block, image, quick=None, quick4=None, wifi=Non
 <section class="shell ys-track" id="takip"><div class="ys-track-card"><div class="ys-track-copy"><h2>Kaç kişi açtı, görmek isterseniz: BG Studio NFC.</h2>
 <p>Bu bölüm Google yorum standını değil, panelli BG Studio NFC sistemlerini anlatır. Orada her dokunuş işletme panelinize düşer; Google, Instagram, WhatsApp ve IBAN ayrı ayrı sayılır.</p><ul>{learn}</ul></div>
 {_panel(esc)}</div><p class="ys-fine">Panel açılışları sayar; hangi açılışın yoruma ya da ödemeye döndüğünü göstermez. Görseldeki sayılar örnektir, 4 bağlantılı bir stand içindir.</p></section>
-<section class="section-pad shell ys-links"><div class="split-title"><div><h2>Hızlı Bağlantı Standı’na neler sığar?</h2></div><p>Bir standda 3 ya da 4 bağlantı olur, standart 3’tür. Bağlantı sonradan değişirse uzaktan güncellenir, stand yeniden basılmaz. <a href="../hizli-baglanti/">Hızlı Bağlantı Standı’nı inceleyin</a>.</p></div><ul>{links}</ul></section>
 <section class="section-pad-sm shell ys-real"><div class="split-title"><div><h2>BG Studio NFC kullanan işletmelerden.</h2></div><p>İki işletmenin BG Studio NFC kayıtları. Google yorumu, sisteme geçtikten sonra işletmenin toplam yorum sayısındaki artıştır.</p></div><div class="ys-cases">{real}</div></section>
 {faq_block}
 <section class="v3169-dark-cta"><div class="shell"><div><h2>İşletmenizin adını ve stand adedini yazın.</h2><p>{esc(PRICE_LINE)}. Google işletme profilinizin adını yazmanız yeterli.</p></div><a class="primary-cta" href="{esc(order_link("nfc"))}" rel="noopener" target="_blank">WhatsApp’tan stand iste ↗</a></div></section>

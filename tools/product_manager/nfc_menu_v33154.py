@@ -89,12 +89,6 @@ def dijital_menu():
             f'<div class="nx-dm-sahne" aria-hidden="true"><div class="nx-dm-telefon"><div class="nx-dm-ekran">{_ekranlar()}<div class="dm-cubuk">{_CUBUK}</div></div></div><p>Ekranlar örnektir.</p></div></div></section>')
 
 
-PANEL_EK = [('Haftalık rapor', 'Her hafta okutma, yorum ve öne çıkanlar tek raporda.'),
-            ('Düşük puan uyarısı', 'Değerlendirme ekranında düşük puan gelirse hemen haberiniz olur.'),
-            ('Öneri Merkezi', 'Panel, sayılara bakıp ne yapabileceğinizi kısa cümlelerle söyler.'),
-            ('Telefona kurulur', 'Panel telefona uygulama gibi eklenir, bildirim gönderir.')]
-
-
 # ---------------------------------------------------------------- Panelde görülenler
 def _cubuk(satir):
     enb = max(v for _, v in satir)
@@ -135,8 +129,6 @@ def panel(tur):
     soru = ('' if tur != 'restoran' else '<li class="is-tam"><div><h3>Misafirinizin aklından geçeni görün</h3><p>Misafirler asistana en çok ne soruyor, panelinizin Menü sekmesinde görün. Glutensiz kaç kez soruldu, menünüzde kaç uygun yemek var, hangi istek karşılıksız kaldı? Menünüze ne ekleyeceğinize tahminle değil, sorulanlara bakarak karar verin. En çok sorulanlar haftalık raporunuza da gelir.</p>'
             f'<p class="nx-pb-not">Yazışmalar ve kimin sorduğu kaydedilmez, yalnız konular sayılır.</p></div>{_sorulanlar()}</li>')
     ic = soru + ''.join(f'<li class="{s}"><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' if s else f'<li><h3>{a}</h3><p>{t}</p><div class="nx-pb-veri">{v}</div></li>' for s, a, t, v in kutu)
-    # Restoranda bu dört madde ozellik_v33212 bölümünde anlatılır, burada yinelenmez.
-    ek = '' if tur == 'restoran' else f'<dl class="nx-pb-ek">{"".join(f"<div><dt>{a}</dt><dd>{t}</dd></div>" for a, t in PANEL_EK)}</dl>'
     mesaj = NX.quote('Merhaba BG Studio 3D, NFC işletme panelini görmek istiyorum.')
-    return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul>{ek}'
+    return (f'<section class="nx-panel nx-pb" id="yazilim"><div class="shell"><div class="nx-pb-bas"><h2>Misafir okutur, siz panelden görürsünüz.</h2><p>{alt}</p></div><ul class="nx-pb-izgara">{ic}</ul>'
             f'<div class="nx-pb-son"><a class="nx-btn nx-btn-acik" href="{NX.WA}{mesaj}" target="_blank" rel="noopener">Paneli görmek için yazın</a><p>Kutulardaki sayılar örnektir.</p></div></div></section>')

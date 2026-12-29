@@ -4,6 +4,7 @@ Fiyatlar nfc_fiyat.py ve panelden gelir. Görseller (assets/images/nfc/kart) Luc
 baskı modelinden render edildi; üstlerindeki QR'lar NX.KODLAR'daki, okutulunca bir yere gitmeyen örnek kodlardır. Kart seçimi ve fiyat bölümü kur_v33194.py kart(), hesabı assets/js/nfc-hub.js (data-kur-kart).
 """
 import kur_v33194 as KUR
+import ozellik_v33212 as OZ
 import nfc_alt_v33153 as NA
 import nfc_fiyat as NF
 import nfc_v33152 as NX
@@ -25,14 +26,6 @@ def _hikaye():
 <p>LuckyLand Kuşadası, içinde çocuk oyun alanı olan bir kafe. Çocuklar oynarken ebeveynler kahvesini içiyor. Onlar için çalışırken sorunu masada gördük: Stand olsa bir çocuk onu alıp başka yere bırakabilir, oyuncak sanıp yere atabilirdi.</p>
 <p>Çözümümüz, tutup kaldıracak yeri olmayan 3 mm kalınlığında bir kart oldu. Çift taraflı bantla ya da yapıştırıcıyla masaya sabitlenir, QR kodlar yerinden oynamaz.</p>
 <h3>Gerçek sorunlara gerçek çözümler üreten bir stüdyoyuz.</h3><p>Karttaki sallanan at, balonlar ve fincanlar kafenin oyun ve kahve temasından geliyor. Sizin kartınız da logonuza, renklerinize ve masanızdaki ihtiyaca göre tasarlanır.</p><p class="nx-hk-ek">Çocuklu masalar için bir ürünümüz daha var: <a href="{P}kurumsal/#telefon-tutucu-anahtarlik">logolu telefon tutucu anahtarlık</a>.</p></div></div></section>'''
-
-
-def _ekler(pricing, tl):
-    ek = pricing['extras']
-    m, w, wk = ek['card_menu'], ek['wifi_stand'], ek['wifi_stand_card']
-    return f'''<section class="nx-ikili nx-ikili-ek" id="ekler"><div class="shell"><div class="nx-bas"><h2>Yanına menü ya da Wi-Fi standı ekleyin.</h2></div><div class="nx-ikili-izgara">
-<article><h3>Dijital menü</h3><p>Karttaki hedeflerden biri menünüzü 10 dilde açar. Web siteniz ve “Ne yesem?” asistanı da birlikte gelir; isterseniz misafir masadan garson çağırır, hesap ister. Saatli indirim, çocuk için öneri ve misafirlerin ne sorduğunu gösteren panel ekranı da içindedir.</p><p class="nx-ikili-fiyat"><strong>+{tl(m['price'])}</strong><span>Yıllık yenilemeye 20 karta kadar {tl(m['renewal'])}, 25 kart ve üzerinde {tl(ek['card_menu_25']['renewal'])} ekler</span></p>{NA._btn('cizgi', '../restoran/#dijital-menu', 'Menünün özelliklerini görün')}</article>
-<article id="kasa-wifi"><h3>Kasa Wi-Fi standı</h3><p>Kasada durur, QR kodu okutan misafir Wi-Fi’ye bağlanır; şifre sorulmaz. Restoran paketi alıyorsanız gerekmez, Wi-Fi bilgisi menünün içindedir. {KUR.WIFI_NOT}</p><p class="nx-ikili-fiyat"><strong>{tl(wk['price'])}</strong><span>Kartla birlikte. Tek başına {tl(w['price'])}. Tek ödeme, yıllık ücreti yok</span></p><a class="nx-btn nx-btn-cizgi" href="{NX.WA}{NX.quote('Merhaba BG Studio 3D, Kasa Wi-Fi standı hakkında bilgi almak istiyorum.')}" target="_blank" rel="noopener">WhatsApp’tan yazın</a></article></div></div></section>'''
 
 
 def sss(pricing, tl):
@@ -58,5 +51,5 @@ def sayfa(pricing, b, sema=''):
     return '\n'.join([
         f'''<section class="nx-alt nx-alt-kart"><div class="nx-alt-yazi"><nav class="nx-yol" aria-label="Sayfa yolu"><a href="../">NFC + QR</a><span aria-hidden="true">/</span><b>Masa Erişim Kartı</b></nav><h1>Masanızda yer kaplamayan QR ve NFC kartı.</h1><p class="nx-alt-lead">Misafir karttaki kodu okutur ya da telefonunu yaklaştırır; Google yorumunuz, Instagram sayfanız, WhatsApp’ınız ya da menünüz açılır.</p><div class="hero-actions">{NA._btn('acik', '#fiyat', 'Kartınızı seçin')}{NA._btn('cizgi', '#hikayesi', 'Neden kart?')}</div><p class="nx-alt-fiyat">{r['cards']} QR Duo kart {tl(r['price'])}, QR ve logo çizimi dahil.</p></div><div class="nx-alt-foto">{buyuk('masa-erisim-karti', 'LuckyLand Kuşadası için tasarladığımız Masa Erişim Kartı: Instagram, Google yorumu ve menü için üç QR kod', P, 1520, 1314, '(max-width:900px) 100vw, 52vw', True)}</div></section>''',
         f'''<section class="nx-ne" id="nasil-calisir"><div class="shell nx-ne-ic"><div><h2>Masada stand istemeyen işletme için.</h2><p>Masası küçük olan, standın yer değiştirmesini istemeyen ya da çocuklu misafiri çok olan kafe ve restoranlara uyar.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in ne)}</ul></div></section>''',
-        _hikaye(), KUR.kart(pricing, tl, NF.KART_MODEL, NF.kart_grubu), _ekler(pricing, tl), NX.guvence('kart'), NA._sss('Masa Erişim Kartı hakkında', sss(pricing, tl)), sema,
+        _hikaye(), KUR.kart(pricing, tl, NF.KART_MODEL, NF.kart_grubu), OZ.kart(pricing['extras'], tl), NX.guvence('kart'), NA._sss('Masa Erişim Kartı hakkında', sss(pricing, tl)), sema,
         NA._son('Modeli ve kart sayısını seçin, fiyatınızı hemen görün.', 'Kafe, restoran, otel ya da farklı bir işletme.', '#fiyat', 'Kartınızı seçin', 'Merhaba BG Studio 3D, Masa Erişim Kartı hakkında bilgi almak istiyorum.')])
