@@ -174,7 +174,7 @@ async function yukle(blob, kisi, tel) {
     body: JSON.stringify({ name: dosyaAdi(kisi, tel), type: 'image/jpeg', data: await base64(blob), ref: kod.replace('-', ''), customer: kisi, last: true, count: 1 }) });
   const y = await r.json(); if (y.error || !y.folder) throw new Error(y.error || 'yanıt boş');
   servis({ is: 'yeni' }, true).catch(() => {});             // BG Studio'nun telefonuna "yeni sipariş" bildirimi; olmazsa gönderim etkilenmez
-  return y.folder;
+  return window.bgKlasorAdi(kisi, kod);                     // WhatsApp mesajına Drive bağlantısı değil klasörün adı yazılır
 }
 function indir(blob, ad) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = ad; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000); }
 kok.querySelector('.isk-panel').addEventListener('submit', async e => {
@@ -203,7 +203,7 @@ kok.querySelector('.isk-panel').addEventListener('submit', async e => {
     }
   } catch (err) { console.warn('[Tasarla] yükleme', err); giden = null; }
   const satir = [`Merhaba BG Studio, sitenizde ${URUNLER[s.model].ad.toLocaleLowerCase('tr')} tasarladım.`, '', `Ad: ${kisi}`, `Telefon: ${numaraYaz(tel)}`, '', ...[...satirlar(s, renkAdi), ...fiyatSatiri(s)].map(x => x.join(': ')), `Ölçü: yaklaşık ${olcu()}`, `Tasarım kodu: ${kod}`];
-  if (giden) satir.push(`Tasarım dosyası: ${giden}`); else satir.push(`Tasarım: ${location.origin}${location.pathname}#${yaziyaCevir(s)}`);
+  if (giden) satir.push(`Tasarımın klasörü: ${giden}`); else satir.push(`Tasarım: ${location.origin}${location.pathname}#${yaziyaCevir(s)}`);
   satir.push('', FIYAT.length ? 'Siparişimi onaylar mısınız?' : 'Fiyatı öğrenebilir miyim?');
   const adres = WA + encodeURIComponent(satir.join('\n')); if (!giden && blob) indir(blob, dosyaAdi(ekli, tel));
   window.bgSay?.('whatsapp');

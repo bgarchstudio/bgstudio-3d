@@ -60,7 +60,7 @@
     reader.onerror = () => reject(reader.error);
     reader.readAsDataURL(file);
   });
-  // Dosyayı "STL Stüdyo · tarih · kod" adlı Drive klasörüne yükler; klasör bağlantısını döner.
+  // Dosyayı müşterinin adıyla açılan Drive klasörüne yükler; klasörün adını döner (kural: main.js bgKlasorAdi).
   const uploadFile = async (file, customer) => {
     const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
     const data = await readBase64(file);
@@ -70,7 +70,7 @@
     });
     const res = await response.json();
     if (!res || res.error || !res.folder) throw new Error(res?.error || 'Yükleme başarısız.');
-    return { file, customer, folder: res.folder, ref };
+    return { file, customer, folder: window.bgKlasorAdi(customer, ref), ref };
   };
   const fmt = (n, d = 0) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d, minimumFractionDigits: d });
 
@@ -99,6 +99,34 @@
     }
     return r;
   };
+  // v3.3.206 — Dosyanın kendi baskı ayarları (katman, duvar, dolgu, hız, destek, filament), tablaları ve varsa Bambu Studio'nun
+  // dilimleme sonucu. Aynı dosyayı kendisi dilimleyen müşteri burada da aynı süreyi görür.
+  const bambuOku = (names, oku) => {
+    const bul = (re) => names.find((n) => re.test(n)), B = { ayar: null, tablalar: [], renk: 0, parca: new Map(), sonuc: null };
+    const meta = (s) => { const o = {}; for (const m of s.matchAll(/<metadata\s+key="([^"]+)"\s+value="([^"]*)"/g)) if (!(m[1] in o)) o[m[1]] = m[2]; return o; };
+    try { const n = bul(/project_settings\.config$/i); if (n) B.ayar = JSON.parse(oku(n)); } catch (_) { B.ayar = null; }
+    try {
+      const n = bul(/model_settings\.config$/i);
+      if (n) {
+        const s = oku(n), renkler = new Set(), ozelAyar = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'extruder' && B.ayar && k in B.ayar && /layer|wall|infill|shell|speed|accel|support|brim|line_width/.test(k)));
+        // nesnenin ve parçanın kendi rengi ve ayarı: "nesne" ve "nesne/parça" anahtarıyla
+        for (const m of s.matchAll(/<object\b([^>]*)>([\s\S]*?)<\/object>/g)) {
+          const no = attr(m[1], 'id'), bas = meta(m[2].split('<part')[0]), genel = { renk: +bas.extruder || 1, ozel: ozelAyar(bas) }; B.parca.set(no, genel); let var_ = false;
+          for (const p of m[2].matchAll(/<part\b([^>]*)>([\s\S]*?)<\/part>/g)) if (/normal_part/.test(p[1])) { const o = meta(p[2]), x = { renk: +o.extruder || genel.renk, ozel: { ...genel.ozel, ...ozelAyar(o) } }; B.parca.set(no + '/' + attr(p[1], 'id'), x); renkler.add(x.renk); var_ = true; }
+          if (!var_) renkler.add(genel.renk);
+          if (B.ayar && !B.ayar.__filament) B.ayar.__filament = var_ ? [...renkler][0] : genel.renk;
+        }
+        B.renk = renkler.size;
+        for (const m of s.matchAll(/<plate>([\s\S]*?)<\/plate>/g)) { const id = [...m[1].matchAll(/key="object_id"\s+value="(\d+)"/g)].map((x) => x[1]); if (id.length) B.tablalar.push(id); }
+      }
+    } catch (_) { B.tablalar = []; }
+    try {
+      const n = bul(/slice_info\.config$/i), s = n ? oku(n) : '', p = [...s.matchAll(/<plate>([\s\S]*?)<\/plate>/g)].map((m) => meta(m[1])).filter((x) => +x.prediction > 0);
+      // tablaların bir bölümü dilimlenmemişse sonuç eksiktir, kullanılmaz
+      if (p.length && p.length >= B.tablalar.length) B.sonuc = { sure: p.reduce((t, x) => t + +x.prediction, 0), gram: p.reduce((t, x) => t + (+x.weight || 0), 0), tabla: p.length };
+    } catch (_) { B.sonuc = null; }
+    return B;
+  };
   const parse3MF = async (buf) => {
     const { unzipSync, strFromU8 } = await import(FFLATE_URL);
     const files = unzipSync(new Uint8Array(buf));
@@ -109,6 +137,7 @@
       const cfg = strFromU8(files[cfgName]);
       for (const m of cfg.matchAll(/<part\s+id="(\d+)"\s+subtype="([^"]+)"/g)) if (m[2] !== 'normal_part') skip.add(m[1]);
     }
+    const bambu = bambuOku(names, (n) => strFromU8(files[n]));
     const objects = new Map(); let unit = 1;
     const UNITS = { micron: 0.001, millimeter: 1, centimeter: 10, inch: 25.4, foot: 304.8, meter: 1000 };
     for (const n of names.filter((x) => /\.model$/i.test(x))) {
@@ -120,8 +149,8 @@
         const mesh = body.match(/<mesh>([\s\S]*?)<\/mesh>/);
         if (mesh) {
           const vs = []; for (const v of mesh[1].matchAll(/<vertex\b([^>]*)\/?>/g)) vs.push(+attr(v[1], 'x'), +attr(v[1], 'y'), +attr(v[1], 'z'));
-          const ts = []; for (const t of mesh[1].matchAll(/<triangle\b([^>]*)\/?>/g)) ts.push(+attr(t[1], 'v1'), +attr(t[1], 'v2'), +attr(t[1], 'v3'));
-          if (vs.length && ts.length) entry.mesh = [vs, ts];
+          const ts = [], boyalar = []; for (const t of mesh[1].matchAll(/<triangle\b([^>]*)\/?>/g)) { if (t[1].includes('paint_color')) { const r = attr(t[1], 'paint_color'); if (r && r.length < 3) boyalar.push([ts.length / 3, r]); } ts.push(+attr(t[1], 'v1'), +attr(t[1], 'v2'), +attr(t[1], 'v3')); }
+          if (vs.length && ts.length) entry.mesh = [vs, ts, boyalar];
         }
         const comps = [];
         for (const c of body.matchAll(/<component\b([^>]*)\/?>/g)) comps.push([attr(c[1], 'p:path') || path, attr(c[1], 'objectid'), mat(attr(c[1], 'transform'))]);
@@ -132,26 +161,32 @@
     const rootName = names.find((n) => /3dmodel\.model$/i.test(n));
     const rootPath = '/' + (rootName || '3D/3dmodel.model');
     const rootText = rootName ? strFromU8(files[rootName]) : '';
-    const items = [...rootText.matchAll(/<item\b([^>]*)\/?>/g)].map((m) => [attr(m[1], 'objectid'), mat(attr(m[1], 'transform'))]);
+    const items = [...rootText.matchAll(/<item\b([^>]*)\/?>/g)].filter((m) => attr(m[1], 'printable') !== '0').map((m) => [attr(m[1], 'objectid'), mat(attr(m[1], 'transform'))]);
     const tri = [];
+    const aralik = []; let parcaNo = ''; // [baş, son, nesne/parça, boya]
     const emit = (path, id, M, depth) => {
       const e = objects.get(path + '#' + id);
       if (!e || depth > 10) return;
       if (depth > 0 && skip.has(String(id))) return;
       if (e.mesh) {
-        const [vs, ts] = e.mesh;
+        const [vs, ts, boyalar] = e.mesh, bas = tri.length;
         for (let i = 0; i < ts.length; i++) {
           const k = ts[i] * 3, x = vs[k], y = vs[k + 1], z = vs[k + 2];
           tri.push((x * M[0] + y * M[3] + z * M[6] + M[9]) * unit, (x * M[1] + y * M[4] + z * M[7] + M[10]) * unit, (x * M[2] + y * M[5] + z * M[8] + M[11]) * unit);
         }
+        const boya = new Map(); for (const [n, r] of boyalar || []) { const z = [2, 5, 8].map((k) => tri[bas + n * 9 + k]), a = Math.min(...z), b = Math.max(...z); boya.set(`${r}|${a.toFixed(1)}|${b.toFixed(1)}`, [r, a, b]); }
+        if (tri.length > bas) aralik.push([bas, tri.length, parcaNo + '/' + id, [...boya.values()]]);
       }
       for (const [cp, cid, cm] of e.comps || []) emit(cp, cid, mul(cm, M), depth + 1);
     };
-    if (items.length) items.forEach(([id, M]) => emit(rootPath, id, M, 0));
+    const pay = new Map(); // tabla + renk + özel ayar -> üçgen aralıkları
+    const ayir = (tabla, no) => { for (const [a, b, p, boya] of aralik.splice(0)) { const x = bambu.parca.get(p) || bambu.parca.get(no) || { renk: 1, ozel: {} }, k = `${tabla}|${x.renk}|${JSON.stringify(x.ozel)}`; if (!pay.has(k)) pay.set(k, { tabla, renk: x.renk, ozel: x.ozel, d: [], boya: [] }); const y = pay.get(k); y.d.push([a, b]); y.boya.push(...boya); } };
+    if (items.length) items.forEach(([id, M]) => { parcaNo = id; emit(rootPath, id, M, 0); ayir(Math.max(0, bambu.tablalar.findIndex((x) => x.includes(id))), id); });
     else objects.forEach((e, key) => { if (e.mesh) { const [p, id] = key.split('#'); emit(p, id, mat(null), 0); } });
     if (!tri.length) throw new Error('3MF içinde model bulunamadı');
     const geo = new lib.THREE.BufferGeometry();
     geo.setAttribute('position', new lib.THREE.Float32BufferAttribute(tri, 3));
+    bambu.bolum = [...pay.values()]; bambu.boyali = bambu.bolum.some((x) => x.boya.length); geo.userData.bambu = bambu;
     return geo;
   };
   const parseOBJ = async (buf) => {
@@ -201,7 +236,9 @@
   // --- Dilimleme: hesap ayrı bir iş parçacığında, sayfa donmaz
   let worker = null, jobNo = 0, busy = false, again = false, slice = null, sliceState = 'yok', progress = 0, guard = 0, debounce = 0;
   const pieces = () => Math.max(1, Math.min(9999, parseInt(qty?.value || '1', 10) || 1));
-  const dims = () => current.size.map((s) => s * unitFactor());
+  const dims = () => (current.tablaBoy || current.size).map((s) => s * unitFactor());
+  // Dosya Bambu Studio'da dilimlenmişse ve birim/malzeme değiştirilmemişse süre ve ağırlık birebir oradan alınır.
+  const hazirSonuc = () => (current?.bambu?.sonuc && unitFactor() === 1 && material === current.malzeme ? current.bambu.sonuc : null);
   // Aynı tablaya kaç tane yan yana sığar (aralarda 5 mm)
   const perPlate = () => { const [x, y] = dims(); const k = (a, b) => Math.floor((TABLA[0] + 5) / (a + 5)) * Math.floor((TABLA[1] + 5) / (b + 5)); return Math.max(1, k(x, y), k(y, x)); };
   const fitOf = () => {
@@ -213,8 +250,10 @@
   };
   const hm = (sec) => { const m = Math.max(1, Math.round(sec / 60)), h = Math.floor(m / 60); return h ? `${fmt(h)} sa${m % 60 && h < 100 ? ` ${m % 60} dk` : ''}` : `${m} dk`; };
   const totals = () => {
+    const n = pieces(), B = hazirSonuc();
+    if (B) return { n, sec: B.sure * n, gram: B.gram * n };
     if (!slice) return null;
-    const n = pieces(), one = slice.baski + slice.destek;
+    const one = slice.baski + slice.destek;
     return { n, sec: one * n + slice.hazirlik * Math.ceil(n / perPlate()), gram: (slice.gram + slice.destekGram) * n };
   };
   const noTime = () => { slice = null; sliceState = 'hata'; endPlay(); scrub.hidden = true; setStatus('Bu dosyanın süresini tarayıcıda çıkaramadık. Teklif istersen dosyana bakıp iletiriz.'); render(); };
@@ -229,14 +268,15 @@
       worker.onerror = failSlice;
       worker.onmessage = ({ data: m }) => {
         if (m.no !== jobNo) return;
-        if (m.tip === 'ilerleme') { progress = m.o; if (!slice) render(); return; }
+        if (m.tip === 'ilerleme') { clearTimeout(guard); guard = setTimeout(failSlice, 60000); progress = m.o; if (!slice) render(); return; }
         if (m.tip === 'katman') { gotLayer(m); return; }
         if (m.tip === 'hata') { failSlice(); return; }
         clearTimeout(guard); busy = false;
+        const B = hazirSonuc(); if (B && !again) { const o = Math.max(0.05, (B.sure - m.hazirlik) / (m.baski + m.destek)); m.baski *= o; m.destek *= o; for (let i = 0; i < m.t.length; i++) m.t[i] *= o; }
         if (again) { again = false; calc(); return; }
         slice = m; sliceState = 'tamam'; render(); startLayers();
       };
-      const copy = current.pos.slice(); worker.postMessage({ tip: 'model', pos: copy }, [copy.buffer]);
+      const copy = current.pos.slice(); worker.postMessage({ tip: 'model', pos: copy, ayar: current.bambu?.ayar || null, bolum: current.bambu?.bolum || null }, [copy.buffer]);
     }
     busy = true; slice = null; progress = 0; sliceState = 'hesap'; jobNo += 1; resetLayers(); render();
     clearTimeout(guard); guard = setTimeout(failSlice, 60000);
@@ -252,7 +292,7 @@
   const setLayer = (i, wantPath = true) => {
     layer = Math.max(0, Math.min(slice.kat - 1, i));
     const f = unitFactor(), full = layer === slice.kat - 1 && !wantPath;
-    plane.constant = full ? 1e9 : (layer + 1) * 0.2 / f - current.size[2] / 2; ghost.visible = !full;
+    plane.constant = full ? 1e9 : (slice.h0 + layer * slice.h) / f - current.size[2] / 2; ghost.visible = !full;
     if (shown !== layer) lines.visible = false;
     slider.value = String(layer + 1); slider.setAttribute('aria-valuetext', `Katman ${layer + 1}, ${elapsed(layer)}`);
     layerOut.textContent = `Katman ${fmt(layer + 1)} / ${fmt(slice.kat)}`; elapsedOut.textContent = elapsed(layer);
@@ -263,7 +303,7 @@
     lag = lag ? lag * 0.6 + (performance.now() - asked) * 0.4 : performance.now() - asked; asked = 0;
     if (!slice || !mesh) return;
     if (m.i !== layer) { if (!playing) setLayer(layer); return; }
-    const { THREE } = lib, f = unitFactor(), [sx, sy, sz] = current.size, n = m.tur.length, P = new Float32Array(n * 6), K = new Float32Array(n * 6), h = (m.i + 1) * 0.2 / f - sz / 2 + sz * 0.0008;
+    const { THREE } = lib, f = unitFactor(), [sx, sy, sz] = current.size, n = m.tur.length, P = new Float32Array(n * 6), K = new Float32Array(n * 6), h = (slice.h0 + m.i * slice.h) / f - sz / 2 + sz * 0.0008;
     for (let q = 0; q < n; q++) {
       P[q * 6] = m.yol[q * 4] / f - sx / 2; P[q * 6 + 1] = h; P[q * 6 + 2] = sy / 2 - m.yol[q * 4 + 1] / f;
       P[q * 6 + 3] = m.yol[q * 4 + 2] / f - sx / 2; P[q * 6 + 4] = h; P[q * 6 + 5] = sy / 2 - m.yol[q * 4 + 3] / f;
@@ -294,6 +334,18 @@
   slider?.addEventListener('input', () => { if (slice) { endPlay(); setLayer(Number(slider.value) - 1); } });
   playBtn?.addEventListener('click', () => { if (playing) { endPlay(); setLayer(layer); } else play(); });
 
+  // Sürenin hangi ayarla bulunduğu müşteriye açıkça yazılır
+  const ayarOut = $('[data-stl-ayar]'), ayarIlk = ayarOut?.textContent || '';
+  const ayarOzeti = () => { const a = slice.ayar; return [`${fmt(a.kat, 2)} mm katman`, a.vazo ? 'vazo modu' : `${a.duvar} duvar`, `%${fmt(a.dolgu * 100)} dolgu`, ...(a.dosyadan ? [a.destek ? 'destek açık' : 'destek kapalı'] : [])].join(', '); };
+  const ayarMetni = () => {
+    if (!slice) return ayarIlk;
+    const a = slice.ayar, son = [`Yazıcının ısınma ve tabla ölçümü (${hm(414)}) süreye dahil.`];
+    if (slice.tabla > 1) son.push(`${slice.tabla} tablanın toplamıdır.`);
+    if (slice.degisim && !hazirSonuc()) son.push(`${fmt(slice.degisim)} renk değişimi süreye dahil.`);
+    if (hazirSonuc()) return `Süre ve ağırlık, dosyandaki Bambu Studio dilimlemesinden birebir alındı (${ayarOzeti()}). ${son.join(' ')}`;
+    if (a.dosyadan) return `Dosyandaki baskı ayarlarıyla hesaplandı: ${ayarOzeti()}.${a.a2l ? '' : ' Hızlar bizim yazıcımıza göre alındı.'} ${son.join(' ')}`;
+    return `Standart ayarımızla hesaplandı: ${ayarOzeti()}, dosyadaki duruş. ${son.join(' ')}`;
+  };
   const render = () => {
     if (!current) return;
     const [sx, sy, sz] = dims(), n = pieces(), T = totals(), wait = sliceState === 'hesap';
@@ -303,7 +355,8 @@
     const pending = wait ? `Dilimleniyor, %${Math.round(progress * 100)}` : 'Dosyana bakıp biz iletelim.';
     out.time.textContent = T ? hm(T.sec) : pending;
     out.weight.textContent = T ? (T.gram < 0.1 ? '0,1 gramdan az' : `${fmt(T.gram, T.gram < 10 ? 1 : 0)} g`) : (wait ? '…' : pending);
-    out.support.textContent = T ? (slice.destek ? `Evet, ${hm(slice.destek * n)} eklendi.` : 'Hayır.') : (wait ? '…' : pending);
+    out.support.textContent = slice ? (slice.ayar.destek === false ? 'Dosyanda kapalı.' : slice.destek ? (hazirSonuc() ? 'Evet, süreye dahil.' : `Evet, ${hm(slice.destek * n)} eklendi.`) : 'Hayır.') : (wait ? '…' : pending);
+    const ayarYazi = ayarMetni(); if (ayarOut) ayarOut.textContent = ayarYazi;
     root.classList.toggle('is-slicing', wait);
     root.style.setProperty('--dilim', wait ? progress.toFixed(3) : '1');
     const extra = $('[data-stl-time-note]');
@@ -315,7 +368,8 @@
       `Dosya: ${current.name}`,
       `Ölçü: ${fmt(sx, 1)} × ${fmt(sy, 1)} × ${fmt(sz, 1)} mm`,
       `Malzeme: ${material} · Adet: ${n}`,
-      ...(T ? [`Tahmini: ${out.weight.textContent}, ${hm(T.sec)}${slice.destek ? ' (destek dahil)' : ''}`] : [])
+      ...(T ? [`${hazirSonuc() ? 'Bambu Studio sonucu' : 'Tahmini'}: ${out.weight.textContent}, ${hm(T.sec)}${slice?.destek ? ' (destek dahil)' : ''}`] : []),
+      ...(slice ? [`Baskı ayarı: ${ayarOzeti()} (${slice.ayar.dosyadan ? 'dosyadaki ayar' : 'standart ayar'})`] : [])
     ];
     // Yükleme yapılamazsa (JS akışı dışında) müşteri dosyayı sohbete kendisi ekler.
     waLink.href = waUrl([...summaryLines, 'Dosyayı bu sohbete gönderiyorum, fiyat teklifi alabilir miyim?']);
@@ -324,6 +378,12 @@
   const dropModel = () => {
     if (!mesh) return;
     scene.remove(mesh, ghost, lines); mesh.geometry.dispose(); lines.geometry.dispose(); mesh = ghost = lines = null;
+  };
+  // Birden çok tablalı projede ölçü, en büyük tablanın ölçüsüdür (tablalar arası boşluk sayılmaz)
+  const tablaBoyu = (pos, bolum) => {
+    const tablalar = [...new Set((bolum || []).map((x) => x.tabla))]; if (tablalar.length < 2) return null; const boy = [0, 0, 0];
+    for (const d of tablalar.map((t) => bolum.filter((x) => x.tabla === t).flatMap((x) => x.d))) { const a = [1e9, 1e9, 1e9], b = [-1e9, -1e9, -1e9]; for (const [x, y] of d) for (let i = x; i < y; i++) { const k = i % 3; if (pos[i] < a[k]) a[k] = pos[i]; if (pos[i] > b[k]) b[k] = pos[i]; } for (let k = 0; k < 3; k++) boy[k] = Math.max(boy[k], b[k] - a[k]); }
+    return boy;
   };
   const showModel = (geometry) => {
     const { THREE } = lib;
@@ -364,7 +424,10 @@
       geometry.computeBoundingBox();
       const s = geometry.boundingBox.getSize(new lib.THREE.Vector3());
       clearTimeout(guard); worker?.terminate(); worker = null; busy = false; again = false; jobNo += 1; slice = null; sliceState = 'yok';
-      current = { name: file.name, pos: Float32Array.from(pos), size: [s.x, s.y, s.z] };
+      const bambu = geometry.userData.bambu || null, filament = String([].concat(bambu?.ayar?.filament_type || '')[(bambu?.ayar?.__filament || 1) - 1] || '').toUpperCase();
+      const dosyaMalzeme = /PETG|PCTG/.test(filament) ? 'PETG' : /PLA/.test(filament) ? 'PLA' : '';
+      if (dosyaMalzeme) { material = dosyaMalzeme; materialBtns.forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.stlMaterial === material))); }
+      current = { name: file.name, pos: Float32Array.from(pos), size: [s.x, s.y, s.z], bambu, malzeme: material, tablaBoy: tablaBoyu(pos, bambu?.bolum) };
       currentFile = file;
       fileName.textContent = file.name;
       showModel(geometry);
@@ -425,7 +488,7 @@
       setStatus('Dosyan BG Studio’ya gönderiliyor…');
       try {
         if (!uploaded || uploaded.file !== file || uploaded.customer !== customer) uploaded = await uploadFile(file, customer);
-        lines = [...summaryLines, `Dosya klasörü (Drive): ${uploaded.folder}`, `Talep kodu: ${uploaded.ref}`, 'Fiyat teklifi alabilir miyim?'];
+        lines = [...summaryLines, `Dosyanın klasörü: ${uploaded.folder}`, 'Fiyat teklifi alabilir miyim?'];
       } catch (err) {
         console.warn('[STL Stüdyo] yükleme', err);
         lines = [...summaryLines, 'Dosyayı bu sohbete gönderiyorum, fiyat teklifi alabilir miyim?'];

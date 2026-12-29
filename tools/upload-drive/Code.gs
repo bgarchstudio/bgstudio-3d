@@ -15,8 +15,8 @@
  *
  * Her teklif talebi müşterinin adıyla kendi klasörüne kaydedilir:
  *   "Ayşe Yılmaz · 2026-11-09 · K7QF"
- * Klasör herkese açık paylaşılmaz; WhatsApp mesajındaki bağlantıyı yalnızca
- * bgstudio.3dtr@gmail.com hesabı açabilir. Talep başına tek bildirim e-postası gelir.
+ * Klasör herkese açık paylaşılmaz. WhatsApp mesajına bağlantı değil bu klasörün adı yazılır
+ * (assets/js/main.js bgKlasorAdi; folderName kuralı değişirse orası da değişir). Talep başına tek bildirim e-postası gelir.
  */
 
 const FOLDER_ID = '1k29hXH90zXfCEPczat2Gx5yWx-NcAA3C';

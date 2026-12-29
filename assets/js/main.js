@@ -18,6 +18,15 @@ const bgVisitor = { moved: ['reload', 'back_forward'].includes(performance.getEn
 ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(name => window.addEventListener(name, () => { bgVisitor.moved = true; }, { capture: true, passive: true }));
 
 // v3.3.129 — dosya yükleme sınırı kişi başına sayılsın diye sekmeye özel rastgele kod (kimlik bilgisi içermez, sekme kapanınca silinir).
+// Kural (kullanıcı, 29.12.2026): yüklenen her dosya Drive'da müşterinin adı, tarih ve sipariş koduyla açılan klasöre girer.
+// WhatsApp mesajına bu klasörün adı yazılır, Drive bağlantısı hiçbir zaman yazılmaz: müşteri tıklarsa erişim izni istiyordu.
+// Ad, tools/upload-drive/Code.gs içindeki folderName ile aynı kurulur; biri değişirse öteki de değişir.
+window.bgKlasorAdi = (kisi, kod) => {
+  const temiz = String(kisi || '').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 60) || 'Müşteri';
+  const gun = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Istanbul', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  return `${temiz} · ${gun} · ${String(kod || '').replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'TALEP'}`;
+};
+
 window.bgYuklemeKodu = () => {
   const yeni = () => [...crypto.getRandomValues(new Uint8Array(8))].map(x => x.toString(16).padStart(2, '0')).join('');
   try {

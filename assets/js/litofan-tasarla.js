@@ -271,7 +271,7 @@ async function upload(blob, name, tel) {
   const d = await res.json();
   if (d.error || !d.folder) throw new Error(d.error || 'yanıt boş');
   servis({ is: 'yeni' }, true).catch(() => {});             // BG Studio'nun telefonuna "yeni sipariş" bildirimi; olmazsa gönderim etkilenmez
-  return d.folder;
+  return window.bgKlasorAdi(name, code);                    // WhatsApp mesajına Drive bağlantısı değil klasörün adı yazılır
 }
 function save(blob, name, tel) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = sheetName(name, code, tel);
@@ -305,7 +305,7 @@ $('form').addEventListener('submit', async e => {
   } catch (err) { console.warn('[Litofan] yükleme', err); sent = null; }
   const lines = ['Merhaba BG Studio, litofan lambamı sitenizde tasarladım.', '', `Ad: ${name}`, `Telefon: ${numaraYaz(tel)}`,
     `Model: ${count === 5 ? '5 fotoğraf (4 yan ve üst)' : '4 fotoğraf (üstü kapalı)'}`, `Fiyat: ${document.querySelector('input[name="ltf-model"]:checked').dataset.price} (kargo hariç)`, `Tasarım kodu: ${code}`];
-  if (sent) lines.push(`Tasarım dosyası: ${sent.folder}`); else lines.push('Tasarım dosyasını bu sohbete ekliyorum.');
+  if (sent) lines.push(`Tasarımın klasörü: ${sent.folder}`); else lines.push('Tasarım dosyasını bu sohbete ekliyorum.');
   lines.push('', 'Teslim süresini öğrenebilir miyim?');
   const url = WA + encodeURIComponent(lines.join('\n'));
   if (!sent && blob) save(blob, name, tel);

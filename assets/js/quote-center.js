@@ -496,11 +496,11 @@
     reader.readAsDataURL(file);
   });
 
-  // Dosyaları müşterinin adıyla açılan Drive klasörüne yükler; klasör bağlantısını döner.
+  // Dosyaları müşterinin adıyla açılan Drive klasörüne yükler; klasörün adını döner (kural: main.js bgKlasorAdi).
   // bgYuklemeKodu: sekme başına rastgele kod, yükleme sınırı kişi başına sayılsın diye gönderilir (main.js).
   const uploadFiles = async (files, customer) => {
     const ref = Math.random().toString(36).slice(2, 6).toUpperCase();
-    let folder = '';
+    const folder = window.bgKlasorAdi(customer, ref);
     for (let i = 0; i < files.length; i += 1) {
       const file = files[i];
       setStatus(`Dosyalar gönderiliyor… ${i + 1}/${files.length} · ${file.name}`, '');
@@ -514,7 +514,6 @@
       });
       const result = await response.json();
       if (!result || result.error || !result.folder) throw new Error(result?.error || 'Yükleme başarısız.');
-      folder = result.folder;
     }
     return folder;
   };
@@ -558,7 +557,7 @@
     }
 
     const files = String(fileSummary?.value || '').trim();
-    let folderUrl = '';
+    let folderName = '';
     let popup = null;
     if (files && uploadEndpoint && goodFiles.length) {
       // Pencereyi tıklama anında aç; yükleme bitince WhatsApp'a yönlendir (açılır pencere engeline takılmaz).
@@ -566,15 +565,15 @@
       if (submitButton) submitButton.disabled = true;
       const customer = String(form.elements.ad?.value || '').trim();
       try {
-        folderUrl = await uploadFiles(goodFiles, customer);
+        folderName = await uploadFiles(goodFiles, customer);
       } catch (error) {
-        folderUrl = '';
+        folderName = '';
       } finally {
         if (submitButton) submitButton.disabled = false;
       }
     }
     if (files) {
-      if (folderUrl) lines.push('', `Dosyalar: ${files}`, `Dosya klasörü (Drive): ${folderUrl}`);
+      if (folderName) lines.push('', `Dosyalar: ${files}`, `Dosyaların klasörü: ${folderName}`);
       else lines.push('', `Dosyalar: ${files}`, 'Not: Dosyaları WhatsApp sohbetine ayrıca ekleyeceğim.');
     }
 
@@ -590,10 +589,10 @@
       if (opened) opened.opener = null;
       else window.location.href = url;
     }
-    if (files && uploadEndpoint && !folderUrl) {
+    if (files && uploadEndpoint && !folderName) {
       setStatus('Dosyalar gönderilemedi; WhatsApp açıldığında dosyaları sohbete ekleyebilirsin.', 'error');
     } else {
-      setStatus(folderUrl ? 'Dosyaların iletildi; teklif özeti WhatsApp için hazırlandı.' : 'Teklif özeti WhatsApp için hazırlandı.', 'success');
+      setStatus(folderName ? 'Dosyaların iletildi; teklif özeti WhatsApp için hazırlandı.' : 'Teklif özeti WhatsApp için hazırlandı.', 'success');
     }
   });
 
