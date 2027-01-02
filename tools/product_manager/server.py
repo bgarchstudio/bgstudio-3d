@@ -1377,7 +1377,7 @@ def clean_product(p):
     out['color_ids'] = [str(x).strip() for x in (out.get('color_ids') or []) if str(x).strip() in valid_color_ids]
     etiket = out.pop('color_labels', None)
     if isinstance(etiket, dict):
-        etiket = {str(k): str(v).strip()[:60] for k, v in etiket.items() if str(k) in valid_color_ids and str(v or '').strip()}
+        etiket = {str(k): re.sub(r'[<>]', '', str(v)).strip()[:60] for k, v in etiket.items() if str(k) in valid_color_ids and str(v or '').strip()}
         if etiket:
             out['color_labels'] = etiket
     valid_material_ids = {m.get('id') for m in read_materials()}

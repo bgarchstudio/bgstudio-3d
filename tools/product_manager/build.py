@@ -2275,7 +2275,7 @@ def render_product_page(p, related):
         {'id': str(c.get('id') or ''), 'name': str(c.get('name') or ''), 'hex': str(c.get('hex') or '#c7b9a6')}
         for c in color_entries
     ]
-    color_json = json.dumps(color_public, ensure_ascii=False, separators=(',', ':')).replace('<', '\u003c')
+    color_json = json.dumps(color_public, ensure_ascii=False, separators=(',', ':')).replace('<', '\\u003c')
     color_data_html = f'<script type="application/json" data-product-colors>{color_json}</script>' if color_public else ''
     color_picker_html = ''
     if color_public:
