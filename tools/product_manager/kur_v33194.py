@@ -68,8 +68,8 @@ def hizli(pricing, tl, prefix='../../'):
     return f'''<section class="kur kur-fb" id="baglantilar" data-kur-hizli data-fiyat3="{p3}" data-fiyat4="{p4}" data-yer='{json.dumps(HIZLI_YER, separators=(',', ':'))}' style="--atlas:url('{g}kart.webp');--yuva:url('{g}yuva.webp')"><div class="shell">
 <div class="kur-kol"><div class="kur-bas"><h2>Standınıza hangi bağlantılar gelsin?</h2><p>Önce bağlantı sayısını seçin. Hazır gelen sıra öneridir; kartlara dokunup değiştirebilirsiniz.</p></div>
 <div class="kur-liste">{_secenek('hizli-sayi', 'Bağlantı sayısı', ('3', '3 bağlantı', p3), ('4', '4 bağlantı', p4))}{_bagla(ILK_HIZLI, 'is-nesne', 4, (MENU,))}</div>
-<div class="kur-son"><p class="kur-not">Seçtiğiniz sıra WhatsApp mesajına kendiliğinden yazılır. Bağlantınız sonradan değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz. Görseldeki renkler Koala Petshop’un standından; QR kodlar örnektir.</p></div></div>
-<div class="kur-kol">{_sahne(yuva, ('3', g + 'stand-3', 1280, 'Koala Petshop tasarımıyla örnek stand; seçtiğiniz bağlantılar önünde soldan sağa dizilir'), ('4', g + 'stand-4', 1280, ''), boy=1224, logo=True)}
+<div class="kur-son"><p class="kur-not">Seçtiğiniz sıra WhatsApp mesajına kendiliğinden yazılır. Bağlantınız sonradan değişirse panelden istersiniz, biz güncelleriz; stand yeniden basılmaz. Görseldeki renkler, logo ve QR kodlar örnektir.</p></div></div>
+<div class="kur-kol">{_sahne(yuva, ('3', g + 'stand-3-ornek', 1280, 'Örnek logolu stand; seçtiğiniz bağlantılar önünde soldan sağa dizilir'), ('4', g + 'stand-4-ornek', 1280, ''), boy=1224, logo=True)}
 <div class="kur-kontrol"><div class="kur-alt"><p class="kur-fiyat"><span data-hizli-fiyat>{p3}</span><span data-kur-adet data-hizli-ad>3 bağlantı, ilk 12 ay dahil</span></p><a class="nx-btn nx-btn-koyu" data-hizli-git href="{WA}{quote(mesaj('3 bağlantılı Hızlı Bağlantı Standı', p3, ILK_HIZLI))}" rel="noopener" target="_blank">WhatsApp’tan isteyin</a></div></div></div>
 </div></section>'''
 
@@ -84,8 +84,8 @@ def restoran_sahne():
     """Restoran standının önizlemesi: Yusuf Şef standının asıl modeli, seçilen bağlantılar önündeki kartlara oturur (nfc_alt_v33153._rest_hesap)."""
     g = '../../assets/images/nfc/kur/'
     yuva = ''.join(_yuva(i, f'left:{x}%;top:{y}%;--w:{REST_EN}%;--h:{REST_BOY}%;--m:none', ILK_MASA) for i, (x, y) in enumerate(REST_YER))
-    return (f'<div class="kur-sahne kur-fb kur-43 kur-rest" style="--yuva:url(\'{g}rest-yuva.webp\')"><div class="kur-stand"><img class="var" src="{g}stand-restoran.webp" srcset="{g}stand-restoran-700.webp 700w, {g}stand-restoran.webp 1400w" sizes="(max-width:1000px) 330px, 620px" width="1400" height="933" '
-            f'alt="Yusuf Şef için basılan restoran standı; seçtiğiniz üç bağlantı önünde soldan sağa dizilir" loading="lazy" decoding="async">{yuva}</div><p class="kur-logo">{LOGO_NOT}</p></div>')
+    return (f'<div class="kur-sahne kur-fb kur-43 kur-rest" style="--yuva:url(\'{g}rest-yuva.webp\')"><div class="kur-stand"><img class="var" src="{g}stand-restoran-ornek.webp" srcset="{g}stand-restoran-ornek-700.webp 700w, {g}stand-restoran-ornek.webp 1400w" sizes="(max-width:1000px) 330px, 620px" width="1400" height="933" '
+            f'alt="Örnek logolu restoran standı; seçtiğiniz üç bağlantı önünde soldan sağa dizilir" loading="lazy" decoding="async">{yuva}</div><p class="kur-logo">{LOGO_NOT}</p></div>')
 
 
 def _secenek(ad, etiket, *dugme):
@@ -142,9 +142,9 @@ def kart(pricing, tl, modeller, grup):
     return f'''<section class="kur kur-fb kur-43" id="fiyat" data-kur-kart data-menu-buyuk="{cift(ek['card_menu_25'])}" data-adet='{adet}' data-yer='{json.dumps(KART_YER, separators=(',', ':'))}' style="--yuva:url('{g}kart-simge.webp')"><span class="kur-capa" id="modeller"></span><div class="shell">
 <div class="kur-kol"><div class="kur-bas"><h2>Kartınızı kurun, fiyatını görün.</h2><p>Karttaki her bağlantı ayrı açılır. Bağlantı sayısını, nasıl açılacağını ve sırasını siz seçersiniz.</p></div>
 <div class="kur-liste">{_secenek('kart-sayi-sec', 'Bağlantı sayısı', ('2', 'Duo', '2 bağlantı'), ('3', 'Trio', '3 bağlantı'))}{_secenek('kart-tur', 'Nasıl açılsın?', ('qr', 'Yalnız QR', 'Telefonun kamerasıyla okutulur'), ('hybrid', 'QR + NFC', 'Hybrid model, dokunarak da açılır'))}{_bagla(secim)}</div>
-<div class="kur-son"><p class="kur-not">QR kodlar, logo çizimi, panel ve ilk 12 ay dahil. <a href="#ozellikler">Bütün özellikleri görün</a>. Görseldeki kart, LuckyLand Kuşadası için hazırladığımız tasarım çalışmasıdır; sizin kartınız kendi logonuza göre tasarlanır. QR kodlar örnektir.</p>
+<div class="kur-son"><p class="kur-not">QR kodlar, logo çizimi, panel ve ilk 12 ay dahil. <a href="#ozellikler">Bütün özellikleri görün</a>. Kartınız kendi logonuza göre tasarlanır; görseldeki logo ve QR kodlar örnektir.</p>
 <details class="nx-hepsi"><summary>Bütün kart sayılarının fiyatı</summary><div class="nx-tablo nx-tablo-kart" tabindex="0" role="region" aria-label="Tüm kart fiyatları"><table><thead><tr><th scope="col">Adet</th>{baslik}</tr></thead><tbody>{tablo}</tbody></table></div></details></div></div>
-<div class="kur-kol">{_sahne(yuva, *((k, g + 'kart-' + k, 1280, 'Örnek Masa Erişim Kartı; seçtiğiniz bağlantılar QR kodların altında soldan sağa dizilir' if k == bas else '') for k in modeller), logo=True)}
+<div class="kur-kol">{_sahne(yuva, *((k, g + 'kart-' + k + '-ornek', 1280, 'Örnek Masa Erişim Kartı; seçtiğiniz bağlantılar QR kodların altında soldan sağa dizilir' if k == bas else '') for k in modeller), logo=True)}
 <div class="kur-kontrol"><div class="nx-adim"><button type="button" data-kart-az aria-label="Kart sayısını azalt">−</button><p><strong data-kart-sayi>{s}</strong> kart<span data-kart-icerik>{s * 2} QR</span></p><button type="button" data-kart-cok aria-label="Kart sayısını artır">+</button></div>
 <input class="nx-kaydir" data-kart-kaydir type="range" min="0" max="{len(say) - 1}" step="1" value="0" autocomplete="off" aria-label="Kart sayısı"><p class="nx-olcek"><span>{s}</span><span>{say[-1]} kart</span></p>
 <div class="kur-ek">{ekle('menu', 'Dijital menüyü biz hazırlayalım', f'10 dilde menü ve web sitesi. Yıllık yenilemeye {tl(menu["renewal"])} ekler.', menu)}{ekle('wifi', 'Kasa Wi-Fi standı ekle', f'Tek ödeme, yıllık ücreti yok. {WIFI_NOT}', wifi)}<a href="#menu-misafir">Menüyle neler açılır?</a></div>

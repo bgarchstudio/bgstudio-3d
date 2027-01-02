@@ -186,15 +186,15 @@ def feedback(pricing, items, medya, b):
 
 # v3.3.192: 3 ve 4 bağlantılı hâl, Koala Petshop'un standıyla (kullanıcı isteği). 4 bağlantılısı örnek görünümdür, QR'lar da örnektir; ikisi de sayfada yazar.
 SECENEK = (
-    ('uc', '3 bağlantı', 'Standart stand. Taban genişliği yaklaşık 16&nbsp;cm.', 'Koala Petshop logolu beyaz Hızlı Bağlantı Standı: altında 3 QR kod, önünde pembe Instagram, Google ve WhatsApp dokunma noktaları'),
+    ('uc', '3 bağlantı', 'Standart stand. Taban genişliği yaklaşık 16&nbsp;cm.', '“Sizin Logonuz” yazan beyaz Hızlı Bağlantı Standı: altında 3 QR kod, önünde pembe Instagram, Google ve WhatsApp dokunma noktaları'),
     ('dort', '4 bağlantı', 'IBAN ya da web siteniz için bir yer daha. Taban genişliği yaklaşık 21&nbsp;cm.', 'Aynı tasarımın 4 bağlantılı hâli: altında 4 QR kod, önünde Instagram, Google, WhatsApp ve IBAN dokunma noktaları'),
 )
 
 
 def _secenek(pricing, tl):
     g = '../../assets/images/nfc/vitrin/hizli-stand-'
-    kart = ''.join(f'<li><img src="{g}{k}.webp" srcset="{g}{k}-800.webp 800w, {g}{k}.webp 1500w" sizes="(max-width:900px) 92vw, 46vw" width="1500" height="1000" alt="{alt}" loading="lazy" decoding="async"><h3>{ad}</h3><p>{t}</p><p class="nx-secenek-fiyat"><strong>{tl(pricing["packages"][p]["price"])}</strong><span>Yıllık yenileme {tl(pricing["packages"][p]["renewal"])}</span></p></li>' for (k, ad, t, alt), p in zip(SECENEK, ('hizli_stand', 'hizli_stand_4')))
-    return f'<section class="nx-secenek" id="secenek"><span class="kur-capa" id="fiyat"></span><div class="shell"><div class="nx-bas"><h2>3 bağlantı mı, 4 bağlantı mı?</h2><p>Her bağlantının önünde dokunma noktası, üstünde kendi QR kodu olur. İkisinde de QR kodlar, logo çizimi ve ilk 12 ay fiyatın içindedir.</p></div><ul>{kart}</ul><p class="nx-secenek-not">Koala Petshop’un standı 3 bağlantılıdır; 4 bağlantılı hâli aynı tasarımla hazırlanmış örnek görünümdür. QR kodlar da örnektir.</p></div></section>'
+    kart = ''.join(f'<li><img src="{g}{k}-ornek.webp" srcset="{g}{k}-ornek-800.webp 800w, {g}{k}-ornek.webp 1500w" sizes="(max-width:900px) 92vw, 46vw" width="1500" height="1000" alt="{alt}" loading="lazy" decoding="async"><h3>{ad}</h3><p>{t}</p><p class="nx-secenek-fiyat"><strong>{tl(pricing["packages"][p]["price"])}</strong><span>Yıllık yenileme {tl(pricing["packages"][p]["renewal"])}</span></p></li>' for (k, ad, t, alt), p in zip(SECENEK, ('hizli_stand', 'hizli_stand_4')))
+    return f'<section class="nx-secenek" id="secenek"><span class="kur-capa" id="fiyat"></span><div class="shell"><div class="nx-bas"><h2>3 bağlantı mı, 4 bağlantı mı?</h2><p>Her bağlantının önünde dokunma noktası, üstünde kendi QR kodu olur. İkisinde de QR kodlar, logo çizimi ve ilk 12 ay fiyatın içindedir.</p></div><ul>{kart}</ul><p class="nx-secenek-not">Logo alanı işletmenize özel tasarlanır; görsellerdeki logo ve QR kodlar örnektir.</p></div></section>'
 
 
 def hizli_soru(pricing, tl):
@@ -209,6 +209,6 @@ def hizli(pricing, items, medya, b, sema):
     kim = f'''<section class="nx-ne nx-kim"><div class="shell nx-ne-ic"><div><h2>Bankoda, kasada, masada durur.</h2><p>Tek noktadan birkaç kanala yönlendirmek isteyen her işletmeye uyar. İşletmenize özel tasarlanıp 3D basılır, hazır pleksi üzerine etiket değildir.</p></div><ul>{''.join(f'<li><h3>{a}</h3><p>{t}</p></li>' for a, t in C.QUICK_FOR)}</ul></div></section>'''
     return '\n'.join([
         _giris('hizli', 'Hızlı Bağlantı', 'Instagram, Google ve WhatsApp tek standda.', 'Müşteri telefonunu yaklaştırır, istediği sayfanız tarayıcıda açılır. Web sitenizi ya da IBAN bilgilerinizi de ekleyebilirsiniz.',
-               _btn('koyu', '#baglantilar', 'Standınızı kurun') + _btn('cizgi', '#fiyat', 'Fiyatı görün'), f'3 bağlantı {tl(r["price"])}, 4 bağlantı {tl(r4["price"])}. QR, logo çizimi ve ilk 12 ay dahil.', medya, 'quick_stand', 'Koala Petshop’un Hızlı Bağlantı Standı, güncel tasarım: üç NFC noktası ve üç QR kod aynı gövdede'),
+               _btn('koyu', '#baglantilar', 'Standınızı kurun') + _btn('cizgi', '#fiyat', 'Fiyatı görün'), f'3 bağlantı {tl(r["price"])}, 4 bağlantı {tl(r4["price"])}. QR, logo çizimi ve ilk 12 ay dahil.', medya, 'quick_stand', '“Sizin Logonuz” yazan beyaz Hızlı Bağlantı Standı: üç NFC noktası ve üç QR kod aynı gövdede'),
         _secenek(pricing, tl), hedef, OZ.hizli(), kim, _ornekler(items, b, 'hizli', 'Sahada çalışan bir örnek.'), NX.guvence('stand'), _sss('Hızlı Bağlantı Standı hakkında', hizli_soru(pricing, tl)), sema,
         _son('Bağlantılarınızı seçin, standınızı hazırlayalım.', 'Kafe, petshop, kuaför, ofis ya da farklı bir işletme.', '#baglantilar', 'Bağlantılarınızı seçin', 'Merhaba BG Studio 3D, Hızlı Bağlantı Standı hakkında bilgi almak istiyorum.')])

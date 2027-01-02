@@ -2,11 +2,48 @@
    Parmak ya da fare basılıyken ürün birebir izler; bırakınca hızıyla döner ve yavaşlar, dokununca durur. */
 (() => {
   const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
+  // Boyanan ürün: her karede ürün bir siyah (üst yarı) bir de %75 beyaz (alt yarı) çekilmiştir. Işık toplanır olduğu için
+  // ikisinin arası seçilen filament rengini gerçek gölgesiyle verir; her renk için ayrı kare indirilmez.
+  const boyacı = () => {
+    const c = document.createElement('canvas'), g = c.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: true });
+    if (!g) return null;
+    const p = g.createProgram();
+    [[g.VERTEX_SHADER, 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0.,1.);}'],
+      [g.FRAGMENT_SHADER, `#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+varying vec2 u;uniform sampler2D k;uniform vec3 r;
+vec3 ac(vec3 s){return mix(s/12.92,pow((s+.055)/1.055,vec3(2.4)),step(.04045,s));}
+vec3 kapa(vec3 l){return mix(l*12.92,1.055*pow(max(l,vec3(0.)),vec3(1./2.4))-.055,step(.0031308,l));}
+void main(){vec3 s=ac(texture2D(k,vec2(u.x,(1.-u.y)*.5)).rgb),b=ac(texture2D(k,vec2(u.x,(1.-u.y)*.5+.5)).rgb);gl_FragColor=vec4(kapa(clamp(s+r/.75*max(b-s,0.),0.,1.)),1.);}`]].forEach(([tür, kod]) => {
+      const s = g.createShader(tür); g.shaderSource(s, kod); g.compileShader(s); g.attachShader(p, s);
+    });
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS)) return null;
+    g.useProgram(p); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
+    const köşe = g.getAttribLocation(p, 'a'); g.enableVertexAttribArray(köşe); g.vertexAttribPointer(köşe, 2, g.FLOAT, false, 0, 0);
+    g.bindTexture(g.TEXTURE_2D, g.createTexture());
+    [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]].forEach(([a, b]) => g.texParameteri(g.TEXTURE_2D, a, b));
+    const yer = g.getUniformLocation(p, 'r'); let son = null;
+    return (kare, ton) => {
+      const en = kare.naturalWidth, boy = kare.naturalHeight / 2;
+      if (c.width !== en || c.height !== boy) { c.width = en; c.height = boy; g.viewport(0, 0, en, boy); }
+      if (son !== kare) { g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, kare); son = kare; }
+      g.uniform3fv(yer, ton); g.drawArrays(g.TRIANGLES, 0, 3); return c;
+    };
+  };
+  const tonu = (hex) => [1, 3, 5].map((i) => { const s = parseInt(hex.slice(i, i + 2), 16) / 255; return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; });
   document.querySelectorAll('[data-cevir]').forEach((kutu) => {
     const galeri = kutu.closest('.product-gallery'), fotoğraf = galeri.querySelector('[data-gallery-stage]');
     const tuval = kutu.querySelector('canvas'), kalem = tuval.getContext('2d'), ayar = galeri.querySelector('[data-cevir-ayar]');
     const düğmeler = [...galeri.querySelectorAll('[data-cevir-sec]')];
     const n = +kutu.dataset.kare, renkler = JSON.parse(kutu.dataset.renkler), seçim = document.querySelector('[data-order-option]');
+    const tonlar = JSON.parse(kutu.dataset.boya || 'null'), boya = tonlar && boyacı();
+    if (tonlar && !boya) { galeri.querySelector('.cv-alt').hidden = true; return; }
+    const seçiliTon = () => tonlar[document.querySelector('.color-choice.selected')?.dataset.colorName] || tonlar[seçim?.value] || Object.values(tonlar)[0];
+    let ton = boya && tonu(seçiliTon()), tonHedef = ton, tonGeçiş = 0;
+    const bas = (kare) => kalem.drawImage(boya ? boya(kare, ton) : kare, 0, 0, tuval.width, tuval.height);
     const kümeler = {}, küme = (ad) => (kümeler[ad] ||= { kareler: Array(n).fill(null), istendi: false });
     let renk = renkler[seçim?.value] || Object.values(renkler)[0], kareler = küme(renk).kareler, solma = 0;
     let konum = 0, çizilen = -1, hız = 0, döngü = 0, başladı = false, gösteri = false, basılı = null;
@@ -19,7 +56,7 @@
       for (let u = 0; u <= n / 2; u += 1) {
         const i = [mod(hedef + u), mod(hedef - u)].find((k) => kareler[k]);
         if (i === undefined) continue;
-        if (i !== çizilen) { kalem.drawImage(kareler[i], 0, 0, tuval.width, tuval.height); çizilen = i; }
+        if (i !== çizilen) { bas(kareler[i]); çizilen = i; }
         break;
       }
       const derece = Math.round((hedef * 360) / n);
@@ -59,8 +96,21 @@
       const üst = yeni[çizilen], baş = performance.now();
       const adım = (t) => {
         const x = Math.min(1, Math.max(0, (t - baş) / 180));
-        kalem.drawImage(eski, 0, 0, tuval.width, tuval.height); kalem.globalAlpha = x; kalem.drawImage(üst, 0, 0, tuval.width, tuval.height); kalem.globalAlpha = 1;
+        bas(eski); kalem.globalAlpha = x; bas(üst); kalem.globalAlpha = 1;
         solma = x < 1 ? requestAnimationFrame(adım) : 0;
+      };
+      adım(baş);
+    };
+
+    // Boyanan üründe kare aynı kalır, yalnız boya değişir: eski renkten yenisine 180 ms'de geçer.
+    const boyaSeç = () => {
+      const yeni = tonu(seçiliTon()); if (String(yeni) === String(tonHedef)) return;
+      const eski = ton, baş = performance.now(); tonHedef = yeni; cancelAnimationFrame(tonGeçiş);
+      const adım = (t) => {
+        const x = azHareket.matches || !başladı ? 1 : Math.min(1, Math.max(0, (t - baş) / 180));
+        ton = eski.map((v, i) => v + (yeni[i] - v) * x);
+        if (kareler[çizilen] && !solma) bas(kareler[çizilen]);
+        tonGeçiş = x < 1 ? requestAnimationFrame(adım) : 0;
       };
       adım(baş);
     };
@@ -90,6 +140,7 @@
 
     // Tek sütunlu ekranda renk düğmeleri açıklamanın altında kalır; 360° açıkken aynı renkler görselin altında da durur.
     // Basınca asıl düğmeye basılmış olur: sipariş seçimi ve dönen ürün birlikte değişir.
+    const palet = boya ? JSON.parse(document.querySelector('[data-product-colors]')?.textContent || '[]').filter((c) => tonlar[c.name]) : [];
     const kaynak = [...document.querySelectorAll('[data-option-value]')].filter((d) => d.querySelector('.renk-iki') && renkler[d.dataset.optionValue]);
     const satır = document.createElement('div'), adı = document.createElement('span');
     const kısa = kaynak.map((d) => {
@@ -103,8 +154,19 @@
     satır.className = 'cv-renk'; satır.hidden = true; satır.setAttribute('role', 'group'); satır.setAttribute('aria-label', 'Renk'); adı.setAttribute('aria-hidden', 'true');
     if (kaynak.length > 1) { satır.append(...kısa, adı); galeri.querySelector('.cv-alt').after(satır); renkYaz(); seçim.addEventListener('change', renkYaz); }
 
+    if (palet.length > 1) {
+      const düğme = palet.map((c) => {
+        const k = document.createElement('button'), i = document.createElement('i'); k.type = 'button'; k.setAttribute('aria-label', c.name);
+        i.className = 'renk-iki'; i.setAttribute('aria-hidden', 'true'); i.style.setProperty('--ust', c.hex); i.style.setProperty('--alt', c.hex); k.append(i);
+        k.addEventListener('click', () => [...document.querySelectorAll('.color-choice[data-color-slot="0"]')].find((d) => d.dataset.colorName === c.name)?.click()); return k;
+      });
+      const yaz = () => { const s = document.querySelector('.color-choice.selected')?.dataset.colorName; palet.forEach((c, i) => düğme[i].setAttribute('aria-pressed', String(c.name === s))); adı.textContent = s || ''; };
+      satır.classList.add('cv-palet'); satır.append(...düğme, adı); galeri.querySelector('.cv-alt').after(satır); yaz();
+      document.addEventListener('click', (o) => { if (o.target.closest('.color-choice')) yaz(); });
+    }
+
     const geç = (dön) => {
-      satır.hidden = !dön; kutu.hidden = !dön; ayar.hidden = !dön; fotoğraf.hidden = dön;
+      satır.hidden = !dön; if (dön && boya) { ton = tonHedef = tonu(seçiliTon()); çizilen = -1; if (başladı) çiz(); } kutu.hidden = !dön; ayar.hidden = !dön; fotoğraf.hidden = dön;
       düğmeler.forEach((d) => d.setAttribute('aria-pressed', String((d.dataset.cevirSec === '360') === dön)));
       if (dön) yükle(); else dur();
     };
@@ -116,8 +178,8 @@
       const ad = renkler[adı]; if (!ad || ad === renk) return;
       renk = ad; if (başladı) yükle(ad); else kareler = küme(ad).kareler;
     };
-    seçim?.addEventListener('change', () => renkSeç(seçim.value));
-    document.addEventListener('click', (o) => { const r = o.target.closest('[data-color-name]'); if (r) renkSeç(r.dataset.colorName); });
+    seçim?.addEventListener('change', () => { renkSeç(seçim.value); if (boya) boyaSeç(); });
+    document.addEventListener('click', (o) => { const r = o.target.closest('[data-color-name]'); if (!r) return; if (!boya) renkSeç(r.dataset.colorName); else if (r.dataset.colorSlot === '0') boyaSeç(); });
     galeri.addEventListener('click', (o) => { if (o.target.closest('[data-gallery-src]')) geç(false); });
 
     tuval.addEventListener('pointerdown', (o) => {

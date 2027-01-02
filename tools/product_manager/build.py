@@ -2196,12 +2196,20 @@ def render_product_page(p, related):
     kok360 = ROOT / 'assets' / 'images' / '360' / str(p.get('slug')); renk360 = {}; adet360 = 0
     if (kok360 / 'renkler.json').is_file():
         renk360 = json.loads((kok360 / 'renkler.json').read_text(encoding='utf-8'))
+    # v3.3.216: boya.json varsa kareler boyasızdır, rengi tarayıcı verir. {"seçenek adı": "#renk"}; ürünün stok renkleri kendiliğinden eklenir.
+    boya360 = json.loads((kok360 / 'boya.json').read_text(encoding='utf-8')) if (kok360 / 'boya.json').is_file() else None
+    if boya360 is not None:
+        boya360 = {**{str(c['name']): str(c['hex']) for c in product_color_entries(p)}, **boya360}
+        if not boya360:
+            raise SystemExit(f"360 boyası eksik: {p.get('slug')}")
+    if renk360:
         sayilar = {len(list((kok360 / k).glob('[0-9][0-9].webp'))) for k in renk360.values()}
         if len(sayilar) != 1 or min(sayilar) < 24:
             raise SystemExit(f"360 kareleri eksik: {p.get('slug')} {sayilar}")
         adet360 = sayilar.pop()
     if adet360:
-        model3d_html = (f'<div class="cv" data-cevir="../../assets/images/360/{esc(p.get("slug"))}/" data-kare="{adet360}" data-renkler="{html.escape(json.dumps(renk360, ensure_ascii=False), quote=True)}" data-surum="{SITE_ASSET_VERSION}" hidden>'
+        boya_oz = f' data-boya="{html.escape(json.dumps(boya360, ensure_ascii=False), quote=True)}"' if boya360 else ''
+        model3d_html = (f'<div class="cv" data-cevir="../../assets/images/360/{esc(p.get("slug"))}/" data-kare="{adet360}" data-renkler="{html.escape(json.dumps(renk360, ensure_ascii=False), quote=True)}"{boya_oz} data-surum="{SITE_ASSET_VERSION}" hidden>'
                         f'<canvas width="1200" height="912" role="img" aria-label="{esc(p.get("name") or "")}, her yönden görünüm"></canvas></div>'
                         '<div class="cv-alt"><div class="cv-sec" role="group" aria-label="Görünüm"><button type="button" data-cevir-sec="foto" aria-pressed="true">Fotoğraf</button>'
                         '<button type="button" data-cevir-sec="360" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 17.700C4.900 17 2.500 15.200 2.500 13c0-2.900 4.250-5.200 9.500-5.200s9.500 2.300 9.500 5.200c0 2.500-3.200 4.600-7.500 5.100M16.500 15l-3 3.100 3.100 2.900"/></svg>360° çevir</button></div>'
@@ -2375,7 +2383,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.215'
+SITE_ASSET_VERSION = '3.3.216'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
