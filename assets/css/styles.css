@@ -8049,7 +8049,7 @@ main .ys-uc-foto img{object-position:50% 56%}main .ys-hero figure img{object-pos
 @media(max-width:900px){.cv-renk:not([hidden]){display:flex;align-items:center;gap:4px;min-height:48px;margin-left:-4px}.cv-renk button{all:unset;box-sizing:border-box;flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:50%;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .14s var(--cikis)}
 .cv-renk .renk-iki{width:34px;height:34px;transition:box-shadow .16s ease}.cv-renk button[aria-pressed=true] .renk-iki{box-shadow:inset 0 0 0 1px rgba(20,17,15,.2),0 0 0 3px #fafafa,0 0 0 5px var(--d-mur)}.cv-renk button:active{transform:scale(.94)}.cv-renk button:focus-visible{outline:3px solid var(--d-bronz);outline-offset:0}
 .cv-renk span{min-width:0;margin-left:10px;color:var(--d-mur);font-size:var(--y7);font-weight:600;line-height:1.3}.cv-renk small{display:block;color:#5f5750;font-size:.8125rem;font-weight:400}}
-@media(max-width:900px){.cv-palet:not([hidden]){flex-wrap:wrap;row-gap:2px}.cv-palet span{flex:1 0 100%;margin:2px 0 0 6px}}@media(max-width:359px){.cv-renk button{width:44px;height:44px}.cv-renk:not([hidden]){gap:0}}
+@media(max-width:900px){.cv-palet:not([hidden]){flex-wrap:wrap;gap:2px 0}.cv-palet button{width:44px;height:44px}.cv-palet span{flex:1 0 100%;margin:2px 0 0 6px}}@media(max-width:359px){.cv-renk button{width:44px;height:44px}.cv-renk:not([hidden]){gap:0}}
 @media(prefers-reduced-motion:reduce){.cv-sec button,.cv-renk button,.cv-renk .renk-iki{transition:none}}
 /* ---------- renk düğmesi: üst yarı gövde, alt yarı taban rengi ---------- */
 .order-option-chips:has(.renk-iki){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}

@@ -2236,7 +2236,11 @@ def render_product_page(p, related):
     # v3.3.181: seçeneklerin hepsi zaten renk söylüyorsa ("Bone White gövde + Siyah taban") ayrı renk satırı aynı
     # soruyu ikinci kez sorar ve siparişe çelişen iki renk yazabilir. Rengin kendisi düğmenin içinde gösterilir.
     renk_hex = {str(c.get('name') or ''): str(c.get('hex') or '') for c in color_entries}
+    # Dönen üründe seçeneğe göre boyanan parça varsa (havuz tutucu: "Mavi/Beyaz") düğme de aynı rengi gösterir.
+    secenek_boya = boya360 if boya360 and all(o in boya360 for o in legacy_options) else {}
     def secenek_renkleri(o):
+        if o in secenek_boya and ' + ' not in o:
+            return [secenek_boya[o], '#f5f3ed']
         bulunan = []
         for parca in o.split(' + '):
             ad = next((n for n in sorted(renk_hex, key=len, reverse=True) if n and renk_hex[n] and re.search(rf'\b{re.escape(n)}\b', parca)), None)
@@ -2244,7 +2248,7 @@ def render_product_page(p, related):
                 return []
             bulunan.append(renk_hex[ad])
         return bulunan
-    renkli_secenek = bool(legacy_options and renk_hex) and all(secenek_renkleri(o) for o in legacy_options)
+    renkli_secenek = bool(legacy_options and (renk_hex or secenek_boya)) and all(secenek_renkleri(o) for o in legacy_options)
     def secenek_ici(o):
         if not renkli_secenek:
             return esc(o)
@@ -2383,7 +2387,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.217'
+SITE_ASSET_VERSION = '3.3.218'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.
