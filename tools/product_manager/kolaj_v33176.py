@@ -40,6 +40,7 @@ def urunler(root):
     """Ürünler sayfasındaki kartlar: yeni kurulan katalogla aynı ürün, ad, fiyat ve görsel."""
     katalog = (root / 'urunler/index.html').read_text(encoding='utf-8')
     veri = {p['slug']: p for p in json.loads((root / 'data/products.json').read_text(encoding='utf-8'))}
+    sd = root / 'tools/product_manager/giris_gorsel.json'; sabit = json.loads(sd.read_text(encoding='utf-8')) if sd.is_file() else {}
     cikti = []
     for a in re.findall(r'<article\b.*?</article>', katalog, re.S):
         yol = re.search(r'href="\.\./([^"]+)"', a)[1]
@@ -48,8 +49,9 @@ def urunler(root):
         kat = re.search(r'data-category="([^"]*)"', a)[1].split()      # Ürünler sayfasındaki gibi: ürün uyduğu her kategoride görünür
         kisa, tam = _fiyat(ad, p, a)
         gorsel = re.search(r'srcset="([^"]+)"', a) or re.search(r'<img[^>]*\ssrc="([^"]+)"', a)
+        eski = sabit.get(ad)            # v3.3.215: giriş sorulmadan değişmez; dosya silinince kolaj yine katalog görselini alır
         cikti.append(dict(ad=ad, yol=yol, kat=kat, isim=_duz(re.search(r'<h3>(.*?)</h3>', a, re.S)[1]), kisa=kisa, tam=tam,
-                          gorsel=gorsel[1].replace('../', ''), acik=_duz(p.get('card_description') or p.get('description') or OZEL.get(ad, '')), one='data-featured="1"' in a, sira=p.get('featured_order'), kno=int(re.search(r'data-order="(\d+)"', a)[1])))
+                          gorsel=eski or gorsel[1].replace('../', ''), acik=_duz(p.get('card_description') or p.get('description') or OZEL.get(ad, '')), one='data-featured="1"' in a, sira=p.get('featured_order'), kno=int(re.search(r'data-order="(\d+)"', a)[1])))
     return cikti
 
 

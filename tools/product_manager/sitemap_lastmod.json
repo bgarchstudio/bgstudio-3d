@@ -1,7 +1,7 @@
 {
  "/": {
-  "hash": "1087ba0c0d2697af9e70cfb8a5d61b28344aa7b8",
-  "lastmod": "2026-12-29"
+  "hash": "38e06dda448fd7c465bf1a767077b6cfdc3c6a8e",
+  "lastmod": "2027-01-02"
  },
  "/bebek-dogum-harfi/": {
   "hash": "6257888b493cf2e5b8e9d0ebf35f92fce12b7030",
@@ -9,15 +9,15 @@
  },
  "/gizlilik/": {
   "hash": "1adae29b6c3cfc6351fa3efae4b0355cacb571b5",
-  "lastmod": "2026-12-29"
+  "lastmod": "2027-01-02"
  },
  "/hakkimizda/": {
   "hash": "61f5f3f9f82ccc6b26570b80d2d87e156f815816",
   "lastmod": "2026-12-29"
  },
  "/hediye-bulucu/": {
-  "hash": "c68e6e73470bbc3ad68adcfd59873be612d4456e",
-  "lastmod": "2026-12-29"
+  "hash": "268855796bff9f2fdb12964056a8fe8813be3b44",
+  "lastmod": "2027-01-02"
  },
  "/iletisim/": {
   "hash": "3e843d912451481b911c0090871f002a95f33198",
@@ -53,7 +53,7 @@
  },
  "/kusadasi-3d-baski/": {
   "hash": "85e44f363e4acf6629479474768267f7c1824cf8",
-  "lastmod": "2026-12-29"
+  "lastmod": "2027-01-02"
  },
  "/kvkk/": {
   "hash": "2c67671ee1de9e39be3fff854828a53455e1a528",
@@ -72,20 +72,20 @@
   "lastmod": "2026-12-29"
  },
  "/nfc-qr/": {
-  "hash": "17d295c14860347158c0fbcd31bde44fc1f557e0",
-  "lastmod": "2026-12-29"
+  "hash": "d7fdeaf067b1e5a63361dd9200eb268b6add6573",
+  "lastmod": "2027-01-02"
  },
  "/nfc-qr/feedback/": {
-  "hash": "a2a84274f2042ba4667eb48962c0d871d5be45ad",
-  "lastmod": "2026-12-29"
+  "hash": "1cf49702544d902d25a5006c7eb406e586a3868f",
+  "lastmod": "2027-01-02"
  },
  "/nfc-qr/google-yorum-qr/": {
   "hash": "f47d13874614088d552a31bf0c32b689eb2e2d4f",
   "lastmod": "2026-12-29"
  },
  "/nfc-qr/google-yorum-standi/": {
-  "hash": "2a88d116a911875aaa8baca5716baccdd60f60f4",
-  "lastmod": "2026-12-29"
+  "hash": "1d2ddae9a83e83775697c99830bcf0c11bdd6683",
+  "lastmod": "2027-01-02"
  },
  "/nfc-qr/hizli-baglanti/": {
   "hash": "bc7f11a3f4a9f1083d5a22867582712aaeacd0d3",
@@ -100,20 +100,20 @@
   "lastmod": "2026-12-29"
  },
  "/nfc-qr/restoran/": {
-  "hash": "53d46c25532913df751f0259afede4aabd8633e3",
-  "lastmod": "2026-12-29"
+  "hash": "9caf2530081fa25a6b15ea458c141fe275d87762",
+  "lastmod": "2027-01-02"
  },
  "/ozel-uretim/": {
   "hash": "95f8d5bc86de4680b3d5d2488c34707bf59b8baa",
-  "lastmod": "2026-12-29"
+  "lastmod": "2027-01-02"
  },
  "/projeler/": {
   "hash": "a4476dd7bb655aa57e677aa8c724c91ac48764bf",
   "lastmod": "2026-12-29"
  },
  "/projeler/circolo-kusadasi/": {
-  "hash": "d493f74bfe7adad357a09432172ed797c2658ada",
-  "lastmod": "2026-12-29"
+  "hash": "5f3150d0925b57fe9cbebb4bb302a68758c47f13",
+  "lastmod": "2027-01-02"
  },
  "/projeler/istavrit-restaurant/": {
   "hash": "7d00f8ed6b32f43bad42d934c49a8f3a1b73a31c",
@@ -172,12 +172,12 @@
   "lastmod": "2026-12-29"
  },
  "/projeler/yenipazar-pidecisi/": {
-  "hash": "a21649fc45259da29457c8eaf1711af01f42b8bc",
-  "lastmod": "2026-12-29"
+  "hash": "eaff33c17b418a98febd6dccf9129f157e6bbf30",
+  "lastmod": "2027-01-02"
  },
  "/projeler/yusuf-sef/": {
-  "hash": "ab2c68d4ffbb4707f132f546d31347bec30ae026",
-  "lastmod": "2026-12-29"
+  "hash": "0099a5b6f3281a586511b8f9241dfaae5f9feaa9",
+  "lastmod": "2027-01-02"
  },
  "/prototip-parca/": {
   "hash": "29be7b790d7531d8be1d2d06517cbff9e50d27ed",
@@ -209,7 +209,7 @@
  },
  "/siparis-bilgilendirme/": {
   "hash": "ba78d9e82fba46cc5cf39afd5615beca6871c8f9",
-  "lastmod": "2026-12-29"
+  "lastmod": "2027-01-02"
  },
  "/teklif/": {
   "hash": "8893fd26a33eeba49cc19a4cf7c6b06310b3d1b8",
@@ -220,175 +220,175 @@
   "lastmod": "2026-12-29"
  },
  "/urunler/": {
-  "hash": "3c6828b6ee4dad9105da1850c7809c8f45b1c616",
-  "lastmod": "2026-12-29"
+  "hash": "493951efb4aa935a6907453ec835f8cf1a3cfde3",
+  "lastmod": "2027-01-02"
  },
  "/urunler/3-bolmeli-gunluk-ilac-kutusu/": {
-  "hash": "521d255376ce4d33c04d68f85aa64950303ac8fc",
-  "lastmod": "2026-12-29"
+  "hash": "2ec2b43f024e55387e64a074a830575430840f30",
+  "lastmod": "2027-01-02"
  },
  "/urunler/3-bolmeli-kumanda-duzenleyici/": {
-  "hash": "7ba895e3d6484ea6bd64e3a2fd6de5054c58c6d4",
-  "lastmod": "2026-12-29"
+  "hash": "901cdef8b3f9b646d700de96e10b75066775c226",
+  "lastmod": "2027-01-02"
  },
  "/urunler/3-lu-dis-fircasi-dis-macunu-standi/": {
-  "hash": "9b9410c12eae4daa51b8ea282e1a0ac876742b02",
-  "lastmod": "2026-12-29"
+  "hash": "8e3edbc546431add92e2489caf645b357f3b2cf0",
+  "lastmod": "2027-01-02"
  },
  "/urunler/arac-guneslik-gozluk-tutucu/": {
-  "hash": "f174c3cf269285220ed83e5d37061f57aab92f2d",
-  "lastmod": "2026-12-29"
+  "hash": "f698843bce807481c34e5e7b3b8a46834b9d1ee5",
+  "lastmod": "2027-01-02"
  },
  "/urunler/arac-koku-difuzoru/": {
-  "hash": "a143213fa3fd52e8d90d9435968994c7aa9aa353",
-  "lastmod": "2026-12-29"
+  "hash": "cd545161b8deb381d86ff4fb0c59b40052cb8060",
+  "lastmod": "2027-01-02"
  },
  "/urunler/ataturk-imzasi/": {
-  "hash": "2f9a08bd2f78a5494151b13ad0bcc611709b6b41",
-  "lastmod": "2026-12-29"
+  "hash": "0a9a63af6c8eb9acebc9ca431700ddc0178ab827",
+  "lastmod": "2027-01-02"
  },
  "/urunler/batman-katmanli-yuz-dekor/": {
-  "hash": "a9287e119de95f07d45240c59dbac93cb16a80dd",
-  "lastmod": "2026-12-29"
+  "hash": "1a3ae4c06c1e2e4c812856ef0dcb8413fbb5be2a",
+  "lastmod": "2027-01-02"
  },
  "/urunler/cerceveli-dalga-lamba/": {
-  "hash": "75f085aff67bbbbcbd16be8c7c369f313d2660a0",
-  "lastmod": "2026-12-29"
+  "hash": "7a8ecbfeab9f467cf8c5564eedd71df094282351",
+  "lastmod": "2027-01-02"
  },
  "/urunler/cizgili-dekor-tepsi-seti/": {
-  "hash": "9e2cf6c39d5a8fcde5e77e9db42c24b16b3bb32c",
-  "lastmod": "2026-12-29"
+  "hash": "345124ca1a09c69a7e4147a90a92201bb83ee181",
+  "lastmod": "2027-01-02"
  },
  "/urunler/cok-bolmeli-masaustu-organizer/": {
-  "hash": "98b11a8eaada475077fbc3ef9d16a225298223fa",
-  "lastmod": "2026-12-29"
+  "hash": "55ef8afe93bee85ace0daf7031b6f45b3f41eafe",
+  "lastmod": "2027-01-02"
  },
  "/urunler/dekoratif-kus-obje/": {
-  "hash": "6641747c86e43a7c281e3c5339a141d681219abc",
-  "lastmod": "2026-12-29"
+  "hash": "30428f33bf1a35abc3a11721ec7e6ac88af20179",
+  "lastmod": "2027-01-02"
  },
  "/urunler/dekoratif-lale/": {
-  "hash": "9b4590c316203dfc8049a2566bcf74773c0b7ccd",
-  "lastmod": "2026-12-29"
+  "hash": "a82f2ade48f056c7318d99f5bbf562f747cdd594",
+  "lastmod": "2027-01-02"
  },
  "/urunler/dekoratif-mirket-obje/": {
-  "hash": "791dbbef9745ce8b608732314b2901b52d2e2d08",
-  "lastmod": "2026-12-29"
+  "hash": "c6d478baf2c0d1c7739f4fc094d45dcba8db95e0",
+  "lastmod": "2027-01-02"
  },
  "/urunler/dekoratif-mumluk/": {
-  "hash": "b3828d746ee333a535f9c5c3ac2ce35ff60d0336",
-  "lastmod": "2026-12-29"
+  "hash": "2da93a24656f3e93a4fbb329cf84897f44625a60",
+  "lastmod": "2027-01-02"
  },
  "/urunler/dekoratif-tavsan-obje/": {
-  "hash": "4acf9efee45c50c153cde97073197a77e4f71530",
-  "lastmod": "2026-12-29"
+  "hash": "bc1e97373298dded0ea7b1f0fd5827aee6c0f3ef",
+  "lastmod": "2027-01-02"
  },
  "/urunler/dis-macunu-tup-sikacagi/": {
-  "hash": "85a913fdc50a0034231411b9e90b5ae12aff3584",
-  "lastmod": "2026-12-29"
+  "hash": "3a01dc204e8f500b6d46bca8e07c95e74064ad10",
+  "lastmod": "2027-01-02"
  },
  "/urunler/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati/": {
-  "hash": "b988a9e8463fb642cda4fde12531fdd503c7897b",
-  "lastmod": "2026-12-29"
+  "hash": "0c42ed78c06c3bdaf7e1f9fd78d94438f8a53412",
+  "lastmod": "2027-01-02"
  },
  "/urunler/drenajli-lavabo-duzenleyici/": {
-  "hash": "e220825b7a34f3cee53346cb1d20151fe6c5a1af",
-  "lastmod": "2026-12-29"
+  "hash": "30158d0771d96e5f6286742ed2e98cb50b69eff7",
+  "lastmod": "2027-01-02"
  },
  "/urunler/flexi-kopekbaligi-anahtarlik/": {
-  "hash": "48836f160fb84583340d7bc77a0edcece079b6ff",
-  "lastmod": "2026-12-29"
+  "hash": "9cf32b6b7e8daeba34199146bea01572066172e2",
+  "lastmod": "2027-01-02"
  },
  "/urunler/futbol-takimi-logolu-anahtarlik/": {
-  "hash": "c6f2278c08147f776e46eba8924a21994ce7d13e",
-  "lastmod": "2026-12-29"
+  "hash": "a914780673f93029d482c723e4048c3a832a80a9",
+  "lastmod": "2027-01-02"
  },
  "/urunler/havuz-icecek-tutucu/": {
-  "hash": "3f18dada5bbfa3495a6347f48de9bf1dc418d6a7",
-  "lastmod": "2026-12-29"
+  "hash": "7e4e6f808f3def07ac4ee19b2cad97829d6f76ff",
+  "lastmod": "2027-01-02"
  },
  "/urunler/hayvaninizin-ismine-ozel-mama-kuregi/": {
-  "hash": "c43adb8401b1fc2e53aea04391af5472141bf846",
-  "lastmod": "2026-12-29"
+  "hash": "dbc1a8d81d312395e7725dfafa7e9fa3d4725ba8",
+  "lastmod": "2027-01-02"
  },
  "/urunler/heykel-bust-masa-lambasi/": {
-  "hash": "0aace57d554e3d672df3e045da7f1c522f50250d",
-  "lastmod": "2026-12-29"
+  "hash": "63f8b4e7151a2b9cb8970ad59bd13b40cb815882",
+  "lastmod": "2027-01-02"
  },
  "/urunler/iplerle-asili-insan-figuru-dekor/": {
-  "hash": "ae2f5e246a62a7432e1c5a2f92dafa5da4f883e3",
-  "lastmod": "2026-12-29"
+  "hash": "7a170920866ec8d4db0b6cddddc67a3ac70f473b",
+  "lastmod": "2027-01-02"
  },
  "/urunler/iron-man-eli-masa-lambasi/": {
-  "hash": "1bb921999ca7c76e2264432036ba2fc0ca55d520",
-  "lastmod": "2026-12-29"
+  "hash": "208cefb8821cec7d557eef85d2a420f87e92428b",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kaktus-kulaklik-saat-standi/": {
-  "hash": "2f51fd8b9f2ddc979a0510201f23c4e0b2d3261a",
-  "lastmod": "2026-12-29"
+  "hash": "58e0de6159714bd849bd795d19668e5942eb1ebf",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kask-askiligi/": {
-  "hash": "e6b3b5b2fb2122f70f8032cdd98b23be1e3b83b4",
-  "lastmod": "2026-12-29"
+  "hash": "a99e27c00706b0c25bc47e344409954b48b379fb",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kedili-kitap-ayraci/": {
-  "hash": "eb7d6a90fd7f66a896bfb9b8f1fb0c19c7652c1a",
-  "lastmod": "2026-12-29"
+  "hash": "8c47272d0f1c4f8136a3e9e8a2f3e6b2b94432a2",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kemal-ataturk-imzali-anahtarlik/": {
-  "hash": "b51497092c3aa0ac9f4d71464353532448636155",
-  "lastmod": "2026-12-29"
+  "hash": "9618febff23a93389f2d45988cc2a248424c53c2",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kisiye-ozel-gaming-stand/": {
-  "hash": "3e2d91ddea7a96deae15313f6c434d8d7d9f1281",
-  "lastmod": "2026-12-29"
+  "hash": "0868f7682a3255e0b85cba3cf39cd10382037525",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kisiye-ozel-miknatisli-acacak/": {
-  "hash": "36e72eeb37db210da686b22fbf88bcc3501e0961",
-  "lastmod": "2026-12-29"
+  "hash": "a216614ddbc6e5cb2ec469b499e190d739133192",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kisiye-ozel-plaka-anahtarlik/": {
-  "hash": "2496d3cefd537e537c6c908343ca3de0144b6854",
-  "lastmod": "2026-12-29"
+  "hash": "dfadc2329adcbc6e90e8476405bacf17d4ea1056",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kisiye-ozel-telefon-standi-anahtarlik/": {
-  "hash": "18a74e4401ba2638d6a46bee5ebca0cff5d58c0d",
-  "lastmod": "2026-12-29"
+  "hash": "aac9ef5b327910ac05ef370bfb6ca580050b7b3d",
+  "lastmod": "2027-01-02"
  },
  "/urunler/kitsune-kurt-maske-boyanabilir/": {
-  "hash": "27d63d379f92a8d57ec190fd5a848bb7755a459c",
-  "lastmod": "2026-12-29"
+  "hash": "624a46bdeaceae76d302dcc396bdf73894c3d0dd",
+  "lastmod": "2027-01-02"
  },
  "/urunler/makyaj-pamugu-pamuklu-cubuk-organizer/": {
-  "hash": "f3a5c196b189610f56eaabf5b422370fe1ad5fc8",
-  "lastmod": "2026-12-29"
+  "hash": "9c228cfb0182c3d0407e450d41b274c45831db65",
+  "lastmod": "2027-01-02"
  },
  "/urunler/masa-alti-bardak-tutucu/": {
-  "hash": "317f0c3e500d023530d5500d8510666ddd5d1bcc",
-  "lastmod": "2026-12-29"
+  "hash": "9cf28a8e2e81615fd6a0a248f87edae576410b06",
+  "lastmod": "2027-01-02"
  },
  "/urunler/masaustu-telefon-tutucu-stand/": {
-  "hash": "643df7af17e2550bd687cb1bb30b31d603ad3d9a",
-  "lastmod": "2026-12-29"
+  "hash": "b5e55801e0edc3ffc27a670146a9fdc85cd86e0a",
+  "lastmod": "2027-01-02"
  },
  "/urunler/renkli-masa-lambasi/": {
-  "hash": "6a2c4c8523fa0c5a4f555d167b7bd586497bc275",
-  "lastmod": "2026-12-29"
+  "hash": "ca602fa88ca3fa51210e54ea6d1e8f3ad6335d45",
+  "lastmod": "2027-01-02"
  },
  "/urunler/sonsuzluk-kupu-fidget-oyuncak/": {
-  "hash": "d226068fb4d05415e75b9c3d3160b69062098524",
-  "lastmod": "2026-12-29"
+  "hash": "94f8a7eb52db5ece02f4c4a2bb46bbaab3cc1839",
+  "lastmod": "2027-01-02"
  },
  "/urunler/spiral-masa-lambasi/": {
-  "hash": "9a1c98522735b512aaabf37a82ae71115b8ecc11",
-  "lastmod": "2026-12-29"
+  "hash": "38683fcffaf081663ce17e59902a8a6d4b8646eb",
+  "lastmod": "2027-01-02"
  },
  "/urunler/taki-aksesuar-tepsisi/": {
-  "hash": "59b88ec95a4288e18a493ffe36d577965189fecd",
-  "lastmod": "2026-12-29"
+  "hash": "94981df74185d0923ead356e4191b0f1bf645656",
+  "lastmod": "2027-01-02"
  },
  "/urunler/xiaomi-smart-band-8-pro-9-pro-sarj-standi/": {
-  "hash": "c8c6909f9689bb6a83a3b0b1c650c246b31f58a7",
-  "lastmod": "2026-12-29"
+  "hash": "dc5bace1dc387df095de8f8974b689cb2b804dc1",
+  "lastmod": "2027-01-02"
  }
 }

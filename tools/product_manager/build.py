@@ -2071,6 +2071,11 @@ def render_schema(p):
     additional = product_schema_properties_v3320(p)
     if additional:
         obj['additionalProperty'] = additional
+    # en × derinlik × yükseklik yazan ölçü, schema.org alanlarına da santim olarak ayrılır
+    boyut = re.search(r'([\d,]+) × ([\d,]+) × ([\d,]+) cm \(en × derinlik × yükseklik\)', str(p.get('dimensions') or ''))
+    if boyut:
+        for alan, deger in zip(('width', 'depth', 'height'), boyut.groups()):
+            obj[alan] = {'@type': 'QuantitativeValue', 'value': float(deger.replace(',', '.')), 'unitCode': 'CMT'}
 
     if tiers:
         offers = []
@@ -2370,7 +2375,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.214'
+SITE_ASSET_VERSION = '3.3.215'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.

@@ -34,7 +34,7 @@ GIFTS = {
     'havuz-icecek-tutucu': ('kucuk', 'arkadas ben', 'es baba', 'İçeceği su üstünde taşır; yaz hediyesi.'),
     'heykel-bust-masa-lambasi': ('ev', 'es ben', 'anne baba arkadas', 'Katmanlı heykel formu, sıcak ışık.'),
     'kask-askiligi': ('yol', 'baba arkadas ben', 'es', 'Kask, mont ve anahtar tek noktada.'),
-    'kisiye-ozel-miknatisli-acacak': ('ozel kucuk', 'arkadas is baba', 'es ben', '58 mm mıknatıslı açacak, istediğiniz tasarımla.'),
+    'kisiye-ozel-miknatisli-acacak': ('ozel kucuk', 'arkadas is baba', 'es ben', '6 cm çaplı mıknatıslı açacak, istediğiniz tasarımla.'),
     'renkli-masa-lambasi': ('ev', 'anne arkadas es', 'ben', 'Farklı renklerde, sıcak ışıklı.'),
     'spiral-masa-lambasi': ('ev', 'es anne ben', 'arkadas baba', 'Heykelsi spiral form, gün beyazı ışık.'),
     'kisiye-ozel-gaming-stand': ('oyun ozel', 'arkadas es ben cocuk:oyun cocuk:ozel', 'baba:oyun is:oyun anne:oyun', 'Kulaklık ve kontrolcü standı, üstünde ismi yazar.'),

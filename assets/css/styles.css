@@ -8104,12 +8104,12 @@ main .nx-ws .nx-ne-ic>ul>li{padding:22px 0 0;border-top:1px solid var(--line)}
 .ws-tel .ws-bolum{margin:6cqi 5cqi 0;padding:6cqi;border-radius:6cqi;background:#fff}.ws-tel .ws-bolum:last-child{height:52cqi;padding:0;overflow:clip}.ws-tel .ws-bolum>b{font-size:1.25em}.ws-tel .ws-bolum p:not(.ws-dugme){margin-top:.7em;padding-top:.7em;font-size:.92em}.ws-tel .ws-saat p:not(.ws-dugme){flex-wrap:wrap;gap:.1em 1em}.ws-tel .ws-dugme{margin-top:1.1em}.ws-tel .ws-dugme em{display:block;padding:.85em 0;font-size:.92em;text-align:center}
 @supports(animation-timeline:view()){@media(prefers-reduced-motion:no-preference){
 .ws-sahne{view-timeline:--ws block}
-.ws-sayfa{animation:ws-kay linear both;animation-timeline:--ws;animation-range:contain 45% exit 60%}
-.ws-tel .ws-sayfa{animation-range:contain 55% exit 45%}
+.ws-sayfa{animation:ws-kay linear both;animation-timeline:--ws;animation-range:entry 55% exit 8%}
+@media(max-width:900px){.ws-sayfa{animation-range:entry 90% contain 88%}}
 }}
 @keyframes ws-kay{to{transform:translateY(calc(-100% + var(--ws-boy)))}}
 .ws-pc{--ws-boy:62.5cqi}.ws-tel{--ws-boy:205.5cqi}
-@media(max-width:900px){.nx-ws .nx-ne-ic{grid-template-columns:minmax(0,1fr);row-gap:30px}main .nx-ws .nx-ne-ic>ul{grid-template-columns:minmax(0,1fr);gap:24px}.ws-sahne{border-radius:22px;padding:22px 14px 34px}.ws-cihazlar{padding-bottom:19%}.ws-pc{width:100%}.ws-pc::after{inset-inline:-2%}.ws-tel{width:40%;bottom:-2%;right:3%}.ws-tel .ws-sayfa{animation:none}}
+@media(max-width:900px){.nx-ws .nx-ne-ic{grid-template-columns:minmax(0,1fr);row-gap:30px}main .nx-ws .nx-ne-ic>ul{grid-template-columns:minmax(0,1fr);gap:24px}.ws-sahne{border-radius:22px;padding:22px 14px 34px}.ws-cihazlar{padding-bottom:19%}.ws-pc{width:100%}.ws-pc::after{inset-inline:-2%}.ws-tel{width:40%;bottom:-2%;right:3%}}
 /* v3.3.191 · Başka sayfadan bir ürüne gelince varılan kart çerçeveyle belli olur */
 .ys-opt{scroll-margin-top:120px}main *:is(.ys-opt,.ys-uc):target{animation:bg-varis 2.6s ease-out 1}@keyframes bg-varis{0%,55%{outline:3px solid var(--ink);outline-offset:5px}to{outline:3px solid transparent;outline-offset:5px}}
 /* v3.3.194 · Standın bağlantılarını müşteri seçer: hızlı stand (#baglantilar) ve 3'lü QR standları */

@@ -42,13 +42,26 @@
     "price_text": "249 TL",
     "print_method": "",
     "production_time": "",
-    "dimensions": "",
+    "dimensions": "Yaklaşık 7 cm çap, 3 cm kalınlık (klips hariç)",
     "slug": "arac-koku-difuzoru",
     "box_contents": "",
-    "gallery_images": [],
-    "main_image": "assets/images/products/arac-koku-difuzoru.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/arac-koku-difuzoru-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Aracın havalandırma ızgarasına takılan koku difüzörü"
+      },
+      {
+        "path": "assets/images/products/arac-koku-difuzoru-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Araç Koku Difüzörü ölçüleri: 6,9 cm"
+      }
+    ],
+    "main_image": "assets/images/products/arac-koku-difuzoru-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "card_description": "İstenen ölçülerde siyah veya beyaz 3D baskı Atatürk imzası.",
@@ -90,10 +103,25 @@
     "sort_order": 2,
     "seo_title": "Atatürk İmzası Duvar Dekoru – 40-80 cm | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/ataturk-imzasi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/ataturk-imzasi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Salonda konsolun üstünde duvara asılı Atatürk imzası"
+      },
+      {
+        "path": "assets/images/products/ataturk-imzasi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Atatürk İmzası ölçüleri: 40, 48, 60 ya da 80 cm"
+      }
+    ],
+    "main_image": "assets/images/products/ataturk-imzasi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Genişlik 40, 48, 60 ya da 80 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Katmanlı dalga formu ve LED aydınlatmalı çerçeveli masa lambası.",
@@ -128,10 +156,25 @@
     "sort_order": 3,
     "seo_title": "Çerçeveli Dalga Masa Lambası – LED'li | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/cerceveli-dalga-lamba.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/cerceveli-dalga-lamba-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Rafta kitap ve kupa arasında yanan dalga lamba"
+      },
+      {
+        "path": "assets/images/products/cerceveli-dalga-lamba-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Çerçeveli Dalga Masa Lambası ölçüleri: 16,3 cm, 12 cm, 7 cm"
+      }
+    ],
+    "main_image": "assets/images/products/cerceveli-dalga-lamba-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 12 × 7 × 16,3 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Modern çizgili, tek parça 3D baskı dekoratif kuş objesi.",
@@ -180,10 +223,25 @@
     "sort_order": 4,
     "seo_title": "Dekoratif Kuş Biblo – Modern Raf Dekoru | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/dekoratif-kus-obje.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/dekoratif-kus-obje-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Üst üste iki kitabın üstünde duran iki kuş"
+      },
+      {
+        "path": "assets/images/products/dekoratif-kus-obje-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Dekoratif Kuş Obje ölçüleri: 12 cm, 8 cm"
+      }
+    ],
+    "main_image": "assets/images/products/dekoratif-kus-obje-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 12 × 7,7 × 8 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Renkli, çizgili ve modern 3D baskı lale objesi.",
@@ -242,10 +300,25 @@
     "sort_order": 5,
     "seo_title": "Dekoratif Lale Objesi – Tekli ve Setler | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/dekoratif-lale.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/dekoratif-lale-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Mutfak masasında su bardağının yanında pembe ve sarı lale"
+      },
+      {
+        "path": "assets/images/products/dekoratif-lale-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Dekoratif Lale ölçüleri: 16 cm, 9,2 cm"
+      }
+    ],
+    "main_image": "assets/images/products/dekoratif-lale-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 9,2 × 8,3 × 16 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Sevimli ve minimal mirket formunda 3D baskı dekor.",
@@ -294,10 +367,25 @@
     "sort_order": 6,
     "seo_title": "Dekoratif Mirket Biblo – 3D Baskı Dekor | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/dekoratif-mirket-obje.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/dekoratif-mirket-obje-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Rafta kitapların yanında krem ve yeşil mirket"
+      },
+      {
+        "path": "assets/images/products/dekoratif-mirket-obje-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Dekoratif Mirket Obje ölçüleri: 10 cm, 5,3 cm"
+      }
+    ],
+    "main_image": "assets/images/products/dekoratif-mirket-obje-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 4,4 × 5,3 × 10 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Yapay pilli mum dahil, sıcak ambiyanslı dekoratif mumluk.",
@@ -333,10 +421,25 @@
     "sort_order": 7,
     "seo_title": "Dekoratif Mumluk – Pilli Mum Dahil | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/dekoratif-mumluk.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/dekoratif-mumluk-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Sofrada su bardağının yanında LED mumlu mumluk"
+      },
+      {
+        "path": "assets/images/products/dekoratif-mumluk-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Dekoratif Mumluk ölçüleri: 6,2 cm, 3,4 cm"
+      }
+    ],
+    "main_image": "assets/images/products/dekoratif-mumluk-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 6,2 cm çap, 3,4 cm yükseklik",
+    "og_image_source": "main"
   },
   {
     "card_description": "Kalp detaylı, zarif çizgili tavşan dekor objesi.",
@@ -385,10 +488,25 @@
     "sort_order": 8,
     "seo_title": "Dekoratif Tavşan Biblo – Kalp Detaylı | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/dekoratif-tavsan-obje.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/dekoratif-tavsan-obje-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kitabın yanında krem ve siyah tavşan"
+      },
+      {
+        "path": "assets/images/products/dekoratif-tavsan-obje-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Dekoratif Tavşan Obje ölçüleri: 13,7 cm, 4,9 cm"
+      }
+    ],
+    "main_image": "assets/images/products/dekoratif-tavsan-obje-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 4,9 × 5 × 13,7 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "İçeceği su üzerinde dengede tutmaya yönelik yüzen 3D baskı tasarım.",
@@ -428,10 +546,25 @@
     "sort_order": 9,
     "seo_title": "Yüzen Havuz İçecek Tutucu – Kutu İçecek | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/havuz-icecek-tutucu.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/havuz-icecek-tutucu-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Havuzda yüzen tutucuya kutu içecek koyan el"
+      },
+      {
+        "path": "assets/images/products/havuz-icecek-tutucu-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Yüzen Havuz İçecek Tutucu ölçüleri: 32,5 cm"
+      }
+    ],
+    "main_image": "assets/images/products/havuz-icecek-tutucu-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yüzen halkanın dış çapı yaklaşık 32,5 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Katmanlı heykel formuyla sıcak ışık veren sanatsal masa lambası.",
@@ -465,10 +598,25 @@
     "sort_order": 10,
     "seo_title": "Heykel Büst Masa Lambası – Dekoratif | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/heykel-bust-masa-lambasi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/heykel-bust-masa-lambasi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Konsolda yanan heykel büst lamba"
+      },
+      {
+        "path": "assets/images/products/heykel-bust-masa-lambasi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Heykel Masa Lambası ölçüleri: 25 cm, 20 cm"
+      }
+    ],
+    "main_image": "assets/images/products/heykel-bust-masa-lambasi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 20 × 20 × 25 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Kask, mont ve anahtarı tek noktada toplayan duvar tipi askılık.",
@@ -506,19 +654,34 @@
     "sort_order": 11,
     "seo_title": "Kask Askılığı – Duvar Tipi, Anahtar Kancalı | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/kask-askiligi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/kask-askiligi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Duvardaki askılığa motosiklet kaskı asan kişi"
+      },
+      {
+        "path": "assets/images/products/kask-askiligi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kask Askılığı ölçüleri: 21 cm, 23,3 cm"
+      }
+    ],
+    "main_image": "assets/images/products/kask-askiligi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 4 × 23,3 × 21 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
-    "card_description": "58 mm mıknatıslı açacak üzerine kişiye özel çok renkli tasarım.",
+    "card_description": "6 cm çaplı mıknatıslı açacak üzerine kişiye özel çok renkli tasarım.",
     "material_ids": [
       "pla"
     ],
     "color_ids": [],
     "price_value": "299",
-    "seo_description": "İsim, tema ve renklerle kişiselleştirilen 58 mm mıknatıslı şişe açacak. Metal açacak ve mıknatıs dahil; düğün, etkinlik ve toplu hediyelik siparişlere uygun.",
+    "seo_description": "İsim, tema ve renklerle kişiselleştirilen 6 cm çaplı mıknatıslı şişe açacak. Metal açacak ve mıknatıs dahil; düğün, etkinlik ve toplu hediyelik siparişlere uygun.",
     "active": true,
     "description": "İsim, figür, tema ve renklerle kişiselleştirilebilen ön yüzü; arka yüzde metal açacak ve mıknatıs ile tamamlanan etkinlik ve hediyelik ürünü.",
     "tags": [
@@ -530,7 +693,7 @@
     ],
     "options": [],
     "features": [
-      "58 mm form",
+      "6 cm çap",
       "Mıknatıs + metal açacak",
       "Çok renkli kişiselleştirme",
       "Toplu üretime uygun"
@@ -544,12 +707,27 @@
     "production_note": "3D baskı ürünlerde katman dokusu üretim yönteminin doğal bir parçasıdır. Renk, adet ve kişiselleştirme seçenekleri sipariş öncesi netleştirilir.",
     "name": "Kişiye Özel Mıknatıslı Açacak",
     "sort_order": 14,
-    "seo_title": "Kişiye Özel Mıknatıslı Açacak – 58 mm | BG Studio 3D",
+    "seo_title": "Kişiye Özel Mıknatıslı Açacak – 6 cm | BG Studio 3D",
     "personalizable": true,
-    "gallery_images": [],
-    "main_image": "assets/images/products/kisiye-ozel-miknatisli-acacak.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/kisiye-ozel-miknatisli-acacak-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Şişe kapağını açan isimli açacak"
+      },
+      {
+        "path": "assets/images/products/kisiye-ozel-miknatisli-acacak-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kişiye Özel Mıknatıslı Açacak ölçüleri: 6 cm"
+      }
+    ],
+    "main_image": "assets/images/products/kisiye-ozel-miknatisli-acacak-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 6 cm çap",
+    "og_image_source": "main"
   },
   {
     "card_description": "Farklı filament renkleriyle üretilebilen sıcak ışıklı masa lambası.",
@@ -682,7 +860,7 @@
     "production_note": "Ürün siparişe özel 3D baskı yöntemiyle üretilir. Logo seçimi, isim/yazı ve renk tercihi sipariş öncesinde netleştirilir. 3D baskı ürünlerde katman dokusu üretim yönteminin doğal bir parçasıdır.",
     "estimated_production_time": "",
     "description": "Gaming alanınızı düzenli ve kişisel hale getiren masaüstü standı; kulaklığınızı ve kontrolcülerinizi tek noktada sergilemek için tasarlanır. Xbox veya PlayStation logo seçeneğiyle hazırlanır ve ön yüzüne istediğiniz isim veya kısa yazı eklenir. 3D baskı teknolojisiyle siparişe özel üretilir.",
-    "dimensions": "",
+    "dimensions": "Yaklaşık 6,8 × 20 × 23 cm (en × derinlik × yükseklik)",
     "seo_description": "Kulaklık ve 2 kontrolcü için kişiye özel gaming stand. Xbox veya PlayStation logo seçeneği, ön yüzde istediğin isim. Oyunculara hediye; Türkiye geneli kargo.",
     "seo_title": "İsimli Gaming Stand – Kulaklık ve Kontrolcü | BG Studio 3D",
     "production_time": "",
@@ -741,13 +919,28 @@
     "sort_order": 16,
     "seo_title": "Iron Man Eli Masa Lambası – Işıklı Dekor | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/iron-man-eli-masa-lambasi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/iron-man-eli-masa-lambasi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Komodinde kitabın yanında yanan Iron Man eli lamba"
+      },
+      {
+        "path": "assets/images/products/iron-man-eli-masa-lambasi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Iron Man Eli Masa Lambası ölçüleri: 22,8 cm, 17 cm"
+      }
+    ],
+    "main_image": "assets/images/products/iron-man-eli-masa-lambasi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 17 × 9,5 × 22,8 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "box_contents": "",
@@ -766,7 +959,7 @@
     "production_status": "",
     "category": "anahtarlik-aksesuar",
     "seo_description": "Galatasaray, Fenerbahçe, Beşiktaş ve Trabzonspor seçenekli logolu anahtarlık. Çok renkli 3D baskı, metal halkalı; taraftarlara hediye. Türkiye geneli kargo.",
-    "dimensions": "",
+    "dimensions": "Takıma göre uzun kenar yaklaşık 5–5,8 cm, kalınlık 3,5–4 mm",
     "pricing_tiers": [],
     "slug": "futbol-takimi-logolu-anahtarlik",
     "print_method": "",
@@ -802,10 +995,17 @@
       "Beşiktaş",
       "Trabzonspor"
     ],
-    "gallery_images": [],
-    "main_image": "assets/images/products/futbol-takimi-logolu-anahtarlik.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/futbol-takimi-logolu-anahtarlik-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Futbol Takımı Logolu Anahtarlık ölçüleri: 5,4 cm, 5,6 cm, 5,2 cm"
+      }
+    ],
+    "main_image": "assets/images/products/futbol-takimi-logolu-anahtarlik-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "card_description": "Katmanlı 3D yapısıyla Batman siluetini duvarda hacimli ve gölgeli bir görünüme taşıyan dekoratif yüz tasarımı.",
@@ -853,14 +1053,28 @@
     "sort_order": 18,
     "seo_title": "Batman Duvar Dekoru – Katmanlı 3D Yüz | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/batman-katmanli-yuz-dekor.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/batman-katmanli-yuz-dekor-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Rafta kitapların yanında duran katmanlı Batman yüzü"
+      },
+      {
+        "path": "assets/images/products/batman-katmanli-yuz-dekor-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Batman Katmanlı Yüz Dekor ölçüleri: 22 cm, 23 cm"
+      }
+    ],
+    "main_image": "assets/images/products/batman-katmanli-yuz-dekor-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
     "poster_image_height": null,
-    "dimensions": "Standart boy yaklaşık 23 x 22 x 8 cm, büyük boy yaklaşık 27 x 26 x 10 cm"
+    "dimensions": "Standart boy yaklaşık 23 x 22 x 8 cm, büyük boy yaklaşık 27 x 26 x 10 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Gaming ve çalışma masaları için tasarlanan, 2 vida ile masa altına sabitlenen bardak tutucu.",
@@ -906,13 +1120,34 @@
     "sort_order": 19,
     "seo_title": "Masa Altı Bardak Tutucu – Gaming Masası | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/masa-alti-bardak-tutucu.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/masa-alti-bardak-tutucu-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masa altındaki tutucuya bardak koyan el"
+      },
+      {
+        "path": "assets/images/products/masa-alti-bardak-tutucu-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masa Altı Bardak Tutucu ölçüleri: 8,9 cm"
+      },
+      {
+        "path": "assets/images/products/masa-alti-bardak-tutucu-calisma.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kullanılmadığında masa altına doğru kapanan tutucu"
+      }
+    ],
+    "main_image": "assets/images/products/masa-alti-bardak-tutucu-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Masa altı gövdesi yaklaşık 19,6 × 14,1 cm",
+    "og_image_source": "main"
   },
   {
     "description": "Eklemli gövdesi sayesinde hareket eden Flexi Köpekbalığı Anahtarlık, sevimli tasarımını 3D baskı hareketli yapıyla birleştirir. Gövde parçaları birbirine bağlı şekilde hareket eder ve metal anahtarlık halkasıyla anahtar, çanta veya sırt çantasına takılır. Tekli veya avantajlı set seçenekleriyle sipariş verilebilir.",
@@ -932,7 +1167,7 @@
     ],
     "production_time": "",
     "print_method": "",
-    "dimensions": "",
+    "dimensions": "Yaklaşık 7 × 3,4 × 2,3 cm (halka hariç)",
     "sort_order": 20,
     "price_value": "149",
     "production_status": "",
@@ -989,10 +1224,23 @@
     "box_contents": "",
     "personalizable": false,
     "production_note": "Ürün hareketli eklemlere sahip tek parça flexi 3D baskı yöntemiyle üretilir. Metal anahtarlık halkası ürüne takılı olarak gönderilir. 3D baskı yüzeylerinde ince katman izleri görülebilir.",
-    "gallery_images": [],
-    "main_image": "assets/images/products/flexi-kopekbaligi-anahtarlik.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/flexi-kopekbaligi-anahtarlik-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Anahtarlara takılı mavi köpekbalığı anahtarlık"
+      },
+      {
+        "path": "assets/images/products/flexi-kopekbaligi-anahtarlik-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Flexi Köpekbalığı Anahtarlık ölçüleri: 7 cm"
+      }
+    ],
+    "main_image": "assets/images/products/flexi-kopekbaligi-anahtarlik-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "card_description": "Telefonu dik konumda sabit tutan, boşluklu organik yüzeye sahip 3D baskı masaüstü telefon standı.",
@@ -1040,13 +1288,22 @@
     "sort_order": 21,
     "seo_title": "Masaüstü Telefon Standı – Açılı Tutucu | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/masaustu-telefon-tutucu-stand.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/masaustu-telefon-tutucu-stand-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masaüstü Telefon Tutucu Stand ölçüleri: 10,7 cm, 8,7 cm"
+      }
+    ],
+    "main_image": "assets/images/products/masaustu-telefon-tutucu-stand-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 7,5 × 8,7 × 10,7 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Diş macunu ve tüp ambalajları düzenli biçimde sıkarak içeriğin sonuna kadar değerlendirilmesini sağlayan çevirmeli tüp sıkacağı.",
@@ -1096,13 +1353,28 @@
     "sort_order": 22,
     "seo_title": "Diş Macunu Sıkacağı – Çevirmeli Tüp Sıkıcı | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/dis-macunu-tup-sikacagi-foto.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/dis-macunu-tup-sikacagi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Diş macunu tüpünü sıkacağın koluyla sıkan eller"
+      },
+      {
+        "path": "assets/images/products/dis-macunu-tup-sikacagi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Diş Macunu Tüp Sıkacağı ölçüleri: 6,9 cm, 5,3 cm"
+      }
+    ],
+    "main_image": "assets/images/products/dis-macunu-tup-sikacagi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 6,9 × 4,4 × 5,3 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Makyaj ürünleri, fırçalar, kalemler, takılar ve günlük aksesuarları düzenli tutan çok bölmeli masaüstü organizer.",
@@ -1155,13 +1427,34 @@
     "sort_order": 23,
     "seo_title": "Makyaj Organizeri – Çok Bölmeli Masaüstü | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/cok-bolmeli-masaustu-organizer.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/cok-bolmeli-masaustu-organizer-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masadaki organizerdan makyaj fırçası alan el"
+      },
+      {
+        "path": "assets/images/products/cok-bolmeli-masaustu-organizer-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Çok Bölmeli Masaüstü Organizer ölçüleri: 15,2 cm, 10 cm, 6,8 cm"
+      },
+      {
+        "path": "assets/images/products/cok-bolmeli-masaustu-organizer-ayrinti.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Bölmelerin ve ön tepsinin yakından görünümü"
+      }
+    ],
+    "main_image": "assets/images/products/cok-bolmeli-masaustu-organizer-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 15,2 × 10 × 6,8 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Sünger, sabun ve bulaşık ekipmanlarını lavabo kenarında düzenleyen, biriken suyu lavaboya yönlendiren drenajlı tezgâh düzenleyici.",
@@ -1212,13 +1505,28 @@
     "sort_order": 24,
     "seo_title": "Drenajlı Lavabo Düzenleyici – Süngerlik | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/drenajli-lavabo-duzenleyici-foto.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/drenajli-lavabo-duzenleyici-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Evye kenarında sünger ve sabunluk duran, suyu evyeye akıtan düzenleyici"
+      },
+      {
+        "path": "assets/images/products/drenajli-lavabo-duzenleyici-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Drenajlı Lavabo Düzenleyici ölçüleri: 24 cm, 16,5 cm"
+      }
+    ],
+    "main_image": "assets/images/products/drenajli-lavabo-duzenleyici-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 24 × 16,5 × 1,7 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "El formundan aşağı uzanan ince bağlantılarla havada asılı görünen insan figürünü bir araya getiren heykelsi masaüstü dekor.",
@@ -1270,13 +1578,28 @@
     "sort_order": 25,
     "seo_title": "İplerle Asılı İnsan Figürü – Heykel Dekor | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/iplerle-asili-insan-figuru-dekor.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/iplerle-asili-insan-figuru-dekor-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Rafta kitapların yanında iplerle asılı insan figürü"
+      },
+      {
+        "path": "assets/images/products/iplerle-asili-insan-figuru-dekor-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "İplerle Asılı İnsan Figürü Dekor ölçüleri: 18,5 cm, 15 cm"
+      }
+    ],
+    "main_image": "assets/images/products/iplerle-asili-insan-figuru-dekor-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 15 × 7,3 × 18,5 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Kulaklık, akıllı saat ve takıları düzenleyen; alt tepsili, kaktüs formunda 3D baskı masaüstü stand.",
@@ -1331,13 +1654,28 @@
     "sort_order": 33,
     "seo_title": "Kaktüs Kulaklık ve Saat Standı – Takılık | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/kaktus-kulaklik-saat-standi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/kaktus-kulaklik-saat-standi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masada kulaklık, saat ve takı duran kaktüs stand"
+      },
+      {
+        "path": "assets/images/products/kaktus-kulaklik-saat-standi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kaktüs Kulaklık & Saat Standı ölçüleri: 27 cm, 17,5 cm"
+      }
+    ],
+    "main_image": "assets/images/products/kaktus-kulaklik-saat-standi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Taban çapı yaklaşık 17,5 cm, yükseklik yaklaşık 27 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Kedi veya köpek maması için kullanılan, üzerine evcil hayvanın adı yazılan kişiye özel mama küreği.",
@@ -1373,6 +1711,7 @@
     "options": [],
     "features": [
       "İsme özel üretim",
+      "Gövde ve isim seçtiğiniz renkte; sapın içi ve pati izleri beyaz",
       "Kedi ve köpek kullanımına uygun",
       "Pratik mama servis formu",
       "Kişiselleştirilmiş sap tasarımı",
@@ -1391,14 +1730,29 @@
     "sort_order": 26,
     "seo_title": "İsme Özel Mama Küreği – Kedi ve Köpek | BG Studio 3D",
     "personalizable": true,
-    "gallery_images": [],
-    "main_image": "assets/images/products/hayvaninizin-ismine-ozel-mama-kuregi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/hayvaninizin-ismine-ozel-mama-kuregi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Mocha yazılı kürekle köpeğin kabına mama döken el"
+      },
+      {
+        "path": "assets/images/products/hayvaninizin-ismine-ozel-mama-kuregi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Hayvanınızın İsmine Özel Mama Küreği ölçüleri: 20,9 cm, 10 cm"
+      }
+    ],
+    "main_image": "assets/images/products/hayvaninizin-ismine-ozel-mama-kuregi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
     "poster_image_height": null,
-    "personalization_info": "İsim yazımı fiyata dahildir. Küreğe yazılacak ismi sipariş notuna ekleyin."
+    "personalization_info": "İsim yazımı fiyata dahildir. Küreğe yazılacak ismi sipariş notuna ekleyin.",
+    "dimensions": "Yaklaşık 20,9 × 10 × 4 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Plakanız ve ad soyad bilginizle hazırlanan, arka yüzüne isteğe bağlı telefon numarası eklenebilen kişiye özel anahtarlık.",
@@ -1444,13 +1798,22 @@
     "sort_order": 27,
     "seo_title": "Kişiye Özel Plaka Anahtarlık – İsimli | BG Studio 3D",
     "personalizable": true,
-    "gallery_images": [],
-    "main_image": "assets/images/products/kisiye-ozel-plaka-anahtarlik.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/kisiye-ozel-plaka-anahtarlik-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kişiye Özel Plaka Anahtarlık ölçüleri: 7,5 cm, 2,5 cm"
+      }
+    ],
+    "main_image": "assets/images/products/kisiye-ozel-plaka-anahtarlik-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 7,5 × 2,5 × 0,3 cm (halka hariç)",
+    "og_image_source": "main"
   },
   {
     "card_description": "TV, klima ve diğer kumandaları tek noktada düzenleyen 3 bölmeli masaüstü kumanda organizeri.",
@@ -1500,13 +1863,34 @@
     "sort_order": 28,
     "seo_title": "Kumandalık – 3 Bölmeli Kumanda Düzenleyici | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/3-bolmeli-kumanda-duzenleyici.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Sehpada iki kumanda ve gözlük duran düzenleyici"
+      },
+      {
+        "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "3 Bölmeli Kumanda Düzenleyici ölçüleri: 16,2 cm, 12,7 cm, 9,6 cm"
+      },
+      {
+        "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-ayrinti.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Üç bölmeye yerleşmiş üç kumandanın yakından görünümü"
+      }
+    ],
+    "main_image": "assets/images/products/3-bolmeli-kumanda-duzenleyici-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 16,2 × 12,7 × 9,6 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Xiaomi Smart Band 8 Pro ve 9 Pro için masaüstü şarj standı. Mevcut manyetik şarj kablonuzu düzenli ve sabit biçimde konumlandırır.",
@@ -1554,13 +1938,28 @@
     "sort_order": 29,
     "seo_title": "Xiaomi Smart Band 8 Pro / 9 Pro Şarj Standı | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/xiaomi-smart-band-8-pro-9-pro-sarj-standi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/xiaomi-smart-band-8-pro-9-pro-sarj-standi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Komodinde şarj standına takılı akıllı bileklik"
+      },
+      {
+        "path": "assets/images/products/xiaomi-smart-band-8-pro-9-pro-sarj-standi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Xiaomi Smart Band 8 Pro / 9 Pro Şarj Standı ölçüleri: 8,4 cm"
+      }
+    ],
+    "main_image": "assets/images/products/xiaomi-smart-band-8-pro-9-pro-sarj-standi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Ayak yaklaşık 8,4 × 7,4 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Makyaj pamukları ve pamuklu çubukları ayrı haznelerde düzenli tutan çift bölmeli masaüstü organizer.",
@@ -1613,13 +2012,28 @@
     "sort_order": 30,
     "seo_title": "Makyaj Pamuğu ve Kulak Çubuğu Organizer | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/makyaj-pamugu-pamuklu-cubuk-organizer.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/makyaj-pamugu-pamuklu-cubuk-organizer-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Banyo tezgâhındaki kutudan makyaj pamuğu alan el"
+      },
+      {
+        "path": "assets/images/products/makyaj-pamugu-pamuklu-cubuk-organizer-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Makyaj Pamuğu & Pamuklu Çubuk Organizer ölçüleri: 14,8 cm, 6,5 cm"
+      }
+    ],
+    "main_image": "assets/images/products/makyaj-pamugu-pamuklu-cubuk-organizer-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 14,8 × 7,3 × 6,5 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "card_description": "Kitabın sayfaları arasına yerleşen, üst kısmından sevimli kedi yüzü ve patileri görünen 3D baskı kitap ayracı.",
@@ -1664,15 +2078,23 @@
     "personalizable": false,
     "gallery_images": [
       {
-        "path": "assets/images/posters/kedili-kitap-ayraci.webp",
-        "width": 1254,
-        "height": 1254,
-        "alt": "Kitap sayfaları arasında kedili ayraç"
+        "path": "assets/images/products/kedili-kitap-ayraci-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Açık kitabın üstünden bakan kedili ayraç"
+      },
+      {
+        "path": "assets/images/products/kedili-kitap-ayraci-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kedili Kitap Ayracı ölçüleri: 7 cm"
       }
     ],
-    "main_image": "assets/images/products/kedili-kitap-ayraci.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "main_image": "assets/images/products/kedili-kitap-ayraci-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Yaklaşık 7 × 3,6 cm, 2 mm ince",
+    "og_image_source": "main"
   },
   {
     "card_description": "Elde tekrar tekrar katlanıp açılan hareketli yapısıyla masa başında oynamaya uygun Sonsuzluk Küpü fidget oyuncak.",
@@ -1728,13 +2150,28 @@
     "sort_order": 32,
     "seo_title": "Sonsuzluk Küpü – Infinity Cube Fidget | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/sonsuzluk-kupu-fidget-oyuncak.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/sonsuzluk-kupu-fidget-oyuncak-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "İki elde açılıp katlanan sonsuzluk küpü"
+      },
+      {
+        "path": "assets/images/products/sonsuzluk-kupu-fidget-oyuncak-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Sonsuzluk Küpü Fidget Oyuncak ölçüleri: 8,2 cm, 4 cm"
+      }
+    ],
+    "main_image": "assets/images/products/sonsuzluk-kupu-fidget-oyuncak-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Kapalıyken yaklaşık 4,1 × 4,1 × 4 cm, açıkken 8,2 × 4,1 × 2 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Yüzük, küpe, kolye ve küçük aksesuarları düzenlemek için tasarlanan dekoratif takı tepsisi. Tekli veya set halinde kullanılabilir.",
@@ -1810,10 +2247,25 @@
     "sort_order": 34,
     "seo_title": "Takı Tepsisi – Yuvarlak, Kare, Kalp | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/taki-aksesuar-tepsisi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/taki-aksesuar-tepsisi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kalp, altıgen ve yuvarlak takı tepsisine yüzük koyan el"
+      },
+      {
+        "path": "assets/images/products/taki-aksesuar-tepsisi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Takı & Aksesuar Tepsisi ölçüleri: 10,7 cm, 9,4 cm, 10,1 cm"
+      }
+    ],
+    "main_image": "assets/images/products/taki-aksesuar-tepsisi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "dimensions": "Modele göre genişlik yaklaşık 9,4–10,7 cm, yükseklik 2,5 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "Gözlüğünüzü araç güneşliğine sabitleyen, kolay erişim sağlayan kompakt 3D baskı gözlük tutucu.",
@@ -1867,13 +2319,28 @@
     "sort_order": 35,
     "seo_title": "Araç Güneşlik Gözlük Tutucu – Klipsli | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/arac-guneslik-gozluk-tutucu.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/arac-guneslik-gozluk-tutucu-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Araç güneşliğine takılı tutucuda duran güneş gözlüğü"
+      },
+      {
+        "path": "assets/images/products/arac-guneslik-gozluk-tutucu-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Araç Güneşlik Gözlük Tutucu ölçüleri: 6,8 cm, 2,2 cm"
+      }
+    ],
+    "main_image": "assets/images/products/arac-guneslik-gozluk-tutucu-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 6,8 × 3,3 × 2,2 cm",
+    "og_image_source": "main"
   },
   {
     "card_description": "3 diş fırçası ve 1 diş macununu tek noktada düzenleyen, suya dayanıklı PETG malzemeden üretilen banyo standı.",
@@ -1919,13 +2386,34 @@
     "sort_order": 36,
     "seo_title": "Diş Fırçalığı – 3 Fırça ve Macun Standı | BG Studio 3D",
     "personalizable": false,
-    "gallery_images": [],
-    "main_image": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760,
+    "gallery_images": [
+      {
+        "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Lavabo yanında üç diş fırçası ve macun duran stand"
+      },
+      {
+        "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "3'lü Diş Fırçası & Diş Macunu Standı ölçüleri: 18 cm, 10 cm"
+      },
+      {
+        "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-ayrinti.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Diş fırçası deliklerinin yakından görünümü"
+      }
+    ],
+    "main_image": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
     "poster_image": null,
     "poster_image_width": null,
-    "poster_image_height": null
+    "poster_image_height": null,
+    "dimensions": "Yaklaşık 18 × 5,5 × 10 cm (en × derinlik × yükseklik)",
+    "og_image_source": "main"
   },
   {
     "print_method": "FDM 3D baskı • 0.4 mm nozzle • çift renk üretim",
@@ -1968,7 +2456,7 @@
     "production_time": "Yaklaşık 1–2 saat",
     "personalization_info": "Bu ürün standart tasarım olarak sunulur.\nKişiye özel isim, yazı veya farklı form talepleri özel sipariş kapsamında ayrıca değerlendirilebilir.",
     "description": "Kemal Atatürk’ün imzasından ilham alınarak hazırlanan bu özel anahtarlık, sade ve şık görünümüyle günlük kullanım ve hediye için ideal bir üründür. İki renkli 3D baskı tekniğiyle üretilen model, anahtarlık halkasıyla birlikte kullanıma hazır şekilde sunulur.\nMinimal formu sayesinde çanta, anahtar ve kişisel aksesuarlarda rahatlıkla kullanılabilir. Hem anlam taşıyan hem de estetik duran bu tasarım, Atatürk temalı özel bir hediye alternatifi olarak da öne çıkar.\nKatmanlı üretim tekniğiyle hazırlanan ürün, hafif yapısı ve dikkat çekici görünümüyle günlük kullanıma uygundur.\nRenkler sabittir: siyah yazı ve çizgi, beyaz zemin. Farklı renk isterseniz sipariş notuna yazın, birlikte değerlendirelim.",
-    "dimensions": "Yaklaşık 11 x 3 cm",
+    "dimensions": "Yaklaşık 7,4 × 2,2 × 0,3 cm (halka hariç)",
     "production_note": "3D baskı ürünlerde katman dokusu üretim yönteminin doğal bir parçasıdır. Renk tonunda ve yüzeyde üretime bağlı küçük farklılıklar olabilir.",
     "technical_info": "Çift renkli 3D baskı üretim\nHafif ve dayanıklı yapı\nGünlük kullanıma uygun\nMetal halka dahil\nİç mekân kullanımına uygundur",
     "color_ids": [],
@@ -1985,10 +2473,23 @@
     "slug": "kemal-ataturk-imzali-anahtarlik",
     "estimated_production_time": "1–3 iş günü",
     "box_contents": "1 adet Kemal Atatürk imzalı anahtarlık\n1 adet metal anahtarlık halkası",
-    "gallery_images": [],
-    "main_image": "assets/images/products/kemal-ataturk-imzali-anahtarlik.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/kemal-ataturk-imzali-anahtarlik-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Anahtarlara takılı K. Atatürk imzalı anahtarlık"
+      },
+      {
+        "path": "assets/images/products/kemal-ataturk-imzali-anahtarlik-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kemal Atatürk İmzalı Anahtarlık ölçüleri: 7,4 cm, 2,2 cm"
+      }
+    ],
+    "main_image": "assets/images/products/kemal-ataturk-imzali-anahtarlik-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "print_method": "FDM 3D baskı • 0.4 mm nozzle • çok renkli üretim",
@@ -2085,7 +2586,7 @@
     "sort_order": 39,
     "estimated_production_time": "1–3 iş günü",
     "og_image_source": "main",
-    "dimensions": "",
+    "dimensions": "Kapalıyken yaklaşık 4 cm çap, 8 cm boy",
     "seo_description": "Suyla doldurup dondurduğun, tekrar kullanılabilen buzlu yüz masaj aleti. Ergonomik PETG gövde; yüz ve boyun bakımında serinletici etki. Türkiye geneli kargo.",
     "price_value": "349",
     "category": "taki-makyaj",
@@ -2140,10 +2641,29 @@
     "sale_price_value": null,
     "featured": false,
     "box_contents": "1 adet doldurulabilir Ice Roller gövdesi\n1 adet kapak",
-    "gallery_images": [],
-    "main_image": "assets/images/products/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Yanağında buz roller gezdiren kadın"
+      },
+      {
+        "path": "assets/images/products/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Doldurulabilir Ice Roller • Buzlu Yüz Masaj Aparatı ölçüleri: 4 cm, 5 cm"
+      },
+      {
+        "path": "assets/images/products/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati-su-doldurma.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kalıba su doldurulan buz roller"
+      }
+    ],
+    "main_image": "assets/images/products/doldurulabilir-ice-roller-buzlu-yuz-masaj-aparati-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "production_note": "Ürün 3D baskı yöntemiyle üretilir. Üç ayrı bölmesi günlük tablet ve kapsüllerin düzenlenmesine göre tasarlanmıştır. 3D baskıya özgü ince katman izleri görülebilir. Ürün tıbbi cihaz değildir.",
@@ -2211,13 +2731,26 @@
     "pricing_tiers": [],
     "sale_price_value": null,
     "estimated_production_time": "1–3 iş günü",
-    "dimensions": "",
+    "dimensions": "Kapalıyken yaklaşık 6,5 × 4,8 cm, avuca sığar",
     "box_contents": "1 adet 3 bölmeli günlük ilaç kutusu\n1 adet kapak",
     "og_image_source": "main",
-    "gallery_images": [],
-    "main_image": "assets/images/products/3-bolmeli-gunluk-ilac-kutusu-foto.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/3-bolmeli-gunluk-ilac-kutusu-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Avuç içinde açık duran ilaç kutusundan kapsül alan el"
+      },
+      {
+        "path": "assets/images/products/3-bolmeli-gunluk-ilac-kutusu-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "3 Bölmeli Günlük İlaç Kutusu ölçüleri: 6,5 cm, 4,8 cm"
+      }
+    ],
+    "main_image": "assets/images/products/3-bolmeli-gunluk-ilac-kutusu-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "pricing_tiers": [],
@@ -2237,7 +2770,7 @@
     "category": "dekoratif-duvar",
     "description": "Yuvarlak tepsi, çizgili vazo, kapaklı çizgili kutu ve ev formundaki mumluktan oluşan dört parçalı dekor seti. Sehpa, konsol, mutfak tezgâhı ya da komodin üzerinde tek parça halinde bir dekor köşesi kurar. Vazoya kuru ya da yapay çiçek konabilir; kapaklı kutu küçük eşyalar, takı veya şekerlemeler için kullanılır. Ev mumluğun pencere ve kapısından tealight mumun ışığı süzülür.\n\nNot: Görseldeki yapay bitkiler ürün yerleştirmesidir, sete dahil değildir. Pilli yapay tealight mum setle birlikte hediye olarak gönderilir.",
     "og_image_source": "main",
-    "dimensions": "",
+    "dimensions": "Tepsi yaklaşık 24,8 × 21,8 cm, en yüksek parça yaklaşık 12 cm",
     "color_ids": [
       "bone-white"
     ],
@@ -2268,10 +2801,23 @@
     "print_method": "",
     "sort_order": 41,
     "price_value": "1099",
-    "gallery_images": [],
-    "main_image": "assets/images/products/cizgili-dekor-tepsi-seti.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/cizgili-dekor-tepsi-seti-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Orta sehpada kupa ve kitabın yanında tepsi seti"
+      },
+      {
+        "path": "assets/images/products/cizgili-dekor-tepsi-seti-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Çizgili Dekor Tepsi Seti ölçüleri: 24,8 cm, 11,9 cm"
+      }
+    ],
+    "main_image": "assets/images/products/cizgili-dekor-tepsi-seti-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "category": "dekoratif-duvar",
@@ -2320,17 +2866,23 @@
     "options": [],
     "sale_price_value": null,
     "sort_order": 42,
-    "dimensions": "",
+    "dimensions": "Yaklaşık 21 × 20 × 28 cm (en × derinlik × yükseklik)",
     "gallery_images": [
       {
-        "path": "assets/images/products/kitsune-kurt-maske-boyanabilir-gallery-01.webp",
-        "width": 1000,
-        "height": 760,
-        "alt": "Kitsune Kurt Maske – Boyanabilir Beyaz ürün görseli 2"
+        "path": "assets/images/products/kitsune-kurt-maske-boyanabilir-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Fırçayla kırmızıya boyanan beyaz maske"
+      },
+      {
+        "path": "assets/images/products/kitsune-kurt-maske-boyanabilir-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kitsune Kurt Maske – Boyanabilir Beyaz ölçüleri: 28 cm"
       }
     ],
-    "main_image": "assets/images/products/kitsune-kurt-maske-boyanabilir.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "main_image": "assets/images/products/kitsune-kurt-maske-boyanabilir-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   }
 ]
