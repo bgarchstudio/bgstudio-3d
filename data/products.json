@@ -878,10 +878,22 @@
     "weight": "",
     "gallery_images": [
       {
+        "path": "assets/images/products/kisiye-ozel-gaming-stand-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masada iki oyun kolu ve kulaklık duran isimli stand"
+      },
+      {
         "path": "assets/images/products/kisiye-ozel-gaming-stand-olcu.webp",
         "width": 1600,
         "height": 1216,
         "alt": "Kişiye Özel Gaming Stand ölçüleri: 23 cm, 6,8 cm, 20 cm"
+      },
+      {
+        "path": "assets/images/products/kisiye-ozel-gaming-stand-logo.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Xbox logolu beyaz ve PlayStation logolu siyah stand"
       }
     ],
     "main_image": "assets/images/products/kisiye-ozel-gaming-stand-studyo.webp",
@@ -1301,6 +1313,12 @@
     "seo_title": "Masaüstü Telefon Standı – Açılı Tutucu | BG Studio 3D",
     "personalizable": false,
     "gallery_images": [
+      {
+        "path": "assets/images/products/masaustu-telefon-tutucu-stand-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Masada standın üstünde duran telefon"
+      },
       {
         "path": "assets/images/products/masaustu-telefon-tutucu-stand-olcu.webp",
         "width": 1600,
@@ -1812,10 +1830,22 @@
     "personalizable": true,
     "gallery_images": [
       {
+        "path": "assets/images/products/kisiye-ozel-plaka-anahtarlik-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Anahtara takılı plaka anahtarlık"
+      },
+      {
         "path": "assets/images/products/kisiye-ozel-plaka-anahtarlik-olcu.webp",
         "width": 1600,
         "height": 1216,
         "alt": "Kişiye Özel Plaka Anahtarlık ölçüleri: 7,5 cm, 2,5 cm"
+      },
+      {
+        "path": "assets/images/products/kisiye-ozel-plaka-anahtarlik-arka-yuz.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Plaka anahtarlığın telefon numarası yazılı arka yüzü"
       }
     ],
     "main_image": "assets/images/products/kisiye-ozel-plaka-anahtarlik-studyo.webp",
@@ -1877,6 +1907,12 @@
     "personalizable": false,
     "gallery_images": [
       {
+        "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Sehpadaki düzenleyiciden kumanda alan el, ön bölmede gözlük"
+      },
+      {
         "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-olcu.webp",
         "width": 1600,
         "height": 1216,
@@ -1889,7 +1925,7 @@
         "alt": "Üç bölmeye yerleşmiş üç kumandanın yakından görünümü"
       }
     ],
-    "main_image": "assets/images/products/3-bolmeli-kumanda-duzenleyici-kullanim.webp",
+    "main_image": "assets/images/products/3-bolmeli-kumanda-duzenleyici-studyo.webp",
     "main_image_width": 1600,
     "main_image_height": 1216,
     "poster_image": null,
@@ -2394,6 +2430,12 @@
     "personalizable": false,
     "gallery_images": [
       {
+        "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Lavabo yanında üç diş fırçası ve macun duran stand"
+      },
+      {
         "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-olcu.webp",
         "width": 1600,
         "height": 1216,
@@ -2565,21 +2607,21 @@
     "box_contents": "1 adet isme özel telefon tutucu anahtarlık\n1 adet metal anahtarlık halkası",
     "gallery_images": [
       {
-        "path": "assets/images/products/isimli-telefon-tutucu-anahtarlik-anne-baba.webp",
-        "width": 1400,
-        "height": 1064,
-        "alt": "Biri Elif ve Kerem, diğeri Hakan yazılı iki isimli telefon tutucu anahtarlık"
+        "path": "assets/images/products/kisiye-ozel-telefon-standi-anahtarlik-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Açılmış anahtarlığın ayağına yaslanıp yan duran telefon, arkadan görünüm"
       },
       {
-        "path": "assets/images/products/isimli-telefon-tutucu-anahtarlik-arkadan.webp",
-        "width": 1400,
-        "height": 1064,
-        "alt": "Telefonu arkadan tutan kol ve isim yazılı gövde"
+        "path": "assets/images/products/kisiye-ozel-telefon-standi-anahtarlik-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "İsimli Telefon Tutucu Anahtarlık ölçüleri: 8,3 cm, 4 cm"
       }
     ],
-    "main_image": "assets/images/products/isimli-telefon-tutucu-anahtarlik.webp",
-    "main_image_width": 1400,
-    "main_image_height": 1064
+    "main_image": "assets/images/products/kisiye-ozel-telefon-standi-anahtarlik-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216
   },
   {
     "description": "Doldurulabilir Ice Roller, haznesine su eklenip kapatılarak dondurucuya yerleştirilir. Su tamamen donduktan sonra üst kapak çıkarılır ve oluşan buz yüzeyi yüz, boyun veya tercih edilen cilt bölgesinde gezdirilir.\nErgonomik gövdesi buzun doğrudan elde tutulmasını gerektirmez. Yeniden doldurulabilen yapısı sayesinde yeni bir buz kalıbı hazırlamak için hazne tekrar suyla doldurulabilir. Sabah bakım rutininde veya gün içinde serinletici bir uygulama için pratik bir üründür.\nKozmetik veya tıbbi tedavi amacı taşımaz. Hassas ciltlerde buzun aynı noktada uzun süre tutulmaması önerilir.",
@@ -2803,13 +2845,19 @@
     "price_value": "1099",
     "gallery_images": [
       {
+        "path": "assets/images/products/cizgili-dekor-tepsi-seti-kullanim.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Orta sehpada kupa ve kitabın yanında tepsi seti"
+      },
+      {
         "path": "assets/images/products/cizgili-dekor-tepsi-seti-olcu.webp",
         "width": 1600,
         "height": 1216,
         "alt": "Çizgili Dekor Tepsi Seti ölçüleri: 24,8 cm, 11,9 cm"
       }
     ],
-    "main_image": "assets/images/products/cizgili-dekor-tepsi-seti-kullanim.webp",
+    "main_image": "assets/images/products/cizgili-dekor-tepsi-seti-studyo.webp",
     "main_image_width": 1600,
     "main_image_height": 1216
   },
