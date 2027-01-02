@@ -1335,7 +1335,7 @@ def clean_product(p):
         'slug', 'name', 'category', 'price_text', 'price_value', 'sale_price_value', 'card_description', 'description',
         'options', 'features', 'production_note', 'main_image', 'main_image_width', 'main_image_height',
         'poster_image', 'poster_image_width', 'poster_image_height', 'gallery_images', 'featured', 'active',
-        'sort_order', 'seo_title', 'seo_description', 'pricing_tiers', 'color_ids', 'material_ids', 'personalizable', 'tags', 'dimensions', 'weight', 'print_method', 'production_time', 'estimated_production_time', 'box_contents', 'technical_info', 'usage_info', 'personalization_info', 'production_status', 'og_image_source', 'featured_order'
+        'sort_order', 'seo_title', 'seo_description', 'pricing_tiers', 'color_ids', 'color_labels', 'material_ids', 'personalizable', 'tags', 'dimensions', 'weight', 'print_method', 'production_time', 'estimated_production_time', 'box_contents', 'technical_info', 'usage_info', 'personalization_info', 'production_status', 'og_image_source', 'featured_order'
     }
     out = {k: p.get(k) for k in allowed if k in p}
     out['name'] = str(out.get('name') or '').strip()
@@ -1375,6 +1375,11 @@ def clean_product(p):
     out['options'] = [str(x).strip() for x in (out.get('options') or []) if str(x).strip()]
     valid_color_ids = {c.get('id') for c in read_colors()}
     out['color_ids'] = [str(x).strip() for x in (out.get('color_ids') or []) if str(x).strip() in valid_color_ids]
+    etiket = out.pop('color_labels', None)
+    if isinstance(etiket, dict):
+        etiket = {str(k): str(v).strip()[:60] for k, v in etiket.items() if str(k) in valid_color_ids and str(v or '').strip()}
+        if etiket:
+            out['color_labels'] = etiket
     valid_material_ids = {m.get('id') for m in read_materials()}
     seen_materials = set()
     out['material_ids'] = [mid for mid in (str(x).strip() for x in (out.get('material_ids') or [])) if mid in valid_material_ids and not (mid in seen_materials or seen_materials.add(mid))]
@@ -2185,7 +2190,7 @@ class Handler(BaseHTTPRequestHandler):
                 idx = next((i for i, x in enumerate(products) if x['slug'] == original), None) if original else None
                 raw_product = dict(payload.get('product') or {})
                 old_for_meta = products[idx] if idx is not None else {}
-                for meta_key in ('material_ids', 'personalizable', 'dimensions', 'weight', 'print_method', 'production_time', 'estimated_production_time', 'box_contents', 'technical_info', 'usage_info', 'personalization_info', 'production_status', 'og_image_source', 'featured_order'):
+                for meta_key in ('color_labels', 'material_ids', 'personalizable', 'dimensions', 'weight', 'print_method', 'production_time', 'estimated_production_time', 'box_contents', 'technical_info', 'usage_info', 'personalization_info', 'production_status', 'og_image_source', 'featured_order'):
                     if meta_key not in raw_product and meta_key in old_for_meta:
                         raw_product[meta_key] = old_for_meta.get(meta_key)
                 p = clean_product(raw_product)

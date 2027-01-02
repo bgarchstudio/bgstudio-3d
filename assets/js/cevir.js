@@ -45,7 +45,9 @@ void main(){vec3 s=ac(texture2D(k,vec2(u.x,(1.-u.y)*.5)).rgb),b=ac(texture2D(k,v
     let ton = boya && tonu(seçiliTon()), tonHedef = ton, tonGeçiş = 0;
     const bas = (kare) => kalem.drawImage(boya ? boya(kare, ton) : kare, 0, 0, tuval.width, tuval.height);
     const kümeler = {}, küme = (ad) => (kümeler[ad] ||= { kareler: Array(n).fill(null), istendi: false });
-    let renk = renkler[seçim?.value] || renkler[document.querySelector('.color-choice.selected')?.dataset.colorName] || Object.values(renkler)[0], kareler = küme(renk).kareler, solma = 0;
+    // Klasör adı seçenek + renk birlikte ("Xbox logo|Siyah"), yalnız seçenek ya da yalnız renk olabilir.
+    const klasör = () => { const r = document.querySelector('.color-choice.selected')?.dataset.colorName; return renkler[`${seçim?.value}|${r}`] || renkler[seçim?.value] || renkler[r] || Object.values(renkler)[0]; };
+    let renk = klasör(), kareler = küme(renk).kareler, solma = 0;
     let konum = 0, çizilen = -1, hız = 0, döngü = 0, başladı = false, gösteri = false, basılı = null;
 
     const mod = (x) => ((x % n) + n) % n;
@@ -140,7 +142,7 @@ void main(){vec3 s=ac(texture2D(k,vec2(u.x,(1.-u.y)*.5)).rgb),b=ac(texture2D(k,v
 
     // Tek sütunlu ekranda renk düğmeleri açıklamanın altında kalır; 360° açıkken aynı renkler görselin altında da durur.
     // Basınca asıl düğmeye basılmış olur: sipariş seçimi ve dönen ürün birlikte değişir.
-    const palet = JSON.parse(document.querySelector('[data-product-colors]')?.textContent || '[]').filter((c) => tonlar?.[c.name] || renkler[c.name]);
+    const palet = JSON.parse(document.querySelector('[data-product-colors]')?.textContent || '[]').filter((c) => tonlar?.[c.name] || renkler[c.name] || renkler[`${seçim?.value}|${c.name}`]);
     const kaynak = [...document.querySelectorAll('[data-option-value]')].filter((d) => d.querySelector('.renk-iki') && (renkler[d.dataset.optionValue] || tonlar?.[d.dataset.optionValue]));
     const satır = document.createElement('div'), adı = document.createElement('span');
     const kısa = kaynak.map((d) => {
@@ -174,12 +176,12 @@ void main(){vec3 s=ac(texture2D(k,vec2(u.x,(1.-u.y)*.5)).rgb),b=ac(texture2D(k,v
       d.addEventListener('click', () => geç(d.dataset.cevirSec === '360'));
       if (d.dataset.cevirSec === '360') d.addEventListener('pointerenter', (o) => { if (o.pointerType === 'mouse') yükle(); }, { once: true });
     });
-    const renkSeç = (adı) => {
-      const ad = renkler[adı]; if (!ad || ad === renk) return;
+    const renkSeç = () => {
+      const ad = klasör(); if (ad === renk) return;
       renk = ad; if (başladı) yükle(ad); else kareler = küme(ad).kareler;
     };
-    seçim?.addEventListener('change', () => { renkSeç(seçim.value); if (boya) boyaSeç(); });
-    document.addEventListener('click', (o) => { const r = o.target.closest('[data-color-name]'); if (!r) return; if (!boya || r.dataset.colorSlot === '0') renkSeç(r.dataset.colorName); if (boya && r.dataset.colorSlot === '0') boyaSeç(); });
+    seçim?.addEventListener('change', () => { renkSeç(); if (boya) boyaSeç(); });
+    document.addEventListener('click', (o) => { const r = o.target.closest('[data-color-name]'); if (!r) return; if (!boya || r.dataset.colorSlot === '0') renkSeç(); if (boya && r.dataset.colorSlot === '0') boyaSeç(); });
     galeri.addEventListener('click', (o) => { if (o.target.closest('[data-gallery-src]')) geç(false); });
 
     tuval.addEventListener('pointerdown', (o) => {

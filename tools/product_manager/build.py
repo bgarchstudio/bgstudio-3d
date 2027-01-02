@@ -345,7 +345,8 @@ def product_color_entries(p):
     by_id = {str(c.get('id')): c for c in colors}
     explicit = [str(x) for x in (p.get('color_ids') or []) if str(x) in by_id]
     if explicit:
-        return [by_id[cid] for cid in explicit if color_is_available(by_id[cid])]
+        ozel = p.get('color_labels') or {}  # ürüne özel renk adı, ör. gaming stand: 'Beyaz stand, siyah logo ve isim'
+        return [{**by_id[cid], 'name': ozel.get(cid) or by_id[cid]['name']} for cid in explicit if color_is_available(by_id[cid])]
     # Legacy compatibility: old products stored colors in `options` as plain names.
     names = {str(c.get('name') or '').strip().casefold(): c for c in colors}
     found = []
@@ -2387,7 +2388,7 @@ def render_product_page(p, related):
 
 
 # V3.3.04 · Floating Back-To-Top Polish
-SITE_ASSET_VERSION = '3.3.218'
+SITE_ASSET_VERSION = '3.3.219'
 # V3.3.109: GitHub Pages cannot send headers, so CSP and referrer policy ship as meta tags.
 # Allowed hosts = what the site really loads: three.js from
 # jsDelivr (3D viewer, on click), the AI assistant, quote uploads to Apps Script, the Mimarlık preview iframe.

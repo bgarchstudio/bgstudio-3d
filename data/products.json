@@ -42,7 +42,7 @@
     "price_text": "249 TL",
     "print_method": "",
     "production_time": "",
-    "dimensions": "Yaklaşık 7 cm çap, 3 cm kalınlık (klips hariç)",
+    "dimensions": "Yaklaşık 7 cm çap, 4,2 cm kalınlık (klips hariç)",
     "slug": "arac-koku-difuzoru",
     "box_contents": "",
     "gallery_images": [
@@ -551,7 +551,7 @@
         "path": "assets/images/products/havuz-icecek-tutucu-kullanim.webp",
         "width": 1600,
         "height": 1216,
-        "alt": "Havuzda yüzen tutucuya kutu içecek koyan el"
+        "alt": "Havuzda yüzen içecek tutucuda duran kutu içecek"
       },
       {
         "path": "assets/images/products/havuz-icecek-tutucu-olcu.webp",
@@ -625,7 +625,8 @@
     ],
     "color_ids": [
       "glitter-galaxy-black",
-      "siyah"
+      "siyah",
+      "beyaz"
     ],
     "price_value": "549",
     "seo_description": "Motosiklet kaskı, mont ve anahtarı tek noktada toplayan duvara monte kask askılığı. Dayanıklı 3D baskı gövde, anahtar kancalı. Türkiye geneli kargo.",
@@ -837,8 +838,8 @@
     "usage_info": "",
     "technical_info": "",
     "color_ids": [
-      "siyah",
-      "beyaz"
+      "beyaz",
+      "siyah"
     ],
     "category": "gaming-masaustu",
     "slug": "kisiye-ozel-gaming-stand",
@@ -875,10 +876,21 @@
     "print_method": "",
     "featured": true,
     "weight": "",
-    "gallery_images": [],
-    "main_image": "assets/images/products/kisiye-ozel-gaming-stand.webp",
-    "main_image_width": 1000,
-    "main_image_height": 760
+    "gallery_images": [
+      {
+        "path": "assets/images/products/kisiye-ozel-gaming-stand-olcu.webp",
+        "width": 1600,
+        "height": 1216,
+        "alt": "Kişiye Özel Gaming Stand ölçüleri: 23 cm, 6,8 cm, 20 cm"
+      }
+    ],
+    "main_image": "assets/images/products/kisiye-ozel-gaming-stand-studyo.webp",
+    "main_image_width": 1600,
+    "main_image_height": 1216,
+    "color_labels": {
+      "beyaz": "Beyaz stand, siyah logo ve isim",
+      "siyah": "Siyah stand, beyaz logo ve isim"
+    }
   },
   {
     "card_description": "Iron Man’ın ikonik elinden ilham alan, ışıklı masaüstü dekor lambası. Gaming setup ve çalışma masaları için dikkat çekici bir tasarım.",
@@ -1865,12 +1877,6 @@
     "personalizable": false,
     "gallery_images": [
       {
-        "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-kullanim.webp",
-        "width": 1600,
-        "height": 1216,
-        "alt": "Sehpada iki kumanda ve gözlük duran düzenleyici"
-      },
-      {
         "path": "assets/images/products/3-bolmeli-kumanda-duzenleyici-olcu.webp",
         "width": 1600,
         "height": 1216,
@@ -1883,7 +1889,7 @@
         "alt": "Üç bölmeye yerleşmiş üç kumandanın yakından görünümü"
       }
     ],
-    "main_image": "assets/images/products/3-bolmeli-kumanda-duzenleyici-studyo.webp",
+    "main_image": "assets/images/products/3-bolmeli-kumanda-duzenleyici-kullanim.webp",
     "main_image_width": 1600,
     "main_image_height": 1216,
     "poster_image": null,
@@ -2388,16 +2394,10 @@
     "personalizable": false,
     "gallery_images": [
       {
-        "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-kullanim.webp",
-        "width": 1600,
-        "height": 1216,
-        "alt": "Lavabo yanında üç diş fırçası ve macun duran stand"
-      },
-      {
         "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-olcu.webp",
         "width": 1600,
         "height": 1216,
-        "alt": "3'lü Diş Fırçası & Diş Macunu Standı ölçüleri: 18 cm, 10 cm"
+        "alt": "3'lü Diş Fırçası & Diş Macunu Standı ölçüleri: 18,7 cm, 10 cm"
       },
       {
         "path": "assets/images/products/3-lu-dis-fircasi-dis-macunu-standi-ayrinti.webp",
@@ -2412,7 +2412,7 @@
     "poster_image": null,
     "poster_image_width": null,
     "poster_image_height": null,
-    "dimensions": "Yaklaşık 18 × 5,5 × 10 cm (en × derinlik × yükseklik)",
+    "dimensions": "Yaklaşık 18,7 × 5,5 × 10 cm (en × derinlik × yükseklik)",
     "og_image_source": "main"
   },
   {
@@ -2803,19 +2803,13 @@
     "price_value": "1099",
     "gallery_images": [
       {
-        "path": "assets/images/products/cizgili-dekor-tepsi-seti-kullanim.webp",
-        "width": 1600,
-        "height": 1216,
-        "alt": "Orta sehpada kupa ve kitabın yanında tepsi seti"
-      },
-      {
         "path": "assets/images/products/cizgili-dekor-tepsi-seti-olcu.webp",
         "width": 1600,
         "height": 1216,
         "alt": "Çizgili Dekor Tepsi Seti ölçüleri: 24,8 cm, 11,9 cm"
       }
     ],
-    "main_image": "assets/images/products/cizgili-dekor-tepsi-seti-studyo.webp",
+    "main_image": "assets/images/products/cizgili-dekor-tepsi-seti-kullanim.webp",
     "main_image_width": 1600,
     "main_image_height": 1216
   },
